@@ -103,7 +103,10 @@ namespace MS.Internal
             if ((_flags & PrivateFlags.DispatcherShutdown) != 0)
             {
                 Dispatcher dispatcher = (Dispatcher)_dispatcherWR.Target;
-                dispatcher?.ShutdownFinished -= new EventHandler(HandleShutDown);
+                if (dispatcher != null)
+                {
+                    dispatcher.ShutdownFinished -= new EventHandler(HandleShutDown);
+                }
                 _dispatcherWR = null;
             }
         }

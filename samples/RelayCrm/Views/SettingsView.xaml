@@ -1,0 +1,220 @@
+<!--
+  Settings (the Wisej SettingsView): the Profile (name, email, avatar color, a preview), the Users (role and active
+  edited in the grid by Admins), the Pipeline stages (rename, reorder, probability), the Tags and the Demo data.
+-->
+<UserControl x:Class="RelayCrm.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:RelayCrm.Controls"
+             xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+  <Border Style="{DynamicResource Rl.PageCard}" Margin="16">
+    <DockPanel>
+      <TextBlock DockPanel.Dock="Top" Text="Your profile, the team, the pipeline stages and the tags." Style="{DynamicResource Rl.MutedText}" Margin="20,14,20,6" />
+      <TabControl SelectedIndex="{Binding TabIndex, Mode=TwoWay}">
+        <!-- Profile -->
+        <TabItem Header="Profile">
+          <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <WrapPanel Margin="20">
+              <StackPanel Width="480" Margin="0,0,32,16">
+                <TextBlock Text="Your profile" Style="{DynamicResource Rl.CardTitle}" />
+                <TextBlock Text="How the team sees you in Relay: on records, tasks and activities." Style="{DynamicResource Rl.MutedText}" Margin="0,4,0,16" />
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="120" /><ColumnDefinition Width="*" />
+                  </Grid.ColumnDefinitions>
+                  <Grid.RowDefinitions>
+                    <RowDefinition Height="44" /><RowDefinition Height="44" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
+                  </Grid.RowDefinitions>
+                  <TextBlock Text="Name:" Style="{DynamicResource Rl.FieldCaption}" />
+                  <TextBox Grid.Column="1" Height="34" Text="{Binding ProfileName, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Name" />
+                  <TextBlock Grid.Row="1" Text="Email:" Style="{DynamicResource Rl.FieldCaption}" />
+                  <TextBox Grid.Row="1" Grid.Column="1" Height="34" Text="{Binding ProfileEmail, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Email" />
+                  <TextBlock Grid.Row="2" Text="Avatar colour:" Style="{DynamicResource Rl.FieldCaption}" Margin="0,10,12,0" />
+                  <ItemsControl Grid.Row="2" Grid.Column="1" ItemsSource="{Binding Palette}" Margin="0,10,0,0" Focusable="False">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate>
+                        <Button Width="32" Height="32" Margin="0,0,8,8" Cursor="Hand" ToolTip="{Binding}" CommandParameter="{Binding}"
+                                Command="{Binding DataContext.PickColorCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}">
+                          <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                              <Border CornerRadius="8" Background="{Binding Converter={StaticResource ColorBrush}}">
+                                <c:Icon x:Name="check" Glyph="check-lg" Size="16" Foreground="{Binding Converter={StaticResource OnColor}}" Visibility="Collapsed" />
+                              </Border>
+                              <ControlTemplate.Triggers>
+                                <DataTrigger Value="True">
+                                  <DataTrigger.Binding>
+                                    <MultiBinding Converter="{x:Static c:SameTextConverter.Instance}">
+                                      <Binding />
+                                      <Binding Path="DataContext.ProfileColor" RelativeSource="{RelativeSource AncestorType=ItemsControl}" />
+                                    </MultiBinding>
+                                  </DataTrigger.Binding>
+                                  <Setter TargetName="check" Property="Visibility" Value="Visible" />
+                                </DataTrigger>
+                              </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                          </Button.Template>
+                        </Button>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding RoleText}" Style="{DynamicResource Rl.MutedText}" Margin="0,8,0,0" />
+                  <StackPanel Grid.Row="4" Grid.Column="1" Margin="0,16,0,0">
+                    <TextBlock Text="{Binding ProfileError}" Style="{DynamicResource Rl.Error}" Margin="0,0,0,8"
+                               Visibility="{Binding ProfileError, Converter={StaticResource VisibleWhen}}" />
+                    <Button Style="{DynamicResource Rl.PrimaryButton}" Content="_Save" HorizontalAlignment="Left" Width="100" Command="{Binding SaveProfileCommand}" />
+                  </StackPanel>
+                </Grid>
+              </StackPanel>
+              <GroupBox Style="{DynamicResource Rl.Card}" Header="Preview" Width="320" VerticalAlignment="Top" Margin="0">
+                <StackPanel Orientation="Horizontal" Margin="4,4,4,8">
+                  <ContentControl Style="{DynamicResource Rl.ColorAvatar}" Width="56" Height="56" FontSize="20" Content="{Binding PreviewInitials}"
+                                  Background="{Binding ProfileColor, Converter={StaticResource ColorBrush}}" />
+                  <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding PreviewName}" Style="{DynamicResource Rl.Strong}" FontSize="15" />
+                    <TextBlock Text="{Binding ProfileEmail}" Style="{DynamicResource Rl.MutedText}" Margin="0,4,0,0" />
+                  </StackPanel>
+                </StackPanel>
+              </GroupBox>
+            </WrapPanel>
+          </ScrollViewer>
+        </TabItem>
+
+        <!-- Users -->
+        <TabItem Header="Users" Visibility="{Binding CanSeeUsers, Converter={StaticResource BoolVisible}}">
+          <DockPanel>
+            <Border Style="{DynamicResource Rl.ToolBar}">
+              <WrapPanel>
+                <Button Style="{DynamicResource Rl.ToolButton}" c:Ui.Icon="person-plus" Content="Invite user..." Command="{Binding InviteCommand}"
+                        Visibility="{Binding CanManageUsers, Converter={StaticResource BoolVisible}}" />
+                <TextBlock Style="{DynamicResource Rl.Strong}" Margin="8,0" Text="{Binding UsersTitle}" />
+                <TextBlock Style="{DynamicResource Rl.ToolText}" Text="{Binding UsersHint}" />
+              </WrapPanel>
+            </Border>
+            <DataGrid ItemsSource="{Binding Users}" IsReadOnly="False" RowHeight="44">
+              <DataGrid.Columns>
+                <DataGridTemplateColumn Header="Name" Width="220" IsReadOnly="True" SortMemberPath="Name">
+                  <DataGridTemplateColumn.CellTemplate>
+                    <DataTemplate>
+                      <StackPanel Orientation="Horizontal">
+                        <ContentControl x:Name="avatar" Style="{DynamicResource Rl.ColorAvatar}" Content="{Binding Initials}" Background="{Binding AvatarColor, Converter={StaticResource ColorBrush}}" />
+                        <TextBlock x:Name="name" Text="{Binding Name}" Style="{DynamicResource Rl.Label}" Margin="10,0,0,0" />
+                      </StackPanel>
+                      <DataTemplate.Triggers>
+                        <DataTrigger Binding="{Binding Active}" Value="False">
+                          <Setter TargetName="avatar" Property="Opacity" Value="0.4" />
+                          <Setter TargetName="name" Property="Foreground" Value="{DynamicResource Rl.Muted}" />
+                        </DataTrigger>
+                      </DataTemplate.Triggers>
+                    </DataTemplate>
+                  </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTextColumn Header="Email" Binding="{Binding Email}" Width="*" MinWidth="180" IsReadOnly="True" />
+                <DataGridTemplateColumn Header="Role" Width="130" SortMemberPath="Role">
+                  <DataGridTemplateColumn.CellTemplate>
+                    <DataTemplate>
+                      <ComboBox Height="30" SelectedItem="{Binding Role, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding CanEdit}"
+                                AutomationProperties.Name="Role">
+                        <sys:String>Admin</sys:String>
+                        <sys:String>Manager</sys:String>
+                        <sys:String>Sales</sys:String>
+                      </ComboBox>
+                    </DataTemplate>
+                  </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTemplateColumn Header="Active" Width="70" SortMemberPath="Active">
+                  <DataGridTemplateColumn.CellTemplate>
+                    <DataTemplate>
+                      <CheckBox IsChecked="{Binding Active, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding CanEdit}" HorizontalAlignment="Center"
+                                AutomationProperties.Name="Active" />
+                    </DataTemplate>
+                  </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTextColumn Header="Owned records" Binding="{Binding OwnedText}" Width="250" IsReadOnly="True" CellStyle="{StaticResource Rl.GridCellMuted}" />
+              </DataGrid.Columns>
+            </DataGrid>
+          </DockPanel>
+        </TabItem>
+
+        <!-- Pipeline stages -->
+        <TabItem Header="Pipeline stages">
+          <DockPanel>
+            <Border Style="{DynamicResource Rl.ToolBar}">
+              <WrapPanel>
+                <Button Style="{DynamicResource Rl.ToolButton}" c:Ui.Icon="arrow-up" Content="Move up" Command="{Binding MoveUpCommand}"
+                        Visibility="{Binding CanEditSettings, Converter={StaticResource BoolVisible}}" />
+                <Button Style="{DynamicResource Rl.ToolButton}" c:Ui.Icon="arrow-down" Content="Move down" Command="{Binding MoveDownCommand}"
+                        Visibility="{Binding CanEditSettings, Converter={StaticResource BoolVisible}}" />
+                <Button Style="{DynamicResource Rl.ToolButton}" c:Ui.Icon="check-lg" Content="Save" Command="{Binding SaveStagesCommand}"
+                        Visibility="{Binding CanEditSettings, Converter={StaticResource BoolVisible}}" />
+                <Border Style="{DynamicResource Rl.ToolSeparator}" Visibility="{Binding CanEditSettings, Converter={StaticResource BoolVisible}}" />
+                <TextBlock Style="{DynamicResource Rl.ToolText}" Text="{Binding StagesHint}" />
+              </WrapPanel>
+            </Border>
+            <DataGrid ItemsSource="{Binding Stages}" SelectedItem="{Binding SelectedStage, Mode=TwoWay}" IsReadOnly="{Binding CanEditSettings, Converter={x:Static c:NotConverter.Instance}}"
+                      RowHeight="40" CanUserSortColumns="False">
+              <DataGrid.Columns>
+                <DataGridTextColumn Header="#" Binding="{Binding Order}" Width="50" IsReadOnly="True" HeaderStyle="{StaticResource Rl.GridHeaderRight}" CellStyle="{StaticResource Rl.GridCellRight}" />
+                <DataGridTextColumn Header="Name" Binding="{Binding Name, UpdateSourceTrigger=LostFocus}" Width="*" MinWidth="160" />
+                <DataGridTextColumn Header="Probability %" Binding="{Binding Probability, UpdateSourceTrigger=LostFocus}" Width="120"
+                                    HeaderStyle="{StaticResource Rl.GridHeaderRight}" CellStyle="{StaticResource Rl.GridCellRight}" />
+                <DataGridTemplateColumn Header="Type" Width="90" IsReadOnly="True">
+                  <DataGridTemplateColumn.CellTemplate>
+                    <DataTemplate>
+                      <TextBlock Text="{Binding Kind}" Style="{DynamicResource Rl.Label}" Foreground="{Binding KindTone, Converter={StaticResource ToneBrush}}" />
+                    </DataTemplate>
+                  </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTextColumn Header="Deals" Binding="{Binding Deals}" Width="80" IsReadOnly="True" HeaderStyle="{StaticResource Rl.GridHeaderRight}" CellStyle="{StaticResource Rl.GridCellRight}" />
+              </DataGrid.Columns>
+            </DataGrid>
+          </DockPanel>
+        </TabItem>
+
+        <!-- Tags -->
+        <TabItem Header="Tags">
+          <DockPanel>
+            <Border Style="{DynamicResource Rl.ToolBar}">
+              <WrapPanel>
+                <StackPanel Orientation="Horizontal" Visibility="{Binding CanEditSettings, Converter={StaticResource BoolVisible}}">
+                  <TextBlock Text="New tag:" Style="{DynamicResource Rl.FieldCaption}" Margin="4,0,8,0" />
+                  <TextBox Width="160" Height="32" Text="{Binding NewTag, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="New tag">
+                    <TextBox.InputBindings>
+                      <KeyBinding Key="Enter" Command="{Binding AddTagCommand}" />
+                    </TextBox.InputBindings>
+                  </TextBox>
+                  <Button Style="{DynamicResource Rl.ToolButton}" c:Ui.Icon="plus-lg" Content="Add tag" Margin="6,0,0,0" Command="{Binding AddTagCommand}" />
+                  <Button Style="{DynamicResource Rl.ToolButton}" c:Ui.Icon="trash" Content="Remove" Command="{Binding RemoveTagCommand}" />
+                  <Border Style="{DynamicResource Rl.ToolSeparator}" />
+                </StackPanel>
+                <TextBlock Style="{DynamicResource Rl.Strong}" Margin="8,0" Text="{Binding TagsTitle}" />
+                <TextBlock Style="{DynamicResource Rl.ToolText}" Text="{Binding TagsHint}" />
+              </WrapPanel>
+            </Border>
+            <DataGrid x:Name="tagsGrid" ItemsSource="{Binding Tags}" SelectedItem="{Binding SelectedTag, Mode=TwoWay}" RowHeight="40" PreviewKeyDown="tagsGrid_PreviewKeyDown">
+              <DataGrid.Columns>
+                <DataGridViewChipColumn Header="Tag" DataPropertyName="Name" Variant="Soft" Width="200" />
+                <DataGridTextColumn Header="Used by" Binding="{Binding UsageText}" Width="*" MinWidth="200" CellStyle="{StaticResource Rl.GridCellMuted}" />
+                <DataGridTextColumn Header="Records" Binding="{Binding Usage}" Width="90" HeaderStyle="{StaticResource Rl.GridHeaderRight}" CellStyle="{StaticResource Rl.GridCellRight}" />
+              </DataGrid.Columns>
+            </DataGrid>
+          </DockPanel>
+        </TabItem>
+
+        <!-- Demo data -->
+        <TabItem Header="Demo data">
+          <StackPanel Margin="20" MaxWidth="640" HorizontalAlignment="Left">
+            <TextBlock Text="Demo data" Style="{DynamicResource Rl.CardTitle}" />
+            <TextBlock Margin="0,8,0,0" Style="{DynamicResource Rl.Label}" TextWrapping="Wrap"
+                       Text="Relay ships with fictional sample data: users, companies, contacts, deals, activities and tasks. Resetting deletes everything you added or changed and creates the sample data again. This cannot be undone." />
+            <TextBlock Margin="0,8,0,16" Style="{DynamicResource Rl.MutedText}" Text="{Binding DemoNote}" />
+            <Button Style="{DynamicResource Rl.DangerButton}" c:Ui.Icon="arrow-counterclockwise" Content="_Reset demo data..." HorizontalAlignment="Left"
+                    Command="{Binding ResetDemoCommand}" />
+          </StackPanel>
+        </TabItem>
+      </TabControl>
+    </DockPanel>
+  </Border>
+</UserControl>

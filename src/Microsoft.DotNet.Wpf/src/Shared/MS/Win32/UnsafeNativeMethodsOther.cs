@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 using System.ComponentModel;
 using System.Runtime.InteropServices;
@@ -232,6 +234,13 @@ namespace MS.Win32
 
         internal static string ObtainUserAgentString()
         {
+            // WPF NT: urlmon.dll is Windows only; elsewhere web requests (an image from an http URI) say they come from
+            // WPF NT on this operating system.
+            if (!OperatingSystem.IsWindows())
+            {
+                return $"Mozilla/5.0 (compatible; WPF NT; {RuntimeInformation.OSDescription})";
+            }
+
             int length = NativeMethods.MAX_PATH;
             StringBuilder userAgentBuffer = new StringBuilder(length);
             HRESULT hr = ObtainUserAgentString(0 /*reserved. must be 0*/, userAgentBuffer, ref length);
@@ -628,11 +637,11 @@ namespace MS.Win32
             }
         }
 
-        [DllImport(ExternDll.User32, CharSet = CharSet.Auto, BestFitMapping = false)]
-        internal static extern bool SystemParametersInfo(int nAction, int nParam, [In, Out] NativeMethods.ANIMATIONINFO anim, int nUpdate);
+        // WPF NT: managed replacement of a native entry point.
+        internal static bool SystemParametersInfo(int nAction, int nParam, NativeMethods.ANIMATIONINFO anim, int nUpdate) => global::MS.Internal.WpfNt.Interop.User32.SystemParametersInfo(nAction, nParam, anim, nUpdate);
 
-        [DllImport(ExternDll.User32, CharSet = CharSet.Auto, BestFitMapping = false, ThrowOnUnmappableChar = true)]
-        internal static extern bool SystemParametersInfo(int nAction, int nParam, [In, Out] NativeMethods.ICONMETRICS metrics, int nUpdate);
+        // WPF NT: managed replacement of a native entry point.
+        internal static bool SystemParametersInfo(int nAction, int nParam, NativeMethods.ICONMETRICS metrics, int nUpdate) => global::MS.Internal.WpfNt.Interop.User32.SystemParametersInfo(nAction, nParam, metrics, nUpdate);
 
 
         //---------------------------------------------------------------------------

@@ -1,0 +1,20 @@
+<!-- The advanced filter of the lists (the Wisej FilterDialog): the conditions in a QueryBuilder, combined with all or any. -->
+<c:DialogWindow x:Class="RelayCrm.Dialogs.FilterDialog"
+                xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:c="clr-namespace:RelayCrm.Controls"
+                Width="760">
+  <DockPanel>
+    <Border Style="{DynamicResource Rl.DialogButtons}">
+      <DockPanel>
+        <Button DockPanel.Dock="Left" Style="{DynamicResource Rl.Button}" Content="Clear all" Width="100" Command="{Binding ClearCommand}" />
+        <Button DockPanel.Dock="Right" Style="{DynamicResource Rl.PrimaryButton}" Content="Apply" Width="100" Margin="10,0,0,0" IsDefault="True" Command="{Binding ApplyCommand}" />
+        <Button DockPanel.Dock="Right" Style="{DynamicResource Rl.Button}" Content="Cancel" Width="90" IsCancel="True" Command="{Binding CancelCommand}" HorizontalAlignment="Right" />
+      </DockPanel>
+    </Border>
+    <DockPanel Margin="20,16,20,16">
+      <TextBlock DockPanel.Dock="Top" Text="Show the rows that match all or any of these conditions." Style="{DynamicResource Rl.MutedText}" Margin="0,0,0,10" />
+      <QueryBuilder x:Name="builder" Height="320" MaxDepth="0" ShowPreview="True" QueryChanged="builder_QueryChanged" />
+    </DockPanel>
+  </DockPanel>
+</c:DialogWindow>

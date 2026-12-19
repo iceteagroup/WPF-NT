@@ -1,0 +1,12 @@
+<!--
+  Copyright (c) Ice Tea Group LLC.
+  Licensed under the MIT license.
+-->
+<Canvas xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Width="200" Height="150">
+  <Canvas>
+    <Canvas.Effect><BlurEffect Radius="3" KernelType="Gaussian" /></Canvas.Effect>
+    <Rectangle Canvas.Left="30" Canvas.Top="25" Width="60" Height="100" Fill="#3366CC" />
+    <Ellipse Canvas.Left="100" Canvas.Top="35" Width="70" Height="70" Fill="#DD3355" />
+    <TextBlock Canvas.Left="40" Canvas.Top="110" Text="Blur" FontSize="20" />
+  </Canvas>
+</Canvas>

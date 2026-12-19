@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A save icon (24 x 24, black): SVG image tests (tests/WPF-NT/Modern/Core/SvgImageTests.cs). -->
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+  <path d="M4 3h13l4 4v13a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z" fill="none" stroke="#000" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="7" y="13" width="10" height="8" fill="#000"/>
+  <rect x="7" y="3" width="8" height="5" fill="#000"/>
+</svg>

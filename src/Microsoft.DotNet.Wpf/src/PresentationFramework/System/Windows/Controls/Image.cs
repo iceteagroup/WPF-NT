@@ -1,5 +1,7 @@
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 //
 // Description: Contains the Image class.
@@ -24,6 +26,7 @@ namespace System.Windows.Controls
 #if OLD_AUTOMATION
     [Automation(AccessibilityControlType = "Image")]
 #endif
+    [System.ComponentModel.ToolboxItem(true)]
     public class Image : FrameworkElement, IUriContext, IProvidePropertyFallback
     {
         //-------------------------------------------------------------------
@@ -251,6 +254,9 @@ namespace System.Windows.Controls
             {
                 return;
             }
+
+            // WPF NT: tinted with WpfNt.Imaging.Svg.Tint / TintColor (docs/SVG.md).
+            imageSource = global::WpfNt.Imaging.Svg.ForRender(this, imageSource);
 
             //computed from the ArrangeOverride return size
             dc.DrawImage(imageSource, new Rect(new Point(), RenderSize));

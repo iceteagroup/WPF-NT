@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    WPF NT on the .NET generic host (docs/HOSTING.md): dependency injection, configuration, logging and hosted services
+    for a WPF NT application, with the application and its main window resolved from the container. A separate assembly
+    so that an application without the host does not carry Microsoft.Extensions.Hosting.
+  -->
+  <PropertyGroup>
+    <AssemblyName>WpfNt.Hosting</AssemblyName>
+    <RootNamespace>Microsoft.Extensions.Hosting</RootNamespace>
+    <IsShipping>true</IsShipping>
+    <Platforms>x64;x86;arm64</Platforms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <CLSCompliant>false</CLSCompliant>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <NoWarn>$(NoWarn);CA1416</NoWarn>
+    <RunAnalyzersDuringBuild>false</RunAnalyzersDuringBuild>
+    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
+  </PropertyGroup>
+  <Import Project="$(WpfNtRoot)eng/WPF-NT/WpfNtApp.targets" />
+  <ItemGroup>
+    <Compile Include="**/*.cs" Exclude="obj/**;bin/**" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.14" />
+  </ItemGroup>
+</Project>

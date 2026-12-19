@@ -47,7 +47,10 @@ namespace MS.Internal.Documents
             {
                 _pageTextView = ((IServiceProvider)_page).GetService(typeof(ITextView)) as ITextView;
             }
-            _pageTextView?.Updated += new EventHandler(HandlePageTextViewUpdated);
+            if (_pageTextView != null)
+            {
+                _pageTextView.Updated += new EventHandler(HandlePageTextViewUpdated);
+            }
         }
 
         /// <summary>
@@ -70,7 +73,10 @@ namespace MS.Internal.Documents
             {
                 _pageTextView = ((IServiceProvider)_page).GetService(typeof(ITextView)) as ITextView;
             }
-            _pageTextView?.Updated += new EventHandler(HandlePageTextViewUpdated);
+            if (_pageTextView != null)
+            {
+                _pageTextView.Updated += new EventHandler(HandlePageTextViewUpdated);
+            }
         }
 
         #endregion Constructors
@@ -347,9 +353,10 @@ namespace MS.Internal.Documents
             {
                 _pageTextView = ((IServiceProvider)_page).GetService(typeof(ITextView)) as ITextView;
             }
-
-            _pageTextView?.Updated += new EventHandler(HandlePageTextViewUpdated);
-
+            if (_pageTextView != null)
+            {
+                _pageTextView.Updated += new EventHandler(HandlePageTextViewUpdated);
+            }
             if (IsValid)
             {
                 OnUpdated(EventArgs.Empty);
@@ -361,7 +368,10 @@ namespace MS.Internal.Documents
         /// </summary>
         internal void OnPageDisconnected()
         {
-            _pageTextView?.Updated -= new EventHandler(HandlePageTextViewUpdated);
+            if (_pageTextView != null)
+            {
+                _pageTextView.Updated -= new EventHandler(HandlePageTextViewUpdated);
+            }
             _pageTextView = null;
             _page = null;
         }

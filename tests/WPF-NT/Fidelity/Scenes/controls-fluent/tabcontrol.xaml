@@ -1,0 +1,12 @@
+<!--
+  Copyright (c) Ice Tea Group LLC.
+  Licensed under the MIT license.
+-->
+<!-- fidelity: theme=Fluent.Light -->
+<Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Width="280" Height="238">
+  <TabControl Margin="8" SelectedIndex="0">
+    <TabItem Header="General"><TextBlock Margin="8" Text="General settings" /></TabItem>
+    <TabItem Header="Advanced"><TextBlock Margin="8" Text="Advanced" /></TabItem>
+    <TabItem Header="Disabled" IsEnabled="False" />
+  </TabControl>
+</Grid>

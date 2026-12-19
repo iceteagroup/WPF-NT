@@ -1,0 +1,580 @@
+# Copyright (c) Ice Tea Group LLC.
+# Licensed under the MIT license.
+#
+# Builds and packs the WPF NT NuGet packages and uploads them as the run's artifacts. Nothing is pushed to any
+# feed from here: nuget.org gets releases from publish.yml, and there is no private feed.
+#
+#   IceTeaGroup.WPF-NT           the one package of WPF NT: project SDK, markup compiler, assemblies (x64, arm64), every backend and
+#                                SDL3 per RID (eng/WPF-NT/pack-sdk.sh, docs/PACKAGING.md)
+#   WpfNt.Prebuilt               the interim package of the WPF NT designer (iceteagroup/WPF-NT-Designer; eng/WPF-NT/pack-prebuilt.sh)
+#   IceTeaGroup.WPF-NT.Runner    only in runs with "Runner": the .NET tool wpf-nt, the runner of unmodified Windows-built
+#                                applications (docs/RUNNER.md), one package with the desktop runtime of every RID; the runner's
+#                                archives wpf-nt-<version>-<rid>.tar.gz, install.sh and SHA256SUMS are the artifact "wpf-nt-runner"
+#                                of the run (eng/WPF-NT/pack-runner.sh). Always packed in runs with "Packages for nuget.org".
+#   IceTeaGroup.WPF-NT.Import    only in runs with "Packages for nuget.org": the .NET tool wpf-nt-import, which converts WinUI, UWP
+#                                and selector-style XAML projects to WPF NT (docs/MIGRATION.md; eng/WPF-NT/pack-import.sh).
+#                                Its version is the run's: it writes that version as the WPF-NT SDK of the projects it converts.
+# No GitHub Release is made.
+#
+# Version: 0.1.0-ci.<UTC date>.t<UTC time>.g<short commit> (SemVer). Consumers pin an exact version.
+# A run with "Version" uses the version given (a release); with "Packages for nuget.org" it also leaves
+# IceTeaGroup.WPF-NT, IceTeaGroup.WPF-NT.Runner and IceTeaGroup.WPF-NT.Import as the artifact nuget-org: the Publish workflow (publish.yml)
+# pushes that artifact to nuget.org with trusted publishing. A pushed v* tag is such a run (see "on:"), and publish.yml
+# pushes its artifact when it succeeds (its workflow_run trigger).
+#
+# Jobs: "packages" (Linux) builds WPF NT for x64 and arm64, the Android backend, and the iOS backend compiled against
+# the Microsoft.iOS reference assembly, and stages the files of WPF-NT; "ios" (macOS, only in runs with
+# "Include iOS" or from a tag) builds the iOS backend with the iOS workload; "publish" (Linux) packs WPF-NT from the staged files,
+# with the macOS iOS backend when that job ran, and uploads it. Nothing is tested here, a release included: the packaging
+# checks, the template tests and the runner's test run by hand. Every version has every backend; the run summary says how its
+# iOS backend was built.
+#
+# SDL3 (the desktop backend's native library) is built from the official sources for linux-x64, linux-arm64, osx
+# (universal) and win-x64/win-arm64, and cached per SDL release: the macOS and Windows jobs run only when their cache
+# is missing (a check job looks first), so most runs use Linux runners only. A RID whose SDL3 build fails is left out of
+# WPF-NT (the backend then loads the system's SDL3) and named in the run summary.
+name: WPF NT packages
+
+on:
+  # A pushed v* tag (v1.0.0-preview.3) is a release run: version = the tag without its v, "Packages for nuget.org" (so
+  # the runner too), "Include iOS", templates with the same version; the other inputs as their defaults. It has no
+  # inputs, so each use of these four below falls back to the tag (github.event_name == 'push'). Branch pushes start
+  # nothing.
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      ios:
+        description: Include iOS (builds the iOS backend of WPF-NT on macOS)
+        type: boolean
+        default: false
+      runner:
+        description: Runner (wpf-nt for unmodified Windows applications; archives per RID and the .NET tool IceTeaGroup.WPF-NT.Runner as the artifact wpf-nt-runner; with the Windows Forms add-on from the WinForms-NT package)
+        type: boolean
+        default: false
+      version:
+        description: Version (empty for 0.1.0-ci.<date>.t<time>.g<commit>; a release, e.g. 1.0.0-preview.1)
+        type: string
+        default: ''
+      release:
+        description: Packages for nuget.org (IceTeaGroup.WPF-NT, IceTeaGroup.WPF-NT.Runner and IceTeaGroup.WPF-NT.Import as the artifact nuget-org, for publish.yml; nothing is pushed here; needs a version; builds the runner too)
+        type: boolean
+        default: false
+      templates-version:
+        description: IceTeaGroup.WPF-NT.Templates version, e.g. 1.0.0-preview.1 (empty - the templates are not packed); its projects reference this run's WPF-NT, and with "Packages for nuget.org" it joins the artifact nuget-org
+        type: string
+        default: ''
+      sdk_switch_apps:
+        description: SDK switch check (open-source WPF applications switched to the new package, built on Linux, macOS and Windows; run on Linux)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+# Started by hand (Actions tab or `gh workflow run wpfnt-packages.yml`) or by a v* tag. A run in progress finishes (packing and
+# verifying takes about 20 minutes, and runs can be started more often than
+# that, so cancelling meant no run ever completed); only the newest waiting run is kept.
+concurrency:
+  group: wpfnt-packages-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  DOTNET_NOLOGO: 1
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: 1
+  # The SDL3 release packed into WPF-NT (eng/WPF-NT/build-sdl3.sh builds the same one).
+  SDL3_TAG: release-3.2.24
+  SDL3_CMAKE: >-
+    -DCMAKE_BUILD_TYPE=Release -DSDL_SHARED=ON -DSDL_STATIC=OFF -DSDL_TESTS=OFF -DSDL_EXAMPLES=OFF -DSDL_INSTALL=OFF
+    -DSDL_AUDIO=OFF
+
+jobs:
+  # Which SDL3 builds are cached already (lookup only: nothing is downloaded).
+  sdl3-check:
+    name: SDL3 cache
+    runs-on: ubuntu-24.04
+    outputs:
+      osx: ${{ steps.osx.outputs.cache-hit }}
+      win-x64: ${{ steps.win-x64.outputs.cache-hit }}
+      win-arm64: ${{ steps.win-arm64.outputs.cache-hit }}
+    steps:
+      - id: osx
+        uses: actions/cache/restore@v4
+        with: { path: sdl3/osx, key: 'sdl3-${{ env.SDL3_TAG }}-osx', lookup-only: true, enableCrossOsArchive: true }
+      - id: win-x64
+        uses: actions/cache/restore@v4
+        with: { path: sdl3/win-x64, key: 'sdl3-${{ env.SDL3_TAG }}-win-x64', lookup-only: true, enableCrossOsArchive: true }
+      - id: win-arm64
+        uses: actions/cache/restore@v4
+        with: { path: sdl3/win-arm64, key: 'sdl3-${{ env.SDL3_TAG }}-win-arm64', lookup-only: true, enableCrossOsArchive: true }
+
+  sdl3-linux:
+    name: SDL3 ${{ matrix.rid }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    # The arm64 runner may not be available to every repository: the package then has no linux-arm64 SDL3.
+    continue-on-error: ${{ matrix.rid == 'linux-arm64' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { rid: linux-x64, os: ubuntu-24.04 }
+          - { rid: linux-arm64, os: ubuntu-24.04-arm }
+    steps:
+      - id: cache
+        uses: actions/cache@v4
+        with: { path: 'sdl3/${{ matrix.rid }}', key: 'sdl3-${{ env.SDL3_TAG }}-${{ matrix.rid }}', enableCrossOsArchive: true }
+      - name: Build SDL3
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update
+          # X11 and Wayland headers: SDL loads these libraries at run time (not linked).
+          sudo apt-get install -y --no-install-recommends ninja-build cmake pkg-config libx11-dev libxext-dev libxrandr-dev \
+            libxcursor-dev libxi-dev libxss-dev libxfixes-dev libxtst-dev libxkbcommon-dev libwayland-dev wayland-protocols \
+            libegl-dev libgl-dev libdrm-dev libgbm-dev libdecor-0-dev libdbus-1-dev libibus-1.0-dev
+          git clone --depth 1 --branch "$SDL3_TAG" https://github.com/libsdl-org/SDL.git "$RUNNER_TEMP/sdl"
+          cmake -S "$RUNNER_TEMP/sdl" -B "$RUNNER_TEMP/sdl/build" -G Ninja $SDL3_CMAKE
+          cmake --build "$RUNNER_TEMP/sdl/build"
+          mkdir -p "sdl3/${{ matrix.rid }}"
+          cp -L "$RUNNER_TEMP/sdl/build/libSDL3.so.0" "sdl3/${{ matrix.rid }}/"
+          cp "$RUNNER_TEMP/sdl/LICENSE.txt" "sdl3/${{ matrix.rid }}/LICENSE-SDL3.txt"
+
+  sdl3-macos:
+    name: SDL3 osx (universal)
+    needs: sdl3-check
+    if: needs.sdl3-check.outputs.osx != 'true'
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/cache@v4
+        with: { path: sdl3/osx, key: 'sdl3-${{ env.SDL3_TAG }}-osx', enableCrossOsArchive: true }
+      - name: Build SDL3
+        run: |
+          git clone --depth 1 --branch "$SDL3_TAG" https://github.com/libsdl-org/SDL.git "$RUNNER_TEMP/sdl"
+          cmake -S "$RUNNER_TEMP/sdl" -B "$RUNNER_TEMP/sdl/build" $SDL3_CMAKE -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64" -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0
+          cmake --build "$RUNNER_TEMP/sdl/build" --parallel
+          mkdir -p sdl3/osx
+          cp -L "$RUNNER_TEMP/sdl/build/libSDL3.dylib" sdl3/osx/libSDL3.dylib
+          cp "$RUNNER_TEMP/sdl/LICENSE.txt" sdl3/osx/LICENSE-SDL3.txt
+          lipo -info sdl3/osx/libSDL3.dylib
+
+  sdl3-windows:
+    name: SDL3 ${{ matrix.rid }}
+    needs: sdl3-check
+    if: needs.sdl3-check.outputs.win-x64 != 'true' || needs.sdl3-check.outputs.win-arm64 != 'true'
+    runs-on: windows-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { rid: win-x64, arch: x64 }
+          - { rid: win-arm64, arch: ARM64 }
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - id: cache
+        uses: actions/cache@v4
+        with: { path: 'sdl3/${{ matrix.rid }}', key: 'sdl3-${{ env.SDL3_TAG }}-${{ matrix.rid }}', enableCrossOsArchive: true }
+      - name: Build SDL3
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          git clone --depth 1 --branch "$SDL3_TAG" https://github.com/libsdl-org/SDL.git "$RUNNER_TEMP/sdl"
+          cmake -S "$RUNNER_TEMP/sdl" -B "$RUNNER_TEMP/sdl/build" -A ${{ matrix.arch }} $SDL3_CMAKE
+          cmake --build "$RUNNER_TEMP/sdl/build" --config Release --parallel
+          mkdir -p "sdl3/${{ matrix.rid }}"
+          cp "$RUNNER_TEMP/sdl/build/Release/SDL3.dll" "sdl3/${{ matrix.rid }}/"
+          cp "$RUNNER_TEMP/sdl/LICENSE.txt" "sdl3/${{ matrix.rid }}/LICENSE-SDL3.txt"
+
+  packages:
+    name: Packages
+    needs: [ sdl3-check, sdl3-linux, sdl3-macos, sdl3-windows ]
+    # Also when an SDL3 job failed or was skipped (its RID is then missing from WPF-NT).
+    if: ${{ !cancelled() && needs.sdl3-check.result == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    outputs:
+      version: ${{ steps.version.outputs.value }}
+    env:
+      PREBUILT_X64: ${{ github.workspace }}/artifacts/prebuilt-x64
+      PREBUILT_ARM64: ${{ github.workspace }}/artifacts/prebuilt-arm64
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Cache NuGet packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-packages-${{ hashFiles('global.json', 'eng/Versions.props') }}
+          restore-keys: nuget-packages-
+
+      - name: Android workload
+        run: dotnet workload install android --skip-sign-check
+
+      - name: Fonts
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fonts-dejavu-core fonts-noto-core
+
+      # WPF NT assemblies are platform-specific PE images: build both (managed code, so arm64 builds on x64).
+      - name: Build WPF NT (prebuilt, x64)
+        run: WPFNT_PLATFORM=x64 eng/WPF-NT/make-prebuilt.sh "$PREBUILT_X64"
+
+      - name: Build WPF NT (prebuilt, arm64)
+        run: WPFNT_PLATFORM=arm64 eng/WPF-NT/make-prebuilt.sh "$PREBUILT_ARM64"
+
+      - name: Version
+        id: version
+        # SemVer: a numeric pre-release part must not start with 0 (a time like 000050 or an all-digit hash would), so
+        # the time and the commit carry a letter: 0.1.0-ci.20261117.t000050.g1ef6d0f.
+        # A version given by hand or by a v* tag (a release) is used as it is, without a leading v.
+        env:
+          GIVEN: ${{ github.event_name == 'push' && github.ref_name || inputs.version }}
+          RELEASE: ${{ github.event_name == 'push' || inputs.release }}
+        run: |
+          GIVEN="${GIVEN#v}"
+          if [ -n "$GIVEN" ]; then
+            [[ "$GIVEN" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]] || { echo "::error::not a SemVer version: $GIVEN"; exit 1; }
+            echo "value=$GIVEN" >> "$GITHUB_OUTPUT"
+          elif [ "$RELEASE" = true ]; then
+            echo "::error::packages for nuget.org need a version"; exit 1
+          else
+            echo "value=0.1.0-ci.$(date -u +%Y%m%d.t%H%M%S).g$(git rev-parse --short=7 HEAD)" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: SDL3 (linux-x64)
+        uses: actions/cache/restore@v4
+        with: { path: sdl3/linux-x64, key: 'sdl3-${{ env.SDL3_TAG }}-linux-x64', enableCrossOsArchive: true }
+      - name: SDL3 (linux-arm64)
+        uses: actions/cache/restore@v4
+        with: { path: sdl3/linux-arm64, key: 'sdl3-${{ env.SDL3_TAG }}-linux-arm64', enableCrossOsArchive: true }
+      - name: SDL3 (osx)
+        uses: actions/cache/restore@v4
+        with: { path: sdl3/osx, key: 'sdl3-${{ env.SDL3_TAG }}-osx', enableCrossOsArchive: true }
+      - name: SDL3 (win-x64)
+        uses: actions/cache/restore@v4
+        with: { path: sdl3/win-x64, key: 'sdl3-${{ env.SDL3_TAG }}-win-x64', enableCrossOsArchive: true }
+      - name: SDL3 (win-arm64)
+        uses: actions/cache/restore@v4
+        with: { path: sdl3/win-arm64, key: 'sdl3-${{ env.SDL3_TAG }}-win-arm64', enableCrossOsArchive: true }
+
+      - name: SDL3 layout
+        run: |
+          mkdir -p sdl3
+          for dir in sdl3/*/; do
+            if [ -f "$dir/LICENSE-SDL3.txt" ]; then mv "$dir/LICENSE-SDL3.txt" sdl3/LICENSE.txt; fi
+          done
+          ls -R sdl3
+          for rid in linux-x64 linux-arm64 osx win-x64 win-arm64; do
+            if [ ! -d "sdl3/$rid" ]; then echo "- SDL3 for $rid is missing from WPF-NT" >> "$GITHUB_STEP_SUMMARY"; fi
+          done
+
+      # The Win32 compatibility layer's native library for every desktop RID (eng/WPF-NT/win32compat/build-native.sh).
+      - name: clang and lld
+        run: sudo apt-get install -y --no-install-recommends clang lld
+
+      - name: Pack WpfNt.Prebuilt
+        run: eng/WPF-NT/pack-prebuilt.sh "$PREBUILT_X64" "$PREBUILT_ARM64" "${{ steps.version.outputs.value }}" artifacts/packages
+
+      # The files of WPF-NT: everything built here, with the iOS backend compiled against the Microsoft.iOS reference
+      # assembly (replaced by the macOS build in runs with "Include iOS"). The publish job packs them.
+      - name: Stage WPF-NT
+        env:
+          ANDROID_SDK_ROOT: ${{ env.ANDROID_HOME }}
+        run: >
+          eng/WPF-NT/pack-sdk.sh --x64 "$PREBUILT_X64" --arm64 "$PREBUILT_ARM64" --sdl3 sdl3 --android --ios-ref
+          --stage artifacts/wpf-nt-stage --stage-only
+
+      # The runner (runs with "Runner" or "Packages for nuget.org", tags included; docs/RUNNER.md, docs/PACKAGING.md "The runner"): wpf-nt for linux-x64,
+      # linux-arm64, osx-x64 and osx-arm64 with the version of this run, as archives and as the .NET tool
+      # IceTeaGroup.WPF-NT.Runner. The archives and the tool package carry the
+      # Windows Forms add-on, whose winforms-nt and System.Drawing.Managed are those of the WinForms-NT package.
+      - name: Pack the runner (wpf-nt)
+        if: inputs.runner || inputs.release || github.event_name == 'push'
+        run: |
+          set -euo pipefail
+          eng/WPF-NT/pack-runner.sh --x64 "$PREBUILT_X64" --arm64 "$PREBUILT_ARM64" --sdl3 sdl3 \
+            --version "${{ steps.version.outputs.value }}" --out artifacts/runner
+          {
+            echo "Runner wpf-nt ${{ steps.version.outputs.value }} (artifact wpf-nt-runner):"
+            for f in artifacts/runner/*; do echo "- $(basename "$f") ($(du -h "$f" | cut -f1))"; done
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the runner
+        if: inputs.runner || inputs.release || github.event_name == 'push'
+        uses: actions/upload-artifact@v4
+        with:
+          name: wpf-nt-runner
+          path: artifacts/runner
+          retention-days: 30
+
+      - name: Upload WPF-NT files
+        uses: actions/upload-artifact@v4
+        with:
+          name: wpf-nt-stage
+          path: artifacts/wpf-nt-stage
+          include-hidden-files: true
+          retention-days: 3
+
+      - name: Upload WpfNt.Prebuilt
+        uses: actions/upload-artifact@v4
+        with:
+          name: wpfnt-prebuilt-package
+          path: artifacts/packages/WpfNt.Prebuilt.*.nupkg
+          retention-days: 3
+
+      # For the iOS job: the x64 prebuilt the backend compiles against.
+      - name: Upload prebuilt (x64)
+        if: github.event_name == 'push' || inputs.ios
+        uses: actions/upload-artifact@v4
+        with:
+          name: wpfnt-prebuilt-x64
+          path: artifacts/prebuilt-x64
+          retention-days: 1
+
+  # The iOS backend built with the iOS workload (runs with "Include iOS" or from a tag): it replaces the one compiled on Linux.
+  # The condition needs a status function: without one GitHub adds success(), which is false when any job before
+  # "packages" was skipped (the SDL3 builds are, whenever their cache is there), and the job was skipped with it.
+  ios:
+    name: iOS backend (macOS)
+    needs: packages
+    if: ${{ !cancelled() && (github.event_name == 'push' || inputs.ios) && needs.packages.result == 'success' }}
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Xcode
+        run: |
+          xcode=/Applications/Xcode_26.2.app
+          [ -d "$xcode" ] || xcode="$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
+          sudo xcode-select -s "$xcode"
+
+      - name: iOS workload
+        run: |
+          dotnet workload config --update-mode manifests
+          dotnet workload install ios --skip-sign-check --from-rollback-file eng/WPF-NT/ios-workload-rollback.json --source https://api.nuget.org/v3/index.json
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: wpfnt-prebuilt-x64
+          path: ${{ runner.temp }}/wpfnt-prebuilt
+
+      - name: Build
+        run: |
+          dotnet build src/Microsoft.DotNet.Wpf/src/WpfNt.Platform.iOS -c Release -nologo -p:WpfNtPrebuilt="$RUNNER_TEMP/wpfnt-prebuilt" \
+            -p:OutDir="$RUNNER_TEMP/ios-backend/"
+          mkdir -p artifacts/ios-backend
+          cp "$RUNNER_TEMP/ios-backend/WpfNt.Platform.iOS.dll" artifacts/ios-backend/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wpfnt-ios-backend
+          path: artifacts/ios-backend
+          retention-days: 3
+
+  # Packs WPF-NT from the staged files (and the macOS iOS backend when that job ran), checks it as applications and
+  # libraries use it, and publishes it with WpfNt.Prebuilt.
+  publish:
+    name: Publish
+    needs: [ packages, ios ]
+    # A run with "Include iOS" publishes only with the macOS build of the iOS backend; a run without it, with the one
+    # compiled on Linux.
+    if: >-
+      ${{ !cancelled() && needs.packages.result == 'success' && ((github.event_name == 'push' || inputs.ios) && needs.ios.result == 'success' ||
+      !(github.event_name == 'push' || inputs.ios) && needs.ios.result == 'skipped') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      VERSION: ${{ needs.packages.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Android workload
+        run: dotnet workload install android --skip-sign-check
+
+      - name: Fonts
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fonts-dejavu-core fonts-noto-core
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: wpf-nt-stage
+          path: artifacts/wpf-nt-stage
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: wpfnt-prebuilt-package
+          path: artifacts/packages
+
+      - name: iOS backend (macOS build)
+        if: needs.ios.result == 'success'
+        uses: actions/download-artifact@v4
+        with:
+          name: wpfnt-ios-backend
+          path: artifacts/ios-backend
+
+      - name: Pack WPF-NT
+        run: |
+          ios=()
+          if [ -f artifacts/ios-backend/WpfNt.Platform.iOS.dll ]; then
+            ios=(--ios-dll artifacts/ios-backend/WpfNt.Platform.iOS.dll)
+          elif [ "${{ github.event_name == 'push' || inputs.ios }}" = true ]; then
+            echo "::error::a run with Include iOS has no iOS backend built on macOS"; exit 1
+          fi
+          eng/WPF-NT/pack-sdk.sh --from-stage artifacts/wpf-nt-stage ${ios[@]+"${ios[@]}"} --version "$VERSION" --out artifacts/packages
+
+      # IceTeaGroup.WPF-NT.Templates (templates/README.md): the dotnet new templates, their projects referencing this run's package.
+      # A release runs no tests: templates/test.sh, the packaging checks (tests/WPF-NT/Packaging) and the runner's test
+      # (tests/WPF-NT/Runner/test-runner.sh) run by hand.
+      - name: Pack the templates (IceTeaGroup.WPF-NT.Templates)
+        if: ${{ github.event_name == 'push' || inputs.templates-version != '' }}
+        env:
+          # A tag packs the templates with the package's version.
+          TEMPLATES_VERSION: ${{ github.event_name == 'push' && needs.packages.outputs.version || inputs.templates-version }}
+        run: |
+          set -euo pipefail
+          dotnet pack templates/WPF-NT.Templates.csproj -c Release -nologo -v q -o artifacts/packages \
+            -p:PackageVersion="$TEMPLATES_VERSION" -p:NtVersion="$VERSION"
+
+      # The .NET tool of the runner: packed by the packages job, needed here for the packages for nuget.org.
+      - name: Download the runner
+        if: github.event_name == 'push' || inputs.release
+        uses: actions/download-artifact@v4
+        with:
+          name: wpf-nt-runner
+          path: artifacts/runner
+
+      - name: Upload packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: wpfnt-packages
+          path: artifacts/packages/*.nupkg
+
+      # Runs with "Packages for nuget.org": the packages the Publish workflow (publish.yml) pushes to nuget.org, and IceTeaGroup.WPF-NT.Import with the same version; not WpfNt.Prebuilt (the designer's, internal).
+      - name: Packages for nuget.org
+        if: github.event_name == 'push' || inputs.release
+        env:
+          TEMPLATES_VERSION: ${{ github.event_name == 'push' && needs.packages.outputs.version || inputs.templates-version }}
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts/nuget-org
+          cp "artifacts/packages/IceTeaGroup.WPF-NT.$VERSION.nupkg" artifacts/nuget-org/
+          cp "artifacts/runner/IceTeaGroup.WPF-NT.Runner.$VERSION.nupkg" artifacts/nuget-org/
+          eng/WPF-NT/pack-import.sh --version "$VERSION" --out artifacts/import
+          cp "artifacts/import/IceTeaGroup.WPF-NT.Import.$VERSION.nupkg" artifacts/nuget-org/
+          if [ -n "$TEMPLATES_VERSION" ]; then
+            cp "artifacts/packages/IceTeaGroup.WPF-NT.Templates.$TEMPLATES_VERSION.nupkg" artifacts/nuget-org/
+          fi
+          (cd artifacts/nuget-org && sha256sum *.nupkg > SHA256SUMS && ls -la)
+
+      - name: Upload the packages for nuget.org
+        if: github.event_name == 'push' || inputs.release
+        uses: actions/upload-artifact@v4
+        with:
+          name: nuget-org
+          path: artifacts/nuget-org/
+
+      - name: Upload snapshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hello-sdk-snapshots
+          path: artifacts/snapshots
+          if-no-files-found: ignore
+
+      - name: Summary
+        run: |
+          {
+            echo "Published WPF NT packages $VERSION (commit $GITHUB_SHA):"
+            for f in artifacts/packages/*.nupkg; do echo "- $(basename "$f") ($(du -h "$f" | cut -f1))"; done
+            echo
+            if [ -f artifacts/ios-backend/WpfNt.Platform.iOS.dll ]; then
+              echo 'iOS backend: built with the iOS workload on macOS.'
+            else
+              echo 'iOS backend: compiled on Linux against the Microsoft.iOS reference assembly.'
+            fi
+            echo
+            echo 'Use: `<Project Sdk="IceTeaGroup.WPF-NT/'"$VERSION"'">` (docs/PACKAGING.md).'
+            if ls artifacts/runner/IceTeaGroup.WPF-NT.Runner.*.nupkg >/dev/null 2>&1; then
+              echo
+              echo 'Runner: `dotnet tool install -g IceTeaGroup.WPF-NT.Runner --version '"$VERSION"'` (docs/RUNNER.md); the archives are the artifact wpf-nt-runner.'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  # The SDK switch check (manual runs with "SDK switch check"; docs/MIGRATION.md): the open-source WPF applications of
+  # tests/WPF-NT/Compat/SdkSwitch/apps.json, cloned at their commits, switched to this run's WPF-NT by their Sdk
+  # attribute only, and built on Linux, macOS and Windows; on Linux they are also started under Xvfb (screenshots in
+  # the artifact). Runs after the publish job, with the package it made.
+  sdk-switch:
+    name: SDK switch check (${{ matrix.os }})
+    needs: [ packages, publish ]
+    if: ${{ !cancelled() && inputs.sdk_switch_apps && needs.publish.result == 'success' }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ ubuntu-24.04, macos-15, windows-2025 ]
+    defaults:
+      run:
+        shell: bash
+    env:
+      VERSION: ${{ needs.packages.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # The applications' global.json files ask for SDKs up to 10.0.301 (rolling forward): the newest .NET 10 SDK.
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: wpfnt-packages
+          path: artifacts/packages
+
+      - name: X11 (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends xvfb openbox imagemagick fonts-dejavu-core fonts-noto-core
+          Xvfb :99 -screen 0 1600x1000x24 -nolisten tcp &
+          sleep 2
+          DISPLAY=:99 openbox &
+          echo "DISPLAY=:99" >> "$GITHUB_ENV"
+
+      - name: Switch, build (and run on Linux)
+        run: |
+          run=()
+          if [ "$RUNNER_OS" = Linux ]; then run=(--run --shots artifacts/sdk-switch); fi
+          tests/WPF-NT/Compat/SdkSwitch/sdk-switch.sh --version "$VERSION" --feed artifacts/packages --work "$RUNNER_TEMP/sdk-switch" ${run[@]+"${run[@]}"}
+
+      - name: Upload screenshots
+        if: always() && runner.os == 'Linux'
+        uses: actions/upload-artifact@v4
+        with:
+          name: sdk-switch-screenshots
+          path: artifacts/sdk-switch
+          if-no-files-found: ignore

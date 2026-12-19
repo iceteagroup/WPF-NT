@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 /***************************************************************************\
 *
@@ -75,6 +77,14 @@ namespace MS.Internal.Drt
          internal static int MapUrlToZoneWrapper(Uri uri)
          {
               int targetZone = NativeMethods.URLZONE_LOCAL_MACHINE ; // fail securely this is the most priveleged zone
+
+              // WPF NT: URL security zones are a Windows (urlmon) concept: local files are the local machine zone,
+              // UNC paths the intranet, everything else the internet.
+              if (!OperatingSystem.IsWindows())
+              {
+                  return uri.IsFile ? (uri.IsUnc ? NativeMethods.URLZONE_INTRANET : NativeMethods.URLZONE_LOCAL_MACHINE) : NativeMethods.URLZONE_INTERNET;
+              }
+
               int hr = NativeMethods.S_OK ;
               object curSecMgr = null;
               hr = UnsafeNativeMethods.CoInternetCreateSecurityManager(
@@ -211,6 +221,12 @@ namespace MS.Internal.Drt
        internal static object ReadRegistryValue( RegistryKey baseRegistryKey, string keyName, string valueName )
        {
             object value = null;
+
+            // WPF NT: there is no registry outside Windows.
+            if (baseRegistryKey == null)
+            {
+                return null;
+            }
 
             RegistryKey key = baseRegistryKey.OpenSubKey(keyName);
             if (key != null)

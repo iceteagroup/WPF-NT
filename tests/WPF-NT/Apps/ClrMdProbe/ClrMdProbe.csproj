@@ -1,0 +1,47 @@
+<Project>
+  <!--
+    A Windows WPF application as Visual Studio makes one (net10.0-windows, UseWPF, Microsoft's reference assemblies, no
+    WPF NT reference) that inspects a .NET process it started with ClrMD (Microsoft.Diagnostics.Runtime), the way
+    LINQPad tracks its running queries: DataTarget.AttachToProcess(pid, suspend: false), then the managed stacks of the
+    process's threads, again and again from thread pool threads, while the process runs (Tool/: ClrMdProbeTool.exe, a
+    win-x64 apphost whose threads call, allocate, throw and make native calls). ClrMD loads the runtime's data access
+    library (the DAC) into the application; on Linux and macOS a DAC that reads a running process faults sooner or
+    later, and the WPF NT desktop runtime's compatibility layer turns the fault into a failed call, as on Windows
+    (docs/COMPATIBILITY.md, "In-process ClrMD"):
+
+      dotnet build tests/WPF-NT/Apps/ClrMdProbe -c Release
+      artifacts/desktop-runtime/linux-x64/wpf-nt artifacts/bin/ClrMdProbe/Release/net10.0-windows/ClrMdProbe.dll
+
+    Exit code: the number of failed checks (a crash of the probe is the failure this covers). It opens no window.
+  -->
+  <PropertyGroup>
+    <ImportDirectoryBuildProps>false</ImportDirectoryBuildProps>
+    <ImportDirectoryBuildTargets>false</ImportDirectoryBuildTargets>
+    <ImportDirectoryPackagesProps>false</ImportDirectoryPackagesProps>
+    <BaseOutputPath>$(MSBuildThisFileDirectory)../../../../artifacts/bin/ClrMdProbe/</BaseOutputPath>
+    <BaseIntermediateOutputPath>$(MSBuildThisFileDirectory)../../../../artifacts/obj/ClrMdProbe/</BaseIntermediateOutputPath>
+  </PropertyGroup>
+  <Import Project="Sdk.props" Sdk="Microsoft.NET.Sdk" />
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <RunAnalyzersDuringBuild>false</RunAnalyzersDuringBuild>
+    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
+    <DefaultItemExcludes>$(DefaultItemExcludes);Tool/**</DefaultItemExcludes>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Diagnostics.Runtime" Version="4.0.726401" />
+  </ItemGroup>
+  <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
+  <!-- The tool, built for Windows into tool/ of this output folder. -->
+  <Target Name="BuildClrMdProbeTool" AfterTargets="Build">
+    <MSBuild Projects="Tool/ClrMdProbeTool.csproj" Targets="Restore" Properties="Configuration=$(Configuration);_ClrMdProbeToolRestore=true" />
+    <MSBuild Projects="Tool/ClrMdProbeTool.csproj" Targets="Build" Properties="Configuration=$(Configuration);OutDir=$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '$(OutDir)', 'tool'))" />
+  </Target>
+</Project>

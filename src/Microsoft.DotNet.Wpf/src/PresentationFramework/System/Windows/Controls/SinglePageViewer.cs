@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 //
 // Description: FlowDocumentPageViewer provides a simple user experience for viewing
@@ -30,6 +32,7 @@ namespace System.Windows.Controls
     /// however any IDocumentPaginatorSource can be viewed using this control.
     /// </summary>
     [TemplatePart(Name = "PART_FindToolBarHost", Type = typeof(Decorator))]
+    [System.ComponentModel.ToolboxItem(true)]
     public class FlowDocumentPageViewer : DocumentViewerBase, IJournalState
     {
         //-------------------------------------------------------------------
@@ -489,10 +492,16 @@ namespace System.Windows.Controls
             if (_oldDocument != null)
             {
                 DynamicDocumentPaginator dynamicDocumentPaginator = _oldDocument.DocumentPaginator as DynamicDocumentPaginator;
-                dynamicDocumentPaginator?.GetPageNumberCompleted -= new GetPageNumberCompletedEventHandler(HandleGetPageNumberCompleted);
+                if (dynamicDocumentPaginator != null)
+                {
+                    dynamicDocumentPaginator.GetPageNumberCompleted -= new GetPageNumberCompletedEventHandler(HandleGetPageNumberCompleted);
+                }
 
                 FlowDocumentPaginator flowDocumentPaginator = _oldDocument.DocumentPaginator as FlowDocumentPaginator;
-                flowDocumentPaginator?.BreakRecordTableInvalidated -= new BreakRecordTableInvalidatedEventHandler(HandleAllBreakRecordsInvalidated);
+                if (flowDocumentPaginator != null)
+                {
+                    flowDocumentPaginator.BreakRecordTableInvalidated -= new BreakRecordTableInvalidatedEventHandler(HandleAllBreakRecordsInvalidated);
+                }
             }
 
             base.OnDocumentChanged();
@@ -510,10 +519,16 @@ namespace System.Windows.Controls
             if(Document != null)
             {
                 DynamicDocumentPaginator dynamicDocumentPaginator = Document.DocumentPaginator as DynamicDocumentPaginator;
-                dynamicDocumentPaginator?.GetPageNumberCompleted += new GetPageNumberCompletedEventHandler(HandleGetPageNumberCompleted);
+                if (dynamicDocumentPaginator != null)
+                {
+                    dynamicDocumentPaginator.GetPageNumberCompleted += new GetPageNumberCompletedEventHandler(HandleGetPageNumberCompleted);
+                }
 
                 FlowDocumentPaginator flowDocumentPaginator = Document.DocumentPaginator as FlowDocumentPaginator;
-                flowDocumentPaginator?.BreakRecordTableInvalidated += new BreakRecordTableInvalidatedEventHandler(HandleAllBreakRecordsInvalidated);
+                if (flowDocumentPaginator != null)
+                {
+                    flowDocumentPaginator.BreakRecordTableInvalidated += new BreakRecordTableInvalidatedEventHandler(HandleAllBreakRecordsInvalidated);
+                }
             }
 
             // Update the toolbar with our current document state.

@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 using MS.Internal.AppModel;
 using MS.Internal.Interop;
@@ -23,7 +25,7 @@ namespace Microsoft.Win32
     ///    This class is not intended to be derived from except by
     ///    the OpenFileDialog and SaveFileDialog classes.
     /// </summary>
-    public abstract class CommonItemDialog : CommonDialog
+    public abstract partial class CommonItemDialog : CommonDialog
     {
         //---------------------------------------------------
         //
@@ -273,14 +275,8 @@ namespace Microsoft.Win32
         /// </summary>
         protected override bool RunDialog(IntPtr hwndOwner)
         {
-            IFileDialog dialog = CreateDialog();
-
-            PrepareDialog(dialog);
-
-            using (VistaDialogEvents events = new VistaDialogEvents(dialog, HandleItemOk))
-            {
-                return dialog.Show(hwndOwner).Succeeded;
-            }
+            // WPF NT: outside Win32 the platform's file dialog, or WPF NT's own.
+            return RunPlatformDialog(hwndOwner);
         }
 
         #endregion Protected Methods
@@ -339,6 +335,12 @@ namespace Microsoft.Win32
                          MessageBoxImage image)
         {
             bool ret = false;
+
+            // WPF NT: ShowDialogAsync asks the question itself (awaited) and runs the checks again with the answer.
+            if (TryAnswerPromptAsync(message, buttons, image, out bool answered))
+            {
+                return answered;
+            }
 
             // Get the window that currently has focus and temporarily cache a handle to it
             IntPtr focusHandle = UnsafeNativeMethods.GetFocus();
@@ -657,22 +659,8 @@ namespace Microsoft.Win32
         {
             get
             {
-                if (!UnsafeNativeMethods.IsWindow(new HandleRef(this, _hwndFileDialog)))
-                {
-                    return String.Empty;
-                }
-
-                // Determine the length of the text we want to retrieve...
-                int textLen = UnsafeNativeMethods.GetWindowTextLength(new HandleRef(this, _hwndFileDialog));
-                // then make a StringBuilder...
-                StringBuilder sb = new StringBuilder(textLen + 1);
-                // and call GetWindowText to fill it up...
-                UnsafeNativeMethods.GetWindowText(new HandleRef(this, _hwndFileDialog),
-                           sb /*target string*/,
-                           sb.Capacity /* max # of chars to copy before truncation occurs */
-                           );
-                // then return the results.
-                return sb.ToString();
+                // WPF NT: outside Win32 the platform dialog's title (it has no HWND to read it from).
+                return PlatformDialogCaption;
             }
         }
 

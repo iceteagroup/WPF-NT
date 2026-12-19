@@ -1,0 +1,9 @@
+<!--
+  Copyright (c) Ice Tea Group LLC.
+  Licensed under the MIT license.
+-->
+<Canvas xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Width="200" Height="150">
+  <TextBlock Canvas.Left="20" Canvas.Top="100" FontSize="16" Text="Rotated 30 degrees"><TextBlock.RenderTransform><RotateTransform Angle="-30" /></TextBlock.RenderTransform></TextBlock>
+  <TextBlock Canvas.Left="180" Canvas.Top="10" FontSize="14" Text="Vertical"><TextBlock.RenderTransform><RotateTransform Angle="90" /></TextBlock.RenderTransform></TextBlock>
+  <TextBlock Canvas.Left="20" Canvas.Top="115" FontSize="14" Text="Scaled 1.5x"><TextBlock.RenderTransform><ScaleTransform ScaleX="1.5" /></TextBlock.RenderTransform></TextBlock>
+</Canvas>

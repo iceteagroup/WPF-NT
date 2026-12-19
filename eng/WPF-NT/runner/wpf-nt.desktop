@@ -1,0 +1,13 @@
+# Copyright (c) Ice Tea Group LLC.
+# Licensed under the MIT license.
+# "Open with WPF NT" for .exe and .dll files (install.sh --desktop copies this to ~/.local/share/applications).
+[Desktop Entry]
+Type=Application
+Name=WPF NT
+GenericName=Runner of Windows .NET applications
+Comment=Run a .NET application built for Windows (WPF, Windows Forms) on WPF NT
+Exec=@PREFIX@/lib/wpf-nt/wpf-nt-open %f
+Terminal=false
+NoDisplay=true
+MimeType=application/x-ms-dos-executable;application/vnd.microsoft.portable-executable;application/x-msdownload;application/x-msdos-program;
+Categories=Utility;

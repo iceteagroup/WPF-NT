@@ -1,5 +1,7 @@
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 //
 //
@@ -923,6 +925,8 @@ namespace System.Windows
 
                 if (stream != null)
                 {
+                    // WPF NT: the startup trace times the theme dictionaries (docs/PERFORMANCE.md, "Startup").
+                    long loadStart = System.Diagnostics.Stopwatch.GetTimestamp();
                     Baml2006ReaderSettings settings = new Baml2006ReaderSettings
                     {
                         OwnsStream = true,
@@ -956,6 +960,7 @@ namespace System.Windows
                     System.Xaml.XamlServices.Transform(bamlReader, writer);
 
                     dictionary = (ResourceDictionary)writer.Result;
+                    global::WpfNt.Platform.Diagnostics.StartupTrace.AddDuration("theme_dictionaries", loadStart);
 
                     if (isTraceEnabled && (dictionary != null))
                     {
@@ -1018,19 +1023,8 @@ namespace System.Windows
         /// </summary>
         private static void EnsureResourceChangeListener()
         {
-            // Create a new notify window if we haven't already created any corresponding to ProcessDpiAwarenessContextValue for this thread.
-            if (_hwndNotify == null ||
-                _hwndNotifyHook == null ||
-                _hwndNotify.Count == 0 ||
-                _hwndNotify.Keys.FirstOrDefault((hwndDpiContext) => hwndDpiContext.DpiAwarenessContextValue == ProcessDpiAwarenessContextValue) == null)
-            {
-                _hwndNotify = new Dictionary<DpiUtil.HwndDpiInfo, HwndWrapper>();
-                _hwndNotifyHook = new Dictionary<DpiUtil.HwndDpiInfo, HwndWrapperHook>();
-                _dpiAwarenessContextAndDpis = new List<DpiUtil.HwndDpiInfo>();
-
-                var hwndDpiInfo = CreateResourceChangeListenerWindow(ProcessDpiAwarenessContextValue);
-                _dpiAwarenessContextAndDpis.Add(hwndDpiInfo);
-            }
+            // WPF NT: outside Win32 there is no notification window; setting changes come from the platform layer.
+            return;
         }
 
         /// <summary>
@@ -1045,30 +1039,8 @@ namespace System.Windows
         /// </remarks>
         private static bool EnsureResourceChangeListener(DpiUtil.HwndDpiInfo hwndDpiInfo)
         {
-            EnsureResourceChangeListener();
-
-            // It's meaningless to ensure RCL for Invalid DACV
-            if (hwndDpiInfo.DpiAwarenessContextValue == DpiAwarenessContextValue.Invalid)
-            {
-                return false;
-            }
-
-            if (!_hwndNotify.ContainsKey(hwndDpiInfo))
-            {
-                var hwndDpiInfoKey =
-                    CreateResourceChangeListenerWindow(
-                        hwndDpiInfo.DpiAwarenessContextValue,
-                        hwndDpiInfo.ContainingMonitorScreenRect.left,
-                        hwndDpiInfo.ContainingMonitorScreenRect.top);
-
-                if (hwndDpiInfoKey == hwndDpiInfo &&                        // If hwndDpiInfoKey != hwndDpiInfo, something is wrong, abort.
-                    !_dpiAwarenessContextAndDpis.Contains(hwndDpiInfo))
-                {
-                    _dpiAwarenessContextAndDpis.Add(hwndDpiInfo);
-                }
-            }
-
-            return _hwndNotify.ContainsKey(hwndDpiInfo);
+            // WPF NT: outside Win32 there is no notification window.
+            return false;
         }
 
         /// <summary>
@@ -1313,6 +1285,26 @@ namespace System.Windows
                 }
             }
         }
+        /// <summary>
+        /// WPF NT: the application's accent color changed (<c>WpfNt.Theming.Accent.Color</c>): what WM_SYSCOLORCHANGE
+        /// and WM_SETTINGCHANGE do for a change of the system's accent. The theme dictionaries' references to the accent
+        /// colors (DynamicResource aliases of SystemColors' keys, also when used through StaticResource) are refreshed.
+        /// On the application's thread.
+        /// </summary>
+        internal static void OnAccentColorOverrideChanged()
+        {
+            if (SystemColors.InvalidateCache())
+            {
+                OnSystemValueChanged();
+                InvalidateResources(true);
+            }
+
+            if (ThemeManager.IsFluentThemeEnabled || ThemeManager.FluentEnabledWindows.Count > 0)
+            {
+                ThemeManager.OnSystemThemeChanged();
+            }
+        }
+
         private static IntPtr SystemThemeFilterMessage(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
         {
             WindowMessage message = (WindowMessage)msg;
@@ -1419,6 +1411,9 @@ namespace System.Windows
                     }
                     break;
             }
+
+            // WPF NT: Microsoft.Win32.SystemEvents raises its events from these notifications (WpfNt/Interop/SystemEventsBridge.cs).
+            WpfNt.Interop.SystemEventsBridge.OnSystemMessage(msg, wParam);
 
             return IntPtr.Zero ;
 

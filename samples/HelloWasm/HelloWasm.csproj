@@ -1,0 +1,32 @@
+<Project>
+  <!--
+    A WPF NT application in a web page (docs/WASM.md): App.xaml and the windows are compiled by the WPF markup
+    compiler, the application runs on .NET's browser-wasm runtime, drawn into canvases by WpfNt.Platform.Browser.
+
+      eng/WPF-NT/make-prebuilt.sh                               # once: WPF NT's assemblies and markup compiler
+      dotnet publish samples/HelloWasm -c Release                # the interpreter; no workload needed
+      node eng/WPF-NT/wasm/serve.js artifacts/bin/HelloWasm/Release/net10.0/publish/wwwroot 8080
+
+    A plain SDK project (Directory.Build.props next to it keeps the repository's Arcade settings out).
+  -->
+  <Import Project="Sdk.props" Sdk="Microsoft.NET.Sdk.WebAssembly" />
+
+  <PropertyGroup>
+    <AssemblyName>HelloWasm</AssemblyName>
+    <RootNamespace>HelloWasm</RootNamespace>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- The markup compiler generates App.Main (a blocking Application.Run): the page starts in Program.Main. -->
+    <StartupObject>HelloWasm.Program</StartupObject>
+  </PropertyGroup>
+
+  <Import Project="../Browser.Common.props" />
+
+  <ItemGroup>
+    <ApplicationDefinition Include="App.xaml" Generator="MSBuild:Compile" />
+    <Page Include="MainWindow.xaml;EditDialog.xaml" Generator="MSBuild:Compile" />
+  </ItemGroup>
+
+  <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk.WebAssembly" />
+  <Import Project="../Browser.Common.targets" />
+</Project>

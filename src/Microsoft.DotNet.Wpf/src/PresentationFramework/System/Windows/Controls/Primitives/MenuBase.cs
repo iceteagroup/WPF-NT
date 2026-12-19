@@ -1,5 +1,7 @@
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 
 using MS.Internal.KnownBoxes;
@@ -17,6 +19,7 @@ namespace System.Windows.Controls.Primitives
     /// </summary>
     [Localizability(LocalizationCategory.Menu)]
     [StyleTypedProperty(Property = "ItemContainerStyle", StyleTargetType = typeof(MenuItem))]
+    [System.ComponentModel.ToolboxItemFilter("WpfNt.Menu", System.ComponentModel.ToolboxItemFilterType.Allow)]
     public abstract class MenuBase : ItemsControl
     {
         //-------------------------------------------------------------------

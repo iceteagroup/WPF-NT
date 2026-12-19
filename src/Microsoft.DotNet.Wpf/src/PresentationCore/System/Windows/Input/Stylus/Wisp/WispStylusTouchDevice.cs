@@ -81,27 +81,14 @@ namespace System.Windows.Input.StylusWisp
 
         protected override void OnManipulationEnded(bool cancel)
         {
-            long generation = ContactGeneration;
             base.OnManipulationEnded(cancel);
-            if (generation != ContactGeneration)
-            {
-                return;
-            }
-
-            if (cancel && !IsOrphaned)
+            if (cancel)
             {
                 // Set PromotingToOther to true because the
                 // the manipulation has been canceled and hence
                 // we want the promotions to happen.
                 PromotingToOther = true;
-                if (_processingTouchUp)
-                {
-                    _deferMousePromotion = true;
-                }
-                else
-                {
-                    _stylusLogic.PromoteStoredItemsToMouse(this);
-                }
+                _stylusLogic.PromoteStoredItemsToMouse(this);
             }
             else
             {
@@ -109,35 +96,8 @@ namespace System.Windows.Input.StylusWisp
                 // dont want any mouse promotions to happen for
                 // rest of this touch cycle.
                 PromotingToOther = false;
-                _storedStagingAreaItems?.Clear();
             }
-        }
-
-        internal long ContactGeneration { get; private set; }
-
-        internal void BeginContact()
-        {
-            _stylusLogic.CancelCompletedTouchPromotion(StylusDevice.As<WispStylusDevice>());
-            ContactGeneration = unchecked(ContactGeneration + 1);
-            _processingTouchUp = false;
-            _deferMousePromotion = false;
-        }
-
-        internal void BeginTouchUp()
-        {
-            _processingTouchUp = true;
-            _deferMousePromotion = false;
-        }
-
-        internal bool DeferMousePromotion => _deferMousePromotion;
-
-        internal void EndTouchUp(long generation)
-        {
-            if (generation == ContactGeneration)
-            {
-                _processingTouchUp = false;
-                _deferMousePromotion = false;
-            }
+            _storedStagingAreaItems?.Clear();
         }
 
         /// <summary>
@@ -157,32 +117,9 @@ namespace System.Windows.Input.StylusWisp
 
         protected override void OnActivateImpl()
         {
-            if (ActiveDeviceCountExcludingOrphaned == 1)
+            if (ActiveDeviceCount == 1)
             {
                 _stylusLogic.CurrentMousePromotionStylusDevice = StylusDevice;
-            }
-        }
-
-        protected override void OnOrphanedImpl()
-        {
-            if (_storedStagingAreaItems != null)
-            {
-                _storedStagingAreaItems.Clear();
-                // Invalidate replay even if it has already detached and emptied the queue.
-                _storedStagingAreaItems.IncrementVersion();
-            }
-            PromotingToOther = false;
-
-            // The window was disabled.  Windows sent it WM_CANCELMODE, which already released mouse
-            // capture, and this device's mouse up will not be delivered.  Drop its promoted mouse
-            // press and give up mouse promotion so touches in the enabled (e.g. modal dialog) window
-            // can promote to mouse.
-            StylusDevice.As<WispStylusDevice>().AbandonPromotedMouseButton();
-
-            if (_stylusLogic.CurrentMousePromotionStylusDevice == StylusDevice)
-            {
-                _stylusLogic.CurrentMousePromotionStylusDevice =
-                    ActiveDeviceCountExcludingOrphaned == 0 ? null : NoMousePromotionStylusDevice;
             }
         }
 
@@ -194,7 +131,7 @@ namespace System.Windows.Input.StylusWisp
             {
                 _stylusLogic.CurrentMousePromotionStylusDevice = null;
             }
-            else if (IsPrimary && _stylusLogic.CurrentMousePromotionStylusDevice == StylusDevice)
+            else if (IsPrimary)
             {
                 _stylusLogic.CurrentMousePromotionStylusDevice = NoMousePromotionStylusDevice;
             }
@@ -207,9 +144,6 @@ namespace System.Windows.Input.StylusWisp
         private WispLogic _stylusLogic;
 
         private WispLogic.StagingAreaInputItemList _storedStagingAreaItems;
-
-        private bool _processingTouchUp;
-        private bool _deferMousePromotion;
 
         private static object NoMousePromotionStylusDevice = new object();
 

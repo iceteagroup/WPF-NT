@@ -1,0 +1,50 @@
+<!-- Copyright (c) Ice Tea Group LLC. Licensed under the MIT license. -->
+<ui:FluentWindow x:Class="WpfUiSample.MainWindow"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+                 xmlns:pages="clr-namespace:WpfUiSample.Pages"
+                 Title="WPF UI on WPF NT" Width="1100" Height="760" Left="0" Top="0"
+                 WindowStartupLocation="Manual"
+                 ExtendsContentIntoTitleBar="True"
+                 WindowBackdropType="Mica"
+                 WindowCornerPreference="Round">
+  <Grid>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+    </Grid.RowDefinitions>
+    <ui:TitleBar Grid.Row="0" Title="WPF UI on WPF NT">
+      <ui:TitleBar.Icon>
+        <ui:SymbolIcon Symbol="Grid24" />
+      </ui:TitleBar.Icon>
+    </ui:TitleBar>
+    <ui:NavigationView x:Name="RootNavigation" Grid.Row="1" PaneDisplayMode="Left" IsBackButtonVisible="Collapsed"
+                       OpenPaneLength="220">
+      <ui:NavigationView.MenuItems>
+        <ui:NavigationViewItem Content="Basic input" TargetPageType="{x:Type pages:BasicInputPage}">
+          <ui:NavigationViewItem.Icon><ui:SymbolIcon Symbol="ControlButton24" /></ui:NavigationViewItem.Icon>
+        </ui:NavigationViewItem>
+        <ui:NavigationViewItem Content="Text input" TargetPageType="{x:Type pages:TextInputPage}">
+          <ui:NavigationViewItem.Icon><ui:SymbolIcon Symbol="TextField24" /></ui:NavigationViewItem.Icon>
+        </ui:NavigationViewItem>
+        <ui:NavigationViewItem Content="Status" TargetPageType="{x:Type pages:StatusPage}">
+          <ui:NavigationViewItem.Icon><ui:SymbolIcon Symbol="Info24" /></ui:NavigationViewItem.Icon>
+        </ui:NavigationViewItem>
+        <ui:NavigationViewItem Content="Cards" TargetPageType="{x:Type pages:CardsPage}">
+          <ui:NavigationViewItem.Icon><ui:SymbolIcon Symbol="Apps24" /></ui:NavigationViewItem.Icon>
+        </ui:NavigationViewItem>
+        <ui:NavigationViewItem Content="Data" TargetPageType="{x:Type pages:DataPage}">
+          <ui:NavigationViewItem.Icon><ui:SymbolIcon Symbol="Table24" /></ui:NavigationViewItem.Icon>
+        </ui:NavigationViewItem>
+      </ui:NavigationView.MenuItems>
+      <ui:NavigationView.FooterMenuItems>
+        <ui:NavigationViewItem Content="Settings" TargetPageType="{x:Type pages:SettingsPage}">
+          <ui:NavigationViewItem.Icon><ui:SymbolIcon Symbol="Settings24" /></ui:NavigationViewItem.Icon>
+        </ui:NavigationViewItem>
+      </ui:NavigationView.FooterMenuItems>
+    </ui:NavigationView>
+    <ui:SnackbarPresenter x:Name="RootSnackbar" Grid.Row="1" />
+    <ui:ContentDialogHost x:Name="RootContentDialogHost" Grid.Row="0" Grid.RowSpan="2" />
+  </Grid>
+</ui:FluentWindow>

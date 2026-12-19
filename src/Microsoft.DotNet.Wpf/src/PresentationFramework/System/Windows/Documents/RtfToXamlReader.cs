@@ -7458,7 +7458,10 @@ namespace System.Windows.Documents
                         if (cf.IsVMerge)
                         {
                             DocumentNode dnSpanningCell = dnaSpanCells.EntryAt(kCSA);
-                            dnSpanningCell?.RowSpan += 1;
+                            if (dnSpanningCell != null)
+                            {
+                                dnSpanningCell.RowSpan += 1;
+                            }
                             kCSA += dnCell.ColSpan;
                             dnCell.ColSpan = 0;
                         }

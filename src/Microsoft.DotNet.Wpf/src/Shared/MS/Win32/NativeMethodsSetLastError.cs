@@ -1,5 +1,7 @@
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 using System;
 using System.Text;
@@ -98,8 +100,8 @@ namespace MS.Internal.Drt
         [DllImport(PresentationNativeDll, EntryPoint="GetAncestorWrapper", CharSet = CharSet.Auto)]
         public static extern IntPtr GetAncestor(IntPtr hwnd, int gaFlags);
 
-        [DllImport(PresentationNativeDll, EntryPoint="GetKeyboardLayoutListWrapper", SetLastError = true, ExactSpelling=true, CharSet=CharSet.Auto)]
-        public static extern int GetKeyboardLayoutList(int size, [Out, MarshalAs(UnmanagedType.LPArray)] IntPtr[] hkls);
+        // WPF NT: managed replacement of a native entry point.
+        public static int GetKeyboardLayoutList(int size, IntPtr[] hkls) => global::MS.Internal.WpfNt.Interop.User32.GetKeyboardLayoutListWrapper(size, hkls);
 
         [DllImport(PresentationNativeDll, EntryPoint="GetParentWrapper", SetLastError = true)]
         public static extern IntPtr GetParent(HandleRef hWnd);
@@ -134,8 +136,8 @@ namespace MS.Internal.Drt
         [DllImport(PresentationNativeDll, EntryPoint="MapWindowPointsWrapper", SetLastError = true, ExactSpelling=true, CharSet=CharSet.Auto)]
         public static extern int MapWindowPoints(HandleRef hWndFrom, HandleRef hWndTo, [In, Out] ref NativeMethods.RECT rect, int cPoints);
 
-        [DllImport(PresentationNativeDll, EntryPoint="SetFocusWrapper", SetLastError = true)]
-        public static extern IntPtr SetFocus(HandleRef hWnd);
+        // WPF NT: managed replacement of a native entry point.
+        public static IntPtr SetFocus(HandleRef hWnd) => global::MS.Internal.WpfNt.Interop.User32.SetFocus(hWnd);
 
         [DllImport(PresentationNativeDll, EntryPoint="SetWindowLongWrapper", CharSet=CharSet.Auto)]
         public static extern Int32 SetWindowLong(HandleRef hWnd, int nIndex, Int32 dwNewLong);

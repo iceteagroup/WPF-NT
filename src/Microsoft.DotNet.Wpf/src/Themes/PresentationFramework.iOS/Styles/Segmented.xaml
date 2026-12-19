@@ -1,0 +1,86 @@
+<!-- Copyright (c) Ice Tea Group LLC. Licensed under the MIT license. -->
+<!--
+  "Segmented": a ListBox as a UISegmentedControl: equal segments on a gray rounded track, the selected segment a
+  raised rounded pill (white in light, gray in dark). <ListBox Style="{StaticResource Segmented}" SelectedIndex="0">
+  The segment container style is "SegmentedItem"; TabControl headers use the same look (TabControl.xaml).
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <Style x:Key="SegmentedItem" TargetType="ListBoxItem">
+    <Setter Property="FontFamily" Value="{DynamicResource iOS.FontFamily}" />
+    <Setter Property="FontSize" Value="{DynamicResource iOS.FootnoteFontSize}" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="Foreground" Value="{DynamicResource iOS.Label}" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Padding" Value="14,0,14,0" />
+    <Setter Property="MinHeight" Value="28" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+    <Setter Property="SnapsToDevicePixels" Value="True" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ListBoxItem">
+          <Grid Background="Transparent">
+            <Border x:Name="Pill" CornerRadius="7" Background="{DynamicResource iOS.SegmentSelected}" BorderBrush="{DynamicResource iOS.ThumbBorder}"
+                    BorderThickness="0.5" Effect="{StaticResource iOS.SegmentShadow}" IsHitTestVisible="False" Visibility="Hidden" />
+            <Border x:Name="Hover" CornerRadius="7" Background="{DynamicResource iOS.HoverOverlay}" Opacity="0" />
+            <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Hover" Property="Opacity" Value="1" />
+            </Trigger>
+            <Trigger Property="IsSelected" Value="True">
+              <Setter TargetName="Pill" Property="Visibility" Value="Visible" />
+              <Setter TargetName="Hover" Property="Opacity" Value="0" />
+              <Setter Property="FontWeight" Value="SemiBold" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter Property="Foreground" Value="{DynamicResource iOS.TertiaryLabel}" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style x:Key="Segmented" TargetType="ListBox">
+    <Setter Property="FontFamily" Value="{DynamicResource iOS.FontFamily}" />
+    <Setter Property="Foreground" Value="{DynamicResource iOS.Label}" />
+    <Setter Property="Background" Value="{DynamicResource iOS.SegmentTrack}" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="2" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+    <Setter Property="VerticalAlignment" Value="Top" />
+    <Setter Property="SelectionMode" Value="Single" />
+    <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+    <Setter Property="SnapsToDevicePixels" Value="True" />
+    <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+    <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Disabled" />
+    <Setter Property="ItemContainerStyle" Value="{StaticResource SegmentedItem}" />
+    <Setter Property="ItemsPanel">
+      <Setter.Value>
+        <ItemsPanelTemplate>
+          <UniformGrid Rows="1" />
+        </ItemsPanelTemplate>
+      </Setter.Value>
+    </Setter>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ListBox">
+          <Border Background="{TemplateBinding Background}" CornerRadius="9" Padding="{TemplateBinding Padding}" MinHeight="32" SnapsToDevicePixels="True">
+            <ItemsPresenter />
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter Property="Opacity" Value="0.5" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+</ResourceDictionary>

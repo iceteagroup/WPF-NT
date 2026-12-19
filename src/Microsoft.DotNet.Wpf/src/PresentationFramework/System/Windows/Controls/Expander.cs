@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 
 using System.Windows.Automation.Peers;
@@ -39,7 +41,8 @@ namespace System.Windows.Controls
     /// up to the header to save space. 
     /// </summary>
     [Localizability(LocalizationCategory.None, Readability = Readability.Unreadable)] // cannot be read & localized as string    
-    public class Expander : HeaderedContentControl
+    [System.ComponentModel.ToolboxItem(true)]
+    public partial class Expander : HeaderedContentControl
     {
         //-------------------------------------------------------------------
         //

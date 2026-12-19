@@ -1,0 +1,46 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Relay CRM rebuilt as a WPF NT application: the Wisej.NET 4.2 edition of the Relay sample CRM (src/RelayCrm.Wisej of
+    github.com/MatteoITG/Modernization-Test, commit d333898) as compiled XAML views over view models (MVVM: observable
+    view models, commands, bindings, collection views, INotifyDataErrorInfo validation, a dialog service), on the
+    WpfNt.Modern controls (the WPF port of the Wisej 4.2 modern controls) and the WPF NT theme of its ThemeMode (Bootstrap.Light by
+    default), whose colors it uses throughout. The data layer is that repository's RelayCrm.Core (EF Core + SQLite), copied unchanged next to this
+    project (RelayCrm.Core/). The source repository has no LICENSE file. Icons: Bootstrap Icons (MIT,
+    Assets/Icons/LICENSE-bootstrap-icons.txt), the set the Wisej app uses, drawn as vector geometry.
+
+    Build: dotnet build samples/RelayCrm -c Release -p:Platform=x64
+    Run:   dotnet <out>/RelayCrm.dll [size WxH] [view NAME] [user ID] [snapshot DIR] (options with two dashes)
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>RelayCrm</AssemblyName>
+    <RootNamespace>RelayCrm</RootNamespace>
+    <StartupObject>RelayCrm.Program</StartupObject>
+    <IsShipping>false</IsShipping>
+    <Platforms>x64;x86;arm64</Platforms>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <InternalMarkupCompilation>true</InternalMarkupCompilation>
+    <NoInternalTypeHelper>true</NoInternalTypeHelper>
+    <NoWarn>$(NoWarn);CS1591;IDE1006;CA1416;CS0618;CS3001;CS3002;CS3003;CS3009;WPF0001</NoWarn>
+    <RunAnalyzersDuringBuild>false</RunAnalyzersDuringBuild>
+    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+  <Import Project="$(WpfNtRoot)eng/WPF-NT/WpfNtApp.targets" />
+  <ItemGroup>
+    <ProjectReference Include="RelayCrm.Core/RelayCrm.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="**/*.cs" Exclude="obj/**;bin/**;RelayCrm.Core/**" />
+    <ApplicationDefinition Include="App.xaml" Generator="MSBuild:Compile" />
+    <Page Include="**/*.xaml" Exclude="App.xaml;obj/**;bin/**;RelayCrm.Core/**" Generator="MSBuild:Compile" />
+  </ItemGroup>
+  <!-- The icons are embedded resources (Controls/Glyphs.cs reads them). -->
+  <ItemGroup>
+    <EmbeddedResource Include="Assets/Icons/*.svg" LogicalName="RelayCrm.Icons.%(Filename)%(Extension)" />
+    <None Include="Assets/Icons/LICENSE-bootstrap-icons.txt" />
+    <None Include="$(WpfNtRoot)artifacts/native/sdl3/*" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+  </ItemGroup>
+</Project>

@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 using System.ComponentModel;
 using System.Runtime.InteropServices;
@@ -44,28 +46,30 @@ namespace MS.Win32
 
         internal static void GetMonitorInfo(HandleRef hmonitor, [In, Out] NativeMethods.MONITORINFOEX info)
         {
-            if (!SafeNativeMethodsPrivate.IntGetMonitorInfo(hmonitor, info))
-            {
-                throw new Win32Exception();
-            }
+            // WPF NT: outside Win32 monitors are the platform's screens.
+            global::MS.Internal.WpfNt.Interop.User32.GetMonitorInfo(hmonitor.Handle, out info.rcMonitor, out info.rcWork, out info.dwFlags);
+            return;
         }
 
 
         public static IntPtr MonitorFromPoint(NativeMethods.POINT pt, int flags)
         {
-            return SafeNativeMethodsPrivate.MonitorFromPoint(pt, flags);
+            // WPF NT: outside Win32 monitors are the platform's screens.
+            return global::MS.Internal.WpfNt.Interop.User32.MonitorFromRect(pt.x, pt.y, pt.x + 1, pt.y + 1);
         }
 
 
         public static IntPtr MonitorFromRect(ref NativeMethods.RECT rect, int flags)
         {
-            return SafeNativeMethodsPrivate.MonitorFromRect(ref rect, flags);
+            // WPF NT: outside Win32 monitors are the platform's screens.
+            return global::MS.Internal.WpfNt.Interop.User32.MonitorFromRect(rect.left, rect.top, rect.right, rect.bottom);
         }
 
 
         public static IntPtr MonitorFromWindow(HandleRef handle, int flags)
         {
-            return SafeNativeMethodsPrivate.MonitorFromWindow(handle, flags);
+            // WPF NT: outside Win32 monitors are the platform's screens (the primary one for now).
+            return global::MS.Internal.WpfNt.Interop.User32.MonitorFromRect(0, 0, 1, 1);
         }
 
 #if BASE_NATIVEMETHODS
@@ -73,11 +77,8 @@ namespace MS.Win32
         public static NativeMethods.CursorHandle LoadCursor(HandleRef hInst, IntPtr iconId)
         {
             NativeMethods.CursorHandle cursorHandle = SafeNativeMethodsPrivate.LoadCursor(hInst, iconId);
-            if (cursorHandle == null || cursorHandle.IsInvalid)
-            {
-                throw new Win32Exception();
-            }
 
+            // WPF NT: outside Win32 there is no cursor handle (the platform layer maps the cursor type).
             return cursorHandle;
         }
 
@@ -90,7 +91,8 @@ namespace MS.Win32
 
         public static int ShowCursor(bool show)
         {
-            return SafeNativeMethodsPrivate.ShowCursor(show);
+            // WPF NT: outside Win32 the pointer stays visible while typing (no display counter to keep).
+            return show ? 0 : -1;
         }
 
         internal static bool AdjustWindowRectEx(ref NativeMethods.RECT lpRect, int dwStyle, bool bMenu, int dwExStyle)
@@ -135,10 +137,7 @@ namespace MS.Win32
             return SafeNativeMethodsPrivate.GetDoubleClickTime();
         }
 
-        public static bool IsWindowEnabled(HandleRef hWnd)
-        {
-            return SafeNativeMethodsPrivate.IsWindowEnabled(hWnd);
-        }
+        public static bool IsWindowEnabled(HandleRef hWnd) => global::MS.Internal.WpfNt.Interop.User32.IsWindowEnabled(hWnd); // WPF NT: Win32 on Windows, the platform layer elsewhere
 
         public static bool IsWindowVisible(HandleRef hWnd)
         {
@@ -202,14 +201,17 @@ namespace MS.Win32
 #if FRAMEWORK_NATIVEMETHODS || CORE_NATIVEMETHODS || BASE_NATIVEMETHODS
         public static int GetTickCount()
         {
-            return SafeNativeMethodsPrivate.GetTickCount();
+            // WPF NT: the same milliseconds since boot as kernel32's GetTickCount, on every platform (a Frame's journal
+            // took its first entry id from kernel32 and failed outside Windows).
+            return System.Environment.TickCount;
         }
 #endif
 
 #if BASE_NATIVEMETHODS
         public static int MessageBeep(int uType)
         {
-            return SafeNativeMethodsPrivate.MessageBeep(uType);
+            // WPF NT: the platform's system sound, user32 on Windows when it has none (WpfNt.Platform.PlatformSounds).
+            return global::WpfNt.Platform.PlatformSounds.MessageBeep(unchecked((uint)uType)) ? 1 : 0;
         }
 #endif
 
@@ -483,11 +485,11 @@ namespace MS.Win32
             [return: MarshalAs(UnmanagedType.Bool)]
             public static extern bool ProcessIdToSessionId([In] int dwProcessId, [Out] out int pSessionId);
 
-            [DllImport(ExternDll.Kernel32, ExactSpelling = true, CharSet = CharSet.Auto)]
-            public static extern int GetCurrentThreadId();
+            // WPF NT: managed replacement of a native entry point.
+            public static int GetCurrentThreadId() => global::MS.Internal.WpfNt.Interop.Kernel32.GetCurrentThreadId();
 
-            [DllImport(ExternDll.User32, ExactSpelling = true, CharSet = CharSet.Auto)]
-            public static extern IntPtr GetCapture();
+            // WPF NT: managed replacement of a native entry point.
+            public static IntPtr GetCapture() => global::MS.Internal.WpfNt.Interop.User32.GetCapture();
 
             [DllImport(ExternDll.User32, ExactSpelling = true, CharSet = CharSet.Auto)]
             public static extern bool IsWindowVisible(HandleRef hWnd);
@@ -495,8 +497,8 @@ namespace MS.Win32
             [DllImport(ExternDll.User32, ExactSpelling = true, CharSet = CharSet.Auto)]
             public static extern int GetMessagePos();
 
-            [DllImport(ExternDll.User32, EntryPoint = "ReleaseCapture", ExactSpelling = true, CharSet = CharSet.Auto, SetLastError = true)]
-            public static extern bool IntReleaseCapture();
+            // WPF NT: managed replacement of a native entry point.
+            public static bool IntReleaseCapture() => global::MS.Internal.WpfNt.Interop.User32.ReleaseCapture();
 
             [DllImport(ExternDll.User32, EntryPoint = "GetWindowRect", ExactSpelling = true, CharSet = CharSet.Auto, SetLastError = true)]
             public static extern bool IntGetWindowRect(HandleRef hWnd, [In, Out] ref NativeMethods.RECT rect);
@@ -513,11 +515,11 @@ namespace MS.Win32
             [DllImport(ExternDll.User32, ExactSpelling = true)]
             public static extern IntPtr MonitorFromPoint(NativeMethods.POINT pt, int flags);
 
-            [DllImport(ExternDll.User32, ExactSpelling = true, CharSet = CharSet.Auto)]
-            public static extern IntPtr ActivateKeyboardLayout(HandleRef hkl, int uFlags);
+            // WPF NT: managed replacement of a native entry point.
+            public static IntPtr ActivateKeyboardLayout(HandleRef hkl, int uFlags) => global::MS.Internal.WpfNt.Interop.User32.ActivateKeyboardLayout(hkl, uFlags);
 
-            [DllImport(ExternDll.User32, ExactSpelling = true, CharSet = CharSet.Auto)]
-            public static extern IntPtr GetKeyboardLayout(int dwLayout);
+            // WPF NT: managed replacement of a native entry point.
+            public static IntPtr GetKeyboardLayout(int dwLayout) => global::MS.Internal.WpfNt.Interop.User32.GetKeyboardLayout(dwLayout);
 
             [DllImport(ExternDll.User32, SetLastError = true, ExactSpelling = true, CharSet = CharSet.Auto)]
             public static extern IntPtr SetTimer(HandleRef hWnd, int nIDEvent, int uElapse, NativeMethods.TimerProc lpTimerFunc);
@@ -531,8 +533,8 @@ namespace MS.Win32
             [DllImport(ExternDll.User32, ExactSpelling = true, CharSet = CharSet.Auto)]
             public static extern bool IsWindowUnicode(HandleRef hWnd);
 
-            [DllImport(ExternDll.User32, ExactSpelling = true, CharSet = CharSet.Auto)]
-            public static extern int GetDoubleClickTime();
+            // WPF NT: managed replacement of a native entry point.
+            public static int GetDoubleClickTime() => global::MS.Internal.WpfNt.Interop.User32.GetDoubleClickTime();
 
             [DllImport(ExternDll.User32, ExactSpelling = true, CharSet = CharSet.Auto)]
             public static extern bool IsWindowEnabled(HandleRef hWnd);
@@ -553,8 +555,8 @@ namespace MS.Win32
             [DllImport(ExternDll.User32, CharSet = CharSet.Auto)]
             internal static extern int MapVirtualKey(int nVirtKey, int nMapType);
 
-            [DllImport(ExternDll.User32, ExactSpelling = true, CharSet = CharSet.Auto)]
-            public static extern IntPtr SetCapture(HandleRef hwnd);
+            // WPF NT: managed replacement of a native entry point.
+            public static IntPtr SetCapture(HandleRef hwnd) => global::MS.Internal.WpfNt.Interop.User32.SetCapture(hwnd);
 
             [DllImport(ExternDll.User32, ExactSpelling = true, CharSet = CharSet.Auto)]
             public static extern IntPtr SetCursor(SafeHandle hcursor);
@@ -562,8 +564,8 @@ namespace MS.Win32
             [DllImport(ExternDll.User32, ExactSpelling = true, SetLastError = true)]
             public static extern bool TrackMouseEvent(NativeMethods.TRACKMOUSEEVENT tme);
 
-            [DllImport(ExternDll.User32, CharSet = CharSet.Auto, SetLastError = true)]
-            public static extern NativeMethods.CursorHandle LoadCursor(HandleRef hInst, IntPtr iconId);
+            // WPF NT: managed replacement of a native entry point.
+            public static NativeMethods.CursorHandle LoadCursor(HandleRef hInst, IntPtr iconId) => global::MS.Internal.WpfNt.Interop.User32.LoadCursor(hInst, iconId);
 #endif
 
 #if BASE_NATIVEMETHODS || CORE_NATIVEMETHODS || FRAMEWORK_NATIVEMETHODS

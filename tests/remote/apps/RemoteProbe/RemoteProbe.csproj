@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    The application of tests/remote/scroll.js and browser.js (docs/REMOTE.md): a page that scrolls, with a list inside
+    it that scrolls by items (local scrolling, the page's fling), and the browser API (Browser, Device) checked from the
+    page, its results in a text box read through the application's MCP. Built against WPF NT, like the samples.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsShipping>false</IsShipping>
+    <Platforms>x64;x86;arm64</Platforms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+  <Import Project="$(WpfNtRoot)eng/WPF-NT/WpfNtApp.targets" />
+</Project>

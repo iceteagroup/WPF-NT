@@ -1,4 +1,6 @@
 @echo off
+:: Modifications Copyright (c) Ice Tea Group LLC.
+:: Licensed under the MIT license.
 setlocal enabledelayedexpansion
 
 :: This command launches a Visual Studio solution with environment variables required to use a local version of the .NET Core SDK.
@@ -6,6 +8,9 @@ setlocal enabledelayedexpansion
 :: This tells .NET Core to use the same dotnet.exe that build scripts use
 set DOTNET_ROOT=%~dp0.dotnet
 set DOTNET_ROOT(x86)=%~dp0.dotnet\x86
+
+:: This tells .NET Core not to go looking for .NET Core in other places
+set DOTNET_MULTILEVEL_LOOKUP=0
 
 :: Put our local dotnet.exe on PATH first so Visual Studio knows which one to use
 set PATH=%DOTNET_ROOT%;%PATH%
@@ -26,15 +31,15 @@ set "DEVENV=%DevEnvDir%devenv.exe"
 
 if exist "%DEVENV%" (
     :: Fully qualified works
-    set "COMMAND=start "" /B "%ComSpec%" /S /C ""%DEVENV%" "%~dp0Microsoft.Dotnet.Wpf.sln"""
+    set "COMMAND=start "" /B "%ComSpec%" /S /C ""%DEVENV%" "%~dp0WPF-NT.slnx"""
 ) else (
     where devenv.exe /Q
     if !errorlevel! equ 0 (
         :: On the PATH, use that.
-        set "COMMAND=start "" /B "%ComSpec%" /S /C "devenv.exe "%~dp0Microsoft.Dotnet.Wpf.sln"""
+        set "COMMAND=start "" /B "%ComSpec%" /S /C "devenv.exe "%~dp0WPF-NT.slnx"""
     ) else (
         :: Can't find devenv.exe, let file associations take care of it
-        set "COMMAND=start /B .\Microsoft.Dotnet.Wpf.sln"
+        set "COMMAND=start /B .\WPF-NT.slnx"
     )
 )
 

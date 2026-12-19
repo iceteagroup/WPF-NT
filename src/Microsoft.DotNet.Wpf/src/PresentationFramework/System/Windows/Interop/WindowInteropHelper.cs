@@ -1,5 +1,7 @@
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 //
 // Description: Implements Avalon WindowInteropHelper classes, which helps
@@ -53,7 +55,10 @@ namespace System.Windows.Interop
             get
             {
                 Invariant.Assert(_window != null, "Cannot be null since we verify in the constructor");
-                return _window.Handle;
+
+                // WPF NT: outside Win32 a shown window's handle is its platform window's (the pseudo HWND of
+                // WpfNt.Platform.Interop.Win32Handles, which the Win32 compatibility layer's user32 functions take).
+                return _window.PlatformHost?.Source?.Window?.Handle ?? IntPtr.Zero;
             }
         }
 
@@ -93,10 +98,7 @@ namespace System.Windows.Interop
         public IntPtr EnsureHandle()
         {
 
-            if (Handle == IntPtr.Zero)
-            {
-                _window.CreateSourceWindow(false /*create hwnd during show*/);
-            }
+            // WPF NT: outside Win32 the platform window (and its handle) exists once the window is shown.
 
             return Handle;
         }

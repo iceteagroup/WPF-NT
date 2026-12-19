@@ -1,0 +1,19 @@
+<!-- Copyright (c) Ice Tea Group LLC. Licensed under the MIT license. -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    A code-only class library on the plain .NET SDK with WPF-NT as a PackageReference (compile references from the
+    package's lib/net10.0). Packed, it depends on WPF-NT; an application on the WPF-NT project SDK that gets the package
+    through it keeps the SDK's own references.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- A prerelease, as the WPF-NT version it depends on (NU5104). -->
+    <Version>1.0.0-check</Version>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="IceTeaGroup.WPF-NT" Version="$(WpfNtPackageVersion)" />
+  </ItemGroup>
+</Project>

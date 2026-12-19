@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 #region Using declarations
 
@@ -31,6 +33,7 @@ namespace Microsoft.Windows.Controls.Ribbon
     [TemplatePart(Name = "PART_TextBlock1", Type = typeof(TextBlock))]
     [TemplatePart(Name = "PART_TextBlock2", Type = typeof(TextBlock))]
     [TemplatePart(Name = "PART_Path", Type = typeof(Path))]
+    [System.ComponentModel.ToolboxItem(false)]
     public class RibbonTwoLineText : Control
     {
         #region Constructors

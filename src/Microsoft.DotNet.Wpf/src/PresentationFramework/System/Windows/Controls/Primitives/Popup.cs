@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 
 
@@ -39,6 +41,7 @@ namespace System.Windows.Controls.Primitives
     [DefaultEvent("Opened"), DefaultProperty("Child")]
     [Localizability(LocalizationCategory.None)]
     [ContentProperty("Child")]
+    [System.ComponentModel.ToolboxItem(true)]
     public class Popup : FrameworkElement, IAddChild
     {
         #region Constructors
@@ -1854,6 +1857,16 @@ namespace System.Windows.Controls.Primitives
 
         private void OnWindowResize(object sender, AutoResizedEventArgs e)
         {
+#if WPFNT
+            // WPF NT: the platform window reports the size of its content from the layout that setting the root runs, which
+            // can come before the popup measured its child (no PositionInfo yet, and no exception to report): the popup is
+            // placed once it has measured.
+            if (_positionInfo == null && SavedException == null)
+            {
+                return;
+            }
+#endif
+
             // _positionInfo can be null if an exception aborted the measure process.
             // We can't recover from this, but we can let the app/user know what
             // caused the original exception.
@@ -2723,125 +2736,12 @@ namespace System.Windows.Controls.Primitives
         /// <param name="hotY">The Y position of the hotspot.</param>
         private static void GetMouseCursorSize(out int width, out int height, out int hotX, out int hotY)
         {
-            /*
-                The code for this function is based upon
-                shell\comctl32\v6\tooltips.cpp _GetHcursorPdy3
-                -------------------------------------------------------------------------
-                With the current mouse drivers that allow you to customize the mouse
-                pointer size, GetSystemMetrics returns useless values regarding
-                that pointer size.
-
-                Assumption:
-                1. The pointer's width is equal to its height. We compute
-                   its height and infer its width.
-
-                This function looks at the mouse pointer bitmap
-                to find out the dimensions of the mouse pointer and the
-                hot spot location.
-                -------------------------------------------------------------------------
-            */
-
-            // If there is no mouse cursor, these should be 0
-            width = height = hotX = hotY = 0;
-
-            // First, retrieve the mouse cursor
-            IntPtr hCursor = SafeNativeMethods.GetCursor();
-            if (hCursor != IntPtr.Zero)
-            {
-                // In case we can't figure out the dimensions, this is a best guess
-                width = height = 16;
-
-                // Get the cursor information
-                NativeMethods.ICONINFO iconInfo = new NativeMethods.ICONINFO();
-                bool gotIconInfo = true;
-                try
-                {
-                    UnsafeNativeMethods.GetIconInfo(new HandleRef(null, hCursor), out iconInfo);
-                }
-                catch(Win32Exception)
-                {
-                    gotIconInfo = false;
-                }
-
-                if(gotIconInfo)
-                {
-                    // Get a handle to the bitmap
-                    NativeMethods.BITMAP bm = new NativeMethods.BITMAP();
-                    int resultOfGetObject =  UnsafeNativeMethods.GetObject(iconInfo.hbmMask.MakeHandleRef(null), Marshal.SizeOf(typeof(NativeMethods.BITMAP)), bm);
-
-                    if (resultOfGetObject != 0)
-                    {
-                        // Extract the bitmap bits
-                        int max = (bm.bmWidth * bm.bmHeight / 8);
-                        byte[] curMask = new byte[max * 2]; // Enough space for the mask and the xor mask
-                        if (UnsafeNativeMethods.GetBitmapBits(iconInfo.hbmMask.MakeHandleRef(null), curMask.Length, curMask) != 0)
-                        {
-                            bool hasXORMask = false;
-                            if (iconInfo.hbmColor.IsInvalid)
-                            {
-                                // if no color bitmap, then the hbmMask is a double height bitmap
-                                // with the cursor and the mask stacked.
-                                hasXORMask = true;
-                                max /= 2;
-                            }
-
-                            // Go through the bitmap looking for the bottom of the image and/or mask
-                            bool empty = true;
-                            int bottom = max;
-                            for (bottom--; bottom >= 0; bottom--)
-                            {
-                                if (curMask[bottom] != 0xFF || (hasXORMask && (curMask[bottom + max] != 0)))
-                                {
-                                    empty = false;
-                                    break;
-                                }
-                            }
-
-                            if (!empty)
-                            {
-                                // Go through the bitmap looking for the top of the image and/or mask
-                                int top;
-                                for (top = 0; top < max; top++)
-                                {
-                                    if (curMask[top] != 0xFF || (hasXORMask && (curMask[top + max] != 0)))
-                                        break;
-                                }
-
-                                // Calculate the left, right, top, bottom points
-
-                                // byteWidth = bytes per row AND bytes per vertical pixel
-                                int byteWidth = bm.bmWidth / 8;
-                                int right /*px*/ = (bottom /*bytes*/ % byteWidth) * 8 /*px/byte*/;
-                                bottom /*px*/ /= /*bytes*/ byteWidth /*bytes/px*/;
-                                int left /*px*/ = top /*bytes*/ % byteWidth * 8 /*px/byte*/;
-                                top /*px*/ /= /*bytes*/ byteWidth /*bytes/px*/;
-
-                                // (Final value) Convert LRTB to Width and Height
-                                width = right - left + 1;
-                                height = bottom - top + 1;
-
-                                // (Final value) Calculate the hotspot relative to top/left
-                                hotX = iconInfo.xHotspot - left;
-                                hotY = iconInfo.yHotspot - top;
-                            }
-                            else
-                            {
-                                // (Final value) We didn't find anything in the bitmap.
-                                // So, we'll make a guess with the information that we have.
-                                // Note: This seems to happen on I-Beams and Cross-hairs -- cursors that
-                                // are all inverted. Strangely, their hbmColor is non-null.
-                                width = bm.bmWidth;
-                                height = bm.bmHeight;
-                                hotX = iconInfo.xHotspot;
-                                hotY = iconInfo.yHotspot;
-                            }
-                        }
-                    }
-
-                    iconInfo.hbmColor.Dispose();
-                    iconInfo.hbmMask.Dispose();
-                }
-            }
+            // WPF NT: no cursor bitmap to inspect outside Win32; the visible part of a standard arrow cursor.
+            width = 12;
+            height = 19;
+            hotX = 0;
+            hotY = 0;
+            return;
         }
 
         internal Rect GetParentWindowRect()
@@ -2976,12 +2876,19 @@ namespace System.Windows.Controls.Primitives
                 }
             }
 
-            internal bool IsWindowAlive() => _window is not null && !_window.IsDisposed;
+            // WPF NT: or the platform popup window.
+            internal bool IsWindowAlive() => (_window is not null && !_window.IsDisposed) || (_platformPopup?.IsAlive ?? false);
 
             internal Point ClientToScreen(Visual rootVisual, Point clientPoint)
             {
+                // WPF NT: platform windows.
+                if (PopupSecurityHelper.GetPresentationSource(rootVisual) is MS.Internal.WpfNt.Hosting.PlatformPresentationSource platformSource)
+                {
+                    return PointUtil.ClientToScreen(clientPoint, platformSource);
+                }
+
                 // Get the HwndSource of the target element.
-                HwndSource targetWindow = PopupSecurityHelper.GetPresentationSource(rootVisual) as HwndSource;
+                HwndSource targetWindow = System.Windows.Interop.HwndSource.Win32Only(PopupSecurityHelper.GetPresentationSource(rootVisual)); // WPF NT: Win32 HwndSources only
 
                 if (targetWindow != null)
                 {
@@ -3019,13 +2926,25 @@ namespace System.Windows.Controls.Primitives
 
             internal NativeMethods.POINT GetMouseCursorPos(Visual targetVisual)
             {
+                // WPF NT: platform windows.
+                if (Mouse.DirectlyOver != null && targetVisual is IInputElement platformTarget
+                    && PopupSecurityHelper.GetPresentationSource(targetVisual) is MS.Internal.WpfNt.Hosting.PlatformPresentationSource platformSource
+                    && platformSource.RootVisual is { } platformRoot && platformSource.CompositionTarget is { } platformTargetCt)
+                {
+                    Point pt = Mouse.GetPosition(platformTarget);
+                    targetVisual.TransformToAncestor(platformRoot).TryTransform(pt, out pt);
+                    pt = (PointUtil.GetVisualTransform(platformRoot) * platformTargetCt.TransformToDevice).Transform(pt);
+                    pt = PointUtil.ClientToScreen(pt, platformSource);
+                    return new NativeMethods.POINT((int)pt.X, (int)pt.Y);
+                }
+
                 if (Mouse.DirectlyOver != null)
                 {
                     // get target window info
                     HwndSource hwndSource = null;
                     if (targetVisual != null)
                     {
-                        hwndSource = PopupSecurityHelper.GetPresentationSource(targetVisual) as HwndSource;
+                        hwndSource = System.Windows.Interop.HwndSource.Win32Only(PopupSecurityHelper.GetPresentationSource(targetVisual)); // WPF NT: Win32 HwndSources only
                     }
 
                     IInputElement relativeTarget = targetVisual as IInputElement;
@@ -3064,6 +2983,13 @@ namespace System.Windows.Controls.Primitives
 
             internal void SetPopupPos(bool position, int x, int y, bool size, int width, int height)
             {
+                // WPF NT: platform popup window.
+                if (_platformPopup is not null)
+                {
+                    _platformPopup.SetPosition(position, x, y, size, width, height);
+                    return;
+                }
+
                 int flags = NativeMethods.SWP_NOZORDER | NativeMethods.SWP_NOACTIVATE;
                 if (!position)
                 {
@@ -3093,6 +3019,12 @@ namespace System.Windows.Controls.Primitives
 
             internal Rect GetWindowRect()
             {
+                // WPF NT: platform popup window.
+                if (_platformPopup is not null)
+                {
+                    return _platformPopup.GetWindowRect();
+                }
+
                 NativeMethods.RECT rect = new NativeMethods.RECT(0, 0, 0, 0);
 
                 IntPtr hwnd = Handle;
@@ -3106,7 +3038,14 @@ namespace System.Windows.Controls.Primitives
 
             internal Matrix GetTransformToDevice()
             {
-                CompositionTarget ct = _window.CompositionTarget;
+                // WPF NT: platform popup window.
+                if (_platformPopup is not null)
+                {
+                    return _platformPopup.TransformToDevice;
+                }
+
+                // WPF NT: a closed popup (no window) lays out its content in logical units.
+                CompositionTarget ct = _window?.CompositionTarget;
                 if (ct != null && !ct.IsDisposed)
                 {
                     return ct.TransformToDevice;
@@ -3117,10 +3056,16 @@ namespace System.Windows.Controls.Primitives
 
             internal static Matrix GetTransformToDevice(Visual targetVisual)
             {
+                // WPF NT: platform windows.
+                if (targetVisual != null && PopupSecurityHelper.GetPresentationSource(targetVisual) is MS.Internal.WpfNt.Hosting.PlatformPresentationSource { CompositionTarget: { IsDisposed: false } platformCt })
+                {
+                    return platformCt.TransformToDevice;
+                }
+
                 HwndSource hwndSource = null;
                 if (targetVisual != null)
                 {
-                    hwndSource = PopupSecurityHelper.GetPresentationSource(targetVisual) as HwndSource;
+                    hwndSource = System.Windows.Interop.HwndSource.Win32Only(PopupSecurityHelper.GetPresentationSource(targetVisual)); // WPF NT: Win32 HwndSources only
                 }
 
                 if (hwndSource != null)
@@ -3137,7 +3082,14 @@ namespace System.Windows.Controls.Primitives
 
             internal Matrix GetTransformFromDevice()
             {
-                CompositionTarget ct = _window.CompositionTarget;
+                // WPF NT: platform popup window.
+                if (_platformPopup is not null)
+                {
+                    return _platformPopup.TransformFromDevice;
+                }
+
+                // WPF NT: a closed popup (no window) lays out its content in logical units.
+                CompositionTarget ct = _window?.CompositionTarget;
                 if (ct != null && !ct.IsDisposed)
                 {
                     return ct.TransformFromDevice;
@@ -3148,6 +3100,13 @@ namespace System.Windows.Controls.Primitives
 
             internal void SetWindowRootVisual(Visual v)
             {
+                // WPF NT: platform popup window.
+                if (_platformPopup is not null)
+                {
+                    _platformPopup.SetRootVisual(v);
+                    return;
+                }
+
                 _window.RootVisual = v;
             }
 
@@ -3158,6 +3117,13 @@ namespace System.Windows.Controls.Primitives
 
             internal void ShowWindow()
             {
+                // WPF NT: platform popup window.
+                if (_platformPopup is not null)
+                {
+                    _platformPopup.Show();
+                    return;
+                }
+
                 if (IsChildPopup)
                 {
                     IntPtr lastWebOCHwnd = GetLastWebOCHwnd();
@@ -3187,6 +3153,13 @@ namespace System.Windows.Controls.Primitives
 
             internal void HideWindow()
             {
+                // WPF NT: platform popup window.
+                if (_platformPopup is not null)
+                {
+                    _platformPopup.Hide();
+                    return;
+                }
+
                 UnsafeNativeMethods.ShowWindow(new HandleRef(null, Handle), NativeMethods.SW_HIDE);
             }
 
@@ -3226,6 +3199,12 @@ namespace System.Windows.Controls.Primitives
 
             internal void SetHitTestable(bool hitTestable)
             {
+                // WPF NT: platform popups are always hit-testable for now.
+                if (_platformPopup is not null)
+                {
+                    return;
+                }
+
 
                 // get the window handle
                 IntPtr handle = Handle;
@@ -3290,82 +3269,9 @@ namespace System.Windows.Controls.Primitives
                 Debug.Assert(!IsChildPopup || (IsChildPopup && !transparent), "Child popups cannot be transparent");
                 transparent = transparent && !IsChildPopup;
 
-                Visual mainTreeVisual = placementTarget;
-                if (IsChildPopup)
-                {
-                    // If the popup is nested inside other popups, get out into the main tree
-                    // before querying for the presentation source.
-                    mainTreeVisual = FindMainTreeVisual(placementTarget);
-                }
-
-                // get visual's PresentationSource
-                HwndSource hwndSource = PopupSecurityHelper.GetPresentationSource(mainTreeVisual) as HwndSource;
-
-                // get parent handle
-                IntPtr parent = IntPtr.Zero;
-                if (hwndSource != null)
-                {
-                    parent = PopupSecurityHelper.GetHandle(hwndSource);
-                }
-
-                int classStyle = 0;
-                int style = NativeMethods.WS_CLIPSIBLINGS;
-                int styleEx = NativeMethods.WS_EX_TOOLWINDOW | NativeMethods.WS_EX_NOACTIVATE;
-
-                if (IsChildPopup)
-                {
-                    // The popup was created in an environment where it should be a child window, not a popup window.
-                    style |= NativeMethods.WS_CHILD;
-                }
-                else
-                {
-                    style |= NativeMethods.WS_POPUP;
-                    styleEx |= NativeMethods.WS_EX_TOPMOST;
-                }
-
-                // set window parameters
-                HwndSourceParameters param = new HwndSourceParameters(String.Empty)
-                {
-                    WindowClassStyle = classStyle,
-                    WindowStyle = style,
-                    ExtendedWindowStyle = styleEx
-                };
-                param.SetPosition(x, y);
-
-                if (IsChildPopup)
-                {
-                    if ( parent != IntPtr.Zero )
-                    {
-                        param.ParentWindow = parent;
-                    }
-                }
-                else
-                {
-                    param.UsesPerPixelOpacity = transparent;
-                    if ((parent != IntPtr.Zero) && ConnectedToForegroundWindow(parent))
-                    {
-                        param.ParentWindow = parent;
-                    }
-                }
-
-                // create popup's window object
-                HwndSource newWindow = new HwndSource(param);
-
-                // add hook to the popup's window
-                newWindow.AddHook(hook);
-
-                // initialize the private critical window object
-                _window = newWindow;
-
-                // Set background color
-                HwndTarget hwndTarget = (HwndTarget)newWindow.CompositionTarget;
-                hwndTarget.BackgroundColor = transparent ? Colors.Transparent : Colors.Black;
-
-                // add AddAutoResizedEventHandler event handler
-                newWindow.AutoResized += handler;
-
-                // add the DpiChagnedEventHandler
-                newWindow.DpiChanged += dpiChangedHandler;
+                // WPF NT: outside Win32 the popup is a platform window owned by the placement target's window.
+                _platformPopup = new MS.Internal.WpfNt.Hosting.PlatformPopupWindow(x, y, FindMainTreeVisual(placementTarget), transparent, handler);
+                return;
             }
 
             private static bool ConnectedToForegroundWindow(IntPtr window)
@@ -3451,6 +3357,15 @@ namespace System.Windows.Controls.Primitives
 
             internal void DestroyWindow(HwndSourceHook hook, AutoResizedEventHandler onAutoResizedEventHandler, HwndDpiChangedEventHandler onDpiChagnedEventHandler)
             {
+                // WPF NT: platform popup window.
+                if (_platformPopup is not null)
+                {
+                    MS.Internal.WpfNt.Hosting.PlatformPopupWindow platformPopup = _platformPopup;
+                    _platformPopup = null;
+                    platformPopup.Dispose();
+                    return;
+                }
+
                 // Do this first to prevent infinite loops in dispose
                 HwndSource hwnd = _window;
                 _window = null;
@@ -3473,6 +3388,9 @@ namespace System.Windows.Controls.Primitives
             private bool _isChildPopupInitialized;
 
             private HwndSource _window;
+
+            // WPF NT: the popup's platform window outside Win32.
+            private MS.Internal.WpfNt.Hosting.PlatformPopupWindow _platformPopup;
 
             private const string WebOCWindowClassName = "Shell Embedding";
         }
@@ -3551,28 +3469,7 @@ namespace System.Windows.Controls.Primitives
             {
                 NativeMethods.POINT placementOrigin = default;
 
-                if (IsPerMonitorDpiScalingActive)
-                {
-                    NativeMethods.POINT? screenOrigin = GetPlacementTargetOriginInScreenCoordinates(popup);
-                    if (screenOrigin.HasValue)
-                    {
-                        try
-                        {
-                            IntPtr hMonitor = SafeNativeMethods.MonitorFromPoint(screenOrigin.Value, NativeMethods.MONITOR_DEFAULTTONEAREST);
-
-                            var info = new NativeMethods.MONITORINFOEX();
-                            SafeNativeMethods.GetMonitorInfo(new HandleRef(null, hMonitor), info);
-
-                            placementOrigin.x = info.rcMonitor.left;
-                            placementOrigin.y = info.rcMonitor.top;
-                        }
-                        catch(Win32Exception)
-                        {
-                            // Do not let a failure here cause a crash
-                        }
-                    }
-                }
-
+                // WPF NT: per-monitor DPI placement is Win32's; platform popups start at the origin and are placed later.
                 return placementOrigin;
             }
         }

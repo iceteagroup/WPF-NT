@@ -1,0 +1,32 @@
+<!-- Copyright (c) Ice Tea Group LLC. Licensed under the MIT license. -->
+<Project Sdk="IceTeaGroup.WPF-NT">
+  <!--
+    A project written for Microsoft's WPF, with only its Sdk attribute changed to WPF-NT (docs/MIGRATION.md): a
+    net8.0-windows target framework among older ones, UseWPF and UseWindowsForms, EnableWindowsTargeting, Windows
+    RuntimeIdentifiers and conditions on $(TargetFramework). Program.cs checks what the SDK makes of it when it runs:
+    .NET 10, the WINDOWS symbol, the Win32 compatibility layer, WPF NT's Microsoft.Win32.Registry and
+    Microsoft.Win32.SystemEvents, WPF NT's WPF and Windows Forms (the WinForms-NT package the SDK adds for UseWindowsForms). Exit code 0 = OK.
+
+      eng/WPF-NT/pack-sdk.sh (options: see the script), then: dotnet run (project folder: tests/WPF-NT/Packaging/WindowsProject)
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFrameworks>net472;net8.0-windows;net6.0-windows</TargetFrameworks>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms Condition="'$(WpfNtTestWindowsForms)' != 'false'">true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <RuntimeIdentifiers>win-x64;win-arm64</RuntimeIdentifiers>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultApplicationDefinition>false</EnableDefaultApplicationDefinition>
+    <DefineConstants Condition="'$(UseWindowsForms)' == 'true'">$(DefineConstants);TEST_WINFORMS</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Conditions on the target framework's name keep working (it stays net8.0-windows). -->
+    <Compile Remove="Net8Only.cs" />
+    <Compile Include="Net8Only.cs" Condition="'$(TargetFramework)' == 'net8.0-windows'" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == 'net472'">
+    <Reference Include="System.Net.Http" />
+  </ItemGroup>
+</Project>

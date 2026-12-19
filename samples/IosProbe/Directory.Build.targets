@@ -1,0 +1,3 @@
+<Project>
+  <!-- Replaces the repository's Directory.Build.targets (Arcade), as Directory.Build.props next to it. -->
+</Project>

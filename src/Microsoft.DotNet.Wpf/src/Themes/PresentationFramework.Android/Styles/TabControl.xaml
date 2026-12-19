@@ -1,0 +1,156 @@
+<!-- Copyright (c) Ice Tea Group LLC. Licensed under the MIT license. -->
+<!--
+  TabControl: Material primary tabs. A 48 dp tab row over a divider; the selected tab's label in primary with a 3 dp
+  indicator under it (rounded on top), the others in on-surface-variant. Tabs at the left or right: a navigation rail
+  look (the selected tab on a secondary container pill).
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+
+  <Style x:Key="Material.TabControl" TargetType="{x:Type TabControl}">
+    <Setter Property="Foreground" Value="{DynamicResource Material.OnSurfaceBrush}" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Material.OutlineVariantBrush}" />
+    <Setter Property="FontFamily" Value="{DynamicResource Material.FontFamily}" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="Padding" Value="0,16,0,0" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="VerticalContentAlignment" Value="Stretch" />
+    <Setter Property="SnapsToDevicePixels" Value="True" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="{x:Type TabControl}">
+          <Grid KeyboardNavigation.TabNavigation="Local" SnapsToDevicePixels="True">
+            <Grid.RowDefinitions>
+              <RowDefinition x:Name="HeaderRow" Height="Auto" />
+              <RowDefinition x:Name="ContentRow" Height="*" />
+            </Grid.RowDefinitions>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition x:Name="HeaderColumn" Width="*" />
+              <ColumnDefinition x:Name="ContentColumn" Width="0" />
+            </Grid.ColumnDefinitions>
+            <Border x:Name="HeaderBar" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="0,0,0,1">
+              <TabPanel x:Name="HeaderPanel" IsItemsHost="True" KeyboardNavigation.TabIndex="1" Panel.ZIndex="1" />
+            </Border>
+            <Border x:Name="ContentPanel" Grid.Row="1" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}" KeyboardNavigation.DirectionalNavigation="Contained" KeyboardNavigation.TabIndex="2" KeyboardNavigation.TabNavigation="Local">
+              <ContentPresenter x:Name="PART_SelectedContentHost" ContentSource="SelectedContent" Margin="0" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
+            </Border>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="TabStripPlacement" Value="Bottom">
+              <Setter TargetName="HeaderBar" Property="Grid.Row" Value="1" />
+              <Setter TargetName="ContentPanel" Property="Grid.Row" Value="0" />
+              <Setter TargetName="HeaderRow" Property="Height" Value="*" />
+              <Setter TargetName="ContentRow" Property="Height" Value="Auto" />
+              <Setter TargetName="HeaderBar" Property="BorderThickness" Value="0,1,0,0" />
+            </Trigger>
+            <Trigger Property="TabStripPlacement" Value="Left">
+              <Setter TargetName="HeaderBar" Property="Grid.Row" Value="0" />
+              <Setter TargetName="ContentPanel" Property="Grid.Row" Value="0" />
+              <Setter TargetName="HeaderBar" Property="Grid.Column" Value="0" />
+              <Setter TargetName="ContentPanel" Property="Grid.Column" Value="1" />
+              <Setter TargetName="HeaderColumn" Property="Width" Value="Auto" />
+              <Setter TargetName="ContentColumn" Property="Width" Value="*" />
+              <Setter TargetName="HeaderRow" Property="Height" Value="*" />
+              <Setter TargetName="ContentRow" Property="Height" Value="0" />
+              <Setter TargetName="HeaderBar" Property="BorderThickness" Value="0" />
+              <Setter TargetName="ContentPanel" Property="Padding" Value="16,0,0,0" />
+            </Trigger>
+            <Trigger Property="TabStripPlacement" Value="Right">
+              <Setter TargetName="HeaderBar" Property="Grid.Row" Value="0" />
+              <Setter TargetName="ContentPanel" Property="Grid.Row" Value="0" />
+              <Setter TargetName="HeaderBar" Property="Grid.Column" Value="1" />
+              <Setter TargetName="ContentPanel" Property="Grid.Column" Value="0" />
+              <Setter TargetName="HeaderColumn" Property="Width" Value="*" />
+              <Setter TargetName="ContentColumn" Property="Width" Value="Auto" />
+              <Setter TargetName="HeaderRow" Property="Height" Value="*" />
+              <Setter TargetName="ContentRow" Property="Height" Value="0" />
+              <Setter TargetName="HeaderBar" Property="BorderThickness" Value="0" />
+              <Setter TargetName="ContentPanel" Property="Padding" Value="0,0,16,0" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter Property="Foreground" Value="{DynamicResource Material.DisabledContentBrush}" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style TargetType="{x:Type TabControl}" BasedOn="{StaticResource Material.TabControl}" />
+
+  <Style x:Key="Material.TabItem" TargetType="{x:Type TabItem}">
+    <!-- The tab's content inherits from the TabItem: the header colors are set on the header only. -->
+    <Setter Property="Foreground" Value="{DynamicResource Material.OnSurfaceBrush}" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="FontFamily" Value="{DynamicResource Material.FontFamily}" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="MinHeight" Value="48" />
+    <Setter Property="MinWidth" Value="90" />
+    <Setter Property="Padding" Value="16,0" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="FocusVisualStyle" Value="{StaticResource Material.InsetFocusVisual}" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="{x:Type TabItem}">
+          <Grid x:Name="Root" Background="Transparent" SnapsToDevicePixels="True">
+            <Border x:Name="StateLayer" Background="{DynamicResource Material.OnSurfaceBrush}" Opacity="0" />
+            <Grid HorizontalAlignment="Center" VerticalAlignment="Stretch" Margin="{TemplateBinding Padding}">
+              <ContentPresenter x:Name="Content" ContentSource="Header" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" HorizontalAlignment="Center" RecognizesAccessKey="True" TextElement.Foreground="{DynamicResource Material.OnSurfaceVariantBrush}" TextElement.FontWeight="Medium" />
+              <Border x:Name="Indicator" Height="3" MinWidth="24" VerticalAlignment="Bottom" CornerRadius="3,3,0,0" Background="{DynamicResource Material.PrimaryBrush}" Visibility="Hidden" />
+            </Grid>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="StateLayer" Property="Opacity" Value="0.08" />
+              <Setter TargetName="Content" Property="TextElement.Foreground" Value="{DynamicResource Material.OnSurfaceBrush}" />
+            </Trigger>
+            <Trigger Property="IsSelected" Value="True">
+              <Setter TargetName="Indicator" Property="Visibility" Value="Visible" />
+              <Setter TargetName="Content" Property="TextElement.Foreground" Value="{DynamicResource Material.PrimaryBrush}" />
+              <Setter Property="Panel.ZIndex" Value="1" />
+            </Trigger>
+            <Trigger Property="TabStripPlacement" Value="Bottom">
+              <Setter TargetName="Indicator" Property="VerticalAlignment" Value="Top" />
+              <Setter TargetName="Indicator" Property="CornerRadius" Value="0,0,3,3" />
+            </Trigger>
+            <!-- Left and right: a rail item (the selection on a pill). -->
+            <Trigger Property="TabStripPlacement" Value="Left">
+              <Setter TargetName="Indicator" Property="Visibility" Value="Collapsed" />
+              <Setter TargetName="StateLayer" Property="CornerRadius" Value="20" />
+              <Setter TargetName="StateLayer" Property="Margin" Value="0,4" />
+            </Trigger>
+            <Trigger Property="TabStripPlacement" Value="Right">
+              <Setter TargetName="Indicator" Property="Visibility" Value="Collapsed" />
+              <Setter TargetName="StateLayer" Property="CornerRadius" Value="20" />
+              <Setter TargetName="StateLayer" Property="Margin" Value="0,4" />
+            </Trigger>
+            <MultiTrigger>
+              <MultiTrigger.Conditions>
+                <Condition Property="IsSelected" Value="True" />
+                <Condition Property="TabStripPlacement" Value="Left" />
+              </MultiTrigger.Conditions>
+              <Setter TargetName="StateLayer" Property="Background" Value="{DynamicResource Material.SecondaryContainerBrush}" />
+              <Setter TargetName="StateLayer" Property="Opacity" Value="1" />
+              <Setter TargetName="Content" Property="TextElement.Foreground" Value="{DynamicResource Material.OnSecondaryContainerBrush}" />
+            </MultiTrigger>
+            <MultiTrigger>
+              <MultiTrigger.Conditions>
+                <Condition Property="IsSelected" Value="True" />
+                <Condition Property="TabStripPlacement" Value="Right" />
+              </MultiTrigger.Conditions>
+              <Setter TargetName="StateLayer" Property="Background" Value="{DynamicResource Material.SecondaryContainerBrush}" />
+              <Setter TargetName="StateLayer" Property="Opacity" Value="1" />
+              <Setter TargetName="Content" Property="TextElement.Foreground" Value="{DynamicResource Material.OnSecondaryContainerBrush}" />
+            </MultiTrigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter TargetName="Content" Property="TextElement.Foreground" Value="{DynamicResource Material.DisabledContentBrush}" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style TargetType="{x:Type TabItem}" BasedOn="{StaticResource Material.TabItem}" />
+</ResourceDictionary>

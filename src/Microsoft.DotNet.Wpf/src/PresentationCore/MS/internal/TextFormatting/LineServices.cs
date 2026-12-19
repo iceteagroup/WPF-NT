@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 //
 //
@@ -1404,20 +1406,20 @@ namespace MS.Internal.TextFormatting
 
     internal static class UnsafeNativeMethods
     {
-        [DllImport(DllImport.PresentationNative, EntryPoint="LoCreateContext")]
-        internal static extern LsErr LoCreateContext(
+        // WPF NT: managed replacement of a native entry point.
+        internal static LsErr LoCreateContext(
             ref LsContextInfo               contextInfo,      // const
             ref LscbkRedefined              lscbkRedef,
             out IntPtr                      ploc
-            );
+            ) => global::MS.Internal.WpfNt.Interop.PresentationNative.LoCreateContext(ref contextInfo, ref lscbkRedef, out ploc);
 
-        [DllImport(DllImport.PresentationNative, EntryPoint="LoDestroyContext")]
-        internal static extern LsErr LoDestroyContext(
+        // WPF NT: managed replacement of a native entry point.
+        internal static LsErr LoDestroyContext(
             IntPtr                  ploc
-            );
+            ) => global::MS.Internal.WpfNt.Interop.PresentationNative.LoDestroyContext(ploc);
 
-        [DllImport(DllImport.PresentationNative, EntryPoint="LoCreateLine")]
-        internal static extern LsErr LoCreateLine(
+        // WPF NT: managed replacement of a native entry point.
+        internal static LsErr LoCreateLine(
             IntPtr                  ploc,
             int                     cp,
             int                     ccpLim,
@@ -1428,99 +1430,99 @@ namespace MS.Internal.TextFormatting
             out IntPtr              pploline,
             out int                 maxDepth,
             out LsLineWidths        lineWidths
-            );
+            ) => global::MS.Internal.WpfNt.Interop.PresentationNative.LoCreateLine(ploc, cp, ccpLim, durColumn, dwLineFlags, pInputBreakRec, out plslinfo, out pploline, out maxDepth, out lineWidths);
 
-        [DllImport(DllImport.PresentationNative, EntryPoint="LoDisposeLine")]
-        internal static extern LsErr LoDisposeLine(
+        // WPF NT: managed replacement of a native entry point.
+        internal static LsErr LoDisposeLine(
             IntPtr                  ploline,
             [MarshalAs(UnmanagedType.Bool)]
             bool                    finalizing
-            );
+            ) => global::MS.Internal.WpfNt.Interop.PresentationNative.LoDisposeLine(ploline, finalizing);
 
-        [DllImport(DllImport.PresentationNative, EntryPoint="LoAcquireBreakRecord")]
-        internal static extern LsErr LoAcquireBreakRecord(
+        // WPF NT: managed replacement of a native entry point.
+        internal static LsErr LoAcquireBreakRecord(
             IntPtr                  ploline,
             out IntPtr              pbreakrec
-            );
+            ) => global::MS.Internal.WpfNt.Interop.PresentationNative.LoAcquireBreakRecord(ploline, out pbreakrec);
 
-        [DllImport(DllImport.PresentationNative, EntryPoint="LoDisposeBreakRecord")]
-        internal static extern LsErr LoDisposeBreakRecord(
+        // WPF NT: managed replacement of a native entry point.
+        internal static LsErr LoDisposeBreakRecord(
             IntPtr                  pBreakRec,
             [MarshalAs(UnmanagedType.Bool)]
             bool                    finalizing
-            );
+            ) => global::MS.Internal.WpfNt.Interop.PresentationNative.LoDisposeBreakRecord(pBreakRec, finalizing);
 
-        [DllImport(DllImport.PresentationNative, EntryPoint="LoCloneBreakRecord")]
-        internal static extern LsErr LoCloneBreakRecord(
+        // WPF NT: managed replacement of a native entry point.
+        internal static LsErr LoCloneBreakRecord(
             IntPtr                  pBreakRec,
             out IntPtr              pBreakRecClone
-            );
+            ) => global::MS.Internal.WpfNt.Interop.PresentationNative.LoCloneBreakRecord(pBreakRec, out pBreakRecClone);
 
-        [DllImport(DllImport.PresentationNative, EntryPoint = "LoRelievePenaltyResource")]
-        internal static extern LsErr LoRelievePenaltyResource(
+        // WPF NT: managed replacement of a native entry point.
+        internal static LsErr LoRelievePenaltyResource(
             IntPtr                  ploline
-            );
+            ) => global::MS.Internal.WpfNt.Interop.PresentationNative.LoRelievePenaltyResource(ploline);
 
-        [DllImport(DllImport.PresentationNative, EntryPoint="LoSetBreaking")]
-        internal static extern LsErr LoSetBreaking(
+        // WPF NT: managed replacement of a native entry point.
+        internal static LsErr LoSetBreaking(
             IntPtr                  ploc,
             int                     strategy
-            );
+            ) => global::MS.Internal.WpfNt.Interop.PresentationNative.LoSetBreaking(ploc, strategy);
 
-        [DllImport(DllImport.PresentationNative, EntryPoint="LoSetDoc")]
-        internal static extern LsErr LoSetDoc(
+        // WPF NT: managed replacement of a native entry point.
+        internal static LsErr LoSetDoc(
             IntPtr                  ploc,
             int                     isDisplay,
             int                     isReferencePresentationEqual,
             ref LsDevRes            deviceInfo
-            );
+            ) => global::MS.Internal.WpfNt.Interop.PresentationNative.LoSetDoc(ploc, isDisplay, isReferencePresentationEqual, ref deviceInfo);
 
-        [DllImport(DllImport.PresentationNative, EntryPoint="LoSetTabs")]
-        internal static extern unsafe LsErr LoSetTabs(
+        // WPF NT: managed replacement of a native entry point.
+        internal static unsafe LsErr LoSetTabs(
             IntPtr                  ploc,
             int                     durIncrementalTab,
             int                     tabCount,
             LsTbd*                  pTabs
-            );
+            ) => global::MS.Internal.WpfNt.Interop.PresentationNative.LoSetTabs(ploc, durIncrementalTab, tabCount, pTabs);
 
-        [DllImport(DllImport.PresentationNative, EntryPoint="LoDisplayLine")]
-        internal static extern LsErr LoDisplayLine(
+        // WPF NT: managed replacement of a native entry point.
+        internal static LsErr LoDisplayLine(
             IntPtr                  ploline,
             ref LSPOINT             pt,
             uint                    displayMode,
             ref LSRECT              clipRect
-            );
+            ) => global::MS.Internal.WpfNt.Interop.PresentationNative.LoDisplayLine(ploline, ref pt, displayMode, ref clipRect);
 
-        [DllImport(DllImport.PresentationNative, EntryPoint="LoEnumLine")]
-        internal static extern LsErr LoEnumLine(
+        // WPF NT: managed replacement of a native entry point.
+        internal static LsErr LoEnumLine(
             IntPtr                  ploline,
             bool                    reverseOder,
             bool                    fGeometryneeded,
             ref LSPOINT             pt
-            );
+            ) => global::MS.Internal.WpfNt.Interop.PresentationNative.LoEnumLine(ploline, reverseOder, fGeometryneeded, ref pt);
 
-        [DllImport(DllImport.PresentationNative, EntryPoint="LoQueryLineCpPpoint")]
-        internal static extern LsErr LoQueryLineCpPpoint(
+        // WPF NT: managed replacement of a native entry point.
+        internal static LsErr LoQueryLineCpPpoint(
             IntPtr                  ploline,
             int                     lscpQuery,
             int                     depthQueryMax,
             IntPtr                  pSubLineInfo,   // passing raw pinned pointer for out array
             out int                 actualDepthQuery,
             out LsTextCell          lsTextCell
-            );
+            ) => global::MS.Internal.WpfNt.Interop.PresentationNative.LoQueryLineCpPpoint(ploline, lscpQuery, depthQueryMax, pSubLineInfo, out actualDepthQuery, out lsTextCell);
 
-        [DllImport(DllImport.PresentationNative, EntryPoint="LoQueryLinePointPcp")]
-        internal static extern LsErr LoQueryLinePointPcp(
+        // WPF NT: managed replacement of a native entry point.
+        internal static LsErr LoQueryLinePointPcp(
             IntPtr                  ploline,
             ref LSPOINT             ptQuery,        //  use POINT as POINTUV
             int                     depthQueryMax,
             IntPtr                  pSubLineInfo,   // passing raw pinned pointer for out array
             out int                 actualDepthQuery,
             out LsTextCell          lsTextCell
-            );
+            ) => global::MS.Internal.WpfNt.Interop.PresentationNative.LoQueryLinePointPcp(ploline, ref ptQuery, depthQueryMax, pSubLineInfo, out actualDepthQuery, out lsTextCell);
 
-        [DllImport(DllImport.PresentationNative, EntryPoint="LoCreateBreaks")]
-        internal static extern LsErr LoCreateBreaks(
+        // WPF NT: managed replacement of a native entry point.
+        internal static LsErr LoCreateBreaks(
             IntPtr                  ploc,               // Line Services context
             int                     cpFirst,
             IntPtr                  previousBreakRecord,
@@ -1528,10 +1530,10 @@ namespace MS.Internal.TextFormatting
             IntPtr                  ptslinevariantRestriction,
             ref LsBreaks            lsbreaks,
             out int                 bestFitIndex            
-            );
+            ) => global::MS.Internal.WpfNt.Interop.PresentationNative.LoCreateBreaks(ploc, cpFirst, previousBreakRecord, ploparabreak, ptslinevariantRestriction, ref lsbreaks, out bestFitIndex);
 
-        [DllImport(DllImport.PresentationNative, EntryPoint="LoCreateParaBreakingSession")]
-        internal static extern LsErr LoCreateParaBreakingSession(
+        // WPF NT: managed replacement of a native entry point.
+        internal static LsErr LoCreateParaBreakingSession(
             IntPtr                  ploc,               // Line Services context
             int                     cpParagraphFirst,
             int                     maxWidth,
@@ -1539,21 +1541,21 @@ namespace MS.Internal.TextFormatting
             ref IntPtr              pploparabreak,
             [MarshalAs(UnmanagedType.Bool)]
             ref bool                fParagraphJustified
-            );
+            ) => global::MS.Internal.WpfNt.Interop.PresentationNative.LoCreateParaBreakingSession(ploc, cpParagraphFirst, maxWidth, previousParaBreakRecord, ref pploparabreak, ref fParagraphJustified);
 
-        [DllImport(DllImport.PresentationNative, EntryPoint="LoDisposeParaBreakingSession")]
-        internal static extern LsErr LoDisposeParaBreakingSession(
+        // WPF NT: managed replacement of a native entry point.
+        internal static LsErr LoDisposeParaBreakingSession(
             IntPtr                  ploparabreak,
             [MarshalAs(UnmanagedType.Bool)]
             bool                    finalizing
-            );
+            ) => global::MS.Internal.WpfNt.Interop.PresentationNative.LoDisposeParaBreakingSession(ploparabreak, finalizing);
 
-        [DllImport(DllImport.PresentationNative, EntryPoint="LocbkGetObjectHandlerInfo")]
-        internal static extern unsafe LsErr LocbkGetObjectHandlerInfo(
+        // WPF NT: managed replacement of a native entry point.
+        internal static unsafe LsErr LocbkGetObjectHandlerInfo(
             IntPtr                  ploc,               // Line Services context
             uint                    objectId,           // installed object id
             void*                   objectInfo          // object handler info
-            );
+            ) => global::MS.Internal.WpfNt.Interop.PresentationNative.LocbkGetObjectHandlerInfo(ploc, objectId, objectInfo);
 
         internal static void LoGetEscString(
             ref EscStringInfo escStringInfo)
@@ -1561,27 +1563,27 @@ namespace MS.Internal.TextFormatting
             LoGetEscStringImpl(ref escStringInfo);
         }
 
-        [DllImport(DllImport.PresentationNative, EntryPoint = "LoGetEscString")]
-        private static extern void LoGetEscStringImpl(
+        // WPF NT: managed replacement of a native entry point.
+        private static void LoGetEscStringImpl(
             ref EscStringInfo escStringInfo
-            );
+            ) => global::MS.Internal.WpfNt.Interop.PresentationNative.LoGetEscString(ref escStringInfo);
 
-        [DllImport(DllImport.PresentationNative, EntryPoint = "LoAcquirePenaltyModule")]
-        internal static extern LsErr LoAcquirePenaltyModule(
+        // WPF NT: managed replacement of a native entry point.
+        internal static LsErr LoAcquirePenaltyModule(
             IntPtr                  ploc,       // Line Services context
             out IntPtr              penaltyModuleHandle
-            );
+            ) => global::MS.Internal.WpfNt.Interop.PresentationNative.LoAcquirePenaltyModule(ploc, out penaltyModuleHandle);
 
-        [DllImport(DllImport.PresentationNative, EntryPoint = "LoDisposePenaltyModule")]
-        internal static extern LsErr LoDisposePenaltyModule(
+        // WPF NT: managed replacement of a native entry point.
+        internal static LsErr LoDisposePenaltyModule(
             IntPtr                  penaltyModuleHandle
-            );
+            ) => global::MS.Internal.WpfNt.Interop.PresentationNative.LoDisposePenaltyModule(penaltyModuleHandle);
 
-        [DllImport(DllImport.PresentationNative, EntryPoint = "LoGetPenaltyModuleInternalHandle")]
-        internal static extern LsErr LoGetPenaltyModuleInternalHandle(
+        // WPF NT: managed replacement of a native entry point.
+        internal static LsErr LoGetPenaltyModuleInternalHandle(
             IntPtr                  penaltyModuleHandle,
             out IntPtr              penaltyModuleInternalHandle
-            );
+            ) => global::MS.Internal.WpfNt.Interop.PresentationNative.LoGetPenaltyModuleInternalHandle(penaltyModuleHandle, out penaltyModuleInternalHandle);
 
         /// <summary>
         /// This method creates an object that implements IDWriteTextAnalysisSink that is defined in PresentationNative*.dll.

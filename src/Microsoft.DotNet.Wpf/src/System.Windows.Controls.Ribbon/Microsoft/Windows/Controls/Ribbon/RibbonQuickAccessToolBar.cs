@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 
 #region Using declarations
@@ -34,6 +36,8 @@ namespace Microsoft.Windows.Controls.Ribbon
     [TemplatePart(Name = OverflowPanelTemplatePartName, Type = typeof(RibbonQuickAccessToolBarOverflowPanel))]
     [TemplatePart(Name = OverflowPopupTemplatePartName, Type = typeof(Popup))]
     [TemplatePart(Name = OverflowButtonTemplatePartName, Type = typeof(RibbonToggleButton))]
+    [System.ComponentModel.ToolboxItem(true)]
+    [System.ComponentModel.ToolboxItemFilter("WpfNt.Ribbon", System.ComponentModel.ToolboxItemFilterType.Require)]
     public class RibbonQuickAccessToolBar : ItemsControl
     {
         #region Fields

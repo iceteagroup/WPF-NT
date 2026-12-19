@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Checks that an application built with eng/WPF-NT/WpfNtApp.targets has what the WPF-NT package and the desktop runtime
+    give applications, whether it is built from source or against a prebuilt (-p:WpfNtPrebuilt=<folder>): WPF NT's
+    emulated Microsoft.Win32.Registry off Windows (Registry.CurrentUser, NavigationWindow and journal-owning Frame
+    navigation), WPF NT's Microsoft.Win32.SystemEvents, a Ribbon in compiled XAML, the classic themes by pack URI and the
+    other WindowsDesktop assemblies of the prebuilt's lib/. Prints CHECK name PASS|FAIL lines and RESULT=PASS or
+    RESULT=FAIL (exit code 0 or 1). check.sh builds and runs it both ways.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>AppAssembliesProbe</AssemblyName>
+    <RootNamespace>AppAssembliesProbe</RootNamespace>
+    <IsShipping>false</IsShipping>
+    <Platforms>x64;x86;arm64</Platforms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <NoWarn>$(NoWarn);CS1591;CA1416</NoWarn>
+    <InternalMarkupCompilation>true</InternalMarkupCompilation>
+    <NoInternalTypeHelper>true</NoInternalTypeHelper>
+    <EnableDefaultPageItems>false</EnableDefaultPageItems>
+    <EnableDefaultApplicationDefinition>false</EnableDefaultApplicationDefinition>
+    <RunAnalyzersDuringBuild>false</RunAnalyzersDuringBuild>
+    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
+    <!-- The headless platform is enough: no native backends. -->
+    <WpfNtX11Backend>false</WpfNtX11Backend>
+    <WpfNtWaylandBackend>false</WpfNtWaylandBackend>
+    <WpfNtMacOSBackend>false</WpfNtMacOSBackend>
+    <WpfNtRemoteBackend>false</WpfNtRemoteBackend>
+  </PropertyGroup>
+  <Import Project="$(WpfNtRoot)eng/WPF-NT/WpfNtApp.targets" />
+  <ItemGroup>
+    <Page Include="RibbonWindow.xaml" Generator="MSBuild:Compile" />
+  </ItemGroup>
+</Project>

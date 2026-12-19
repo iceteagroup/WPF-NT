@@ -1,0 +1,19 @@
+<!-- Copyright (c) Ice Tea Group LLC. Licensed under the MIT license. -->
+<!-- Hyperlink: link-colored text without underline (underlined while the pointer is over it). -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <Style TargetType="Hyperlink">
+    <Setter Property="Foreground" Value="{DynamicResource iOS.Link}" />
+    <Setter Property="TextDecorations" Value="{x:Null}" />
+    <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+    <Style.Triggers>
+      <Trigger Property="IsMouseOver" Value="True">
+        <Setter Property="TextDecorations" Value="Underline" />
+      </Trigger>
+      <Trigger Property="IsEnabled" Value="False">
+        <Setter Property="Foreground" Value="{DynamicResource iOS.TertiaryLabel}" />
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+</ResourceDictionary>

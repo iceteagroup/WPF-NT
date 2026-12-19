@@ -1,0 +1,10 @@
+IME text 'Type here' caret 0
+IME text 'Type here' caret 9
+IME TextInputStart ' kana'
+IME text 'Type here kana' caret 10
+IME TextInputUpdate ' かな'
+IME text 'Type here かな' caret 10
+IME TextInputUpdate ' 仮名'
+IME text 'Type here 仮名' caret 10
+IME TextInput ' 仮名'
+IME text 'Type here 仮名' caret 12

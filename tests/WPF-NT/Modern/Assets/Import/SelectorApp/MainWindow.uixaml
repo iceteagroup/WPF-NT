@@ -1,0 +1,43 @@
+<!-- Copyright (c) Ice Tea Group LLC. Licensed under the MIT license. -->
+<Window xmlns="https://example.org/acme-ui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:SelectorApp"
+        x:Class="SelectorApp.MainWindow"
+        x:DataType="vm:MainViewModel"
+        x:CompileBindings="True"
+        Title="Contacts" Width="640" Height="420" CanResize="False">
+  <Window.Styles>
+    <Style Selector="TextBox:focus">
+      <Setter Property="BorderBrush" Value="#2563EB" />
+    </Style>
+  </Window.Styles>
+  <Grid RowDefinitions="Auto,*,Auto" ColumnDefinitions="200,*" Margin="16">
+    <TextBlock Classes="title" Text="Contacts" Grid.ColumnSpan="2" />
+    <ListBox Grid.Row="1" ItemsSource="{Binding Contacts}" SelectedItem="{Binding Selected}">
+      <ListBox.ItemsPanel>
+        <ItemsPanelTemplate>
+          <WrapPanel />
+        </ItemsPanelTemplate>
+      </ListBox.ItemsPanel>
+    </ListBox>
+    <StackPanel Grid.Row="1" Grid.Column="1" Spacing="8" Margin="12,0,0,0">
+      <TextBox x:Name="NameBox" Text="{Binding Name}" Watermark="Name" />
+      <TextBlock Text="{Binding #NameBox.Text}" />
+      <TextBlock IsVisible="{Binding !HasSelection}" Text="Nothing selected" />
+      <TextBlock Text="{Binding $parent[Window].Title}" />
+      <Slider Value="{Binding Volume}" />
+      <ToggleSwitch IsChecked="{Binding Active}" Content="Active" />
+      <NumericUpDown Value="{Binding Quantity}" Minimum="0" Maximum="99" Increment="1" FormatString="N0" ShowButtonSpinner="True" />
+      <Button Classes="primary" Content="{Binding Count, StringFormat='Save {0}'}" RenderTransformOrigin="50%,50%">
+        <Button.ContextMenu>
+          <ContextMenu>
+            <MenuItem Header="Copy name" CommandParameter="{Binding #NameBox.Text}" />
+          </ContextMenu>
+        </Button.ContextMenu>
+      </Button>
+    </StackPanel>
+    <Border Grid.Row="2" Grid.ColumnSpan="2" CornerRadius="6" BoxShadow="0 2 8 #40000000">
+      <TextBlock Text="{Binding Status}" />
+    </Border>
+  </Grid>
+</Window>

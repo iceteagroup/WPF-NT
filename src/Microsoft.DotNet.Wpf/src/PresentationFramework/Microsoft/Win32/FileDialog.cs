@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 //
 //
@@ -30,7 +32,7 @@ namespace Microsoft.Win32
     ///    This class is not intended to be derived from except by
     ///    the OpenFileDialog and SaveFileDialog classes.
     /// </summary>
-    public abstract class FileDialog : CommonItemDialog
+    public abstract partial class FileDialog : CommonItemDialog
     {
         //---------------------------------------------------
         //

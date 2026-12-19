@@ -1,3 +1,4 @@
+eng/WPF-NT/tools/mcg/ResourceModel/Generated/Elements.cs
 src/Microsoft.DotNet.Wpf/src/Common/Graphics/Generated/wgx_commands.cs
 src/Microsoft.DotNet.Wpf/src/PresentationCore/System/Windows/Generated/ContentElement.cs
 src/Microsoft.DotNet.Wpf/src/PresentationCore/System/Windows/Generated/TextDecoration.cs
@@ -366,15 +367,3 @@ src/Microsoft.DotNet.Wpf/src/WindowsBase/System/Windows/Generated/VectorConverte
 src/Microsoft.DotNet.Wpf/src/WindowsBase/System/Windows/Media/Converters/Generated/MatrixValueSerializer.cs
 src/Microsoft.DotNet.Wpf/src/WindowsBase/System/Windows/Media/Generated/Matrix.cs
 src/Microsoft.DotNet.Wpf/src/WindowsBase/System/Windows/Media/Generated/MatrixConverter.cs
-src/Microsoft.DotNet.Wpf/src/WpfGfx/codegen/mcg/ResourceModel/Generated/Elements.cs
-src/Microsoft.DotNet.Wpf/src/WpfGfx/include/Generated/wgx_command_types.cs
-src/Microsoft.DotNet.Wpf/src/WpfGfx/include/Generated/wgx_command_types.h
-src/Microsoft.DotNet.Wpf/src/WpfGfx/include/Generated/wgx_commands.cs
-src/Microsoft.DotNet.Wpf/src/WpfGfx/include/Generated/wgx_commands.h
-src/Microsoft.DotNet.Wpf/src/WpfGfx/include/Generated/wgx_misc.cs
-src/Microsoft.DotNet.Wpf/src/WpfGfx/include/Generated/wgx_misc.h
-src/Microsoft.DotNet.Wpf/src/WpfGfx/include/Generated/wgx_render_types_generated.h
-src/Microsoft.DotNet.Wpf/src/WpfGfx/include/Generated/wgx_renderdata_commands.h
-src/Microsoft.DotNet.Wpf/src/WpfGfx/include/Generated/wgx_resource_types.cs
-src/Microsoft.DotNet.Wpf/src/WpfGfx/include/Generated/wgx_resource_types.h
-src/Microsoft.DotNet.Wpf/src/WpfGfx/include/Generated/wincodec_private_generated.h

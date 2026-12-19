@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Probe: image decoding (BitmapImage, BitmapFrame, decoders) and drawing (Image, DrawImage, ImageBrush). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsShipping>false</IsShipping>
+    <Platforms>x64;x86;arm64</Platforms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <NoWarn>$(NoWarn);CS1591;IDE1006</NoWarn>
+    <RunAnalyzersDuringBuild>false</RunAnalyzersDuringBuild>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <Import Project="$(WpfNtRoot)eng/WPF-NT/WpfNtApp.targets" />
+  <ItemGroup>
+    <None Include="probe*" CopyToOutputDirectory="PreserveNewest" />
+    <Compile Include="../../Visual/XamlRender/Png.cs" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,17 @@
+<Window x:Class="WindowsBuild.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Windows build" Width="640" Height="420">
+  <DockPanel Margin="16">
+    <TextBlock x:Name="status" DockPanel.Dock="Bottom" Margin="0,12,0,0" FontSize="16" Text="Ready" />
+    <StackPanel>
+      <TextBlock Text="Your name:" FontSize="16" Margin="0,0,0,6" />
+      <TextBox x:Name="nameBox" FontSize="16" Height="32" Width="320" HorizontalAlignment="Left" />
+      <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+        <Button x:Name="greetButton" Content="Greet" Width="120" Height="36" FontSize="16" Click="OnGreet" />
+        <Button x:Name="countButton" Content="Count" Width="120" Height="36" FontSize="16" Margin="12,0,0,0" Click="OnCount" />
+        <Button x:Name="exitButton" Content="Exit" Width="120" Height="36" FontSize="16" Margin="12,0,0,0" Click="OnExit" />
+      </StackPanel>
+    </StackPanel>
+  </DockPanel>
+</Window>

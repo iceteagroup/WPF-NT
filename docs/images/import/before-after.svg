@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="440" viewBox="0 0 1200 440" font-family="Consolas, 'Cascadia Mono', Menlo, monospace" font-size="13">
+  <rect width="1200" height="440" rx="14" fill="#0f172a"/>
+  <!-- Left: WinUI -->
+  <rect x="20" y="20" width="560" height="400" rx="10" fill="#1e293b"/>
+  <text x="40" y="50" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="16" font-weight="600" fill="#93c5fd">WinUI 3 (MainWindow.xaml)</text>
+  <g fill="#e2e8f0">
+    <text x="40" y="88"><tspan fill="#94a3b8">&lt;</tspan><tspan fill="#7dd3fc">Grid</tspan> <tspan fill="#fca5a5">RowSpacing</tspan>="12" <tspan fill="#fca5a5">Padding</tspan>="24"</text>
+    <text x="83.2" y="108"><tspan fill="#fca5a5">Background</tspan>="{<tspan fill="#fca5a5">ThemeResource</tspan> AppPageBg}"&gt;</text>
+    <text x="54.4" y="138">&lt;<tspan fill="#7dd3fc">TextBlock</tspan> <tspan fill="#fca5a5">Text</tspan>="{<tspan fill="#fca5a5">x:Bind</tspan> ViewModel.Title}"</text>
+    <text x="133.6" y="158"><tspan fill="#fca5a5">TextAlignment</tspan>="Start" /&gt;</text>
+    <text x="54.4" y="188">&lt;<tspan fill="#7dd3fc">muxc:InfoBar</tspan> <tspan fill="#fca5a5">Severity</tspan>="Success"</text>
+    <text x="155.2" y="208"><tspan fill="#fca5a5">Title</tspan>="Saved" IsOpen="True" /&gt;</text>
+    <text x="54.4" y="238">&lt;<tspan fill="#7dd3fc">ToggleSwitch</tspan> <tspan fill="#fca5a5">Header</tspan>="Notifications" /&gt;</text>
+    <text x="54.4" y="268">&lt;<tspan fill="#7dd3fc">NumberBox</tspan> <tspan fill="#fca5a5">Value</tspan>="3" <tspan fill="#fca5a5">SmallChange</tspan>="1"</text>
+    <text x="76.0" y="288"><tspan fill="#fca5a5">SpinButtonPlacementMode</tspan>="Inline" /&gt;</text>
+    <text x="54.4" y="318">&lt;<tspan fill="#7dd3fc">TextBox</tspan> <tspan fill="#fca5a5">PlaceholderText</tspan>="Search"</text>
+    <text x="119.2" y="338"><tspan fill="#fca5a5">Header</tspan>="Find" /&gt;</text>
+    <text x="54.4" y="368">&lt;<tspan fill="#7dd3fc">TeachingTip</tspan> <tspan fill="#fca5a5">Title</tspan>="Hint" /&gt;</text>
+    <text x="40" y="398">&lt;/<tspan fill="#7dd3fc">Grid</tspan>&gt;</text>
+  </g>
+  <!-- Arrow -->
+  <circle cx="600" cy="220" r="22" fill="#2563eb"/>
+  <path d="M590 220 h16 m-7 -8 l8 8 l-8 8" stroke="#ffffff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Right: WPF NT -->
+  <rect x="620" y="20" width="560" height="400" rx="10" fill="#1e293b"/>
+  <text x="640" y="50" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="16" font-weight="600" fill="#86efac">WPF NT (converted by wpf-nt-import)</text>
+  <g fill="#e2e8f0">
+    <text x="640" y="88">&lt;<tspan fill="#7dd3fc">Grid</tspan> <tspan fill="#86efac">m:Layout.RowSpacing</tspan>="12" <tspan fill="#86efac">m:Layout.Padding</tspan>="24"</text>
+    <text x="683.2" y="108"><tspan fill="#86efac">Background</tspan>="{<tspan fill="#86efac">DynamicResource</tspan> AppPageBg}"&gt;</text>
+    <text x="654.4" y="138">&lt;<tspan fill="#7dd3fc">TextBlock</tspan> <tspan fill="#86efac">Text</tspan>="{<tspan fill="#86efac">Binding</tspan> ViewModel.Title, ...}"</text>
+    <text x="733.6" y="158"><tspan fill="#86efac">TextAlignment</tspan>="Left" /&gt;</text>
+    <text x="654.4" y="188">&lt;<tspan fill="#7dd3fc">m:InfoBar</tspan> <tspan fill="#86efac">Severity</tspan>="Success"</text>
+    <text x="733.6" y="208"><tspan fill="#86efac">Title</tspan>="Saved" IsOpen="True" /&gt;</text>
+    <text x="654.4" y="238">&lt;<tspan fill="#7dd3fc">m:ToggleSwitch</tspan> <tspan fill="#86efac">Header</tspan>="Notifications" /&gt;</text>
+    <text x="654.4" y="268">&lt;<tspan fill="#7dd3fc">m:NumericUpDown</tspan> <tspan fill="#86efac">Value</tspan>="3" <tspan fill="#86efac">Increment</tspan>="1"</text>
+    <text x="676.0" y="288"><tspan fill="#86efac">SpinButtonPlacement</tspan>="Inline" /&gt;</text>
+    <text x="654.4" y="318">&lt;<tspan fill="#7dd3fc">TextBox</tspan> <tspan fill="#86efac">m:TextInput.Placeholder</tspan>="Search" /&gt;</text>
+    <text x="654.4" y="338" fill="#fbbf24">&lt;!-- wpf-nt-import: XAML-HEADER ... --&gt;</text>
+    <text x="654.4" y="368" fill="#fbbf24">&lt;!-- wpf-nt-import: XAML-UNSUPPORTED ... --&gt;</text>
+    <text x="640" y="398">&lt;/<tspan fill="#7dd3fc">Grid</tspan>&gt;</text>
+  </g>
+</svg>

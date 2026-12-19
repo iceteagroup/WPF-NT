@@ -1,0 +1,22 @@
+<!-- Copyright (c) Ice Tea Group LLC. Licensed under the MIT license. -->
+<!--
+  The common styles every WPF NT theme defines (docs/themes/README.md, "Common styles"), in iOS's look: the same keys
+  as WPF's Fluent theme, so an application styles a control once and gets each theme's version of it.
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- Buttons: the filled tint button, the plain (borderless) button, the destructive filled button. -->
+  <Style x:Key="AccentButtonStyle" TargetType="ButtonBase" BasedOn="{StaticResource FilledButton}" />
+  <Style x:Key="SubtleButtonStyle" TargetType="ButtonBase" BasedOn="{StaticResource PlainButton}" />
+  <Style x:Key="DangerButtonStyle" TargetType="ButtonBase" BasedOn="{StaticResource DestructiveFilledButton}" />
+  <!-- A switch for a CheckBox or ToggleButton. -->
+  <Style x:Key="SwitchStyle" TargetType="ToggleButton" BasedOn="{StaticResource Switch}" />
+  <!-- Fluent's type ramp on iOS's text styles. -->
+  <Style x:Key="DisplayTextBlockStyle" TargetType="TextBlock" BasedOn="{StaticResource LargeTitle}" />
+  <Style x:Key="TitleLargeTextBlockStyle" TargetType="TextBlock" BasedOn="{StaticResource Title1}" />
+  <Style x:Key="TitleTextBlockStyle" TargetType="TextBlock" BasedOn="{StaticResource Title2}" />
+  <Style x:Key="SubtitleTextBlockStyle" TargetType="TextBlock" BasedOn="{StaticResource Title3}" />
+  <Style x:Key="BodyTextBlockStyle" TargetType="TextBlock" BasedOn="{StaticResource Body}" />
+  <Style x:Key="BodyStrongTextBlockStyle" TargetType="TextBlock" BasedOn="{StaticResource Headline}" />
+  <Style x:Key="CaptionTextBlockStyle" TargetType="TextBlock" BasedOn="{StaticResource Caption1}" />
+</ResourceDictionary>

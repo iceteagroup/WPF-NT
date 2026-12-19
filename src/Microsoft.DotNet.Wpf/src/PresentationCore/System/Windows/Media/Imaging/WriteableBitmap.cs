@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 using System.ComponentModel;
 using MS.Internal;
@@ -300,12 +302,6 @@ namespace System.Windows.Media.Imaging
         /// </summary>
         public void Unlock()
         {
-            UnlockWithoutSubscribeToCommittingBatch();
-            SubscribeToCommittingBatchAndWritePostscript();
-        }
-
-        private void UnlockWithoutSubscribeToCommittingBatch()
-        {
             WritePreamble();
 
             if (_lockCount == 0)
@@ -320,19 +316,16 @@ namespace System.Windows.Media.Imaging
                 // This makes the back buffer read-only.
                 _pBackBufferLock.Dispose();
                 _pBackBufferLock = null;
-            }
-        }
 
-        private void SubscribeToCommittingBatchAndWritePostscript()
-        {
-            if (_lockCount == 0 && _hasDirtyRects)
-            {
-                SubscribeToCommittingBatch();
+                if (_hasDirtyRects)
+                {
+                    SubscribeToCommittingBatch();
 
-                //
-                // Notify listeners that we have changed.
-                //
-                WritePostscript();
+                    //
+                    // Notify listeners that we have changed.
+                    //
+                    WritePostscript();
+                }
             }
         }
 
@@ -725,11 +718,9 @@ namespace System.Windows.Media.Imaging
 
             BeginInit();
 
-            // We will change the _syncObject object in Lock()
-            var syncObject = _syncObject = source.SyncObject;
-            try
+            _syncObject = source.SyncObject;
+            lock (_syncObject)
             {
-                Monitor.Enter(syncObject);
                 Guid formatGuid = source.Format.Guid;
 
                 SafeMILHandle internalPalette = new SafeMILHandle();
@@ -737,7 +728,7 @@ namespace System.Windows.Media.Imaging
                 {
                     internalPalette = source.Palette.InternalPalette;
                 }
-
+                
                 HRESULT.Check(MILSwDoubleBufferedBitmap.Create(
                     (uint)source.PixelWidth, // safe cast
                     (uint)source.PixelHeight, // safe cast
@@ -746,7 +737,7 @@ namespace System.Windows.Media.Imaging
                     ref formatGuid,
                     internalPalette,
                     out _pDoubleBufferedBitmap
-                ));
+                    ));
 
                 _pDoubleBufferedBitmap.UpdateEstimatedSize(
                     GetEstimatedSize(source.PixelWidth, source.PixelHeight, source.Format));
@@ -762,17 +753,7 @@ namespace System.Windows.Media.Imaging
                 }
                 finally
                 {
-                    UnlockWithoutSubscribeToCommittingBatch();
-                    Monitor.Exit(syncObject);
-                }
-
-                SubscribeToCommittingBatchAndWritePostscript();
-            }
-            finally
-            {
-                if (Monitor.IsEntered(syncObject))
-                {
-                    Monitor.Exit(syncObject);
+                    Unlock();
                 }
             }
 
@@ -1310,8 +1291,14 @@ namespace System.Windows.Media.Imaging
             // handle, and the composition thread will close the handle after
             // signalling it.
             IntPtr hDuplicate;
-            IntPtr hCurrentProc = MS.Win32.UnsafeNativeMethods.GetCurrentProcess();
-            if (!MS.Win32.UnsafeNativeMethods.DuplicateHandle(
+            IntPtr hCurrentProc = OperatingSystem.IsWindows() ? MS.Win32.UnsafeNativeMethods.GetCurrentProcess() : IntPtr.Zero;
+            if (!OperatingSystem.IsWindows())
+            {
+                // WPF NT: no kernel handles outside Windows; the event travels as a GCHandle, which the composition
+                // engine frees after signalling the event.
+                hDuplicate = System.Runtime.InteropServices.GCHandle.ToIntPtr(System.Runtime.InteropServices.GCHandle.Alloc(_copyCompletedEvent));
+            }
+            else if (!MS.Win32.UnsafeNativeMethods.DuplicateHandle(
                     hCurrentProc,
                     _copyCompletedEvent.SafeWaitHandle,
                     hCurrentProc,

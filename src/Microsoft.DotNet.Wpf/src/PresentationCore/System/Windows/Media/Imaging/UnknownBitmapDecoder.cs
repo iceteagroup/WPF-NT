@@ -1,5 +1,7 @@
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 //
 //
@@ -24,12 +26,19 @@ namespace System.Windows.Media.Imaging
         {
             public CoInitSafeHandle()
             {
-                MS.Win32.PresentationCore.UnsafeNativeMethods.WICCodec.CoInitialize(IntPtr.Zero);
+                // WPF NT: COM (and an unloadable codec DLL) only on Windows.
+                if (OperatingSystem.IsWindows())
+                {
+                    MS.Win32.PresentationCore.UnsafeNativeMethods.WICCodec.CoInitialize(IntPtr.Zero);
+                }
             }
 
             protected override bool ReleaseHandle()
             {
-                MS.Win32.PresentationCore.UnsafeNativeMethods.WICCodec.CoUninitialize();
+                if (OperatingSystem.IsWindows())
+                {
+                    MS.Win32.PresentationCore.UnsafeNativeMethods.WICCodec.CoUninitialize();
+                }
 
                 return true;
             }

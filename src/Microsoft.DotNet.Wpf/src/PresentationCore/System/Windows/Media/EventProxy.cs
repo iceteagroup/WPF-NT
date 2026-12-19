@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 using MS.Internal;
 using MS.Win32;
@@ -145,8 +147,8 @@ namespace System.Windows.Media
 
         #endregion
 
-        [DllImport(DllImport.MilCore)]
-        private static extern int /* HRESULT */ MILCreateEventProxy(ref EventProxyDescriptor pEPD, out SafeMILHandle ppEventProxy);
+        // WPF NT: managed replacement of a native entry point.
+        private static int /* HRESULT */ MILCreateEventProxy(ref EventProxyDescriptor pEPD, out SafeMILHandle ppEventProxy) => global::MS.Internal.WpfNt.Interop.MilCore.MILCreateEventProxy(ref pEPD, out ppEventProxy);
     }
     #endregion
 }

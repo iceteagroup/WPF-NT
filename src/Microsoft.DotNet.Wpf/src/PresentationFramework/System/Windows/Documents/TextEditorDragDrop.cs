@@ -1,5 +1,7 @@
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 using MS.Internal;
 using System.Runtime.InteropServices;
@@ -216,6 +218,18 @@ namespace System.Windows.Documents
 
                 DragDropEffects resultingDragDropEffects = DragDropEffects.None;
 
+                // WPF NT: where the thread cannot block (docs/WASM.md) the drag goes on after this method returns,
+                // and the source is cleaned up when it ends.
+                if (!global::WpfNt.Platform.PlatformServices.BlockingCallsSupported)
+                {
+                    DragDrop.DoDragDropAsync(_textEditor.UiScope, dataObject, allowedDragDropEffects).ContinueWith(
+                        task => SourceDragDropCompleted(selection, task.Status == System.Threading.Tasks.TaskStatus.RanToCompletion ? task.Result : DragDropEffects.None),
+                        System.Threading.CancellationToken.None,
+                        System.Threading.Tasks.TaskContinuationOptions.ExecuteSynchronously,
+                        System.Threading.Tasks.TaskScheduler.Default); // the drag ends on this thread (an input event)
+                    return;
+                }
+
                 try
                 {
                     resultingDragDropEffects = DragDrop.DoDragDrop( //
@@ -231,6 +245,12 @@ namespace System.Windows.Documents
                 {
                 }
 
+                SourceDragDropCompleted(selection, resultingDragDropEffects);
+            }
+
+            // WPF NT: what follows the drag (split from SourceDoDragDrop for DoDragDropAsync).
+            private void SourceDragDropCompleted(ITextSelection selection, DragDropEffects resultingDragDropEffects)
+            {
                 // Remove source selection 
                 if (!_textEditor.IsReadOnly && //
                     resultingDragDropEffects == DragDropEffects.Move && //
@@ -632,6 +652,19 @@ namespace System.Windows.Documents
                         return true;
                     }
 
+                    // WPF NT: outside Win32 a window has no HWND; it is disabled while a modal dialog runs (the platform
+                    // presentation source's input is off).
+                    if (PresentationSource.FromVisual(window) is MS.Internal.WpfNt.Hosting.PlatformPresentationSource platformSource)
+                    {
+                        if (platformSource.IsInputEnabled)
+                        {
+                            return true;
+                        }
+
+                        e.Effects = DragDropEffects.None;
+                        return false;
+                    }
+
                     WindowInteropHelper helper = new WindowInteropHelper(window);
                     if (SafeNativeMethods.IsWindowEnabled(new HandleRef(null, helper.Handle)))
                     {
@@ -651,9 +684,9 @@ namespace System.Windows.Documents
                 PresentationSource source = null;
                 IntPtr hwnd = IntPtr.Zero;
                 source = PresentationSource.CriticalFromVisual(_textEditor.UiScope);
-                if (source != null)
+                if (System.Windows.Interop.HwndSource.Win32WindowOnly(source) is IWin32Window win32) // WPF NT: platform windows are left to the system
                 {
-                    hwnd = (source as IWin32Window).Handle;
+                    hwnd = win32.Handle;
                 }
 
                 if (hwnd != IntPtr.Zero)

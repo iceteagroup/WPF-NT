@@ -1,0 +1,133 @@
+<!--
+  The shell (the Wisej MainForm): the navigation bar on the left (logo, title, the pages, the overdue badge of Tasks),
+  the header (menu button, Back, the page title, the search box that opens the Ctrl+K palette, the New menu, the
+  notifications and the user's avatar with its menu), the page, and the toasts (the Wisej AlertBox).
+-->
+<Window x:Class="RelayCrm.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="clr-namespace:RelayCrm.Controls"
+        xmlns:s="clr-namespace:RelayCrm.Services"
+        Title="{Binding Title, StringFormat=Relay CRM - {0}}" Width="1600" Height="1000"
+        Background="{DynamicResource Rl.Page}" FontFamily="{StaticResource Rl.Font}" FontSize="13" Foreground="{DynamicResource Rl.Text}">
+  <Window.InputBindings>
+    <KeyBinding Key="K" Modifiers="Control" Command="{x:Static c:ShellCommands.Search}" />
+    <KeyBinding Key="N" Modifiers="Alt" Command="{Binding NewContactCommand}" />
+    <KeyBinding Key="T" Modifiers="Alt" Command="{Binding NewTaskCommand}" />
+    <KeyBinding Key="L" Modifiers="Alt" Command="{Binding LogActivityCommand}" />
+    <KeyBinding Key="B" Modifiers="Alt" Command="{Binding BackCommand}" />
+    <KeyBinding Key="R" Modifiers="Alt" Command="{Binding RefreshCommand}" />
+    <KeyBinding Key="D1" Modifiers="Alt" Command="{Binding PageShortcutCommand}" CommandParameter="1" />
+    <KeyBinding Key="D2" Modifiers="Alt" Command="{Binding PageShortcutCommand}" CommandParameter="2" />
+    <KeyBinding Key="D3" Modifiers="Alt" Command="{Binding PageShortcutCommand}" CommandParameter="3" />
+    <KeyBinding Key="D4" Modifiers="Alt" Command="{Binding PageShortcutCommand}" CommandParameter="4" />
+    <KeyBinding Key="D5" Modifiers="Alt" Command="{Binding PageShortcutCommand}" CommandParameter="5" />
+    <KeyBinding Key="D6" Modifiers="Alt" Command="{Binding PageShortcutCommand}" CommandParameter="6" />
+    <KeyBinding Key="D7" Modifiers="Alt" Command="{Binding PageShortcutCommand}" CommandParameter="7" />
+    <KeyBinding Key="D8" Modifiers="Alt" Command="{Binding PageShortcutCommand}" CommandParameter="8" />
+  </Window.InputBindings>
+
+  <Grid x:Name="root">
+    <DockPanel x:Name="shell">
+      <!-- ============================================ Navigation bar -->
+      <Border x:Name="sidebar" DockPanel.Dock="Left" Width="220" Background="{DynamicResource Rl.Surface}"
+              BorderBrush="{DynamicResource Rl.Border}" BorderThickness="0,0,1,0">
+        <DockPanel>
+          <Button x:Name="brand" DockPanel.Dock="Top" Height="64" Margin="0,0,0,8" Cursor="Hand" Command="{Binding NavigateCommand}"
+                  CommandParameter="{x:Static s:Page.Dashboard}" ToolTip="Dashboard" AutomationProperties.Name="Relay CRM">
+            <Button.Template>
+              <ControlTemplate TargetType="Button">
+                <StackPanel Orientation="Horizontal" Background="Transparent" Margin="18,0,0,0" VerticalAlignment="Center">
+                  <Border Width="30" Height="30" CornerRadius="8" Background="{DynamicResource Rl.Primary}">
+                    <TextBlock Text="R" Foreground="{DynamicResource Rl.OnPrimary}" FontWeight="Bold" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                  </Border>
+                  <TextBlock x:Name="brandText" Text="Relay CRM" Margin="12,0,0,0" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"
+                             Foreground="{DynamicResource Rl.Text}" />
+                </StackPanel>
+              </ControlTemplate>
+            </Button.Template>
+          </Button>
+          <ItemsControl x:Name="navigation" ItemsSource="{Binding Items}" Margin="12,0,12,0" Focusable="False">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Button Style="{DynamicResource Rl.NavButton}" Content="{Binding Text}" c:Ui.Icon="{Binding Icon}" c:Ui.Badge="{Binding Badge}"
+                        c:Ui.IsActive="{Binding IsActive}" Command="{Binding DataContext.NavigateCommand, ElementName=root}" CommandParameter="{Binding Page}"
+                        AutomationProperties.Name="{Binding Text}" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </DockPanel>
+      </Border>
+
+      <!-- ============================================ Header -->
+      <Border x:Name="header" DockPanel.Dock="Top" Height="64" Padding="16,12" Background="{DynamicResource Rl.Surface}"
+              BorderBrush="{DynamicResource Rl.Border}" BorderThickness="0,0,0,1">
+        <DockPanel>
+          <Button x:Name="menuButton" DockPanel.Dock="Left" Style="{DynamicResource Rl.IconButton}" c:Ui.Icon="list" Margin="0,0,8,0" Visibility="Collapsed"
+                  ToolTip="Menu" AutomationProperties.Name="Menu" Click="menuButton_Click" />
+          <Button x:Name="backButton" DockPanel.Dock="Left" Style="{DynamicResource Rl.Button}" c:Ui.Icon="arrow-left" Content="Back" Margin="0,0,12,0"
+                  Command="{Binding BackCommand}" ToolTip="Back to the list (Alt+B)"
+                  Visibility="{Binding CanGoBack, Converter={StaticResource BoolVisible}}" />
+          <StackPanel x:Name="tools" DockPanel.Dock="Right" Orientation="Horizontal">
+            <TextBox x:Name="searchBox" Style="{DynamicResource Rl.SearchBox}" Width="260" c:Ui.Placeholder="Search…   Ctrl+K" IsReadOnly="True" Cursor="Hand"
+                     PreviewMouseLeftButtonDown="searchBox_PreviewMouseLeftButtonDown" AutomationProperties.Name="Search" />
+            <Button x:Name="newButton" Style="{DynamicResource Rl.PrimaryButton}" c:Ui.Icon="plus-lg" Content="New" Margin="12,0,0,0" Click="newButton_Click"
+                    ToolTip="New contact, company, deal or task">
+              <Button.ContextMenu>
+                <ContextMenu Placement="Bottom">
+                  <MenuItem Header="New contact..." InputGestureText="Alt+N" c:Ui.Icon="person" Command="{Binding NewContactCommand}" />
+                  <MenuItem Header="New company..." c:Ui.Icon="building" Command="{Binding NewCompanyCommand}" />
+                  <MenuItem Header="New deal..." c:Ui.Icon="briefcase" Command="{Binding NewDealCommand}" />
+                  <MenuItem Header="New task..." InputGestureText="Alt+T" c:Ui.Icon="check2-square" Command="{Binding NewTaskCommand}" />
+                  <Separator />
+                  <MenuItem Header="Log activity..." InputGestureText="Alt+L" c:Ui.Icon="journal-plus" Command="{Binding LogActivityCommand}" />
+                </ContextMenu>
+              </Button.ContextMenu>
+            </Button>
+            <Button x:Name="notificationsButton" Style="{DynamicResource Rl.IconButton}" c:Ui.Icon="bell" c:Ui.Badge="{Binding Notifications}" Margin="12,0,0,0"
+                    Command="{Binding NotificationsCommand}" ToolTip="{Binding NotificationsToolTip}" AutomationProperties.Name="Notifications" />
+            <Avatar x:Name="userAvatar" Margin="12,0,0,0" AvatarSize="36" Width="36" Height="36" Cursor="Hand" AutoColor="True" VerticalAlignment="Center"
+                    Text="{Binding UserName}" ToolTip="{Binding UserToolTip}" Click="userAvatar_Click" AutomationProperties.Name="User">
+              <Avatar.ContextMenu>
+                <ContextMenu Placement="Bottom">
+                  <MenuItem Header="Profile" c:Ui.Icon="person-circle" Command="{Binding ProfileCommand}" />
+                  <MenuItem Header="Settings" c:Ui.Icon="gear" Command="{Binding SettingsCommand}" />
+                  <MenuItem Header="About Relay" c:Ui.Icon="info-circle" Command="{Binding AboutCommand}" />
+                  <Separator />
+                  <MenuItem Header="Sign out" c:Ui.Icon="box-arrow-right" Command="{Binding SignOutCommand}" />
+                </ContextMenu>
+              </Avatar.ContextMenu>
+            </Avatar>
+          </StackPanel>
+          <TextBlock x:Name="titleLabel" Text="{Binding Title}" Style="{DynamicResource Rl.PageTitle}" />
+        </DockPanel>
+      </Border>
+
+      <!-- ============================================ The page -->
+      <ContentControl x:Name="content" Content="{Binding Current}" Focusable="False" />
+    </DockPanel>
+
+    <!-- The phone's navigation: the bar over the page, closed by a press outside it. -->
+    <Border x:Name="drawerScrim" Background="#5914213A" Visibility="Collapsed" MouseLeftButtonDown="drawerScrim_MouseLeftButtonDown" />
+    <Border x:Name="drawerHost" HorizontalAlignment="Left" Width="220" Visibility="Collapsed" />
+
+    <!-- Toasts (the Wisej AlertBox, top right). -->
+    <ItemsControl x:Name="toasts" ItemsSource="{Binding Toasts}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,72,20,0" Focusable="False">
+      <ItemsControl.ItemTemplate>
+        <DataTemplate>
+          <Border Background="{DynamicResource Rl.Surface}" BorderBrush="{DynamicResource Rl.Border}" BorderThickness="1" CornerRadius="10"
+                  Padding="14,12" Margin="0,0,0,8" Width="340">
+            <Border.Effect>
+              <DropShadowEffect BlurRadius="16" ShadowDepth="2" Opacity="0.15" />
+            </Border.Effect>
+            <DockPanel>
+              <Ellipse DockPanel.Dock="Left" Width="10" Height="10" Margin="0,0,12,0" VerticalAlignment="Center"
+                       Fill="{Binding Tone, Converter={StaticResource ToneBrush}}" />
+              <TextBlock Text="{Binding Message}" FontSize="13" TextWrapping="Wrap" Foreground="{DynamicResource Rl.Text}" />
+            </DockPanel>
+          </Border>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+  </Grid>
+</Window>

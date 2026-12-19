@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    WPF NT desktop accessibility (docs/ACCESSIBILITY.md): the AT-SPI2 bridge for Linux (with WPF NT's own D-Bus
+    client, no native dependency), UI Automation providers for WM_GETOBJECT on Windows and NSAccessibility elements
+    for the native macOS backend. Desktop backends without
+    their own accessibility (SDL) start it through WpfNt.Platform's PlatformAccessibility.EnsureDesktopBridge.
+  -->
+  <PropertyGroup>
+    <AssemblyName>WpfNt.Accessibility</AssemblyName>
+    <RootNamespace>WpfNt.Accessibility</RootNamespace>
+    <IsShipping>true</IsShipping>
+    <Platforms>x64;x86;arm64</Platforms>
+    <Nullable>enable</Nullable>
+    <CLSCompliant>false</CLSCompliant>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <EnableDefaultCompileItems>true</EnableDefaultCompileItems>
+    <NoWarn>$(NoWarn);CA1416;CS1591</NoWarn>
+    <DefineConstants>$(DefineConstants);WPFNT_ACCESSIBILITY</DefineConstants>
+  </PropertyGroup>
+  <Import Project="$(WpfNtRoot)eng/WPF-NT/WpfNtApp.targets" />
+  <ItemGroup>
+    <InternalsVisibleTo Include="WpfNt.Modern.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The Objective-C runtime layer of the macOS backend (internal in each assembly): the NSAccessibility bridge. -->
+    <Compile Include="$(WpfNtSourceDir)WpfNt.Platform.MacOS/Native/ObjC.cs" Link="MacOS/Native/ObjC.cs" />
+  </ItemGroup>
+</Project>

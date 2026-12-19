@@ -1,0 +1,93 @@
+<!--
+  Activities (the Wisej ActivitiesView): the toolbar (log, calendar or list, type and user filters, export, the
+  count), the calendar (SchedulerView, month view; double-click a slot to log an activity) beside the timeline of the
+  selected day (the Wisej SplitContainer: a grid splitter), or the list with its context menu.
+-->
+<UserControl x:Class="RelayCrm.Views.ActivitiesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:RelayCrm.Controls">
+  <UserControl.Resources>
+    <ContextMenu x:Key="activityMenu" x:Shared="False">
+      <MenuItem Header="_Open related record" FontWeight="SemiBold" Command="{Binding OpenCommand}" />
+      <Separator />
+      <MenuItem Header="_Delete" c:Ui.Icon="trash" Command="{Binding DeleteCommand}" />
+    </ContextMenu>
+  </UserControl.Resources>
+  <Border Style="{DynamicResource Rl.PageCard}" Margin="16">
+    <DockPanel>
+      <Border Style="{DynamicResource Rl.ToolBar}" CornerRadius="12,12,0,0">
+        <DockPanel>
+          <TextBlock DockPanel.Dock="Right" Style="{DynamicResource Rl.ToolText}" Text="{Binding CountText}" />
+          <WrapPanel>
+            <Button Style="{DynamicResource Rl.ToolButton}" c:Ui.Icon="journal-plus" Content="Log activity..." Command="{Binding LogCommand}" />
+            <Border Style="{DynamicResource Rl.ToolSeparator}" />
+            <ToggleButton Style="{DynamicResource Rl.ToolButton}" c:Ui.Icon="calendar-event" Content="Calendar" Command="{Binding CalendarCommand}"
+                          IsChecked="{Binding IsList, Mode=OneWay, Converter={StaticResource Equals}, ConverterParameter=False}" />
+            <ToggleButton Style="{DynamicResource Rl.ToolButton}" c:Ui.Icon="layout-three-columns" Content="List" Command="{Binding ListCommand}"
+                          IsChecked="{Binding IsList, Mode=OneWay}" />
+            <Border Style="{DynamicResource Rl.ToolSeparator}" />
+            <TextBlock Text="Type:" Style="{DynamicResource Rl.FieldCaption}" Margin="4,0,8,0" />
+            <ComboBox Width="130" Height="32" ItemsSource="{Binding Types}" SelectedIndex="{Binding TypeIndex, Mode=TwoWay}" AutomationProperties.Name="Type" />
+            <TextBlock Text="User:" Style="{DynamicResource Rl.FieldCaption}" Margin="12,0,8,0" />
+            <ComboBox Width="160" Height="32" ItemsSource="{Binding Users}" DisplayMemberPath="Text" SelectedValuePath="Id"
+                      SelectedValue="{Binding UserId, Mode=TwoWay}" AutomationProperties.Name="User" />
+            <Border Style="{DynamicResource Rl.ToolSeparator}" Visibility="{Binding IsList, Converter={StaticResource BoolVisible}}" />
+            <Button Style="{DynamicResource Rl.ToolButton}" c:Ui.Icon="download" Content="Export CSV..." Command="{Binding ExportCommand}"
+                    Visibility="{Binding IsList, Converter={StaticResource BoolVisible}}" />
+          </WrapPanel>
+        </DockPanel>
+      </Border>
+
+      <Grid>
+        <!-- Calendar and the selected day. -->
+        <Grid x:Name="calendar" Visibility="{Binding IsList, Converter={StaticResource EqualsVisible}, ConverterParameter=False}">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" MinWidth="320" />
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition x:Name="dayColumn" Width="380" MinWidth="220" />
+          </Grid.ColumnDefinitions>
+          <SchedulerView x:Name="scheduler" Margin="8" View="Month" StartHour="7" EndHour="19"
+                         AppointmentClick="scheduler_AppointmentClick" AppointmentDoubleClick="scheduler_AppointmentDoubleClick"
+                         SlotDoubleClick="scheduler_SlotDoubleClick" RangeChanged="scheduler_RangeChanged" />
+          <GridSplitter Grid.Column="1" Width="6" HorizontalAlignment="Center" VerticalAlignment="Stretch" Background="{DynamicResource Rl.RowLine}" />
+          <DockPanel Grid.Column="2" Margin="8">
+            <Button DockPanel.Dock="Top" Style="{DynamicResource Rl.Button}" c:Ui.Icon="journal-plus" Content="Log activity on this day..."
+                    Command="{Binding LogOnDayCommand}" />
+            <TextBlock DockPanel.Dock="Top" Text="{Binding DayText}" Style="{DynamicResource Rl.Section}" Margin="4,14,0,8" />
+            <Grid>
+              <ActivityTimeline x:Name="dayTimeline" TimeFormat="HH:mm" DataSource="{Binding Day}" ContextMenu="{StaticResource activityMenu}"
+                                ItemClick="dayTimeline_ItemClick" />
+              <EmptyState Icon="{c:Svg calendar-event}" Title="No activities on this day." Description="Double-click a day of the calendar to log one."
+                          Visibility="{Binding Day.Count, Converter={StaticResource VisibleWhen}, ConverterParameter=!}" />
+            </Grid>
+          </DockPanel>
+        </Grid>
+
+        <!-- List. -->
+        <Grid Visibility="{Binding IsList, Converter={StaticResource BoolVisible}}">
+          <DataGrid x:Name="grid" ItemsSource="{Binding ListRows}" SelectedItem="{Binding Selected, Mode=TwoWay}" ContextMenu="{StaticResource activityMenu}"
+                    MouseDoubleClick="grid_MouseDoubleClick" PreviewKeyDown="grid_PreviewKeyDown">
+            <DataGrid.Columns>
+              <DataGridTextColumn Header="Type" Binding="{Binding TypeName}" Width="100" />
+              <DataGridTextColumn Header="Subject" Binding="{Binding Subject}" Width="*" MinWidth="200" FontWeight="SemiBold" />
+              <DataGridTextColumn Header="Details" Binding="{Binding Details}" Width="120" />
+              <DataGridTemplateColumn Header="Related to" Width="280" SortMemberPath="RelatedText">
+                <DataGridTemplateColumn.CellTemplate>
+                  <DataTemplate>
+                    <Button Style="{DynamicResource Rl.Link}" Content="{Binding RelatedText}" CommandParameter="{Binding}"
+                            Command="{Binding DataContext.OpenCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" />
+                  </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+              </DataGridTemplateColumn>
+              <DataGridViewAvatarColumn Header="User" DataPropertyName="UserName" TextMember="UserName" Width="160" />
+              <DataGridTextColumn Header="Date" Binding="{Binding Date, StringFormat=MMM d\, yyyy  HH:mm}" Width="150" SortMemberPath="Date" />
+            </DataGrid.Columns>
+          </DataGrid>
+          <EmptyState Kind="NoResults" Icon="{c:Svg calendar-event}" Title="No activities match the filters."
+                      Visibility="{Binding ListRows.Count, Converter={StaticResource VisibleWhen}, ConverterParameter=!}" />
+        </Grid>
+      </Grid>
+    </DockPanel>
+  </Border>
+</UserControl>

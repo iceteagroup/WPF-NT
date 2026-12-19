@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 //
 //
@@ -187,7 +189,7 @@ namespace MS.Internal.Interop
         /// <returns>The HwndSource associated with the Visual</returns>
         private static HwndSource GetHwndSource(DependencyObject focusedObject)
         {
-            return PresentationSource.CriticalFromVisual(focusedObject) as HwndSource;
+            return System.Windows.Interop.HwndSource.Win32Only(PresentationSource.CriticalFromVisual(focusedObject)); // WPF NT: Win32 HwndSources only
         }
     }
 }

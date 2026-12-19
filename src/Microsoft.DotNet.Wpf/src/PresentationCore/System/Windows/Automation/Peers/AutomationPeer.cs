@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 //#define ENABLE_AUTOMATIONPEER_LOGGING   // uncomment to include logging of various activities
 
@@ -294,6 +296,12 @@ namespace System.Windows.Automation.Peers
         ///</summary>
         public static bool ListenerExists(AutomationEvents eventId)
         {
+            // WPF NT: outside Win32, a platform accessibility bridge may listen.
+            if (global::WpfNt.Platform.PlatformServices.AutomationEvents is { } platformEvents && platformEvents.IsListening((int)eventId))
+            {
+                return true;
+            }
+
             return (EventMap.HasRegisteredEvent(eventId));
         }
 
@@ -304,6 +312,9 @@ namespace System.Windows.Automation.Peers
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
         public void RaiseAutomationEvent(AutomationEvents eventId)
         {
+            // WPF NT: outside Win32, the platform's accessibility bridge gets the event.
+            global::WpfNt.Platform.PlatformServices.AutomationEvents?.OnAutomationEvent(this, (int)eventId, null);
+
             AutomationEvent eventObject = EventMap.GetRegisteredEvent(eventId);
 
             if (eventObject == null)
@@ -331,6 +342,12 @@ namespace System.Windows.Automation.Peers
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
         public void RaisePropertyChangedEvent(AutomationProperty property, object oldValue, object newValue)
         {
+            // WPF NT: outside Win32, the platform's accessibility bridge gets the change.
+            if (property is not null)
+            {
+                global::WpfNt.Platform.PlatformServices.AutomationEvents?.OnPropertyChanged(this, property.Id, oldValue, newValue);
+            }
+
             // Only send the event if there are listeners for this property change
             if (AutomationInteropProvider.ClientsAreListening)
             {
@@ -370,6 +387,9 @@ namespace System.Windows.Automation.Peers
                                               string displayString,
                                               string activityId)
         {
+            // WPF NT: outside Win32, the platform's accessibility bridge gets the notification.
+            global::WpfNt.Platform.PlatformServices.AutomationEvents?.OnAutomationEvent(this, (int)AutomationEvents.Notification, displayString);
+
             if (EventMap.HasRegisteredEvent(AutomationEvents.Notification))
             {
                 IRawElementProviderSimple provider = ProviderFromPeer(this);

@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 //  Contents:  Complex implementation of TextLine
 
@@ -713,15 +715,20 @@ namespace MS.Internal.TextFormatting
                 TextCollapsingProperties collapsingProp = collapsingPropertiesList[0];
                 double constraintWidth = collapsingProp.Width;
 
-                if (TextFormatterImp.CompareReal(constraintWidth, Width, PixelsPerDip, _textFormattingMode) > 0)
+                bool fits = TextFormatterImp.CompareReal(constraintWidth, Width, PixelsPerDip, _textFormattingMode) > 0;
+                if (fits && !HasOverflowed)
                 {
                     // constraining width is greater than original line width, no collapsing neeeded.
                     return this;
                 }
 
+                // WPF NT: an overflowed line that fits the collapsing width (wider than its format width) is still
+                // returned as a collapsed line, without the symbol: the callers in PresentationFramework call Collapse
+                // on overflowed lines and assert HasCollapsed on the result.
+
                 FormattedTextSymbols symbol = null;
 
-                if (collapsingProp.Symbol != null)
+                if (collapsingProp.Symbol != null && !fits)
                 {
                     // create formatted collapsing symbol
                     symbol = new FormattedTextSymbols(
@@ -766,11 +773,11 @@ namespace MS.Internal.TextFormatting
                     line.FormatLine(
                         _fullText,
                         _cpFirst,
-                        0,  // no line length limit
+                        fits ? Length : 0,  // no line length limit (WPF NT: the original line's when it fits)
                         finiteFormatWidth,
                         finiteFormatWidth,
                         _paragraphWidth,    // collapsed line is still bound to the original paragraph width
-                        (collapsingProp.Style == TextCollapsingStyle.TrailingCharacter ? LineFlags.BreakAlways : LineFlags.None),
+                        (collapsingProp.Style == TextCollapsingStyle.TrailingCharacter && !fits ? LineFlags.BreakAlways : LineFlags.None),
                         symbol
                         );
 
@@ -803,6 +810,16 @@ namespace MS.Internal.TextFormatting
             }
 
 
+
+            /// <summary>
+            /// WPF NT: marks a line formatted for collapsing that turned out not to overflow as collapsed (nothing hidden),
+            /// for SimpleTextLine.Collapse when the full line fits where the simple line overflowed.
+            /// </summary>
+            internal void MarkCollapsed()
+            {
+                _statusFlags |= StatusFlags.HasCollapsed;
+                _statusFlags &= ~StatusFlags.HasOverflowed;
+            }
 
             /// <summary>
             /// Client to get a collection of collapsed character ranges after a line has been collapsed

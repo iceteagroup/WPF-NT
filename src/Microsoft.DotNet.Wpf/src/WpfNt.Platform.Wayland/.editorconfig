@@ -1,0 +1,3 @@
+# WPF NT sources
+[*.cs]
+file_header_template = Copyright (c) Ice Tea Group LLC.\nLicensed under the MIT license.

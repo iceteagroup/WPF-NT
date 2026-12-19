@@ -1,5 +1,7 @@
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 // Description:
 // Wrapper that allows a ReaderWriterLock to work with C#'s using() clause
@@ -286,6 +288,12 @@ namespace MS.Internal
 
             public override int Wait(IntPtr[] waitHandles, bool waitAll, int millisecondsTimeout)
             {
+                // WPF NT: without kernel32, the managed default (which does not pump either).
+                if (!OperatingSystem.IsWindows())
+                {
+                    return WaitHelper(waitHandles, waitAll, millisecondsTimeout);
+                }
+
                 return MS.Win32.UnsafeNativeMethods.WaitForMultipleObjectsEx(waitHandles.Length, waitHandles, waitAll, millisecondsTimeout, false);
             }
 

@@ -1,0 +1,15 @@
+{
+  "$schema": "http://json.schemastore.org/ide.host",
+  "order": 0,
+  "icon": "icon.png",
+  "symbolInfo": [
+    {
+      "id": "reference",
+      "isVisible": true
+    },
+    {
+      "id": "NtVersion",
+      "isVisible": false
+    }
+  ]
+}

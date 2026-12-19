@@ -4876,7 +4876,10 @@ namespace System.Windows.Documents
             private static void OnApplicationExit(object sender, ExitEventArgs e)
             {
                 Application app = sender as Application;
-                app?.Exit -= OnApplicationExit;   // avoid re-entrancy
+                if (app != null)
+                {
+                    app.Exit -= OnApplicationExit;   // avoid re-entrancy
+                }
 
                 CloseAllTraceLists();
             }
@@ -4885,7 +4888,10 @@ namespace System.Windows.Documents
             private static void OnUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
             {
                 Application app = sender as Application;
-                app?.DispatcherUnhandledException -= OnUnhandledException;   // avoid re-entrancy
+                if (app != null)
+                {
+                    app.DispatcherUnhandledException -= OnUnhandledException;   // avoid re-entrancy
+                }
 
                 CloseAllTraceLists();
             }

@@ -1,0 +1,125 @@
+<!-- Copyright (c) Ice Tea Group LLC. Licensed under the MIT license. -->
+<mah:MetroWindow x:Class="MahAppsSample.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls"
+        xmlns:dialogs="clr-namespace:MahApps.Metro.Controls.Dialogs;assembly=MahApps.Metro"
+        xmlns:icons="http://metro.mahapps.com/winfx/xaml/iconpacks"
+        dialogs:DialogParticipation.Register="{Binding}"
+        Title="MahApps.Metro on WPF NT" Width="1100" Height="760" Left="0" Top="0"
+        WindowStartupLocation="Manual" GlowBrush="{DynamicResource MahApps.Brushes.Accent}">
+  <mah:MetroWindow.RightWindowCommands>
+    <mah:WindowCommands>
+      <Button x:Name="SettingsCommand" Click="OpenFlyout_Click" Content="settings" />
+      <Button x:Name="ThemeCommand" Click="ToggleTheme_Click">
+        <StackPanel Orientation="Horizontal">
+          <icons:PackIconMaterial Kind="ThemeLightDark" Width="16" Height="16" VerticalAlignment="Center" />
+          <TextBlock Margin="4 0 0 0" VerticalAlignment="Center" Text="theme" />
+        </StackPanel>
+      </Button>
+    </mah:WindowCommands>
+  </mah:MetroWindow.RightWindowCommands>
+
+  <mah:MetroWindow.Flyouts>
+    <mah:FlyoutsControl>
+      <mah:Flyout x:Name="SettingsFlyout" Header="Settings" Position="Right" Width="320">
+        <StackPanel Margin="16">
+          <mah:ToggleSwitch Header="Notifications" IsOn="True" Margin="0 0 0 12" />
+          <mah:ToggleSwitch Header="Auto update" Margin="0 0 0 12" />
+          <TextBlock Text="Flyout opened from a window command." TextWrapping="Wrap" />
+        </StackPanel>
+      </mah:Flyout>
+    </mah:FlyoutsControl>
+  </mah:MetroWindow.Flyouts>
+
+  <mah:MetroAnimatedTabControl x:Name="Tabs" Margin="8">
+    <TabItem Header="Buttons">
+      <WrapPanel Margin="12" Orientation="Vertical">
+        <StackPanel Orientation="Horizontal" Margin="0 0 0 12">
+          <Button Content="Default" Width="110" Margin="4" />
+          <Button Content="Square" Width="110" Margin="4" Style="{StaticResource MahApps.Styles.Button.Square}" />
+          <Button Content="Square accent" Width="130" Margin="4" Style="{StaticResource MahApps.Styles.Button.Square.Accent}" />
+          <Button Content="Accent" Width="110" Margin="4" Style="{StaticResource MahApps.Styles.Button.MetroSquare.Accent}" />
+          <Button Width="48" Height="48" Margin="4" Style="{StaticResource MahApps.Styles.Button.Circle}">
+            <icons:PackIconMaterial Kind="Heart" />
+          </Button>
+          <Button x:Name="DialogButton" Content="Show dialog" Width="130" Margin="4" Click="ShowDialog_Click"
+                  Style="{StaticResource MahApps.Styles.Button.Square.Accent}" />
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Margin="0 0 0 12">
+          <mah:ToggleSwitch Header="ToggleSwitch" IsOn="True" Margin="4" />
+          <mah:ToggleSwitch Header="Off" Margin="4" />
+          <mah:NumericUpDown Value="42" Minimum="0" Maximum="100" Width="140" Margin="4" />
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Margin="0 0 0 12">
+          <ToggleButton Content="Toggle" Width="100" Margin="4" IsChecked="True" />
+          <ToggleButton Width="48" Height="48" Margin="4" Style="{StaticResource MahApps.Styles.ToggleButton.Circle}">
+            <icons:PackIconMaterial Kind="Star" />
+          </ToggleButton>
+          <CheckBox Content="CheckBox" IsChecked="True" Margin="12 4" VerticalAlignment="Center" />
+          <CheckBox Content="Unchecked" Margin="12 4" VerticalAlignment="Center" />
+          <RadioButton Content="Radio A" IsChecked="True" Margin="12 4" VerticalAlignment="Center" />
+          <RadioButton Content="Radio B" Margin="12 4" VerticalAlignment="Center" />
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Margin="0 0 0 12">
+          <mah:Badged Badge="3" Margin="12">
+            <Button Content="Inbox" Width="100" />
+          </mah:Badged>
+          <mah:Badged Badge="New" Margin="12" BadgeBackground="Crimson">
+            <Button Content="Updates" Width="100" />
+          </mah:Badged>
+        </StackPanel>
+      </WrapPanel>
+    </TabItem>
+
+    <TabItem Header="Inputs">
+      <StackPanel Margin="12" Width="420" HorizontalAlignment="Left">
+        <TextBox x:Name="NameBox" Margin="0 0 0 10" mah:TextBoxHelper.Watermark="Your name"
+                 mah:TextBoxHelper.ClearTextButton="True" />
+        <TextBox Margin="0 0 0 10" Text="Some text" mah:TextBoxHelper.ClearTextButton="True"
+                 mah:TextBoxHelper.UseFloatingWatermark="True" mah:TextBoxHelper.Watermark="Floating" />
+        <ComboBox Margin="0 0 0 10" SelectedIndex="1" mah:TextBoxHelper.Watermark="Pick one">
+          <ComboBoxItem Content="Alpha" />
+          <ComboBoxItem Content="Beta" />
+          <ComboBoxItem Content="Gamma" />
+        </ComboBox>
+        <mah:DateTimePicker Margin="0 0 0 10" SelectedDateTime="2026-11-25 14:30" />
+        <TextBlock Text="Slider" Margin="0 6 0 0" />
+        <Slider Minimum="0" Maximum="100" Value="35" Margin="0 0 0 10" />
+        <TextBlock Text="RangeSlider" />
+        <mah:RangeSlider Minimum="0" Maximum="100" LowerValue="20" UpperValue="70" Margin="0 0 0 10" />
+        <TextBlock Text="ProgressBar / ProgressRing" />
+        <mah:MetroProgressBar Value="60" Maximum="100" Margin="0 4 0 10" Height="6" />
+        <ProgressBar Value="30" Maximum="100" Margin="0 0 0 10" />
+        <mah:ProgressRing IsActive="True" Width="40" Height="40" HorizontalAlignment="Left" />
+      </StackPanel>
+    </TabItem>
+
+    <TabItem Header="Tiles">
+      <WrapPanel Margin="12">
+        <mah:Tile Title="Mail" Count="12" Width="150" Height="150" Margin="4">
+          <icons:PackIconMaterial Kind="Email" Width="40" Height="40" />
+        </mah:Tile>
+        <mah:Tile Title="Calendar" Width="150" Height="150" Margin="4" Background="SeaGreen">
+          <icons:PackIconMaterial Kind="Calendar" Width="40" Height="40" />
+        </mah:Tile>
+        <mah:Tile Title="Photos" Width="310" Height="150" Margin="4" Background="DarkOrange">
+          <icons:PackIconMaterial Kind="Image" Width="40" Height="40" />
+        </mah:Tile>
+        <mah:Tile Title="Weather" Count="21°" Width="150" Height="150" Margin="4" Background="SlateBlue" />
+      </WrapPanel>
+    </TabItem>
+
+    <TabItem Header="Data">
+      <DataGrid x:Name="Grid" Margin="12" AutoGenerateColumns="False" Style="{StaticResource MahApps.Styles.DataGrid.Azure}">
+        <DataGrid.Columns>
+          <DataGridCheckBoxColumn Header="Active" Binding="{Binding Active}"
+                                  ElementStyle="{StaticResource MahApps.Styles.CheckBox.DataGrid}" />
+          <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="*" />
+          <DataGridTextColumn Header="City" Binding="{Binding City}" Width="*" />
+          <DataGridTextColumn Header="Score" Binding="{Binding Score}" />
+        </DataGrid.Columns>
+      </DataGrid>
+    </TabItem>
+  </mah:MetroAnimatedTabControl>
+</mah:MetroWindow>

@@ -1,0 +1,139 @@
+<!-- Copyright (c) Ice Tea Group LLC. Licensed under the MIT license. -->
+<!--
+  ComboBox: a field with a chevron (read-only: the frame is a button of the input colors; editable: a text box and a
+  chevron button), its drop-down a rounded popup of the popup colors; ComboBoxItem: hover and selection colors.
+  Theme.PopupFrame is the frame of every popup (menus, drop-downs, the date picker's calendar).
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+
+  <Style x:Key="Theme.PopupFrame" TargetType="{x:Type Border}">
+    <Setter Property="Background" Value="{DynamicResource Theme.PopupBackgroundBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Theme.PopupBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{DynamicResource Theme.LargeCornerRadius}" />
+    <Setter Property="Padding" Value="0,4" />
+    <Setter Property="SnapsToDevicePixels" Value="True" />
+  </Style>
+
+  <!-- The chevron button that opens the drop-down; read-only: it covers the whole field. -->
+  <Style x:Key="Theme.ComboBoxToggle" TargetType="{x:Type ToggleButton}">
+    <Setter Property="OverridesDefaultStyle" Value="True" />
+    <Setter Property="Focusable" Value="False" />
+    <Setter Property="IsTabStop" Value="False" />
+    <Setter Property="ClickMode" Value="Press" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="{x:Type ToggleButton}">
+          <Border x:Name="Frame" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{DynamicResource Theme.CornerRadius}" SnapsToDevicePixels="True">
+            <Path x:Name="Chevron" Style="{StaticResource Theme.Glyph}" Data="{StaticResource Theme.ChevronDownGlyph}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,0" Stroke="{DynamicResource Theme.InputForegroundBrush}" />
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter TargetName="Chevron" Property="Stroke" Value="{DynamicResource Theme.DisabledForegroundBrush}" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style TargetType="{x:Type ComboBox}" BasedOn="{StaticResource Theme.InputBase}">
+    <Setter Property="Padding" Value="{DynamicResource Theme.InputPadding}" />
+    <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Auto" />
+    <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto" />
+    <Setter Property="ScrollViewer.CanContentScroll" Value="True" />
+    <Setter Property="ScrollViewer.PanningMode" Value="Both" />
+    <Setter Property="KeyboardNavigation.TabNavigation" Value="Local" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="{x:Type ComboBox}">
+          <Grid x:Name="Root" SnapsToDevicePixels="True">
+            <Border x:Name="Ring" Margin="{DynamicResource Theme.FocusRingMargin}" BorderThickness="{DynamicResource Theme.FocusRingThickness}" BorderBrush="{DynamicResource Theme.FocusRingBrush}" CornerRadius="{DynamicResource Theme.FocusRingCornerRadius}" Visibility="Collapsed" />
+            <ToggleButton x:Name="Toggle" Style="{StaticResource Theme.ComboBoxToggle}" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}" />
+            <ContentPresenter x:Name="ContentSite" Margin="{TemplateBinding Padding}" Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}" ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}" ContentStringFormat="{TemplateBinding SelectionBoxItemStringFormat}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" IsHitTestVisible="False" />
+            <TextBox x:Name="PART_EditableTextBox" Margin="0,0,30,0" Padding="{TemplateBinding Padding}" Visibility="Collapsed" IsReadOnly="{Binding IsReadOnly, RelativeSource={RelativeSource TemplatedParent}}" Foreground="{TemplateBinding Foreground}" VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" Focusable="True">
+              <TextBox.Template>
+                <ControlTemplate TargetType="{x:Type TextBox}">
+                  <ScrollViewer x:Name="PART_ContentHost" Background="Transparent" Focusable="False" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                </ControlTemplate>
+              </TextBox.Template>
+            </TextBox>
+            <Popup x:Name="PART_Popup" Placement="Bottom" VerticalOffset="4" AllowsTransparency="True" Focusable="False" PopupAnimation="Fade" IsOpen="{TemplateBinding IsDropDownOpen}">
+              <Border x:Name="DropDown" Style="{StaticResource Theme.PopupFrame}" MinWidth="{Binding ActualWidth, ElementName=Root}" MaxHeight="{TemplateBinding MaxDropDownHeight}">
+                <ScrollViewer SnapsToDevicePixels="True">
+                  <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained" SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
+                </ScrollViewer>
+              </Border>
+            </Popup>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsEditable" Value="True">
+              <Setter TargetName="PART_EditableTextBox" Property="Visibility" Value="Visible" />
+              <Setter TargetName="ContentSite" Property="Visibility" Value="Hidden" />
+            </Trigger>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Toggle" Property="BorderBrush" Value="{DynamicResource Theme.InputHoverBorderBrush}" />
+            </Trigger>
+            <Trigger Property="IsKeyboardFocusWithin" Value="True">
+              <Setter TargetName="Toggle" Property="BorderBrush" Value="{DynamicResource Theme.InputFocusBorderBrush}" />
+              <Setter TargetName="Ring" Property="Visibility" Value="Visible" />
+            </Trigger>
+            <Trigger Property="IsDropDownOpen" Value="True">
+              <Setter TargetName="Toggle" Property="BorderBrush" Value="{DynamicResource Theme.InputFocusBorderBrush}" />
+            </Trigger>
+            <Trigger Property="HasItems" Value="False">
+              <Setter TargetName="DropDown" Property="MinHeight" Value="32" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter TargetName="Toggle" Property="Background" Value="{DynamicResource Theme.DisabledBackgroundBrush}" />
+              <Setter TargetName="Toggle" Property="BorderBrush" Value="{DynamicResource Theme.BorderBrush}" />
+              <Setter Property="Foreground" Value="{DynamicResource Theme.DisabledForegroundBrush}" />
+            </Trigger>
+            <Trigger Property="IsGrouping" Value="True">
+              <Setter Property="ScrollViewer.CanContentScroll" Value="False" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Items of drop-downs and lists: hover and selection colors on a rounded row. -->
+  <Style x:Key="Theme.ItemBase" TargetType="{x:Type ContentControl}">
+    <Setter Property="Foreground" Value="{DynamicResource Theme.ViewForegroundBrush}" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Padding" Value="{DynamicResource Theme.ItemPadding}" />
+    <Setter Property="HorizontalContentAlignment" Value="{Binding HorizontalContentAlignment, RelativeSource={RelativeSource AncestorType={x:Type ItemsControl}}, FallbackValue=Stretch}" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="FocusVisualStyle" Value="{StaticResource Theme.ItemFocusVisual}" />
+    <Setter Property="SnapsToDevicePixels" Value="True" />
+  </Style>
+
+  <Style TargetType="{x:Type ComboBoxItem}" BasedOn="{StaticResource Theme.ItemBase}">
+    <Setter Property="Margin" Value="4,0" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="{x:Type ComboBoxItem}">
+          <Border x:Name="Row" Background="{TemplateBinding Background}" CornerRadius="{DynamicResource Theme.SmallCornerRadius}" Padding="{TemplateBinding Padding}">
+            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsHighlighted" Value="True">
+              <Setter TargetName="Row" Property="Background" Value="{DynamicResource Theme.HoverBackgroundBrush}" />
+              <Setter Property="Foreground" Value="{DynamicResource Theme.HoverForegroundBrush}" />
+            </Trigger>
+            <Trigger Property="IsSelected" Value="True">
+              <Setter TargetName="Row" Property="Background" Value="{DynamicResource Theme.SelectionBackgroundBrush}" />
+              <Setter Property="Foreground" Value="{DynamicResource Theme.SelectionForegroundBrush}" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter Property="Foreground" Value="{DynamicResource Theme.DisabledForegroundBrush}" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+</ResourceDictionary>

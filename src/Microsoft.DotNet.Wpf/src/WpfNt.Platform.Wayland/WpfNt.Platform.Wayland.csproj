@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    WPF NT's native Wayland platform backend (docs/PLAN.md, section 7): libwayland-client with the xdg-shell, xdg-decoration,
+    viewporter, fractional-scale, cursor-shape, xdg-activation, text-input-v3, primary-selection, xdg-output, tablet-v2,
+    idle-inhibit, xdg-toplevel-icon and alpha-modifier protocols (their
+    interface tables are written in C#, Native/Protocols.cs: no wayland-scanner step), a poll loop on the display per
+    dispatcher thread, frames in wl_shm buffers paced by frame callbacks, wl_seat input with xkbcommon keymaps,
+    wl_data_device clipboard and drops. libwayland-client, libwayland-cursor and libxkbcommon are loaded at run time
+    through source-generated LibraryImports, so the assembly is trimming- and NativeAOT-safe and loads where Wayland is
+    missing (the platform is then not selected, and SDL or X11 is).
+  -->
+  <PropertyGroup>
+    <AssemblyName>WpfNt.Platform.Wayland</AssemblyName>
+    <RootNamespace>WpfNt.Platform.Wayland</RootNamespace>
+    <Nullable>enable</Nullable>
+    <Platforms>x86;x64;arm64</Platforms>
+    <IsShipping>true</IsShipping>
+    <CLSCompliant>false</CLSCompliant>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <EnableDefaultCompileItems>true</EnableDefaultCompileItems>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="WpfNt.Modern.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\WpfNt.Platform\WpfNt.Platform.csproj" />
+  </ItemGroup>
+</Project>

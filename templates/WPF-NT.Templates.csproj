@@ -1,0 +1,92 @@
+<!-- Copyright (c) Ice Tea Group LLC. Licensed under the MIT license. -->
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    IceTeaGroup.WPF-NT.Templates: the dotnet new templates of WPF NT (templates/README.md). One pack serves the CLI,
+    Visual Studio, VS Code (C# Dev Kit) and Rider.
+
+      dotnet pack templates/WPF-NT.Templates.csproj -c Release -o artifacts/packages
+      dotnet pack ... -p:PackageVersion=1.0.0-preview.2 -p:NtVersion=1.0.0-preview.3
+
+    PackageVersion is the pack's own version. NtVersion and PdfViewerVersion are the versions of IceTeaGroup.WPF-NT and
+    IceTeaGroup.WPF-NT.PdfViewer that the generated projects reference: they replace @NT_VERSION@ and @PDFVIEWER_VERSION@ in
+    the templates when packing (StampTemplates below), so the sources under content/ hold only the placeholders.
+  -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <PackageId>IceTeaGroup.WPF-NT.Templates</PackageId>
+    <PackageVersion Condition="'$(PackageVersion)' == ''">1.0.0-preview.1</PackageVersion>
+    <NtVersion Condition="'$(NtVersion)' == ''">1.0.0-preview.2</NtVersion>
+    <PdfViewerVersion Condition="'$(PdfViewerVersion)' == ''">*-*</PdfViewerVersion>
+    <!-- The NT version a new project references unless asked otherwise: float (*-*, the newest), as published; templates/test.sh
+         packs with the version it tests. Projects never pin a version by default; the sdk reference style must (global.json). -->
+    <NtDefault Condition="'$(NtDefault)' == ''">float</NtDefault>
+    <Title>WPF NT templates</Title>
+    <Authors>Ice Tea Group</Authors>
+    <Company>Ice Tea Group LLC</Company>
+    <Copyright>Copyright (c) Ice Tea Group LLC</Copyright>
+    <Description>Project and item templates for WPF NT, the cross-platform WPF for .NET 10 (Windows, macOS, Linux, Android, iOS and the browser): apps, class libraries, user control and custom control libraries, UI tests, windows, pages, user controls, custom controls, resource dictionaries, fluent markup windows and PDF viewer windows. Install with: dotnet new install IceTeaGroup.WPF-NT.Templates</Description>
+    <PackageTags>dotnet-new;templates;wpf;wpf-nt;xaml;cross-platform;linux;macos;android;ios;wasm</PackageTags>
+    <PackageProjectUrl>https://github.com/iceteagroup/WPF-NT</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/iceteagroup/WPF-NT</RepositoryUrl>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageIcon>icon.png</PackageIcon>
+    <PackageType>Template</PackageType>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <IncludeContentInPack>true</IncludeContentInPack>
+    <ContentTargetFolders>content</ContentTargetFolders>
+    <NoDefaultExcludes>true</NoDefaultExcludes>
+    <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <NoWarn>$(NoWarn);NU5128;NU5110;NU5111</NoWarn>
+    <_StampedContent>$(BaseIntermediateOutputPath)stamped/</_StampedContent>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="/" />
+    <None Include="icon.png" Pack="true" PackagePath="/" />
+    <_TemplateSource Include="content/**/*" Exclude="content/**/bin/**;content/**/obj/**" />
+  </ItemGroup>
+
+  <!-- Copies content/ to obj/stamped/ with the versions filled in, and packs that copy. -->
+  <Target Name="StampTemplates" BeforeTargets="_GetPackageFiles;GenerateNuspec">
+    <StampTemplateFiles Files="@(_TemplateSource)" SourceRoot="$(MSBuildProjectDirectory)/content/" DestinationRoot="$(_StampedContent)"
+                        Replacements="@NT_VERSION@=$(NtVersion)|@NT_DEFAULT@=$(NtDefault)|@PDFVIEWER_VERSION@=$(PdfViewerVersion)" />
+    <ItemGroup>
+      <Content Include="$(_StampedContent)**/*" PackagePath="content/%(RecursiveDir)%(Filename)%(Extension)" Pack="true" />
+    </ItemGroup>
+  </Target>
+
+  <UsingTask TaskName="StampTemplateFiles" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)/Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <Files ParameterType="Microsoft.Build.Framework.ITaskItem[]" Required="true" />
+      <SourceRoot ParameterType="System.String" Required="true" />
+      <DestinationRoot ParameterType="System.String" Required="true" />
+      <Replacements ParameterType="System.String" Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Using Namespace="System.IO" />
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        if (Directory.Exists(DestinationRoot)) Directory.Delete(DestinationRoot, true);
+        string root = Path.GetFullPath(SourceRoot);
+        foreach (var item in Files)
+        {
+            string source = Path.GetFullPath(item.ItemSpec);
+            string target = Path.Combine(DestinationRoot, source.Substring(root.Length));
+            Directory.CreateDirectory(Path.GetDirectoryName(target));
+            string ext = Path.GetExtension(source).ToLowerInvariant();
+            if (ext == ".png" || ext == ".ico" || ext == ".ttf") { File.Copy(source, target, true); continue; }
+            string text = File.ReadAllText(source);
+            foreach (string pair in Replacements.Split('|'))
+            {
+                int eq = pair.IndexOf('=');
+                text = text.Replace(pair.Substring(0, eq), pair.Substring(eq + 1));
+            }
+            File.WriteAllText(target, text);
+        }
+      ]]></Code>
+    </Task>
+  </UsingTask>
+
+</Project>

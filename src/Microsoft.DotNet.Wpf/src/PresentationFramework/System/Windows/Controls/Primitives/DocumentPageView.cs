@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 //
 // Description: Provides a view port for a page of content for a DocumentPage.
@@ -20,6 +22,7 @@ namespace System.Windows.Controls.Primitives
     /// <summary> 
     /// Provides a view port for a page of content for a DocumentPage.
     /// </summary>
+    [System.ComponentModel.ToolboxItem(false)]
     public class DocumentPageView : FrameworkElement, IServiceProvider, IDisposable
     {
         //-------------------------------------------------------------------

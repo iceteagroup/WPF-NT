@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 /* SSS_DROP_BEGIN */
 
@@ -157,19 +159,6 @@ namespace MS.Internal.PtsHost
         }
 
         /// <summary>
-        /// PtsCache finalizer.
-        /// </summary>
-        ~PtsCache()
-        {
-            // After shutdown is initiated, do not allow Finalizer thread to the cleanup.
-            if (!Interlocked.CompareExchange(ref _disposed, true, false))
-            {
-                // Destroy all PTS contexts
-                DestroyPTSContexts();
-            }
-        }
-
-        /// <summary>
         /// Acquires new PTS Context and associate it with new owner.
         /// </summary>
         /// <param name="ptsContext">Context used to communicate with PTS component.</param>
@@ -279,67 +268,16 @@ namespace MS.Internal.PtsHost
         }
 
         /// <summary>
-        /// Delete all resources associated with PtsCache (PTS Contexts)
+        /// Called when the dispatcher or the process shuts down.
         /// </summary>
         private void Shutdown()
         {
-            // WeakReference.Target is NULL when object is in the finalization queue.
-            // Hence there is possibility to destroy PTS Context before all pages are
-            // destroyed from the finalizer of PtsContext.
-            // Workaround: wait for all finalizers to run before destroying any PTS contexts.
-            GC.WaitForPendingFinalizers();
-
-            // After shutdown is initiated, do not allow Finalizer thread to add any
-            // items to _releaseQueue.
-            if (!Interlocked.CompareExchange(ref _disposed, true, false))
+            // WPF NT: PTS is managed (WpfNt/PtsHost), so there is nothing native to destroy at shutdown, and no waiting
+            // for pending finalizers (which could hang). Only stop the finalizer thread from queueing more work.
+            lock (_lock)
             {
-                // Dispose any pending PtsContexts stored in _releaseQueue
-                OnPtsContextReleased(false);
-
-                // Destroy all PTS contexts
-                DestroyPTSContexts();
-            }
-        }
-
-        /// <summary>
-        /// Destroy all PTS contexts.
-        /// </summary>
-        private void DestroyPTSContexts()
-        {
-            // Destroy all unused PTS Contexts.
-            int index = 0;
-            while (index < _contextPool.Count)
-            {
-                PtsContext ptsContext = _contextPool[index].Owner.Target as PtsContext;
-                if (ptsContext != null)
-                {
-                    Invariant.Assert(_contextPool[index].PtsHost.Context == ptsContext.Context, "PTS Context mismatch.");
-                    _contextPool[index].Owner = new WeakReference(null);
-                    _contextPool[index].InUse = false;
-
-                    Invariant.Assert(!ptsContext.Disposed, "PtsContext has been already disposed.");
-                    ptsContext.Dispose();
-                }
-
-                if (!_contextPool[index].InUse)
-                {
-                    // Ignore any errors during shutdown. Reason:
-                    // * make sure that loop continues and all contexts have a chance to be destroyed.
-                    // * this is shutdown case, so even if memory is not disposed, the system will reclaim it.
-                    Invariant.Assert(_contextPool[index].PtsHost.Context != IntPtr.Zero, "PTS Context handle is not valid.");
-                    PTS.IgnoreError(PTS.DestroyDocContext(_contextPool[index].PtsHost.Context));
-                    Invariant.Assert(_contextPool[index].InstalledObjects != IntPtr.Zero, "Installed Objects handle is not valid.");
-                    PTS.IgnoreError(PTS.DestroyInstalledObjectsInfo(_contextPool[index].InstalledObjects));
-                    // Explicitly dispose the penalty module object to ensure proper destruction
-                    // order of PTSContext  and the penalty module (PTS context must be destroyed first).
-                    _contextPool[index].TextPenaltyModule?.Dispose();
-
-                    _contextPool.RemoveAt(index);
-                }
-                else
-                {
-                    index++;
-                }
+                _disposed = true;
+                _releaseQueue = null;
             }
         }
 
@@ -441,7 +379,8 @@ namespace MS.Internal.PtsHost
             InitTableObjInfo(ptsHost, ref _contextPool[index].TableobjInit);
 
             // Setup for optimal paragraph
-            if (_contextPool[index].IsOptimalParagraphEnabled)
+            // WPF NT: the optimal paragraph needs LineServices' penalty module; without it lines are formatted one by one.
+            if (_contextPool[index].IsOptimalParagraphEnabled && MS.Internal.WpfNt.Interop.Pts.IsLineServicesAvailable)
             {
                 textFormatterContext = new TextFormatterContext();
                 TextPenaltyModule penaltyModule = textFormatterContext.GetTextPenaltyModule();

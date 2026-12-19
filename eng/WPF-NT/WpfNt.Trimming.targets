@@ -1,0 +1,98 @@
+<Project>
+  <!--
+    Trimmed and ahead-of-time compiled WPF NT applications: NativeAOT (PublishAot), and Mono AOT on Android
+    (RunAOTCompilation, which requires PublishTrimmed) and iOS, where no code can be generated at run time.
+
+    WPF finds most of what it runs by reflection: XAML/BAML creates objects and sets properties by name, bindings read
+    properties through reflection and type descriptors, and type converters are created from [TypeConverter]
+    attributes. The trimmer cannot see any of that, so the WPF NT assemblies, the application and the BCL assemblies
+    holding the standard type converters are kept whole. WPF itself generates no code at run time (the XAML
+    DynamicMethodRuntime is only used for partial trust, which .NET does not have).
+
+    Imported by eng/WPF-NT/WpfNtApp.targets; Android and iOS application projects import it directly; the WPF-NT
+    package carries a copy for its project SDK (eng/WPF-NT/pack-sdk.sh).
+  -->
+  <!--
+    The MCP agent and the script engine (docs/MCP.md): WpfNtMcp=false and WpfNtScripts=false turn them off in an
+    application (Application.EnableMcp, WPF_NT_MCP and the script options of the command line then do nothing); trimming
+    takes the switches as constants.
+  -->
+  <ItemGroup>
+    <RuntimeHostConfigurationOption Include="System.Windows.Mcp.IsSupported" Value="$(WpfNtMcp)" Trim="true" Condition="'$(WpfNtMcp)' != ''" />
+    <RuntimeHostConfigurationOption Include="System.Windows.Scripts.IsSupported" Value="$(WpfNtScripts)" Trim="true" Condition="'$(WpfNtScripts)' != ''" />
+    <!-- WpfNtMcpReadOnly=true: the agent only reads. WpfNtMcpPublishedActionsOnly=true: invoke runs only published and built-in actions, no other public method. WpfNtMcpNativeDialogs=true: the system's dialogs also while an agent drives the application. -->
+    <RuntimeHostConfigurationOption Include="System.Windows.Mcp.ReadOnly" Value="$(WpfNtMcpReadOnly)" Condition="'$(WpfNtMcpReadOnly)' != ''" />
+    <RuntimeHostConfigurationOption Include="System.Windows.Mcp.PublishedActionsOnly" Value="$(WpfNtMcpPublishedActionsOnly)" Condition="'$(WpfNtMcpPublishedActionsOnly)' != ''" />
+    <RuntimeHostConfigurationOption Include="WpfNt.Mcp.NativeDialogs" Value="$(WpfNtMcpNativeDialogs)" Condition="'$(WpfNtMcpNativeDialogs)' != ''" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(PublishTrimmed)' == 'true' Or '$(PublishAot)' == 'true'">
+    <!-- RootMode All: every type and member (the Android trimming targets also require the metadata). -->
+    <TrimmerRootAssembly Include="System.Xaml;WindowsBase;PresentationCore;PresentationFramework;PresentationFramework.Aero2" RootMode="All" />
+    <TrimmerRootAssembly Include="WpfNt.Platform;System.Drawing.Managed;WpfNt.Modern" RootMode="All" />
+    <TrimmerRootAssembly Include="System.ComponentModel.TypeConverter;System.ComponentModel.Primitives;System.ObjectModel" RootMode="All" />
+    <TrimmerRootAssembly Include="$(AssemblyName)" RootMode="All" />
+    <TrimmerRootAssembly Include="WpfNt.Platform.Sdl" RootMode="All" Condition="'$(TargetPlatformIdentifier)' == '' And '$(RuntimeIdentifier)' != 'browser-wasm'" />
+    <TrimmerRootAssembly Include="WpfNt.Accessibility" RootMode="All" Condition="'$(TargetPlatformIdentifier)' == '' And '$(RuntimeIdentifier)' != 'browser-wasm'" />
+    <TrimmerRootAssembly Include="WpfNt.Platform.Windows" RootMode="All" Condition="'$(TargetPlatformIdentifier)' == '' And '$(RuntimeIdentifier)' != 'browser-wasm' And '$(WpfNtWindowsBackend)' == 'true'" />
+    <TrimmerRootAssembly Include="WpfNt.Platform.X11" RootMode="All" Condition="'$(TargetPlatformIdentifier)' == '' And '$(RuntimeIdentifier)' != 'browser-wasm' And '$(WpfNtX11Backend)' == 'true'" />
+    <TrimmerRootAssembly Include="WpfNt.Platform.Wayland" RootMode="All" Condition="'$(TargetPlatformIdentifier)' == '' And '$(RuntimeIdentifier)' != 'browser-wasm' And '$(WpfNtWaylandBackend)' == 'true'" />
+    <TrimmerRootAssembly Include="WpfNt.Platform.MacOS" RootMode="All" Condition="'$(TargetPlatformIdentifier)' == '' And '$(RuntimeIdentifier)' != 'browser-wasm' And '$(WpfNtMacOSBackend)' == 'true'" />
+    <TrimmerRootAssembly Include="WpfNt.Platform.Remote" RootMode="All" Condition="'$(TargetPlatformIdentifier)' == '' And '$(RuntimeIdentifier)' != 'browser-wasm' And '$(WpfNtRemoteBackend)' == 'true'" />
+    <TrimmerRootAssembly Include="WpfNt.Platform.Android" RootMode="All" Condition="'$(TargetPlatformIdentifier)' == 'android'" />
+    <TrimmerRootAssembly Include="WpfNt.Platform.iOS" RootMode="All" Condition="'$(TargetPlatformIdentifier)' == 'ios'" />
+  </ItemGroup>
+
+  <!--
+    Theme assemblies selected by ThemeMode ("Native", "Android", "iOS", "Bootstrap", "Breeze", "System"...) are loaded by pack URI, which the
+    trimmer cannot see: keep them whole. From source, or from the prebuilt folder when it has them (the iOS theme is
+    there only when its project is in the tree), or all of them (WpfNtRootAllThemes: the WPF-NT project SDK, whose
+    package has every theme).
+  -->
+  <PropertyGroup>
+    <_WpfNtThemeSourceDir>$(MSBuildThisFileDirectory)../../src/</_WpfNtThemeSourceDir>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(PublishTrimmed)' == 'true' Or '$(PublishAot)' == 'true'">
+    <TrimmerRootAssembly Include="PresentationFramework.Fluent" RootMode="All"
+                         Condition="('$(_WpfNtPrebuiltDir)' == '' And Exists('$(_WpfNtThemeSourceDir)Microsoft.DotNet.Wpf/src/Themes/PresentationFramework.Fluent/PresentationFramework.Fluent.csproj')) Or Exists('$(_WpfNtPrebuiltDir)lib/PresentationFramework.Fluent.dll') Or '$(WpfNtRootAllThemes)' == 'true'" />
+    <TrimmerRootAssembly Include="PresentationFramework.Android" RootMode="All"
+                         Condition="('$(_WpfNtPrebuiltDir)' == '' And Exists('$(_WpfNtThemeSourceDir)Microsoft.DotNet.Wpf/src/Themes/PresentationFramework.Android/PresentationFramework.Android.csproj')) Or Exists('$(_WpfNtPrebuiltDir)lib/PresentationFramework.Android.dll') Or '$(WpfNtRootAllThemes)' == 'true'" />
+    <TrimmerRootAssembly Include="PresentationFramework.iOS" RootMode="All"
+                         Condition="('$(_WpfNtPrebuiltDir)' == '' And Exists('$(_WpfNtThemeSourceDir)Microsoft.DotNet.Wpf/src/Themes/PresentationFramework.iOS/PresentationFramework.iOS.csproj')) Or Exists('$(_WpfNtPrebuiltDir)lib/PresentationFramework.iOS.dll') Or '$(WpfNtRootAllThemes)' == 'true'" />
+    <TrimmerRootAssembly Include="PresentationFramework.Bootstrap" RootMode="All"
+                         Condition="('$(_WpfNtPrebuiltDir)' == '' And Exists('$(_WpfNtThemeSourceDir)Microsoft.DotNet.Wpf/src/Themes/PresentationFramework.Bootstrap/PresentationFramework.Bootstrap.csproj')) Or Exists('$(_WpfNtPrebuiltDir)lib/PresentationFramework.Bootstrap.dll') Or '$(WpfNtRootAllThemes)' == 'true'" />
+    <TrimmerRootAssembly Include="PresentationFramework.Breeze" RootMode="All"
+                         Condition="('$(_WpfNtPrebuiltDir)' == '' And Exists('$(_WpfNtThemeSourceDir)Microsoft.DotNet.Wpf/src/Themes/PresentationFramework.Breeze/PresentationFramework.Breeze.csproj')) Or Exists('$(_WpfNtPrebuiltDir)lib/PresentationFramework.Breeze.dll') Or '$(WpfNtRootAllThemes)' == 'true'" />
+  </ItemGroup>
+
+  <!--
+    NativeAOT with WPF NT assemblies referenced from a folder (prebuilt mode, or the WPF-NT package's project SDK, which
+    sets _WpfNtAssemblyDir): the package assemblies copied there (System.Formats.Nrbf,
+    System.Configuration.ConfigurationManager, ...) do not reach the ILC references on their own.
+  -->
+  <PropertyGroup>
+    <_WpfNtIlcAssemblyDir Condition="'$(_WpfNtPrebuiltDir)' != ''">$(_WpfNtPrebuiltDir)lib/</_WpfNtIlcAssemblyDir>
+    <_WpfNtIlcAssemblyDir Condition="'$(_WpfNtAssemblyDir)' != '' And '$(WpfNtImplicitReferences)' != 'false'">$(_WpfNtAssemblyDir)</_WpfNtIlcAssemblyDir>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(PublishAot)' == 'true' And '$(_WpfNtIlcAssemblyDir)' != ''">
+    <IlcReference Include="$(_WpfNtIlcAssemblyDir)System.*.dll" Exclude="$(_WpfNtIlcAssemblyDir)System.Xaml.dll;$(_WpfNtIlcAssemblyDir)System.Printing.dll;$(_WpfNtIlcAssemblyDir)System.Windows.Input.Manipulations.dll;$(_WpfNtIlcAssemblyDir)System.Windows.Primitives.dll;$(_WpfNtIlcAssemblyDir)System.Private.Windows.Core.dll" />
+  </ItemGroup>
+
+  <!--
+    PresentationUI (the XPS viewer's signing and rights management dialogs) is built on WinForms, which does not exist on
+    Android and iOS, and the AOT compilers refuse its unresolved references. The runtime still needs the assembly: the
+    theme dictionary's DocumentViewer style loads DocumentViewer, whose field types (the find tool bar) live there.
+    Android: it is packaged but not AOT-compiled (Mono runs it with its JIT; none of its WinForms code runs). iOS (no
+    JIT): packaged and run by Mono's interpreter (MtouchInterpreter names it; everything else stays AOT-compiled).
+    Without it the theme dictionary fails to load and no window shows.
+  -->
+  <PropertyGroup Condition="'$(TargetPlatformIdentifier)' == 'ios' And '$(MtouchInterpreter)' == '' And '$(UseInterpreter)' != 'true'">
+    <MtouchInterpreter>PresentationUI</MtouchInterpreter>
+  </PropertyGroup>
+  <Target Name="_WpfNtSkipAotForWindowsOnlyAssemblies" AfterTargets="_AndroidAotInputs"
+          Condition="'$(TargetPlatformIdentifier)' == 'android'">
+    <ItemGroup>
+      <_AndroidAotInputs Remove="@(_AndroidAotInputs)" Condition="'%(Filename)' == 'PresentationUI'" />
+    </ItemGroup>
+  </Target>
+</Project>

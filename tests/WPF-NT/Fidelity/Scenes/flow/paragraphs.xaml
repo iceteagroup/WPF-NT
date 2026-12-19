@@ -1,0 +1,11 @@
+<!--
+  Copyright (c) Ice Tea Group LLC.
+  Licensed under the MIT license.
+-->
+<FlowDocumentScrollViewer xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Width="260" Height="200" VerticalScrollBarVisibility="Hidden">
+  <FlowDocument FontFamily="{DynamicResource FidelitySerif}" FontSize="13" PagePadding="8">
+    <Paragraph FontSize="18" FontWeight="Bold" FontFamily="{DynamicResource FidelitySans}">A flow document</Paragraph>
+    <Paragraph>Paragraphs flow and wrap within the viewer. This one has <Bold>bold</Bold>, <Italic>italic</Italic> and <Run Foreground="DarkRed">colored</Run> text in it.</Paragraph>
+    <Paragraph TextAlignment="Justify" TextIndent="16">A justified paragraph with a first-line indent shows how the managed PTS host spaces words across a line.</Paragraph>
+  </FlowDocument>
+</FlowDocumentScrollViewer>

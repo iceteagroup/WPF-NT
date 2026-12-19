@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 //
 //
@@ -242,13 +244,12 @@ namespace System.Windows.Input
 
                 e.ApplyParameters(_inertiaProcessor);
 
-                // Setup a timer to tick the inertia to completion
-                _inertiaTimer = new DispatcherTimer
-                {
-                    Interval = TimeSpan.FromMilliseconds(15)
-                };
-                _inertiaTimer.Tick += new EventHandler(OnInertiaTick);
-                _inertiaTimer.Start();
+                // WPF NT: inertia advances once per frame, from the frame callback with the frame's time, so every
+                // frame shows where the motion is at that frame (a 15 ms timer is not tied to the frames: against a
+                // 120 Hz display it moves on every other frame, against a slow one twice per frame).
+                _inertiaRendering ??= new EventHandler(OnInertiaTick);
+                System.Windows.Media.CompositionTarget.Rendering += _inertiaRendering;
+                return;
             }
             else
             {
@@ -261,9 +262,22 @@ namespace System.Windows.Input
 
         internal static Int64 GetCurrentTimestamp()
         {
+            // WPF NT: a test's clock replaces the machine's (see Clock).
+            if (Clock is { } clock)
+            {
+                return clock();
+            }
+
             // Does QueryPerformanceCounter to get the current time in 100ns units
             return MediaContext.CurrentTicks;
         }
+
+        /// <summary>
+        /// WPF NT: replaces the clock of manipulations and inertia (100 ns units, never going back) for tests, null for the
+        /// machine's: the fingers are sampled once per frame at this time, so a test that advances it by fixed steps between
+        /// injected touch moves gets the same release velocity and inertia however long the machine took for those moves.
+        /// </summary>
+        internal static Func<Int64> Clock { get; set; }
 
         private void OnInertiaTick(object sender, EventArgs e)
         {
@@ -287,7 +301,14 @@ namespace System.Windows.Input
         {
             _inertiaTimer?.Stop();
             _inertiaTimer = null;
+            if (_inertiaRendering is not null)
+            {
+                System.Windows.Media.CompositionTarget.Rendering -= _inertiaRendering;
+            }
         }
+
+        // WPF NT: the inertia tick as a frame callback (CompositionTarget.Rendering).
+        private EventHandler _inertiaRendering;
 
         /// <summary>
         ///     Prepares and raises a manipulation event.
@@ -605,13 +626,19 @@ namespace System.Windows.Input
         private void SubscribeToLayoutUpdated()
         {
             UIElement container = _currentContainer as UIElement;
-            container?.LayoutUpdated += OnLayoutUpdated;
+            if (container != null)
+            {
+                container.LayoutUpdated += OnLayoutUpdated;
+            }
         }
 
         private void UnsubscribeFromLayoutUpdated()
         {
             UIElement container = _currentContainer as UIElement;
-            container?.LayoutUpdated -= OnLayoutUpdated;
+            if (container != null)
+            {
+                container.LayoutUpdated -= OnLayoutUpdated;
+            }
         }
 
         /// <summary>

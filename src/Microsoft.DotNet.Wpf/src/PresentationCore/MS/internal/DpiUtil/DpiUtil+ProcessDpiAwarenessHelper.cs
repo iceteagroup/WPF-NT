@@ -1,5 +1,7 @@
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 
 using Microsoft.Win32.SafeHandles;
@@ -30,7 +32,8 @@ namespace MS.Internal
             /// If shcore.dll!GetProcessDpiAwarness function is supported in the
             /// current platform, then this value is True. Otherwise this value is False.
             /// </summary>
-            private static bool IsGetProcessDpiAwarenessFunctionSupported { get; set; } = true;
+            // WPF NT: shcore exists only on Windows.
+            private static bool IsGetProcessDpiAwarenessFunctionSupported { get; set; } = OperatingSystem.IsWindows();
 
             /// <summary>
             /// Gets the PROCESS_DPI_AWARENESS of the current process

@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 //#define DEBUG_LASSO_FEEDBACK // DO NOT LEAVE ENABLED IN CHECKED IN CODE
 //
@@ -34,6 +36,7 @@ namespace System.Windows.Controls
     /// InkCanvas is used to allow inking on a canvas
     /// </summary>
     [ContentProperty("Children")]
+    [System.ComponentModel.ToolboxItem(true)]
     public class InkCanvas : FrameworkElement, IAddChild
     {
         #region Constructors / Initialization

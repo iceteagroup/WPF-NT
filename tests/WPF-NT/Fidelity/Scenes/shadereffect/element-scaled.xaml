@@ -1,0 +1,12 @@
+<!--
+  Copyright (c) Ice Tea Group LLC.
+  Licensed under the MIT license.
+-->
+<Canvas xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:f="clr-namespace:WpfNt.Fidelity;assembly=WpfNt.Fidelity" Width="200" Height="150">
+  <Canvas Canvas.Left="10" Canvas.Top="10">
+    <Canvas.RenderTransform><ScaleTransform ScaleX="1.5" ScaleY="1.5" /></Canvas.RenderTransform>
+    <Rectangle Width="50" Height="40" Fill="#3366CC"><Rectangle.Effect><f:FidelityShader Shader="invert" /></Rectangle.Effect></Rectangle>
+    <Ellipse Canvas.Left="60" Width="50" Height="40" Fill="#DD3355"><Ellipse.Effect><f:FidelityShader Shader="grayscale" /></Ellipse.Effect></Ellipse>
+    <Image Canvas.Top="50" Width="48" Height="32" Source="../Images/small.png"><Image.Effect><f:FidelityShader Shader="shadow" C0="3,3,0,0" DdxUvRegister="5" PadRight="3" PadBottom="3" /></Image.Effect></Image>
+  </Canvas>
+</Canvas>

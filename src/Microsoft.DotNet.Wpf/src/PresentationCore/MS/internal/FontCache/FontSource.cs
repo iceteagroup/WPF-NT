@@ -1,5 +1,7 @@
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 //
 // 
@@ -191,9 +193,21 @@ namespace MS.Internal.FontCache
                         throw new FileFormatException(SR.Resource_XpsPackageBoundaryViolation);
                     }
 
-                    WebResponse response = WpfWebRequestHelper.CreateRequestAndGetResponse(_fontUri);
-                    fontStream = response.GetResponseStream();
-                    if (string.Equals(response.ContentType, ObfuscatedContentType, StringComparison.Ordinal))
+                    // WPF NT: without WebRequest (a web page) the font is read from its package part.
+                    string responseContentType;
+                    if (WpfWebRequestHelper.WebRequestsSupported)
+                    {
+                        WebResponse response = WpfWebRequestHelper.CreateRequestAndGetResponse(_fontUri);
+                        fontStream = response.GetResponseStream();
+                        responseContentType = response.ContentType;
+                    }
+                    else
+                    {
+                        fontStream = WpfWebRequestHelper.CreateRequestAndGetResponseStream(_fontUri, out MS.Internal.ContentType fontContentType);
+                        responseContentType = fontContentType?.ToString();
+                    }
+
+                    if (string.Equals(responseContentType, ObfuscatedContentType, StringComparison.Ordinal))
                     {
                         // The third parameter makes sure the original stream is closed
                         // when the deobfuscating stream is disposed.

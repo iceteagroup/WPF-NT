@@ -1,0 +1,28 @@
+<Project>
+  <!--
+    WPF NT's Microsoft.Web.WebView2.Core (docs/WEBVIEW.md): CoreWebView2Environment, CoreWebView2Controller,
+    CoreWebView2 and their event arguments over the platform's web engine (WpfNt.Platform.Web: WebKitGTK on Linux,
+    WKWebView on macOS and iOS, Android's WebView). Same assembly name and public key as the WebView2 SDK's.
+  -->
+  <Import Project="Sdk.props" Sdk="Microsoft.NET.Sdk" />
+  <Import Project="../WebView2.props" />
+  <PropertyGroup>
+    <AssemblyName>Microsoft.Web.WebView2.Core</AssemblyName>
+    <RootNamespace>Microsoft.Web.WebView2.Core</RootNamespace>
+  </PropertyGroup>
+  <PropertyGroup>
+    <WpfNtPrebuilt Condition="'$(WpfNtPrebuilt)' == ''">$(WPFNT_PREBUILT)</WpfNtPrebuilt>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="$(WpfNtSourceDir)WpfNt.Platform/WpfNt.Platform.csproj" Condition="'$(WpfNtPrebuilt)' == ''" />
+    <!-- Prebuilt mode (eng/WPF-NT/WpfNtApp.targets): the prebuilt platform layer, not a second build of it. -->
+    <Reference Include="$([MSBuild]::EnsureTrailingSlash('$(WpfNtPrebuilt)'))lib/WpfNt.Platform.dll" Private="false" Condition="'$(WpfNtPrebuilt)' != ''" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The controls reach the controller's engine view (frames, input); the tests the internals. -->
+    <InternalsVisibleTo Include="Microsoft.Web.WebView2.Wpf" Key="$(PublicKey)" />
+    <InternalsVisibleTo Include="Microsoft.Web.WebView2.WinForms" Key="$(PublicKey)" />
+    <InternalsVisibleTo Include="WpfNt.Modern.Tests" Key="$(MicrosoftSharedPublicKey)" />
+  </ItemGroup>
+  <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
+</Project>

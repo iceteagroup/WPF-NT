@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 
 using MS.Internal.KnownBoxes;
@@ -58,6 +60,8 @@ namespace System.Windows.Controls
     [Localizability(LocalizationCategory.Menu)]
     [TemplatePart(Name = "PART_Popup", Type = typeof(Popup))]
     [StyleTypedProperty(Property = "ItemContainerStyle", StyleTargetType = typeof(MenuItem))]
+    [System.ComponentModel.ToolboxItem(true)]
+    [System.ComponentModel.ToolboxItemFilter("WpfNt.Menu", System.ComponentModel.ToolboxItemFilterType.Require)]
     public class MenuItem : HeaderedItemsControl, ICommandSource
     {
         // ----------------------------------------------------------------------------
@@ -2156,9 +2160,17 @@ namespace System.Windows.Controls
         {
             base.OnApplyTemplate();
 
-            _submenuPopup?.Closed -= OnPopupClosed;
+            if (_submenuPopup != null)
+            {
+                _submenuPopup.Closed -= OnPopupClosed;
+            }
+
             _submenuPopup = GetTemplateChild(PopupTemplateName) as Popup;
-            _submenuPopup?.Closed += OnPopupClosed;
+
+            if (_submenuPopup != null)
+            {
+                _submenuPopup.Closed += OnPopupClosed;
+            }
         }
 
         #endregion

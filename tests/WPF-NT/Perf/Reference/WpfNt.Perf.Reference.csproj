@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Copyright (c) Ice Tea Group LLC.
+    Licensed under the MIT license.
+
+    The performance scenes (../Shared) on Microsoft's WPF, for the comparison with WPF NT on the Windows runner
+    (run by hand; see docs/PERFORMANCE.md). It needs the Windows desktop SDK and is not part of WPF-NT.slnx; its own
+    Directory.Build.props/targets keep the repository's build (which builds WPF from source) away from it. See
+    docs/PERFORMANCE.md.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>WpfNt.Perf</RootNamespace>
+    <AssemblyName>WpfNt.Perf.Reference</AssemblyName>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../Shared/*.cs" />
+  </ItemGroup>
+</Project>

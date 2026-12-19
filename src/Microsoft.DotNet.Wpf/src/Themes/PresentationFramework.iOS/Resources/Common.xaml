@@ -1,0 +1,71 @@
+<!-- Copyright (c) Ice Tea Group LLC. Licensed under the MIT license. -->
+<!--
+  Resources shared by the light and dark iOS dictionaries: the font, the iOS type scale (Dynamic Type "Large", the
+  default), metrics, glyphs (drawn here as paths: checkmarks, chevrons, disclosure arrows) and the focus visual.
+  The brushes ("iOS.Label", "iOS.Tint", ...) are generated from the Colors.*.xaml colors by generate-themes.py.
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+
+  <!-- ===================================================== Font -->
+  <!-- SF Pro on Apple platforms; WPF NT maps Helvetica Neue / Helvetica to the closest sans serif elsewhere. -->
+  <FontFamily x:Key="iOS.FontFamily">SF Pro Text, SF Pro, Helvetica Neue, Helvetica, Arial, Noto Sans</FontFamily>
+  <FontFamily x:Key="iOS.DisplayFontFamily">SF Pro Display, SF Pro, Helvetica Neue, Helvetica, Arial, Noto Sans</FontFamily>
+  <FontFamily x:Key="iOS.MonospacedFontFamily">SF Mono, Menlo, Consolas, DejaVu Sans Mono, Noto Sans Mono</FontFamily>
+
+  <!-- ===================================================== Type scale (points = device independent pixels) -->
+  <sys:Double x:Key="iOS.LargeTitleFontSize">34</sys:Double>
+  <sys:Double x:Key="iOS.Title1FontSize">28</sys:Double>
+  <sys:Double x:Key="iOS.Title2FontSize">22</sys:Double>
+  <sys:Double x:Key="iOS.Title3FontSize">20</sys:Double>
+  <sys:Double x:Key="iOS.HeadlineFontSize">17</sys:Double>
+  <sys:Double x:Key="iOS.BodyFontSize">17</sys:Double>
+  <sys:Double x:Key="iOS.CalloutFontSize">16</sys:Double>
+  <sys:Double x:Key="iOS.SubheadlineFontSize">15</sys:Double>
+  <sys:Double x:Key="iOS.FootnoteFontSize">13</sys:Double>
+  <sys:Double x:Key="iOS.Caption1FontSize">12</sys:Double>
+  <sys:Double x:Key="iOS.Caption2FontSize">11</sys:Double>
+
+  <!-- ===================================================== Metrics -->
+  <sys:Double x:Key="iOS.MinTouchSize">44</sys:Double>
+  <sys:Double x:Key="iOS.ControlHeight">44</sys:Double>
+  <CornerRadius x:Key="iOS.ButtonCornerRadius">10</CornerRadius>
+  <CornerRadius x:Key="iOS.FieldCornerRadius">10</CornerRadius>
+  <CornerRadius x:Key="iOS.GroupCornerRadius">10</CornerRadius>
+  <CornerRadius x:Key="iOS.MenuCornerRadius">13</CornerRadius>
+  <Thickness x:Key="iOS.RowPadding">16,11,16,11</Thickness>
+  <Thickness x:Key="iOS.ButtonPadding">16,11,16,11</Thickness>
+  <Thickness x:Key="iOS.FieldPadding">12,11,12,11</Thickness>
+
+  <!-- ===================================================== Glyphs (stroked paths, 2 px round caps) -->
+  <!-- Checkmark, 14 x 11. -->
+  <Geometry x:Key="iOS.CheckmarkGeometry">M 1,6 L 5,10 L 13,1</Geometry>
+  <!-- Small checkmark for circles, 10 x 8. -->
+  <Geometry x:Key="iOS.SmallCheckmarkGeometry">M 1,4.2 L 3.8,7 L 9,1</Geometry>
+  <!-- Disclosure chevron pointing right, 7 x 12. -->
+  <Geometry x:Key="iOS.ChevronRightGeometry">M 1,1 L 6,6 L 1,11</Geometry>
+  <!-- Chevron pointing left, 7 x 12. -->
+  <Geometry x:Key="iOS.ChevronLeftGeometry">M 6,1 L 1,6 L 6,11</Geometry>
+  <!-- Chevron pointing down, 12 x 7. -->
+  <Geometry x:Key="iOS.ChevronDownGeometry">M 1,1 L 6,6 L 11,1</Geometry>
+  <!-- Chevron pointing up, 12 x 7. -->
+  <Geometry x:Key="iOS.ChevronUpGeometry">M 1,6 L 6,1 L 11,6</Geometry>
+  <!-- Pop-up button indicator (chevron up over chevron down), 8 x 13. -->
+  <Geometry x:Key="iOS.UpDownChevronGeometry">M 1,4.5 L 4,1.5 L 7,4.5 M 1,8.5 L 4,11.5 L 7,8.5</Geometry>
+  <!-- Dash (indeterminate), 10 x 2. -->
+  <Geometry x:Key="iOS.DashGeometry">M 1,1 L 9,1</Geometry>
+  <!-- Calendar glyph for the date picker button, 16 x 16. -->
+  <Geometry x:Key="iOS.CalendarGeometry">M 2.5,3.5 L 13.5,3.5 L 13.5,13.5 L 2.5,13.5 Z M 2.5,6.5 L 13.5,6.5 M 5.5,1.5 L 5.5,4.5 M 10.5,1.5 L 10.5,4.5</Geometry>
+  <!-- More (ellipsis) for the toolbar overflow, 16 x 4. -->
+  <Geometry x:Key="iOS.EllipsisGeometry">M 2,0.5 A 1.5,1.5 0 1 1 2,3.5 A 1.5,1.5 0 1 1 2,0.5 Z M 8,0.5 A 1.5,1.5 0 1 1 8,3.5 A 1.5,1.5 0 1 1 8,0.5 Z M 14,0.5 A 1.5,1.5 0 1 1 14,3.5 A 1.5,1.5 0 1 1 14,0.5 Z</Geometry>
+  <!-- Resize grip dots, 10 x 10. -->
+  <Geometry x:Key="iOS.GripGeometry">M 9,1 L 1,9 M 9,5 L 5,9</Geometry>
+
+  <!-- Shadows: soft, as UIKit draws under switch thumbs, selected segments, menus and popovers. -->
+  <DropShadowEffect x:Key="iOS.ThumbShadow" BlurRadius="8" ShadowDepth="3" Direction="270" Opacity="0.18" Color="Black" />
+  <DropShadowEffect x:Key="iOS.SegmentShadow" BlurRadius="6" ShadowDepth="2" Direction="270" Opacity="0.12" Color="Black" />
+  <DropShadowEffect x:Key="iOS.PopupShadow" BlurRadius="28" ShadowDepth="8" Direction="270" Opacity="0.2" Color="Black" />
+
+  <BooleanToVisibilityConverter x:Key="iOS.BooleanToVisibility" />
+</ResourceDictionary>

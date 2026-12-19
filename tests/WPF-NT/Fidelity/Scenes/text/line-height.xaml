@@ -1,0 +1,8 @@
+<!--
+  Copyright (c) Ice Tea Group LLC.
+  Licensed under the MIT license.
+-->
+<StackPanel xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Width="240" Height="170" Margin="0">
+  <TextBlock Margin="6" Background="#F4F4F4" TextWrapping="Wrap" LineHeight="22" Text="Line height 22 with the default stacking strategy: max height of the line and the setting." />
+  <TextBlock Margin="6" Background="#F4F4F4" TextWrapping="Wrap" LineHeight="12" LineStackingStrategy="BlockLineHeight" Text="Block line height 12: lines packed tightly, ascenders may overlap." />
+</StackPanel>

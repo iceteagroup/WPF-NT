@@ -1,0 +1,68 @@
+<Project>
+  <!--
+    Shared by the browser samples (docs/WASM.md), imported after the WebAssembly SDK's targets: the WPF NT assemblies
+    of the prebuilt folder, the browser backend (from source) with wpf-nt.js, the fonts every page needs, and the
+    markup compiler.
+  -->
+  <ItemGroup>
+    <!-- Not in a page: the SDL backend and the desktop accessibility bridges it starts. -->
+    <Reference Include="$(_WpfNtPrebuiltDir)lib/*.dll"
+               Exclude="$(_WpfNtPrebuiltDir)lib/WpfNt.Modern.dll;$(_WpfNtPrebuiltDir)lib/WpfNt.Platform.Sdl.dll;$(_WpfNtPrebuiltDir)lib/WpfNt.Accessibility.dll"
+               Private="true" />
+    <ProjectReference Include="$(WpfNtRoot)src/Microsoft.DotNet.Wpf/src/WpfNt.Platform.Browser/WpfNt.Platform.Browser.csproj"
+                      SetConfiguration="Configuration=Release" SetPlatform="Platform=x64" SkipGetTargetFrameworkProperties="true"
+                      AdditionalProperties="WpfNtPrebuilt=$(WpfNtPrebuilt)"
+                      GlobalPropertiesToRemove="RuntimeIdentifier;SelfContained;PublishTrimmed;TrimMode;RunAOTCompilation" />
+    <!-- The modern controls (KpiPanel, ChartView, ...), from source, for the samples that use them. -->
+    <ProjectReference Include="$(WpfNtRoot)src/Microsoft.DotNet.Wpf/src/WpfNt.Modern/WpfNt.Modern.csproj" Condition="'$(WpfNtModern)' == 'true'"
+                      SetConfiguration="Configuration=$(WpfNtModernConfiguration)" SetPlatform="Platform=x64" SkipGetTargetFrameworkProperties="true"
+                      AdditionalProperties="WpfNtPrebuilt=$(WpfNtPrebuilt)"
+                      GlobalPropertiesToRemove="RuntimeIdentifier;SelfContained;PublishTrimmed;TrimMode;RunAOTCompilation" />
+  </ItemGroup>
+
+  <!-- SDM (SystemDrawing-NT on nuget.org): PresentationCore's text, images and rendering. The prebuilt keeps it apart
+       (sdm/), so a page gets it from the package, at run time only, as WpfNtApp.targets does for applications. -->
+  <PropertyGroup>
+    <SystemDrawingNtVersion Condition="'$(SystemDrawingNtVersion)' == ''">*-*</SystemDrawingNtVersion>
+  </PropertyGroup>
+  <ItemGroup Condition="'@(PackageReference->AnyHaveMetadataValue('Identity', 'IceTeaGroup.SystemDrawing-NT'))' != 'true'">
+    <PackageReference Include="IceTeaGroup.SystemDrawing-NT" Version="$(SystemDrawingNtVersion)" ExcludeAssets="compile" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!--
+      A page has no system fonts: Liberation Sans (metric-compatible with Arial; WPF NT substitutes it for Segoe UI) and
+      DejaVu Sans (symbols and many scripts), loaded by BrowserApplication.LoadFontsAsync in Main. Licenses next to them.
+    -->
+    <Content Include="$(WpfNtRoot)tests/WPF-NT/Modern/Assets/Fonts/*" Link="wwwroot/fonts/%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <Import Project="$(WpfNtRoot)src/Microsoft.DotNet.Wpf/src/WpfNt.Platform.Browser/build/WpfNt.Platform.Browser.targets" />
+  <Import Project="$(WpfNtRoot)src/Microsoft.DotNet.Wpf/src/PresentationBuildTasks/Microsoft.WinFX.targets" />
+
+  <!--
+    Visual Studio's design-time builds compile the XAML for IntelliSense with the markup compiler of the prebuilt folder:
+    without that folder (the browser samples are in the solution but not built by it) they skip it instead of failing.
+  -->
+  <Target Name="DesignTimeMarkupCompilation" Condition="Exists('$(_PresentationBuildTasksAssembly)')">
+    <CallTarget Condition="'$(BuildingProject)' != 'true' Or '$(DesignTimeBuild)' == 'true'" Targets="MarkupCompilePass1" />
+  </Target>
+
+  <!--
+    Trimming (PublishTrimmed with TrimMode=partial): only the framework is trimmed. WPF finds what it runs by
+    reflection (XAML, bindings, type converters), so the WPF NT assemblies and the application stay whole (they are
+    not marked trimmable), and the framework assemblies with the standard type converters and collections XAML uses
+    are kept whole too (as eng/WPF-NT/WpfNt.Trimming.targets does for the other platforms).
+  -->
+  <ItemGroup Condition="'$(PublishTrimmed)' == 'true'">
+    <TrimmerRootAssembly Include="System.ComponentModel.TypeConverter;System.ComponentModel.Primitives;System.ObjectModel" RootMode="All" />
+    <TrimmerRootAssembly Include="System.Collections;System.Collections.Specialized;System.Linq;System.Runtime.Numerics" RootMode="All" />
+    <TrimmerRootAssembly Include="$(AssemblyName)" RootMode="All" />
+  </ItemGroup>
+
+  <!-- Not in Visual Studio's design-time builds: the browser samples are in the solution but not built by it. -->
+  <Target Name="WpfNtCheckPrebuilt" BeforeTargets="ResolveAssemblyReferences" Condition="'$(DesignTimeBuild)' != 'true'">
+    <Error Condition="!Exists('$(_WpfNtPrebuiltDir)lib/PresentationFramework.dll')"
+           Text="WPF NT's prebuilt folder was not found at '$(WpfNtPrebuilt)': run eng/WPF-NT/make-prebuilt.sh, or pass -p:WpfNtPrebuilt=&lt;folder&gt; (docs/WASM.md)." />
+  </Target>
+</Project>

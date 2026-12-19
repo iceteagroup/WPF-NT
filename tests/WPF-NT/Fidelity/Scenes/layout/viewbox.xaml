@@ -1,0 +1,8 @@
+<!--
+  Copyright (c) Ice Tea Group LLC.
+  Licensed under the MIT license.
+-->
+<StackPanel xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Width="200" Height="150" Orientation="Horizontal">
+  <Viewbox Width="90" Height="140" Stretch="Uniform" Margin="4"><Border Background="#FCE5CD" BorderBrush="Black" BorderThickness="1" Padding="4"><TextBlock Text="Viewbox" /></Border></Viewbox>
+  <Viewbox Width="90" Height="140" Stretch="Fill" Margin="4"><Border Background="#D9EAD3" BorderBrush="Black" BorderThickness="1" Padding="4"><TextBlock Text="Fill" /></Border></Viewbox>
+</StackPanel>

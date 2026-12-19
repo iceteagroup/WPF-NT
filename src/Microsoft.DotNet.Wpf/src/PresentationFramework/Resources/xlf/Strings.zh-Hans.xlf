@@ -5593,6 +5593,21 @@ Do you want to replace it?</source>
         <target state="translated">粘贴(_P)</target>
         <note />
       </trans-unit>
+      <trans-unit id="TextBox_ContextMenu_Undo">
+        <source>_Undo</source>
+        <target state="translated">撤消(_U)</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="TextBox_ContextMenu_Delete">
+        <source>_Delete</source>
+        <target state="translated">删除(_D)</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="TextBox_ContextMenu_SelectAll">
+        <source>Select _All</source>
+        <target state="translated">全选(_A)</target>
+        <note />
+      </trans-unit>
       <trans-unit id="TextContainerChangingReentrancyInvalid">
         <source>Cannot call method while text container is changing.</source>
         <target state="translated">当文本容器更改时，无法调用方法。</target>

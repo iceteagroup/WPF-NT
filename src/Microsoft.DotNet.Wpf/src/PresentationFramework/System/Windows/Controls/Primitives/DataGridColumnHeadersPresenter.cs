@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 
 
@@ -19,6 +21,7 @@ namespace System.Windows.Controls.Primitives
     ///     SourceScrollViewerName property.
     /// </summary>
     [TemplatePart(Name = "PART_FillerColumnHeader", Type = typeof(DataGridColumnHeader))]
+    [System.ComponentModel.ToolboxItem(false)]
     public class DataGridColumnHeadersPresenter : ItemsControl
     {
         #region Constants

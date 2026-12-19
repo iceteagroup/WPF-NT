@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 //
 //
@@ -143,14 +145,14 @@ namespace System.Windows.Media
             public float Bottom;
         };
 
-        [DllImport(DllImport.MilCore)]
-        private static extern /*HRESULT*/ int MIL3DCalcProjected2DBounds(
+        // WPF NT: managed replacement of a native entry point.
+        private static  /*HRESULT*/ int MIL3DCalcProjected2DBounds(
             ref D3DMATRIX pFullTransform3D,
             ref MILRect3D pboxBounds,
-            out MilRectF prcDestRect); 
+            out MilRectF prcDestRect) => global::MS.Internal.WpfNt.Interop.MilCore.MIL3DCalcProjected2DBounds(ref pFullTransform3D, ref pboxBounds, out prcDestRect); 
 
-        [DllImport(DllImport.MilCore, EntryPoint = "MilUtility_CopyPixelBuffer", PreserveSig = false)]
-        internal static extern unsafe void MILCopyPixelBuffer(
+        // WPF NT: managed replacement of a native entry point.
+        internal static unsafe void MILCopyPixelBuffer(
             byte *  pOutputBuffer,
             uint    outputBufferSize,
             uint    outputBufferStride,
@@ -161,7 +163,7 @@ namespace System.Windows.Media
             uint    inputBufferOffsetInBits,
             uint    height,
             uint    copyWidthInBits
-            );
+            ) => global::MS.Internal.WpfNt.Interop.MilCore.MilUtility_CopyPixelBuffer(pOutputBuffer, outputBufferSize, outputBufferStride, outputBufferOffsetInBits, pInputBuffer, inputBufferSize, inputBufferStride, inputBufferOffsetInBits, height, copyWidthInBits);
 
         internal static Rect ProjectBounds(
             ref Matrix3D viewProjMatrix, 

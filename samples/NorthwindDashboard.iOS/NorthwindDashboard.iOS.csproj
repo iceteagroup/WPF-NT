@@ -1,0 +1,84 @@
+<Project>
+  <!--
+    The Northwind Dashboard on iOS and iPadOS: the XAML and C# of samples/NorthwindDashboard (all but its desktop
+    Program.cs), compiled with the WPF markup compiler, on the WPF NT iOS platform (WpfNt.Platform.iOS). Any
+    orientation: the responsive profile (Phone up to 767, Tablet up to 1199, Default) follows the window width in
+    logical units (points). See README.md for the build, the simulator and the run commands.
+
+      dotnet build samples/NorthwindDashboard.iOS -c Release -r iossimulator-arm64 -p:WpfNtPrebuilt=<prebuilt>
+
+    A plain SDK project (Directory.Build.props next to it keeps the repository's Arcade settings out, NuGet.config
+    restores the iOS packs from nuget.org), with the markup compiler of the prebuilt folder (pbt/) and the repository's
+    Microsoft.WinFX.targets imported after the SDK. Mono with ahead-of-time compilation (the simulator on Apple silicon
+    and devices), trimmed (eng/WPF-NT/WpfNt.Trimming.targets keeps what WPF reaches by reflection).
+  -->
+  <Import Project="Sdk.props" Sdk="Microsoft.NET.Sdk" />
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-ios</TargetFramework>
+    <SupportedOSPlatformVersion>15.0</SupportedOSPlatformVersion>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>NorthwindDashboard</AssemblyName>
+    <RootNamespace>NorthwindDashboard</RootNamespace>
+    <!-- UIApplication.Main, not the Main the markup compiler generates for the ApplicationDefinition (App). -->
+    <StartupObject>NorthwindDashboard.AppDelegate</StartupObject>
+    <ApplicationId>org.wpfnt.northwind</ApplicationId>
+    <ApplicationTitle>Northwind</ApplicationTitle>
+    <ApplicationVersion>1</ApplicationVersion>
+    <ApplicationDisplayVersion>0.1</ApplicationDisplayVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <RunAnalyzersDuringBuild>false</RunAnalyzersDuringBuild>
+    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
+    <NoWarn>$(NoWarn);CS1591;IDE1006;CA1416;CA1422;CS0618;CS8632</NoWarn>
+    <!-- The trimming roots of WpfNt.Trimming.targets apply (the iOS SDK always trims: SdkOnly by default). -->
+    <PublishTrimmed>true</PublishTrimmed>
+    <!-- The Xcode of the runner may be newer or older than the one the iOS packs were built with. -->
+    <ValidateXcodeVersion>false</ValidateXcodeVersion>
+
+    <!-- WPF NT: the prebuilt folder (eng/WPF-NT/make-prebuilt.sh) and its markup compiler. -->
+    <WpfNtPrebuilt Condition="'$(WpfNtPrebuilt)' == ''">$(WPFNT_PREBUILT)</WpfNtPrebuilt>
+    <_WpfNtPrebuiltDir>$([MSBuild]::EnsureTrailingSlash('$(WpfNtPrebuilt)'))</_WpfNtPrebuiltDir>
+    <InternalMarkupCompilation>true</InternalMarkupCompilation>
+    <NoInternalTypeHelper>true</NoInternalTypeHelper>
+    <PbtDir>$(_WpfNtPrebuiltDir)pbt/</PbtDir>
+    <_PresentationBuildTasksAssembly>$(PbtDir)PresentationBuildTasks.dll</_PresentationBuildTasksAssembly>
+    <EmbedUntrackedSources>false</EmbedUntrackedSources>
+  </PropertyGroup>
+
+  <!-- The dashboard: every source file and XAML page of the desktop sample but its entry point. -->
+  <PropertyGroup>
+    <_Dashboard>../NorthwindDashboard/</_Dashboard>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(_Dashboard)**/*.cs" Exclude="$(_Dashboard)Program.cs;$(_Dashboard)obj/**;$(_Dashboard)bin/**;$(_Dashboard)tools/**" Link="Dashboard/%(RecursiveDir)%(Filename)%(Extension)" />
+    <ApplicationDefinition Include="$(_Dashboard)App.xaml" Link="App.xaml" Generator="MSBuild:Compile" />
+    <Page Include="$(_Dashboard)**/*.xaml" Exclude="$(_Dashboard)App.xaml;$(_Dashboard)obj/**;$(_Dashboard)bin/**" Link="%(RecursiveDir)%(Filename)%(Extension)" Generator="MSBuild:Compile" />
+    <EmbeddedResource Include="$(_Dashboard)Data/northwind.json" LogicalName="NorthwindDashboard.Data.northwind.json" />
+    <EmbeddedResource Include="$(_Dashboard)Data/countries.geojson" LogicalName="NorthwindDashboard.Data.countries.geojson" />
+    <EmbeddedResource Include="$(_Dashboard)Data/responsive-profiles.json" LogicalName="NorthwindDashboard.Data.responsive-profiles.json" />
+    <EmbeddedResource Include="$(_Dashboard)Assets/**/*.svg" LogicalName="NorthwindDashboard.Assets.%(Filename)%(Extension)" />
+    <Compile Include="AppDelegate.cs" />
+    <Compile Include="Tour.cs" />
+    <Compile Include="../NorthwindDashboard.Android/InputTestWindow.cs" Link="InputTestWindow.cs" />
+    <None Include="Info.plist" />
+    <!-- The input test page's media clips (generated, docs/MEDIA.md), in the app bundle's Media folder. -->
+    <BundleResource Include="../../tests/WPF-NT/Modern/Assets/Media/bars.mp4;../../tests/WPF-NT/Modern/Assets/Media/tone.wav" Link="Media/%(Filename)%(Extension)" />
+    <!-- The desktop sources use WPF's Window, Application, Point, Size, ... : no iOS implicit usings. -->
+    <Using Remove="UIKit" />
+    <Using Remove="Foundation" />
+    <Using Remove="CoreGraphics" />
+  </ItemGroup>
+
+  <!-- WPF NT (prebuilt, with its modern controls) and the iOS platform. -->
+  <ItemGroup>
+    <Reference Include="$(_WpfNtPrebuiltDir)lib/*.dll" Exclude="$(_WpfNtPrebuiltDir)lib/WpfNt.Platform.Sdl.dll" Private="true" />
+    <ProjectReference Include="../../src/Microsoft.DotNet.Wpf/src/WpfNt.Platform.iOS/WpfNt.Platform.iOS.csproj" AdditionalProperties="WpfNtPrebuilt=$(WpfNtPrebuilt)" />
+  </ItemGroup>
+
+  <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
+  <Import Project="../../eng/WPF-NT/WpfNt.Trimming.targets" />
+  <Import Project="../../src/Microsoft.DotNet.Wpf/src/PresentationBuildTasks/Microsoft.WinFX.targets" />
+</Project>

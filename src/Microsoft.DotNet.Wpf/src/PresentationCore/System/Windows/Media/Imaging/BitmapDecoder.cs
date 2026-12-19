@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 using System.IO;
 using System.IO.Packaging;
@@ -1030,8 +1032,17 @@ namespace System.Windows.Media.Imaging
                     // This code path executes only for pack web requests
                     if (string.Equals(uri.Scheme, PackUriHelper.UriSchemePack, StringComparison.OrdinalIgnoreCase))
                     {
-                        WebResponse response = WpfWebRequestHelper.CreateRequestAndGetResponse(uri);
-                        bitmapStream = response.GetResponseStream();
+                        // WPF NT: without WebRequest (a web page) the image is read from its package part.
+                        if (WpfWebRequestHelper.WebRequestsSupported)
+                        {
+                            WebResponse response = WpfWebRequestHelper.CreateRequestAndGetResponse(uri);
+                            bitmapStream = response.GetResponseStream();
+                        }
+                        else
+                        {
+                            bitmapStream = WpfWebRequestHelper.CreateRequestAndGetResponseStream(uri);
+                        }
+
                         uriStream = bitmapStream;
                     }
                 }

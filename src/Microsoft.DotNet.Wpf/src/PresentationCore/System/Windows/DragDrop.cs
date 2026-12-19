@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 //
 //
@@ -427,6 +429,47 @@ namespace System.Windows
             return ret;
         }
 
+        /// <summary>
+        /// WPF NT: the awaitable form of <see cref="DoDragDrop"/>. The task completes with the drop's effect when
+        /// the drag ends. No nested message loop runs for a drag between the application's own windows, so it works
+        /// where a thread cannot block (a web page without JavaScript Promise Integration, docs/WASM.md); where the
+        /// system runs the drag (Win32 OLE, XDND, AppKit) its loop runs as in <see cref="DoDragDrop"/> and the task
+        /// returned is already complete.
+        /// </summary>
+        public static System.Threading.Tasks.Task<DragDropEffects> DoDragDropAsync(DependencyObject dragSource, object data, DragDropEffects allowedEffects)
+        {
+            ArgumentNullException.ThrowIfNull(dragSource);
+            ArgumentNullException.ThrowIfNull(data);
+
+
+            if (dragSource is not (UIElement or ContentElement or UIElement3D))
+            {
+                throw new ArgumentException(SR.ScopeMustBeUIElementOrContent, nameof(dragSource));
+            }
+
+            RaiseDragDropEvent(dragSource, DragDropStartedEvent);
+            DataObject dataObject = data as DataObject ?? new DataObject(data);
+            return MS.Internal.WpfNt.Hosting.PlatformDragSource.DoDragDropAsync(dragSource, dataObject, allowedEffects,
+                () => RaiseDragDropEvent(dragSource, DragDropCompletedEvent));
+        }
+
+        private static void RaiseDragDropEvent(DependencyObject dragSource, RoutedEvent routedEvent)
+        {
+            RoutedEventArgs args = new RoutedEventArgs(routedEvent, dragSource);
+            if (dragSource is UIElement element)
+            {
+                element.RaiseEvent(args);
+            }
+            else if (dragSource is ContentElement contentElement)
+            {
+                contentElement.RaiseEvent(args);
+            }
+            else if (dragSource is UIElement3D element3D)
+            {
+                element3D.RaiseEvent(args);
+            }
+        }
+
         #endregion Public Methods
 
         //------------------------------------------------------
@@ -565,23 +608,8 @@ namespace System.Windows
             Debug.Assert(dragSource != null, "Invalid dragSource");
             Debug.Assert(dataObject != null, "Invalid dataObject");
 
-            // Create the int array for passing parameter of OLE DoDragDrop
-            dwEffect = new int[1];
-
-            // Create OleDragSource and call Ole DoDragDrop for starting DragDrop.
-            oleDragSource = new OleDragSource(dragSource);
-
-            // Call OLE DoDragDrop and it will hanlde all mouse and keyboard input until drop the object.
-            // We don't need to check the error return since PreserveSig attribute is defined as "false"
-            // which will pops up the exception automatically.
-            OleServicesContext.CurrentOleServicesContext.OleDoDragDrop(
-                (IComDataObject)dataObject,
-                (UnsafeNativeMethods.IOleDropSource)oleDragSource,
-                (int)allowedEffects,
-                dwEffect);
-
-            // return the drop effect of DragDrop.
-            return (DragDropEffects)dwEffect[0];
+            // WPF NT: outside Win32 the platform window runs the system's drag loop (XDND on X11).
+            return MS.Internal.WpfNt.Hosting.PlatformDragSource.DoDragDrop(dragSource, dataObject, allowedEffects);
         }
 
         #endregion Private Methods

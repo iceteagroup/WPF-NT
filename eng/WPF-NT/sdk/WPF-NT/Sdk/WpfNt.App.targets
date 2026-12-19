@@ -1,0 +1,167 @@
+<!-- Copyright (c) Ice Tea Group LLC. Licensed under the MIT license. -->
+<Project>
+  <!--
+    The WPF NT references, the platform backends, the markup compiler and the build targets: imported by the project SDK
+    (Sdk.targets, after Microsoft.NET.Sdk's targets) and by a PackageReference application (buildTransitive/IceTeaGroup.WPF-NT.targets).
+    _WpfNtNativeRid: the RuntimeIdentifier; for a PackageReference application without one (a portable build), the SDK's
+    own RID, so that SDL3 and the native libraries of the machine are next to the application.
+  -->
+  <PropertyGroup Condition="'$(_WpfNtActive)' == 'true'">
+    <_WpfNtNativeRid>$(RuntimeIdentifier)</_WpfNtNativeRid>
+    <_WpfNtNativeRid Condition="'$(_WpfNtNativeRid)' == '' And '$(_WpfNtPackageApp)' == 'true'">$(NETCoreSdkPortableRuntimeIdentifier)</_WpfNtNativeRid>
+  </PropertyGroup>
+
+  <!--
+    WPF NT from this package's own folder (docs/PACKAGING.md, "Package layout"). The assemblies are platform-specific
+    images: the arm64 build for a RuntimeIdentifier ending in -arm64 (linux-arm64, osx-arm64, win-arm64, android-arm64,
+    ios-arm64, iossimulator-arm64; WpfNtArchitecture overrides it), the x64 build otherwise (also what libraries and
+    the outer build of a multi-RID Android application compile against; Android's per-RID builds pick their own). Here,
+    after Microsoft.NET.Sdk's targets, so that a RuntimeIdentifier the Android and iOS SDKs default is seen.
+  -->
+  <PropertyGroup Condition="'$(_WpfNtActive)' == 'true'">
+    <_WpfNtArchitecture>$(WpfNtArchitecture)</_WpfNtArchitecture>
+    <_WpfNtArchitecture Condition="'$(_WpfNtArchitecture)' == '' And $(_WpfNtNativeRid.EndsWith('-arm64'))">arm64</_WpfNtArchitecture>
+    <_WpfNtArchitecture Condition="'$(_WpfNtArchitecture)' == ''">x64</_WpfNtArchitecture>
+    <!-- A package packed without the arm64 build (pack-sdk.sh without its arm64 prebuilt) has the x64 build only. -->
+    <_WpfNtArchitecture Condition="'$(_WpfNtArchitecture)' != 'x64' And !Exists('$(_WpfNtPackageDir)$(_WpfNtArchitecture)/')">x64</_WpfNtArchitecture>
+    <_WpfNtAssemblyDir Condition="'$(_WpfNtArchitecture)' == 'x64'">$(_WpfNtPackageDir)lib/net10.0/</_WpfNtAssemblyDir>
+    <_WpfNtAssemblyDir Condition="'$(_WpfNtArchitecture)' != 'x64'">$(_WpfNtPackageDir)$(_WpfNtArchitecture)/</_WpfNtAssemblyDir>
+    <!-- Copied next to applications (and to libraries that copy their package assemblies, such as test projects). -->
+    <_WpfNtCopyLocal>false</_WpfNtCopyLocal>
+    <_WpfNtCopyLocal Condition="'$(_WpfNtIsApp)' == 'true' Or '$(CopyLocalLockFileAssemblies)' == 'true'">true</_WpfNtCopyLocal>
+    <!-- SDL3 for the RuntimeIdentifier: native/<linux-x64|linux-arm64|osx|win-x64|win-arm64>/. -->
+    <_WpfNtSdlRid>$(_WpfNtNativeRid)</_WpfNtSdlRid>
+    <_WpfNtSdlRid Condition="$(_WpfNtNativeRid.StartsWith('osx'))">osx</_WpfNtSdlRid>
+    <_WpfNtIsDesktopApp Condition="'$(_WpfNtIsDesktop)' == 'true' And '$(_WpfNtIsApp)' == 'true'">true</_WpfNtIsDesktopApp>
+    <!-- Windows (RID win-*, or a portable build on Windows): what is only needed elsewhere is left out. -->
+    <_WpfNtTargetsWindows Condition="$(RuntimeIdentifier.StartsWith('win'))">true</_WpfNtTargetsWindows>
+    <_WpfNtTargetsWindows Condition="'$(RuntimeIdentifier)' == '' And $([MSBuild]::IsOSPlatform('Windows'))">true</_WpfNtTargetsWindows>
+  </PropertyGroup>
+  <!--
+    The native Windows backend (backends/windows): WPF NT's platform on Windows for desktop applications, unless
+    WpfNtWindowsBackend=false (SDL3 is next to the application either way; WPFNT_PLATFORM=Sdl selects it).
+  -->
+  <PropertyGroup Condition="'$(_WpfNtActive)' == 'true'">
+    <WpfNtWindowsBackend Condition="'$(WpfNtWindowsBackend)' == '' And '$(_WpfNtIsDesktopApp)' == 'true' And Exists('$(_WpfNtPackageDir)backends/windows/$(_WpfNtArchitecture)/WpfNt.Platform.Windows.dll')">true</WpfNtWindowsBackend>
+    <!-- The native X11 backend (backends/x11): next to desktop applications unless WpfNtX11Backend=false; picked first on X11 sessions. -->
+    <WpfNtX11Backend Condition="'$(WpfNtX11Backend)' == '' And '$(_WpfNtIsDesktopApp)' == 'true' And Exists('$(_WpfNtPackageDir)backends/x11/$(_WpfNtArchitecture)/WpfNt.Platform.X11.dll')">true</WpfNtX11Backend>
+    <!-- The native Wayland backend (backends/wayland): next to desktop applications unless WpfNtWaylandBackend=false; picked first on Wayland sessions. -->
+    <WpfNtWaylandBackend Condition="'$(WpfNtWaylandBackend)' == '' And '$(_WpfNtIsDesktopApp)' == 'true' And Exists('$(_WpfNtPackageDir)backends/wayland/$(_WpfNtArchitecture)/WpfNt.Platform.Wayland.dll')">true</WpfNtWaylandBackend>
+    <!-- The native macOS backend (backends/macos): next to desktop applications unless WpfNtMacOSBackend=false; picked first on macOS. -->
+    <WpfNtMacOSBackend Condition="'$(WpfNtMacOSBackend)' == '' And '$(_WpfNtIsDesktopApp)' == 'true' And Exists('$(_WpfNtPackageDir)backends/macos/$(_WpfNtArchitecture)/WpfNt.Platform.MacOS.dll')">true</WpfNtMacOSBackend>
+    <!--
+      The Win32 compatibility layer (compat/, docs/COMPATIBILITY.md): applications written for Windows P/Invoke
+      user32, kernel32, dwmapi, ... (directly or through packages such as MahApps.Metro and WPF UI). Next to desktop
+      applications for Linux and macOS, installed by a startup hook, unless WpfNtWin32Compat=false. Not on Windows
+      (the real libraries are there) and not with NativeAOT (no startup hooks).
+    -->
+    <WpfNtWin32Compat Condition="'$(WpfNtWin32Compat)' == '' And '$(_WpfNtIsDesktopApp)' == 'true' And '$(_WpfNtTargetsWindows)' != 'true' And '$(PublishAot)' != 'true' And Exists('$(_WpfNtPackageDir)compat/$(_WpfNtArchitecture)/WpfNt.Win32Compat.dll')">true</WpfNtWin32Compat>
+    <_WpfNtCompatNativeDir>$(_WpfNtPackageDir)compat/native/$(_WpfNtNativeRid)/</_WpfNtCompatNativeDir>
+    <!--
+      WPF NT's Microsoft.Win32.Registry (registry/): an emulated registry for Linux and macOS, where dotnet/runtime's
+      assembly throws (applications read the theme, the accent color and the Windows version from the registry and keep
+      settings in it). It replaces the framework's assembly next to desktop applications, unless WpfNtRegistry=false.
+    -->
+    <WpfNtRegistry Condition="'$(WpfNtRegistry)' == '' And '$(_WpfNtIsDesktopApp)' == 'true' And '$(_WpfNtTargetsWindows)' != 'true' And Exists('$(_WpfNtPackageDir)registry/$(_WpfNtArchitecture)/Microsoft.Win32.Registry.dll')">true</WpfNtRegistry>
+    <!--
+      WPF NT's WebView2 stand-in (webview2/, docs/WEBVIEW.md) replaces the assemblies of the Microsoft.Web.WebView2
+      package off Windows, unless WpfNtWebView2=false. On Windows applications keep Microsoft's WebView2.
+    -->
+    <WpfNtWebView2 Condition="'$(WpfNtWebView2)' == '' And '$(_WpfNtIsDesktopApp)' == 'true' And '$(_WpfNtTargetsWindows)' != 'true' And Exists('$(_WpfNtPackageDir)webview2/$(_WpfNtArchitecture)/Microsoft.Web.WebView2.Core.dll')">true</WpfNtWebView2>
+    <!--
+      Windows Forms (UseWindowsForms): winforms-nt comes from the WinForms-NT package (above); this package has only WPF's
+      side of the interop, WindowsFormsIntegration (WindowsFormsHost, ElementHost: docs/INTEROP.md), in winforms/,
+      compiled against the WinForms-NT package.
+    -->
+    <_WpfNtWinFormsDir>$(_WpfNtPackageDir)winforms/$(_WpfNtArchitecture)/</_WpfNtWinFormsDir>
+    <_WpfNtWindowsForms Condition="'$(_WpfNtUseWindowsForms)' == 'true' And '$(WpfNtImplicitReferences)' != 'false'">true</_WpfNtWindowsForms>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(_WpfNtActive)' == 'true' And '$(WpfNtImplicitReferences)' != 'false' And '$(TargetFramework)' != ''">
+    <!--
+      With Windows Forms, System.Drawing.Common comes from the WinForms-NT package's dependency (run time only: its types
+      would make SDM's System.Drawing types ambiguous).
+    -->
+    <Reference Include="$(_WpfNtAssemblyDir)*.dll" Exclude="$(_WpfNtAssemblyDir)System.Drawing.Common.dll" Private="$(_WpfNtCopyLocal)" Condition="'$(_WpfNtWindowsForms)' == 'true'" />
+    <Reference Include="$(_WpfNtAssemblyDir)*.dll" Private="$(_WpfNtCopyLocal)" Condition="'$(_WpfNtWindowsForms)' != 'true'" />
+    <!--
+      The modern controls (WpfNt.Modern) are in the namespace System.Windows.Controls: in a project made for
+      Microsoft's WPF a type of its own or of a library with one of their names (ILSpy: the decompiler's Stepper)
+      would become ambiguous wherever System.Windows.Controls is imported. Such projects (a -windows, netcoreapp3.x
+      or .NET Framework target framework) do not reference them unless WpfNtModernControls=true.
+    -->
+    <Reference Remove="$(_WpfNtAssemblyDir)WpfNt.Modern.dll" Condition="'$(WpfNtModernControls)' == 'false' Or ('$(WpfNtModernControls)' == '' And '$(_WpfNtMapTfm)' == 'true')" />
+    <!-- Desktop applications: the SDL3 backend and SDL3; the native Windows backend unless WpfNtWindowsBackend=false. -->
+    <Reference Include="$(_WpfNtPackageDir)backends/sdl/$(_WpfNtArchitecture)/WpfNt.Platform.Sdl.dll" Private="true"
+               Condition="'$(_WpfNtIsDesktopApp)' == 'true'" />
+    <Reference Include="$(_WpfNtPackageDir)backends/windows/$(_WpfNtArchitecture)/WpfNt.Platform.Windows.dll" Private="true"
+               Condition="'$(_WpfNtIsDesktopApp)' == 'true' And '$(WpfNtWindowsBackend)' == 'true'" />
+    <Reference Include="$(_WpfNtPackageDir)backends/x11/$(_WpfNtArchitecture)/WpfNt.Platform.X11.dll" Private="true"
+               Condition="'$(_WpfNtIsDesktopApp)' == 'true' And '$(WpfNtX11Backend)' == 'true'" />
+    <Reference Include="$(_WpfNtPackageDir)backends/wayland/$(_WpfNtArchitecture)/WpfNt.Platform.Wayland.dll" Private="true"
+               Condition="'$(_WpfNtIsDesktopApp)' == 'true' And '$(WpfNtWaylandBackend)' == 'true'" />
+    <Reference Include="$(_WpfNtPackageDir)backends/macos/$(_WpfNtArchitecture)/WpfNt.Platform.MacOS.dll" Private="true"
+               Condition="'$(_WpfNtIsDesktopApp)' == 'true' And '$(WpfNtMacOSBackend)' == 'true' And Exists('$(_WpfNtPackageDir)backends/macos/$(_WpfNtArchitecture)/WpfNt.Platform.MacOS.dll')" />
+    <None Include="$(_WpfNtPackageDir)native/$(_WpfNtSdlRid)/*" Link="%(Filename)%(Extension)" Visible="false"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
+          Condition="'$(_WpfNtIsDesktopApp)' == 'true' And '$(_WpfNtSdlRid)' != ''" />
+    <!-- The Win32 compatibility layer, its native library for the RID, and the startup hook that installs it. -->
+    <Reference Include="$(_WpfNtPackageDir)compat/$(_WpfNtArchitecture)/WpfNt.Win32Compat.dll" Private="true"
+               Condition="'$(WpfNtWin32Compat)' == 'true'" />
+    <None Include="$(_WpfNtCompatNativeDir)*" Link="%(Filename)%(Extension)" Visible="false"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
+          Condition="'$(WpfNtWin32Compat)' == 'true' And '$(_WpfNtNativeRid)' != ''" />
+    <RuntimeHostConfigurationOption Include="STARTUP_HOOKS" Value="WpfNt.Win32Compat" Condition="'$(WpfNtWin32Compat)' == 'true'" />
+    <!-- The emulated registry (in place of the reference pack's Microsoft.Win32.Registry, see WpfNt.Build.targets). -->
+    <Reference Include="$(_WpfNtPackageDir)registry/$(_WpfNtArchitecture)/Microsoft.Win32.Registry.dll" Private="true"
+               Condition="'$(WpfNtRegistry)' == 'true'" />
+    <!-- WPF's side of the Windows Forms interop (UseWindowsForms; winforms-nt itself is the WinForms-NT package). -->
+    <Reference Include="$(_WpfNtWinFormsDir)WindowsFormsIntegration.dll" Private="$(_WpfNtCopyLocal)" Condition="'$(_WpfNtWindowsForms)' == 'true'" />
+    <!-- Web pages: the browser backend; not the desktop accessibility bridges. -->
+    <Reference Include="$(_WpfNtPackageDir)backends/browser/WpfNt.Platform.Browser.dll" Private="true"
+               Condition="'$(_WpfNtIsBrowser)' == 'true'" />
+    <Reference Remove="$(_WpfNtAssemblyDir)WpfNt.Accessibility.dll" Condition="'$(_WpfNtIsBrowser)' == 'true'" />
+    <!-- Android and iOS applications: their backend. -->
+    <Reference Include="$(_WpfNtPackageDir)backends/android/WpfNt.Platform.Android.dll" Private="true"
+               Condition="'$(_WpfNtIsAndroid)' == 'true' And '$(_WpfNtIsApp)' == 'true'" />
+    <Reference Include="$(_WpfNtPackageDir)backends/ios/WpfNt.Platform.iOS.dll" Private="true"
+               Condition="'$(_WpfNtIsIOS)' == 'true' And '$(_WpfNtIsApp)' == 'true'" />
+  </ItemGroup>
+  <!-- Startup hooks are off in trimmed applications unless asked for: the layer's hook is. -->
+  <PropertyGroup Condition="'$(WpfNtWin32Compat)' == 'true' And '$(PublishTrimmed)' == 'true'">
+    <StartupHookSupport Condition="'$(StartupHookSupport)' == ''">true</StartupHookSupport>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(WpfNtWin32Compat)' == 'true' And '$(PublishTrimmed)' == 'true'">
+    <TrimmerRootAssembly Include="WpfNt.Win32Compat" RootMode="All" />
+  </ItemGroup>
+
+  <!--
+    Projects made for Microsoft's WPF on .NET Framework reference WPF (and Windows Forms) by name: those references are
+    WPF NT's (above) and are dropped here.
+  -->
+  <ItemGroup Condition="'$(_WpfNtActive)' == 'true' And '$(_WpfNtMapTfm)' == 'true'">
+    <Reference Remove="WindowsBase;PresentationCore;PresentationFramework;System.Xaml;ReachFramework;System.Printing;UIAutomationClient;UIAutomationClientSideProviders;UIAutomationProvider;UIAutomationTypes;System.Windows.Controls.Ribbon;System.Windows.Presentation;PresentationFramework.Aero;PresentationFramework.Aero2;PresentationFramework.AeroLite;PresentationFramework.Classic;PresentationFramework.Luna;PresentationFramework.Royale;PresentationUI;System.Windows.Forms;WindowsFormsIntegration;System.Drawing;System.Drawing.Design;System.Design" />
+  </ItemGroup>
+
+  <!-- EnableDefaultItems is defaulted by Microsoft.NET.Sdk's targets; the XAML items of Sdk.props follow it. -->
+  <PropertyGroup Condition="'$(_WpfNtActive)' == 'true'">
+    <_WpfNtEnableGlobbing Condition="'$(EnableDefaultItems)' == 'true'">true</_WpfNtEnableGlobbing>
+    <!-- A PackageReference application's build files come before that default: it is true unless the project says false. -->
+    <_WpfNtEnableGlobbing Condition="'$(EnableDefaultItems)' == '' And '$(_WpfNtPackageApp)' == 'true'">true</_WpfNtEnableGlobbing>
+  </PropertyGroup>
+
+  <!-- As Microsoft.NET.Sdk.WindowsDesktop.targets: Resource, Content and the ApplicationDefinition are not pages. -->
+  <ItemGroup Condition="'$(_WpfNtEnableGlobbing)' == 'true'">
+    <Page Remove="@(Resource);@(Content)" Condition="'$(EnableDefaultPageItems)' != 'false'" />
+    <Page Remove="@(ApplicationDefinition)" />
+    <Page Remove="@(None)" Condition="'$(EnableDefaultApplicationDefinition)' != 'false' and '$(EnableDefaultPageItems)' != 'false' and '$(_WpfNtPackageApp)' != 'true'" />
+    <!--
+      A PackageReference application: its XAML items (WpfNt.Xaml.props) come before Microsoft.NET.Sdk's default None
+      items, which then hold the .xaml files too: they are pages, not None.
+    -->
+    <None Remove="@(Page);@(ApplicationDefinition)" Condition="'$(_WpfNtPackageApp)' == 'true'" />
+  </ItemGroup>
+
+  <Import Project="$(_WpfNtSdkDir)WpfNt.Trimming.targets" Condition="'$(_WpfNtActive)' == 'true'" />
+  <Import Project="$(_WpfNtSdkDir)../targets/Microsoft.WinFX.targets" Condition="'$(_WpfNtActive)' == 'true'" />
+  <Import Project="$(_WpfNtSdkDir)WpfNt.Build.targets" Condition="'$(_WpfNtActive)' == 'true'" />
+</Project>

@@ -1,0 +1,16 @@
+<!--
+  Copyright (c) Ice Tea Group LLC.
+  Licensed under the MIT license.
+-->
+<FlowDocumentScrollViewer xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Width="260" Height="160" VerticalScrollBarVisibility="Hidden">
+  <FlowDocument FontFamily="{DynamicResource FidelitySans}" FontSize="12" PagePadding="8">
+    <Table CellSpacing="0" BorderBrush="Black" BorderThickness="1">
+      <Table.Columns><TableColumn Width="100" /><TableColumn Width="60" /><TableColumn Width="60" /></Table.Columns>
+      <TableRowGroup Background="#DDE8F5" FontWeight="Bold"><TableRow><TableCell Padding="3"><Paragraph>Item</Paragraph></TableCell><TableCell Padding="3"><Paragraph>Qty</Paragraph></TableCell><TableCell Padding="3"><Paragraph>Price</Paragraph></TableCell></TableRow></TableRowGroup>
+      <TableRowGroup>
+        <TableRow><TableCell Padding="3" BorderBrush="Gray" BorderThickness="0,1,0,0"><Paragraph>Apples</Paragraph></TableCell><TableCell Padding="3" BorderBrush="Gray" BorderThickness="0,1,0,0"><Paragraph TextAlignment="Right">3</Paragraph></TableCell><TableCell Padding="3" BorderBrush="Gray" BorderThickness="0,1,0,0"><Paragraph TextAlignment="Right">1.20</Paragraph></TableCell></TableRow>
+        <TableRow><TableCell Padding="3" BorderBrush="Gray" BorderThickness="0,1,0,0"><Paragraph>Pears</Paragraph></TableCell><TableCell Padding="3" BorderBrush="Gray" BorderThickness="0,1,0,0"><Paragraph TextAlignment="Right">12</Paragraph></TableCell><TableCell Padding="3" BorderBrush="Gray" BorderThickness="0,1,0,0"><Paragraph TextAlignment="Right">4.80</Paragraph></TableCell></TableRow>
+      </TableRowGroup>
+    </Table>
+  </FlowDocument>
+</FlowDocumentScrollViewer>

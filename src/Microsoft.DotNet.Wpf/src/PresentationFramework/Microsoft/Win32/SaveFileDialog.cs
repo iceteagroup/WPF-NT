@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 using MS.Internal.AppModel;
 using MS.Internal.Interop;
@@ -70,6 +72,12 @@ namespace Microsoft.Win32
             if (string.IsNullOrEmpty(filename))
             {
                 throw new InvalidOperationException(SR.FileNameMustNotBeNull);
+            }
+
+            // WPF NT: a document picker's location that is not a path (Android, iOS) is written through the platform.
+            if (PlatformOpenWrite is { } openWrite && string.Equals(filename, PlatformOpenWritePath, StringComparison.Ordinal))
+            {
+                return openWrite();
             }
 
             // Create a new FileStream from the file and return it.

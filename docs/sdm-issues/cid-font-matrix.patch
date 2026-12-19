@@ -1,0 +1,34 @@
+diff --git a/NET/System/Drawing/Engine/Text/OpenType/CffTable.cs b/NET/System/Drawing/Engine/Text/OpenType/CffTable.cs
+index 03667141..af330ef7 100644
+--- a/NET/System/Drawing/Engine/Text/OpenType/CffTable.cs
++++ b/NET/System/Drawing/Engine/Text/OpenType/CffTable.cs
+@@ -28,6 +28,7 @@ internal sealed class CffTable
+ 	private readonly int encodingOffset;
+ 	private readonly int[] regionCounts;
+ 	private readonly Matrix3x2 topMatrix;
++	private readonly bool hasTopMatrix;
+ 	private readonly int unitsPerEm;
+ 	private int[]? charset;
+ 	private Dictionary<int, int>? sidToGlyph;
+@@ -44,7 +45,8 @@ internal sealed class CffTable
+ 		this.charsetOffset = charset;
+ 		this.encodingOffset = encoding;
+ 		this.regionCounts = regions;
+-		this.topMatrix = fontMatrix is { Length: 6 } ? ToMatrix(fontMatrix) : new Matrix3x2(0.001F, 0, 0, 0.001F, 0, 0);
++		this.hasTopMatrix = fontMatrix is { Length: 6 };
++		this.topMatrix = this.hasTopMatrix ? ToMatrix(fontMatrix!) : new Matrix3x2(0.001F, 0, 0, 0.001F, 0, 0);
+ 		this.unitsPerEm = unitsPerEm;
+ 		if (charStrings.Count == 0)
+ 		{
+@@ -273,7 +275,10 @@ internal sealed class CffTable
+ 		Matrix3x2 matrix = this.topMatrix;
+ 		if (priv.FontMatrix is { Length: 6 } fm)
+ 		{
+-			matrix = ToMatrix(fm) * this.topMatrix;
++			// A Font DICT's FontMatrix is concatenated with the Top DICT's only when the Top DICT has one; with the Top
++			// DICT's default (0.001) it applies alone, as FreeType does (CID-keyed fonts whose FDArray matrix is
++			// 1/unitsPerEm, e.g. unitsPerEm 64 and 1/64, would otherwise be 1000 times too small).
++			matrix = this.hasTopMatrix ? ToMatrix(fm) * this.topMatrix : ToMatrix(fm);
+ 		}
+ 
+ 		matrix *= this.unitsPerEm;

@@ -1,0 +1,37 @@
+<!-- Copyright (c) Ice Tea Group LLC. Licensed under the MIT license. -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    The Android theme of WPF NT: Material 3 styles for the standard WPF controls, modelled on the Fluent theme
+    (PresentationFramework.Fluent). Applications select it with ThemeMode "Android", "Android.Light", "Android.Dark" or
+    "Native" (docs/themes/ANDROID.md); ThemeManager loads Themes/Android.Light.xaml or Themes/Android.Dark.xaml by pack
+    URI. Those two dictionaries are generated from Resources/ and Styles/ by eng/WPF-NT/generate-android-theme.py.
+  -->
+  <PropertyGroup>
+    <AssemblyName>PresentationFramework.Android</AssemblyName>
+    <ResolveAssemblyWarnOrErrorOnTargetArchitectureMismatch>None</ResolveAssemblyWarnOrErrorOnTargetArchitectureMismatch>
+    <Platforms>x86;x64;arm64</Platforms>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <IsShipping>true</IsShipping>
+    <CLSCompliant>false</CLSCompliant>
+    <!-- Markup compilation with the repository's PresentationBuildTasks (as the Fluent theme). -->
+    <InternalMarkupCompilation>true</InternalMarkupCompilation>
+    <NoInternalTypeHelper>true</NoInternalTypeHelper>
+    <RunAnalyzersDuringBuild>false</RunAnalyzersDuringBuild>
+    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
+  </PropertyGroup>
+
+  <!-- Only the generated, self-contained theme dictionaries are compiled. -->
+  <ItemGroup>
+    <Compile Include="Controls/*.cs" />
+    <Page Include="Themes/*.xaml" Generator="MSBuild:Compile" />
+    <None Include="Resources/*.xaml;Styles/*.xaml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="$(WpfSourceDir)System.Xaml/System.Xaml.csproj" />
+    <ProjectReference Include="$(WpfSourceDir)WindowsBase/WindowsBase.csproj" />
+    <ProjectReference Include="$(WpfSourceDir)PresentationCore/PresentationCore.csproj" />
+    <ProjectReference Include="$(WpfSourceDir)PresentationFramework/PresentationFramework.csproj" />
+  </ItemGroup>
+</Project>

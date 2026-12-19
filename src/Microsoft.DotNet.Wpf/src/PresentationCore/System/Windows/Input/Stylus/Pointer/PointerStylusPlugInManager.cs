@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 
 using System.Windows.Input.StylusPlugIns;
@@ -55,7 +57,8 @@ namespace System.Windows.Input.StylusPointer
         /// <returns>A matrix from the tablet to the screen</returns>
         private Matrix GetTabletToViewTransform(TabletDevice tablet)
         {
-            Matrix matrix = (_inputSource as HwndSource)?.CompositionTarget?.TransformToDevice ?? Matrix.Identity;
+            // WPF NT: any PresentationSource (platform windows).
+            Matrix matrix = _inputSource?.CompositionTarget?.TransformToDevice ?? Matrix.Identity;
 
             matrix.Invert();
             matrix *= tablet.TabletDeviceImpl.TabletToScreen;

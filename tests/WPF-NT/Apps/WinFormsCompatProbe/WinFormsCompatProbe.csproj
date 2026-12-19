@@ -1,0 +1,39 @@
+<Project>
+  <!--
+    A Windows Forms application as Visual Studio makes one (net10.0-windows, UseWindowsForms, Microsoft's reference
+    assemblies, no WPF NT or winforms-nt reference). On Linux and macOS it runs on the WPF NT desktop runtime, whose
+    Windows Forms is winforms-nt behind Microsoft's assembly identities and whose bridge shows the forms as WPF NT
+    windows (docs/COMPATIBILITY.md, "Windows Forms"):
+
+      dotnet build tests/WPF-NT/Apps/WinFormsCompatProbe -c Release
+      artifacts/desktop-runtime/linux-x64/wpf-nt artifacts/bin/WinFormsCompatProbe/Release/net10.0-windows/WinFormsCompatProbe.dll
+
+    A form with a MenuStrip, a ToolStrip, a TabControl, a SplitContainer, a DataGridView bound to a list, a RichTextBox
+    and a StatusStrip; it checks them, a MessageBox, the clipboard and System.Drawing (DrawToBitmap, Bitmap.Save) and
+    exits with the number of failed checks. WPFNT_PLATFORM=Headless runs it without a display; "keep" leaves the window
+    open; "shot <file.png>" saves the form's picture.
+
+    WPF NT's Directory.Build.props/targets are not imported: the point is a binary built exactly as on Windows.
+  -->
+  <PropertyGroup>
+    <ImportDirectoryBuildProps>false</ImportDirectoryBuildProps>
+    <ImportDirectoryBuildTargets>false</ImportDirectoryBuildTargets>
+    <ImportDirectoryPackagesProps>false</ImportDirectoryPackagesProps>
+    <BaseOutputPath>$(MSBuildThisFileDirectory)../../../../artifacts/bin/WinFormsCompatProbe/</BaseOutputPath>
+    <BaseIntermediateOutputPath>$(MSBuildThisFileDirectory)../../../../artifacts/obj/WinFormsCompatProbe/</BaseIntermediateOutputPath>
+  </PropertyGroup>
+  <Import Project="Sdk.props" Sdk="Microsoft.NET.Sdk" />
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <RunAnalyzersDuringBuild>false</RunAnalyzersDuringBuild>
+    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
+  </PropertyGroup>
+  <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
+</Project>

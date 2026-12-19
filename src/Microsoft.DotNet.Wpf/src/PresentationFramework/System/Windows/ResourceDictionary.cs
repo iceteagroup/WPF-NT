@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 /***************************************************************************\
 *
@@ -168,14 +170,22 @@ namespace System.Windows
                 // any Source URI that escapes the package boundary.
                 XpsLoadingContext.EnforcePackageRelativeUri(_baseUri, uri);
 
-                WebRequest request = WpfWebRequestHelper.CreateRequest(uri);
-                WpfWebRequestHelper.ConfigCachePolicy(request, false);
+                // WPF NT: without WebRequest (a web page, docs/WASM.md) the dictionary is read from its package part.
+                WebRequest request = null;
+                if (WpfWebRequestHelper.WebRequestsSupported)
+                {
+                    request = WpfWebRequestHelper.CreateRequest(uri);
+                    WpfWebRequestHelper.ConfigCachePolicy(request, false);
+                }
+
                 ContentType contentType = null;
                 Stream s = null;
 
                 try
                 {
-                     s = WpfWebRequestHelper.GetResponseStream(request, out contentType);
+                     s = request is null
+                         ? WpfWebRequestHelper.CreateRequestAndGetResponseStream(uri, out contentType)
+                         : WpfWebRequestHelper.GetResponseStream(request, out contentType);
                 }
                 catch (System.IO.IOException)
                 {
@@ -219,8 +229,19 @@ namespace System.Windows
                 // It can be a sync/async converter. It's the converter's responsiblity to close the stream.
                 // If it fails to find a convert, this call will return null.
                 System.Windows.Markup.XamlReader asyncObjectConverter;
-                ResourceDictionary loadedRD = MimeObjectFactory.GetObjectAndCloseStreamCore(s, contentType, uri, false, false, false /*allowAsync*/, false /*isJournalNavigation*/, out asyncObjectConverter, IsUnsafe)
+                ResourceDictionary loadedRD;
+                try
+                {
+                    loadedRD = MimeObjectFactory.GetObjectAndCloseStreamCore(s, contentType, uri, false, false, false /*allowAsync*/, false /*isJournalNavigation*/, out asyncObjectConverter, IsUnsafe)
                                             as ResourceDictionary;
+                }
+                finally
+                {
+                    // WPF NT: the load is synchronous (allowAsync false), so the stream is done with here. The converter
+                    // closes it only when it succeeds; a dictionary that fails to load, or a content type without a
+                    // converter, left the file open (locked on Windows) until the stream was finalized.
+                    s?.Dispose();
+                }
 
                 if (loadedRD == null)
                 {

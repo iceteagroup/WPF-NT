@@ -154,7 +154,10 @@ namespace System.Windows.Navigation
         {
             _ieble = ieble;
             INotifyCollectionChanged ichildnotify = ieble as INotifyCollectionChanged;
-            ichildnotify?.CollectionChanged += new NotifyCollectionChangedEventHandler(PropogateCollectionChanged);
+            if (ichildnotify != null)
+            {
+                ichildnotify.CollectionChanged += new NotifyCollectionChangedEventHandler(PropogateCollectionChanged);
+            }
         }
 
         public IEnumerator GetEnumerator()

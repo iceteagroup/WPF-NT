@@ -1,0 +1,95 @@
+# Copyright (c) Ice Tea Group LLC.
+# Licensed under the MIT license.
+#
+# Publish: pushes IceTeaGroup.WPF-NT, IceTeaGroup.WPF-NT.Runner and IceTeaGroup.WPF-NT.Import to nuget.org with trusted publishing: no API key, the
+# NuGet/login action trades the run's OIDC token for a short-lived key. nuget.org's trusted publishing policy for this
+# repository names this workflow file (publish.yml) and the environment "nuget"; the repository variable NUGET_USER is
+# the nuget.org account that owns the policy. Every NT repository publishes to nuget.org from a publish.yml of this shape.
+#
+# Nothing is built here: the packages come from a run of "WPF NT packages" (wpfnt-packages.yml) with a version and
+# "Packages for nuget.org", which packs them and leaves them as that run's artifact nuget-org (with
+# SHA256SUMS), all with that run's version. Give that run's id (the number in its URL, .../actions/runs/<id>); the
+# checksums are checked before the push.
+#
+# Runs by hand (Actions > Publish > Run workflow), or by itself when a "WPF NT packages" run started by a pushed v* tag
+# succeeds (workflow_run; that run is a release run, see wpfnt-packages.yml): then it pushes that run's nuget-org, so a
+# release is one tag push. Other "WPF NT packages" runs start it too, and it ends skipped (the job's if:).
+name: Publish
+
+on:
+  workflow_run:
+    workflows: ["WPF NT packages"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      run-id:
+        description: Run id of a "WPF NT packages" run with a version and "Packages for nuget.org"
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+env:
+  DOTNET_NOLOGO: 1
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+
+jobs:
+  push:
+    name: Push to nuget.org
+    if: >-
+      ${{ github.event_name == 'workflow_dispatch' || (github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.conclusion == 'success' && startsWith(github.event.workflow_run.head_branch, 'v')) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: nuget
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+    steps:
+      - name: Check the run
+        env:
+          RUN_ID: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.id || inputs.run-id }}
+        run: |
+          if ! [[ "$RUN_ID" =~ ^[0-9]+$ ]]; then echo "::error::run-id must be the number of a workflow run"; exit 1; fi
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: nuget-org
+          path: nuget-org
+          # On workflow_run: the "WPF NT packages" run that triggered this one (actions: read above allows the download).
+          run-id: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.id || inputs.run-id }}
+          repository: ${{ github.repository }}
+          github-token: ${{ github.token }}
+
+      - name: Verify the packages
+        working-directory: nuget-org
+        run: |
+          sha256sum -c SHA256SUMS
+          ls -la
+          ls *.nupkg | sed 's/^/- /' >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: nuget.org login (trusted publishing)
+        id: login
+        uses: NuGet/login@v1
+        with:
+          user: ${{ vars.NUGET_USER }}
+
+      - name: Push
+        env:
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+        run: |
+          for p in nuget-org/IceTeaGroup.WPF-NT.[0-9]*.nupkg nuget-org/IceTeaGroup.WPF-NT.Runner.[0-9]*.nupkg nuget-org/IceTeaGroup.WPF-NT.Import.[0-9]*.nupkg nuget-org/IceTeaGroup.WPF-NT.Templates.[0-9]*.nupkg; do
+            if [ -f "$p" ]; then
+              dotnet nuget push "$p" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json
+            fi
+          done

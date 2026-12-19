@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 using System.Collections;
 using System.Windows.Input.StylusPointer;
@@ -2097,7 +2099,7 @@ namespace System.Windows.Input
             Point ptClient = clientUnits ? pt : PointUtil.RootToClient(pt, inputSource);
 
             // Note: this only works for HWNDs for now.
-            HwndSource source = inputSource as HwndSource;
+            HwndSource source = System.Windows.Interop.HwndSource.Win32Only(inputSource); // WPF NT: Win32 HwndSources only
             if (source != null && source.CompositionTarget != null && !source.IsHandleNull)
             {
                 Point ptScreen = PointUtil.ClientToScreen(ptClient, source);
@@ -2124,6 +2126,16 @@ namespace System.Windows.Input
 
                     // Perform a local hit-test within this visual manager.
                     LocalHitTest(true, ptClientHit, sourceHit, out enabledHit, out originalHit);
+                }
+            }
+            else if (inputSource is MS.Internal.WpfNt.Hosting.PlatformPresentationSource platformSource && !platformSource.IsDisposed)
+            {
+                // WPF NT: find the platform window under the point (as WindowFromPoint), then hit-test its tree.
+                Point ptScreen = PointUtil.ClientToScreen(ptClient, platformSource);
+                MS.Internal.WpfNt.Hosting.PlatformPresentationSource sourceHit = MS.Internal.WpfNt.Hosting.PlatformPresentationSource.FromScreenPoint(ptScreen);
+                if (sourceHit != null && sourceHit.Dispatcher == inputSource.CompositionTarget.Dispatcher)
+                {
+                    LocalHitTest(true, PointUtil.ScreenToClient(ptScreen, sourceHit), sourceHit, out enabledHit, out originalHit);
                 }
             }
         }

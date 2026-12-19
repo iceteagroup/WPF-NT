@@ -1,0 +1,26 @@
+<!--#if (sdk) -->
+<Project Sdk="IceTeaGroup.WPF-NT/NT_SDK_VERSION">
+<!--#else -->
+<Project Sdk="Microsoft.NET.Sdk">
+<!--#endif -->
+
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Company.ClassLibrary1</RootNamespace>
+    <OptionStrict>On</OptionStrict>
+    <OptionInfer>On</OptionInfer>
+  </PropertyGroup>
+<!--#if (!sdk) -->
+
+  <ItemGroup>
+    <PackageReference Include="IceTeaGroup.WPF-NT" Version="NT_PACKAGE_VERSION" />
+  </ItemGroup>
+<!--#endif -->
+
+  <ItemGroup>
+    <Import Include="System.Windows" />
+    <Import Include="System.Windows.Controls" />
+  </ItemGroup>
+
+</Project>

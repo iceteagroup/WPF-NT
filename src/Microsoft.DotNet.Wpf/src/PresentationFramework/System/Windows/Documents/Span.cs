@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 // 
 // Description: Span class - inline element grouping several other inline elements
@@ -15,6 +17,7 @@ namespace System.Windows.Documents
     /// Span element used for grouping other Inline elements.
     /// </summary>
     [ContentProperty("Inlines")]
+    [System.ComponentModel.ToolboxItem(true)]
     public class Span : Inline
     {
         //-------------------------------------------------------------------

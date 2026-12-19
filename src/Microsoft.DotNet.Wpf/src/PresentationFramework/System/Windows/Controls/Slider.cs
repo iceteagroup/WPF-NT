@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 
 using System.ComponentModel;
@@ -29,6 +31,7 @@ namespace System.Windows.Controls
     [DefaultEvent("ValueChanged"), DefaultProperty("Value")]
     [TemplatePart(Name = "PART_Track", Type = typeof(Track))]
     [TemplatePart(Name = "PART_SelectionRange", Type = typeof(FrameworkElement))]
+    [System.ComponentModel.ToolboxItem(true)]
     public class Slider : RangeBase
     {
         #region Constructors

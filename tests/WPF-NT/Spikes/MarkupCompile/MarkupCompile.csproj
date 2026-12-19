@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Spike: WPF markup compilation (x:Class, BAML, generic.xaml) in an application built against WPF NT. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsShipping>false</IsShipping>
+    <Platforms>x64;x86;arm64</Platforms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <NoWarn>$(NoWarn);CS1591;IDE1006</NoWarn>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <InternalMarkupCompilation>true</InternalMarkupCompilation>
+  </PropertyGroup>
+  <Import Project="$(WpfNtRoot)eng/WPF-NT/WpfNtApp.targets" />
+  <ItemGroup>
+    <Compile Include="*.cs" />
+    <Page Include="MainWindow.xaml" Generator="MSBuild:Compile" />
+    <Page Include="Themes/Generic.xaml" Generator="MSBuild:Compile" />
+  </ItemGroup>
+</Project>

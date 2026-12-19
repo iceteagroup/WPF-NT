@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    WPF NT's native X11 platform backend (docs/PLAN.md, section 7.2): Xlib windows (ICCCM/EWMH), a poll loop on the X
+    connection, frames put with MIT-SHM (XPutImage without it), XInput 2 and core pointer input, XKB keys and XIM text
+    input, RandR monitors, XSETTINGS, the CLIPBOARD and PRIMARY selections and XDND both ways. libX11, libXext, libXi,
+    libXrandr, libXcursor and libXfixes are loaded at run time through source-generated LibraryImports, so the
+    assembly is trimming- and NativeAOT-safe and loads where X11 is missing (the platform is then not selected).
+  -->
+  <PropertyGroup>
+    <AssemblyName>WpfNt.Platform.X11</AssemblyName>
+    <RootNamespace>WpfNt.Platform.X11</RootNamespace>
+    <Nullable>enable</Nullable>
+    <Platforms>x86;x64;arm64</Platforms>
+    <IsShipping>true</IsShipping>
+    <CLSCompliant>false</CLSCompliant>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <EnableDefaultCompileItems>true</EnableDefaultCompileItems>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- X resources (windows, atoms, times) are 64-bit values passed as IntPtr: the conversions never overflow. -->
+    <NoWarn>$(NoWarn);CA2020</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="WpfNt.Modern.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\WpfNt.Platform\WpfNt.Platform.csproj" />
+  </ItemGroup>
+</Project>

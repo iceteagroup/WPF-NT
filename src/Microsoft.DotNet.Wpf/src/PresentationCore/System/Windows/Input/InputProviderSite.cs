@@ -73,7 +73,13 @@ namespace System.Windows.Input
         ///  Do we really need this?  Make the "providers" call InputManager.ProcessInput themselves.
         ///  we currently need to map back to providers for other reasons.
         /// </remarks>
-        public bool ReportInput(InputReport inputReport)
+        public bool ReportInput(InputReport inputReport) => ReportInput(null, inputReport);
+
+        /// <summary>
+        ///     Reports input made by a device (WPF NT: mouse input promoted from a finger or a pen, whose
+        ///     <c>MouseEventArgs.StylusDevice</c> is that device).
+        /// </summary>
+        internal bool ReportInput(InputDevice device, InputReport inputReport)
         {
             if(IsDisposed)
             {
@@ -82,7 +88,7 @@ namespace System.Windows.Input
 
             bool handled = false;
 
-            InputReportEventArgs input = new InputReportEventArgs(null, inputReport)
+            InputReportEventArgs input = new InputReportEventArgs(device, inputReport)
             {
                 RoutedEvent = InputManager.PreviewInputReportEvent
             };

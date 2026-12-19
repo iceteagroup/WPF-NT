@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    A WPF application (Application + Window from XAML) running on a WPF NT platform: the native Windows backend on
+    Windows (WPFNT_PLATFORM=Sdl selects SDL3, -p:WpfNtWindowsBackend=false leaves the Windows backend out), SDL3
+    elsewhere.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <WpfNtWindowsBackend Condition="'$(WpfNtWindowsBackend)' == ''">true</WpfNtWindowsBackend>
+    <IsShipping>false</IsShipping>
+    <Platforms>x64;x86;arm64</Platforms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <Import Project="$(WpfNtRoot)eng/WPF-NT/WpfNtApp.targets" />
+  <ItemGroup>
+    <None Include="*.xaml" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="*.svg" CopyToOutputDirectory="PreserveNewest" />
+    <!-- SDL3 built by eng/WPF-NT/build-sdl3.sh, when present. -->
+    <None Include="$(WpfNtRoot)artifacts/native/sdl3/*" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+  </ItemGroup>
+</Project>

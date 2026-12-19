@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    WPF NT's WebView2 on the platform's web engine (docs/WEBVIEW.md): a WPF window with the Microsoft.Web.WebView2.Wpf
+    control. NavigateToString, ExecuteScriptAsync round trips, a custom scheme serving HTML, script, style and JSON
+    through WebResourceRequested, web messages both ways, navigation events and their order, a canceled
+    navigation, typed input (with the input option, through xdotool on X11) and a snapshot of the rendered window. Prints
+    KEY=value lines and RESULT=PASS or RESULT=FAIL; exit code 0 on success. Options: out <dir>, hold <seconds>,
+    input. On Linux it needs WebKitGTK (webkit2gtk-4.1) and a display.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsShipping>false</IsShipping>
+    <Platforms>x64;x86;arm64</Platforms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+  <Import Project="$(WpfNtRoot)eng/WPF-NT/WpfNtApp.targets" />
+  <ItemGroup>
+    <ProjectReference Include="$(WpfNtSourceDir)WpfNt.WebView2/Wpf/Microsoft.Web.WebView2.Wpf.csproj" />
+    <ProjectReference Include="$(WpfNtSourceDir)WpfNt.WebView2/Core/Microsoft.Web.WebView2.Core.csproj" />
+    <!-- SDL3 built by eng/WPF-NT/build-sdl3.sh, when present. -->
+    <None Include="$(WpfNtRoot)artifacts/native/sdl3/*" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+  </ItemGroup>
+</Project>

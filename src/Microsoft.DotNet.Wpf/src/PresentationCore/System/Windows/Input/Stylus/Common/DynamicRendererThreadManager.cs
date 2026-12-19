@@ -1,5 +1,7 @@
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 //
 //
@@ -291,7 +293,11 @@ namespace System.Windows.Input.StylusPlugIns
             {
                 _startupCompleted = new AutoResetEvent(false);
                 Thread inkingThread = new Thread(new ThreadStart(InkingThreadProc));
-                inkingThread.SetApartmentState(ApartmentState.STA);
+                // WPF NT: apartments are COM-only (Windows).
+                if (OperatingSystem.IsWindows())
+                {
+                    inkingThread.SetApartmentState(ApartmentState.STA);
+                }
                 inkingThread.IsBackground = true; // Don't keep process alive if this thread still running.
                 inkingThread.Start();
 

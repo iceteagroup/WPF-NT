@@ -1,0 +1,11 @@
+<!--
+  Copyright (c) Ice Tea Group LLC.
+  Licensed under the MIT license.
+-->
+<DockPanel xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Width="200" Height="150" LastChildFill="True">
+  <Border DockPanel.Dock="Top" Height="24" Background="#4A86E8"><TextBlock Text="Top" Foreground="White" VerticalAlignment="Center" Margin="4,0" /></Border>
+  <Border DockPanel.Dock="Bottom" Height="20" Background="#999999" />
+  <Border DockPanel.Dock="Left" Width="40" Background="#B6D7A8" />
+  <Border DockPanel.Dock="Right" Width="30" Background="#F9CB9C" />
+  <Border Background="White" BorderBrush="Black" BorderThickness="1"><TextBlock Text="Fill" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
+</DockPanel>

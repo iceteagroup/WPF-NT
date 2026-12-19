@@ -45,8 +45,15 @@ namespace System.Windows.Documents
                 NavigationService oldService = (NavigationService) e.OldValue;
                 NavigationService newService = (NavigationService) e.NewValue;
 
-                oldService?.FragmentNavigation -= new FragmentNavigationEventHandler(FragmentHandler);
-                newService?.FragmentNavigation += new FragmentNavigationEventHandler(FragmentHandler);
+                if (oldService != null)
+                {
+                    oldService.FragmentNavigation -= new FragmentNavigationEventHandler(FragmentHandler);
+                }
+
+                if (newService != null)
+                {
+                    newService.FragmentNavigation += new FragmentNavigationEventHandler(FragmentHandler);
+                }
             }
         }
 

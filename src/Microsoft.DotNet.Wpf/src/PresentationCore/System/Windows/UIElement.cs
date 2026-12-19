@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 //
 //
@@ -1130,29 +1132,10 @@ namespace System.Windows
             if (_setDpi)
             {
                 _setDpi = false;
-                int dpiX, dpiY;
-                HandleRef desktopWnd = new HandleRef(null, IntPtr.Zero);
 
-                // Win32Exception will get the Win32 error code so we don't have to
-                IntPtr dc = UnsafeNativeMethods.GetDC(desktopWnd);
-
-                // Detecting error case from unmanaged call, required by PREsharp to throw a Win32Exception
-                if (dc == IntPtr.Zero)
-                {
-                    throw new Win32Exception();
-                }
-
-                try
-                {
-                    dpiX = UnsafeNativeMethods.GetDeviceCaps(new HandleRef(null, dc), NativeMethods.LOGPIXELSX);
-                    dpiY = UnsafeNativeMethods.GetDeviceCaps(new HandleRef(null, dc), NativeMethods.LOGPIXELSY);
-                    _dpiScaleX = (double)dpiX / DpiUtil.DefaultPixelsPerInch;
-                    _dpiScaleY = (double)dpiY / DpiUtil.DefaultPixelsPerInch;
-                }
-                finally
-                {
-                    UnsafeNativeMethods.ReleaseDC(desktopWnd, new HandleRef(null, dc));
-                }
+                // WPF NT: outside Win32, the system DPI is the primary screen's scale.
+                _dpiScaleX = _dpiScaleY = global::WpfNt.Platform.PlatformServices.Current.Screens.All[0].Scale;
+                return new DpiScale(_dpiScaleX, _dpiScaleY);
             }
             return new DpiScale(_dpiScaleX, _dpiScaleY);
         }

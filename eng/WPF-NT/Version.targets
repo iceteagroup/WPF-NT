@@ -1,0 +1,24 @@
+<Project>
+  <!--
+    WPF NT's version on every assembly of this tree (imported by Directory.Build.targets): eng/WPF-NT/VERSION, the
+    version of the IceTeaGroup.WPF-NT packages. The WpfNt.* assemblies take it as their assembly version too. The WPF
+    assemblies keep upstream's assembly version (eng/Versions.props), the identity the libraries built for WPF
+    reference, and carry WPF NT's version as their file and product version.
+    WpfNtBuildVersion sets the product version (for example 1.0.0-preview.6); by default it is VERSION.
+    A project that replaces a runtime assembly (WpfNt.Registry, WpfNt.SystemEvents) keeps its fixed file version:
+    WpfNtKeepFileVersion.
+  -->
+  <PropertyGroup>
+    <WpfNtBaseVersion>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)VERSION').Trim())</WpfNtBaseVersion>
+  </PropertyGroup>
+
+  <!-- After Arcade's _InitializeAssemblyVersion, which sets the file version (42.42.42.42424 in a dev build). -->
+  <Target Name="WpfNtVersions" AfterTargets="_InitializeAssemblyVersion" BeforeTargets="GetAssemblyAttributes;AddSourceRevisionToInformationalVersion;InitializeAssemblyAttributeInformation">
+    <PropertyGroup>
+      <WpfNtBuildVersion Condition="'$(WpfNtBuildVersion)' == ''">$(WpfNtBaseVersion)</WpfNtBuildVersion>
+      <FileVersion Condition="'$(WpfNtKeepFileVersion)' != 'true'">$(WpfNtBaseVersion).0</FileVersion>
+      <InformationalVersion>$(WpfNtBuildVersion)</InformationalVersion>
+      <AssemblyVersion Condition="$(AssemblyName.StartsWith('WpfNt'))">$(WpfNtBaseVersion).0</AssemblyVersion>
+    </PropertyGroup>
+  </Target>
+</Project>

@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 using MS.Internal;
 using System.Collections; // IEnumerator
@@ -27,7 +29,8 @@ namespace System.Windows.Controls
     /// </summary>
     [Localizability(LocalizationCategory.Text)]
     [ContentProperty("Text")]
-    public class TextBox : TextBoxBase, IAddChild, ITextBoxViewHost
+    [System.ComponentModel.ToolboxItem(true)]
+    public partial class TextBox : TextBoxBase, IAddChild, ITextBoxViewHost
     {
         //------------------------------------------------------
         //

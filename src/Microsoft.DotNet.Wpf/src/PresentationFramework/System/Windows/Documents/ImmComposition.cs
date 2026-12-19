@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 using System.Runtime.InteropServices;
 using System.Collections;
@@ -61,7 +63,7 @@ namespace System.Windows.Documents
         //
         internal static ImmComposition GetImmComposition(FrameworkElement scope)
         {
-            HwndSource source = PresentationSource.CriticalFromVisual(scope) as HwndSource;
+            HwndSource source = System.Windows.Interop.HwndSource.Win32Only(PresentationSource.CriticalFromVisual(scope)); // WPF NT: Win32 HwndSources only
 
             ImmComposition immComposition = null;
 
@@ -252,8 +254,8 @@ namespace System.Windows.Documents
             HwndSource newSource = null;
             HwndSource oldSource = null;
 
-            newSource = e.NewSource as HwndSource;
-            oldSource = e.OldSource as HwndSource;
+            newSource = System.Windows.Interop.HwndSource.Win32Only(e.NewSource); // WPF NT: Win32 HwndSources only
+            oldSource = System.Windows.Interop.HwndSource.Win32Only(e.OldSource); // WPF NT: Win32 HwndSources only
 
             UpdateSource(oldSource, newSource);
 

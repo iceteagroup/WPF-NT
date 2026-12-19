@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 //
 // Description: TextBlock element displays text. It is meant for UI scenarios.
@@ -41,6 +43,8 @@ namespace System.Windows.Controls
     /// </summary>
     [ContentProperty("Inlines")]
     [Localizability(LocalizationCategory.Text)]
+    [System.ComponentModel.ToolboxItem(true)]
+    [System.ComponentModel.ToolboxItemFilter("WpfNt.Text", System.ComponentModel.ToolboxItemFilterType.Allow)]
     public class TextBlock : FrameworkElement, IContentHost, IAddChildInternal, IServiceProvider
     {
         //-------------------------------------------------------------------

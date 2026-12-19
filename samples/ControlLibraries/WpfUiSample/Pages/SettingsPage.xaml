@@ -1,0 +1,15 @@
+<!-- Copyright (c) Ice Tea Group LLC. Licensed under the MIT license. -->
+<Page x:Class="WpfUiSample.Pages.SettingsPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+      Title="Settings">
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+  <StackPanel Margin="24,16,24,24">
+    <ui:TextBlock FontTypography="Title" Text="Settings" Margin="0,0,0,16" />
+    <ui:TextBlock FontTypography="Subtitle" Text="Theme" Margin="0,0,0,8" />
+    <RadioButton x:Name="LightRadio" GroupName="theme" Content="Light" IsChecked="True" Checked="OnLight" Margin="0,0,0,8" />
+    <RadioButton x:Name="DarkRadio" GroupName="theme" Content="Dark" Checked="OnDark" Margin="0,0,0,8" />
+  </StackPanel>
+  </ScrollViewer>
+</Page>

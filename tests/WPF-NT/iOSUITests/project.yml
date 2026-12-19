@@ -1,0 +1,44 @@
+# Copyright (c) Ice Tea Group LLC.
+# Licensed under the MIT license.
+#
+# XCUITest UI tests that drive the Northwind Dashboard's input test page (org.wpfnt.northwind, --test input) in the
+# iOS Simulator with real touches and the soft keyboard (XCTest synthesizes them through the simulator's HID events).
+# The project is generated with XcodeGen (`xcodegen generate`) on the macOS runner (.github/workflows/wpfnt-ios.yml).
+# A UI test bundle needs a target application to build against: Host is an empty one; the tests launch the dashboard
+# by its bundle identifier.
+name: WpfNtUITests
+options:
+  bundleIdPrefix: org.wpfnt.uitests
+  deploymentTarget:
+    iOS: "15.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    CODE_SIGN_IDENTITY: "-"
+    CODE_SIGN_STYLE: Manual
+    DEVELOPMENT_TEAM: ""
+targets:
+  Host:
+    type: application
+    platform: iOS
+    sources: [Host]
+    info:
+      path: Host/Info.plist
+      properties:
+        UILaunchScreen: {}
+  InputTests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [InputTests]
+    dependencies:
+      - target: Host
+    info:
+      path: InputTests/Info.plist
+schemes:
+  InputTests:
+    build:
+      targets:
+        Host: all
+        InputTests: [test]
+    test:
+      targets: [InputTests]

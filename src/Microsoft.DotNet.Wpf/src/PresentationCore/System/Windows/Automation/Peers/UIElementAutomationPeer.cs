@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 using System.Windows.Input;
 using System.Windows.Interop;
@@ -177,7 +179,11 @@ namespace System.Windows.Automation.Peers
             if(presentationSource == null)
                 return Rect.Empty;
 
-            HwndSource hwndSource = presentationSource as HwndSource;
+            HwndSource hwndSource = System.Windows.Interop.HwndSource.Win32Only(presentationSource); // WPF NT: Win32 HwndSources only
+
+            // WPF NT: a platform window's elements are on the screen too (its client origin in device pixels).
+            if (hwndSource == null && presentationSource is MS.Internal.WpfNt.Hosting.PlatformPresentationSource)
+                return PlatformScreenRect(new Rect(new Point(0, 0), _owner.RenderSize), presentationSource);
 
             // If the source isn't an HwnSource, there's not much we can do, return empty rect
             if(hwndSource == null)
@@ -191,6 +197,19 @@ namespace System.Windows.Automation.Peers
             return rectScreen;
         }
 
+        // WPF NT: an element rectangle in the screen's device pixels for a platform window (PointUtil's client to screen).
+        private Rect PlatformScreenRect(Rect rectElement, PresentationSource presentationSource)
+        {
+            if (rectElement.IsEmpty)
+                return Rect.Empty;
+
+            Rect rectRoot = PointUtil.ElementToRoot(rectElement, _owner, presentationSource);
+            Rect rectClient = PointUtil.RootToClient(rectRoot, presentationSource);
+            Point topLeft = PointUtil.ClientToScreen(rectClient.TopLeft, presentationSource);
+            Point bottomRight = PointUtil.ClientToScreen(rectClient.BottomRight, presentationSource);
+            return new Rect(topLeft, bottomRight);
+        }
+
         ///
         internal override Rect GetVisibleBoundingRectCore()
         {
@@ -200,7 +219,11 @@ namespace System.Windows.Automation.Peers
             if (presentationSource == null)
                 return Rect.Empty;
 
-            HwndSource hwndSource = presentationSource as HwndSource;
+            HwndSource hwndSource = System.Windows.Interop.HwndSource.Win32Only(presentationSource); // WPF NT: Win32 HwndSources only
+
+            // WPF NT: a platform window's elements are on the screen too (its client origin in device pixels).
+            if (hwndSource == null && presentationSource is MS.Internal.WpfNt.Hosting.PlatformPresentationSource)
+                return PlatformScreenRect(CalculateVisibleBoundingRect(_owner), presentationSource);
 
             // If the source isn't an HwnSource, there's not much we can do, return empty rect
             if (hwndSource == null)
@@ -494,7 +517,7 @@ namespace System.Windows.Automation.Peers
             if(presentationSource == null)
                 return pt;
 
-            HwndSource hwndSource = presentationSource as HwndSource;
+            HwndSource hwndSource = System.Windows.Interop.HwndSource.Win32Only(presentationSource); // WPF NT: Win32 HwndSources only
 
             // If the source isn't an HwnSource, there's not much we can do, return (double.NaN, double.NaN) point
             if(hwndSource == null)

@@ -1,5 +1,7 @@
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 //
 // Description: Defines various helper methods used by document viewews.
@@ -279,7 +281,7 @@ namespace MS.Internal.Documents
                         SR.DocumentViewerSearchDownCompleteLabel;
             messageString = String.Format(System.Globalization.CultureInfo.CurrentCulture, messageString, findToolBar.SearchText);
 
-            HwndSource hwndSource = PresentationSource.CriticalFromVisual(findToolBar) as HwndSource;
+            HwndSource hwndSource = System.Windows.Interop.HwndSource.Win32Only(PresentationSource.CriticalFromVisual(findToolBar)); // WPF NT: Win32 HwndSources only
             IntPtr hwnd = (hwndSource != null) ? hwndSource.Handle : IntPtr.Zero;
 
             PresentationFramework.SecurityHelper.ShowMessageBoxHelper(

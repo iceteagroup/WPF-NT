@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 #nullable enable
 
@@ -21,7 +23,12 @@ public static class Clipboard
     /// <summary>
     ///  Clear the system clipboard.
     /// </summary>
-    public static void Clear() => ClipboardCore.Clear().ThrowOnFailure();
+    public static void Clear()
+    {
+        // WPF NT: no OLE clipboard outside Win32.
+        MS.Internal.WpfNt.Hosting.PlatformClipboard.Clear();
+        return;
+    }
 
     /// <summary>
     ///  Return <see langword="true"/> if Clipboard contains the audio data. Otherwise, return <see langword="false"/>.
@@ -64,7 +71,10 @@ public static class Clipboard
     /// <summary>
     ///  Permanently renders the contents of the last IDataObject that was set onto the clipboard.
     /// </summary>
-    public static void Flush() => ClipboardCore.Flush().ThrowOnFailure();
+    public static void Flush()
+    {
+        // WPF NT: no OLE clipboard outside Win32 (the platform clipboard holds the text already).
+    }
 
     /// <summary>
     ///  Get audio data as Stream from Clipboard.
@@ -85,19 +95,13 @@ public static class Clipboard
         IDataObject? data = GetDataObject();
         bool autoConvert = IsDataFormatAutoConvert(format);
 
-        // The composed clipboard wrapper implements ITypedDataObject even if its application source does not.
-        // Avoid requiring typed support from that legacy source when using convenience getters.
-        if (data is ITypedDataObject typed
-            && (data is not DataObject wrapper
-                || !wrapper.TryUnwrapUserDataObject(out IDataObject? source)
-                || source is ITypedDataObject))
+        if (data is ITypedDataObject typed)
         {
             return typed.TryGetData(format, autoConvert, out T? value) ? value : default;
         }
 
         if (data is IDataObject dataObject)
         {
-            // Read through the wrapper, not the unwrapped source, so native text synthesis remains available.
             return dataObject.GetData(format, autoConvert) is T value ? value : default;
         }
 
@@ -175,7 +179,15 @@ public static class Clipboard
     /// <summary>
     ///  Set the file drop list to Clipboard.
     /// </summary>
-    public static void SetFileDropList(StringCollection fileDropList) => ClipboardCore.SetFileDropList(fileDropList);
+    public static void SetFileDropList(StringCollection fileDropList)
+    {
+        // WPF NT: no OLE clipboard outside Win32.
+        ArgumentNullException.ThrowIfNull(fileDropList);
+        string[] files = new string[fileDropList.Count];
+        fileDropList.CopyTo(files, 0);
+        SetDataInternal(DataFormats.FileDrop, files);
+        return;
+    }
 
     /// <summary>
     ///  Set the image data to Clipboard.
@@ -215,8 +227,8 @@ public static class Clipboard
     /// </summary>
     public static IDataObject? GetDataObject()
     {
-        ClipboardCore.GetDataObject<DataObject, IDataObject>(out IDataObject? dataObject).ThrowOnFailure();
-        return dataObject;
+        // WPF NT: no OLE clipboard outside Win32.
+        return MS.Internal.WpfNt.Hosting.PlatformClipboard.GetDataObject();
     }
 
     /// <summary>
@@ -230,7 +242,7 @@ public static class Clipboard
     public static bool IsCurrent(IDataObject data)
     {
         ArgumentNullException.ThrowIfNull(data);
-        return ClipboardCore.IsObjectOnClipboard(data);
+        return MS.Internal.WpfNt.Hosting.PlatformClipboard.IsCurrent(data); // WPF NT: no OLE clipboard
     }
 
     /// <summary>
@@ -261,26 +273,15 @@ public static class Clipboard
 
         // Wrap if we're not already a DataObject
         DataObject dataObject = data as DataObject ?? DataObject.CreateFromClipboard(data);
-        ClipboardCore.SetData(dataObject, copy).ThrowOnFailure();
+        MS.Internal.WpfNt.Hosting.PlatformClipboard.SetDataObject(dataObject); // WPF NT: no OLE clipboard
+        return;
     }
 
     /// <summary>
     ///  Query the specified data format from Clipboard.
     /// </summary>
-    private static bool ContainsDataInternal(string format)
-    {
-        // Restore native availability only for plain text; other formats keep their .NET 10 retrieval behavior.
-        if (format.Equals(DataFormats.Text, StringComparison.OrdinalIgnoreCase)
-            || format.Equals(DataFormats.UnicodeText, StringComparison.OrdinalIgnoreCase)
-            || format.Equals(DataFormats.OemText, StringComparison.OrdinalIgnoreCase))
-        {
-            // As in .NET 9, query Windows' published text formats, including native synthesis.
-            // Later mutations of the unwrapped managed source do not publish new clipboard formats.
-            return MS.Win32.SafeNativeMethods.IsClipboardFormatAvailable(DataFormats.GetDataFormat(format).Id);
-        }
-
-        return GetDataObject() is { } dataObject && dataObject.GetDataPresent(format, IsDataFormatAutoConvert(format));
-    }
+    private static bool ContainsDataInternal(string format) =>
+        GetDataObject() is { } dataObject && dataObject.GetDataPresent(format, IsDataFormatAutoConvert(format));
 
     /// <summary>
     ///  Get the specified format from Clipboard.

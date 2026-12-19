@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 #nullable enable
 
@@ -30,19 +32,25 @@ public sealed unsafe partial class DataObject :
     Com.IManagedWrapper<Com.IDataObject>,
     IComVisibleDataObject
 {
-    private readonly Composition _innerData;
-    private readonly bool _doNotUnwrap;
+    // WPF NT: outside Windows there is no COM (no global interface table for the COM adapters of a Composition): the
+    // data object is the managed store, and only the COM interfaces need Windows.
+    private readonly Composition? _composition;
+    private readonly IDataObjectInternal? _managed;
 
-    bool IDataObjectInternal.SupportsTypedData => true;
+    private Composition _innerData => _composition ?? throw new PlatformNotSupportedException("WPF NT: the COM interfaces of a DataObject need Windows.");
+
+    private static bool UsesCom => OperatingSystem.IsWindows();
+
+    // WPF NT: the managed data object (the store, or the object it wraps).
+    private IDataObjectInternal Managed => _composition is not null ? _composition : _managed!;
+
+    // WPF NT: as Composition.GetData, internal JSON data is not exposed.
+    private static object? UnwrapJson(object? data) => data is System.Private.Windows.IJsonData json ? json.Deserialize() : data;
+    private readonly bool _doNotUnwrap;
 
     static DataObject IDataObjectInternal<DataObject, IDataObject>.Create() => new();
     static DataObject IDataObjectInternal<DataObject, IDataObject>.Create(Com.IDataObject* dataObject) => new(dataObject);
     static DataObject IDataObjectInternal<DataObject, IDataObject>.Create(object data) => new(data);
-
-    // Share the captured proxy's owning adapters while retaining the original managed payload.
-    // Application IDataObject implementations need an adapter; built-in sources already expose the internal contract.
-    static DataObject IDataObjectInternal<DataObject, IDataObject>.Create(DataObject clipboardData, IDataObject managedData) =>
-        new(clipboardData._innerData.WithManagedDataObject(managedData as IDataObjectInternal ?? new DataObjectAdapter(managedData)));
 
     static IDataObjectInternal IDataObjectInternal<DataObject, IDataObject>.Wrap(IDataObject data) =>
         new DataObjectAdapter(data);
@@ -50,12 +58,43 @@ public sealed unsafe partial class DataObject :
     /// <summary>
     ///  Initializes a new instance of the <see cref="DataObject"/> class, which can store arbitrary data.
     /// </summary>
-    public DataObject() => _innerData = Composition.Create();
+    public DataObject()
+    {
+        // WPF NT: no COM adapters outside Windows.
+        if (UsesCom)
+        {
+            _composition = Composition.Create();
+        }
+        else
+        {
+            _managed = new DataStore<WpfOleServices>();
+        }
+    }
 
     /// <summary>
     ///  Initializes a new instance of the <see cref="DataObject"/> class, containing the specified data.
     /// </summary>
-    public DataObject(object data) => _innerData = Composition.Create<DataObject, IDataObject>(data);
+    public DataObject(object data)
+    {
+        // WPF NT: no COM adapters outside Windows (a COM data object still needs them).
+        if (UsesCom || data is ComTypes.IDataObject and not IDataObject and not IDataObjectInternal)
+        {
+            _composition = Composition.Create<DataObject, IDataObject>(data);
+        }
+        else if (data is IDataObjectInternal internalDataObject)
+        {
+            _managed = internalDataObject;
+        }
+        else if (data is IDataObject dataObject)
+        {
+            _managed = new DataObjectAdapter(dataObject);
+        }
+        else
+        {
+            _managed = new DataStore<WpfOleServices>();
+            _managed.SetData(data);
+        }
+    }
 
     /// <summary>
     ///  Initializes a new instance of the class, containing the specified data and its
@@ -86,10 +125,7 @@ public sealed unsafe partial class DataObject :
     ///  </para>
     /// </remarks>
     /// <inheritdoc cref="DataObject(object)"/>
-    internal DataObject(Com.IDataObject* data) => _innerData = Composition.Create(data);
-
-    // Install the composed view directly so its captured native fallback and managed source are not rewrapped.
-    private DataObject(Composition data) => _innerData = data;
+    internal DataObject(Com.IDataObject* data) => _composition = Composition.Create(data);
 
     /// <summary>
     ///  Special factory for the <see cref="Clipboard"/> to use.
@@ -122,7 +158,8 @@ public sealed unsafe partial class DataObject :
             return false;
         }
 
-        dataObject = _innerData.ManagedDataObject switch
+        // WPF NT: or the managed store.
+        dataObject = (_composition is not null ? _composition.ManagedDataObject : _managed) switch
         {
             DataObject data => data,
             DataObjectAdapter adapter => adapter.DataObject,
@@ -137,7 +174,10 @@ public sealed unsafe partial class DataObject :
     ///  Retrieves the data associated with the specified data format, using an automated conversion parameter to
     ///  determine whether to convert the data to the format.
     /// </summary>
-    public object? GetData(string format, bool autoConvert) => _innerData.GetData(format, autoConvert);
+    public object? GetData(string format, bool autoConvert) =>
+        _composition is not null
+            ? _composition.GetData(format, autoConvert)
+            : UnwrapJson(_managed!.GetData(format, autoConvert)); // WPF NT
 
     /// <summary>
     ///  Retrieves the data associated with the specified data format.
@@ -195,8 +235,8 @@ public sealed unsafe partial class DataObject :
 
         // Invoke the appropriate overload so we don't fail a null check on a nested object if the resolver is null.
         return resolver is null
-            ? _innerData.TryGetData(format, autoConvert, out data)
-            : _innerData.TryGetData(format, resolver, autoConvert, out data);
+            ? Managed.TryGetData(format, autoConvert, out data) // WPF NT: Managed (no COM outside Windows)
+            : Managed.TryGetData(format, resolver, autoConvert, out data);
     }
 
     /// <summary>
@@ -208,7 +248,7 @@ public sealed unsafe partial class DataObject :
     ///  Determines whether data stored in this instance is associated with the specified format, using an automatic
     ///  conversion parameter to determine whether to convert the data to the format.
     /// </summary>
-    public bool GetDataPresent(string format, bool autoConvert) => _innerData.GetDataPresent(format, autoConvert);
+    public bool GetDataPresent(string format, bool autoConvert) => Managed.GetDataPresent(format, autoConvert); // WPF NT: Managed
 
     /// <summary>
     ///  Determines whether data stored in this instance is associated with, or can be converted to, the specified format.
@@ -220,7 +260,7 @@ public sealed unsafe partial class DataObject :
     ///  an automatic conversion parameter <paramref name="autoConvert"/> to determine whether to retrieve all formats
     ///  that the data can be converted to or only native data formats.
     /// </summary>
-    public string[] GetFormats(bool autoConvert) => _innerData.GetFormats(autoConvert);
+    public string[] GetFormats(bool autoConvert) => Managed.GetFormats(autoConvert); // WPF NT: Managed
 
     /// <summary>
     ///  Gets a list of all formats that data stored in this instance is associated with or can be converted to.
@@ -230,7 +270,7 @@ public sealed unsafe partial class DataObject :
     /// <summary>
     ///  Stores the specified data in this instance, using the class of the data for the format.
     /// </summary>
-    public void SetData(object? data) => _innerData.SetData(data);
+    public void SetData(object? data) => Managed.SetData(data); // WPF NT: Managed
 
     /// <summary>
     ///  Stores the specified data and its associated format in this instance.
@@ -239,7 +279,7 @@ public sealed unsafe partial class DataObject :
     {
         ArgumentNullException.ThrowIfNull(data);
 
-        _innerData.SetData(format, data);
+        Managed.SetData(format, data); // WPF NT: Managed
     }
 
     /// <summary>
@@ -249,7 +289,7 @@ public sealed unsafe partial class DataObject :
     {
         ArgumentNullException.ThrowIfNull(data);
 
-        _innerData.SetData(format, data);
+        Managed.SetData(format, data); // WPF NT: Managed
     }
 
     /// <summary>
@@ -260,7 +300,7 @@ public sealed unsafe partial class DataObject :
     {
         ArgumentNullException.ThrowIfNull(data);
         
-        _innerData.SetData(format, autoConvert, data);
+        Managed.SetData(format, autoConvert, data); // WPF NT: Managed
     }
 
     // WinForms and WPF have these defined in a different order.
@@ -630,8 +670,18 @@ public sealed unsafe partial class DataObject :
     #endregion
 
     /// <inheritdoc cref="SetDataAsJson{T}(string, T)"/>
-    public void SetDataAsJson<T>(T data) =>
+    public void SetDataAsJson<T>(T data)
+    {
+        // WPF NT: no COM outside Windows.
+        if (_composition is null)
+        {
+            string format = typeof(T).FullName.OrThrowIfNull();
+            Managed.SetData(format, false, DataObjectCore<DataObject>.TryJsonSerialize(format, data));
+            return;
+        }
+
         _innerData.SetDataAsJson<T, DataObject>(data);
+    }
 
     /// <summary>
     ///  Stores the data in the specified format using the <see cref="JsonSerializer"/>.
@@ -660,6 +710,15 @@ public sealed unsafe partial class DataObject :
     /// <exception cref="ArgumentException">
     ///  <paramref name="format"/> is empty, whitespace, or a predefined format -or- <paramref name="data"/> isa a DataObject.
     /// </exception>
-    public void SetDataAsJson<T>(string format, T data) =>
+    public void SetDataAsJson<T>(string format, T data)
+    {
+        // WPF NT: no COM outside Windows.
+        if (_composition is null)
+        {
+            Managed.SetData(format, false, DataObjectCore<DataObject>.TryJsonSerialize(format, data));
+            return;
+        }
+
         _innerData.SetDataAsJson<T, DataObject>(data, format);
+    }
 }

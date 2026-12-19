@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 using MS.Internal;
 using MS.Internal.Interop;
@@ -384,6 +386,11 @@ namespace System.Windows.Documents
                 else if (composition.Owner == This.ImmComposition)
                 {
                     This.ImmComposition.UpdateCompositionText(composition);
+                }
+                // WPF NT: an input method's composition on a platform window (outside Win32).
+                else if (composition.Owner is MS.Internal.WpfNt.Hosting.PlatformImeComposition platformComposition)
+                {
+                    platformComposition.UpdateCompositionText(composition);
                 }
             }
             else
@@ -1270,6 +1277,12 @@ namespace System.Windows.Documents
                 return;
             }
 
+            // WPF NT: an input method's composition on a platform window.
+            if (MS.Internal.WpfNt.Hosting.PlatformTextComposition.IsComposing)
+            {
+                return;
+            }
+
             // Consider event handled
             e.Handled = true;
 
@@ -1597,7 +1610,7 @@ namespace System.Windows.Documents
         private static bool IsMouseInputPending(TextEditor This)
         {
             bool mouseInputPending = false;
-            IWin32Window win32Window = PresentationSource.CriticalFromVisual(This.UiScope) as IWin32Window;
+            IWin32Window win32Window = System.Windows.Interop.HwndSource.Win32WindowOnly(PresentationSource.CriticalFromVisual(This.UiScope)); // WPF NT: Win32 windows only
             if (win32Window != null)
             {
                 IntPtr hwnd = IntPtr.Zero;

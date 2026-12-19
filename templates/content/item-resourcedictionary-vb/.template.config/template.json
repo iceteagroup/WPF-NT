@@ -1,0 +1,49 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "Ice Tea Group",
+  "classifications": [
+    "WPF NT"
+  ],
+  "identity": "IceTeaGroup.WpfNT.ResourceDictionary.VisualBasic",
+  "groupIdentity": "IceTeaGroup.WpfNT.ResourceDictionary",
+  "name": "WPF NT Resource Dictionary",
+  "description": "A resource dictionary (Dictionary1.xaml) for styles, brushes and templates.",
+  "shortName": "wpf-nt-resourcedictionary",
+  "defaultName": "Dictionary1",
+  "sourceName": "Dictionary1",
+  "preferDefaultName": true,
+  "tags": {
+    "language": "VB",
+    "type": "item"
+  },
+  "symbols": {
+    "DefaultNamespace": {
+      "type": "bind",
+      "binding": "msbuild:RootNamespace",
+      "replaces": "Company.Namespace",
+      "defaultValue": "Company.Namespace"
+    },
+    "HostIdentifier": {
+      "type": "bind",
+      "binding": "HostIdentifier"
+    }
+  },
+  "primaryOutputs": [
+    {
+      "path": "Dictionary1.xaml"
+    }
+  ],
+  "postActions": [
+    {
+      "id": "editor",
+      "condition": "(HostIdentifier != \"dotnetcli\" && HostIdentifier != \"dotnetcli-preview\")",
+      "description": "Opens the main file in the editor.",
+      "manualInstructions": [],
+      "actionId": "84C0DA21-51C8-4541-9940-6CA19AF04EE6",
+      "args": {
+        "files": "0"
+      },
+      "continueOnError": true
+    }
+  ]
+}

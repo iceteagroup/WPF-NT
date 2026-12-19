@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    WPF NT's native macOS platform backend (docs/PLAN.md, section 7.2): AppKit through the Objective-C runtime
+    (objc_msgSend with exact signatures through function pointers, classes defined at run time with
+    UnmanagedCallersOnly methods), so it needs no bindings (no Microsoft.macOS workload) and is trimming- and
+    NativeAOT-safe. NSApplication's event queue is the dispatcher loop of the main thread; NSWindow/NSPanel windows
+    whose content view is a layer-hosting view showing the renderer's frames (CALayer contents); NSEvent input, keys
+    mapped to Win32 virtual keys, NSTextInputClient compositions; NSScreen, the system's appearance and settings;
+    NSPasteboard; drags in (NSDraggingDestination) and out (NSDraggingSession). It compiles on every OS; the
+    platform is selected only on macOS.
+  -->
+  <PropertyGroup>
+    <AssemblyName>WpfNt.Platform.MacOS</AssemblyName>
+    <RootNamespace>WpfNt.Platform.MacOS</RootNamespace>
+    <Nullable>enable</Nullable>
+    <Platforms>x86;x64;arm64</Platforms>
+    <IsShipping>true</IsShipping>
+    <CLSCompliant>false</CLSCompliant>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <EnableDefaultCompileItems>true</EnableDefaultCompileItems>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CA2020;CA1416</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="WpfNt.Modern.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\WpfNt.Platform\WpfNt.Platform.csproj" />
+  </ItemGroup>
+</Project>

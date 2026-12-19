@@ -1,5 +1,7 @@
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 // Description:
 //      A wrapper for a top-level hidden window that is used to process
@@ -26,8 +28,8 @@ namespace System.Windows.Media
         /// </summary>
         static MediaContextNotificationWindow()
         {
-            s_channelNotifyMessage = UnsafeNativeMethods.RegisterWindowMessage("MilChannelNotify");
-            s_dwmRedirectionEnvironmentChanged = UnsafeNativeMethods.RegisterWindowMessage("DwmRedirectionEnvironmentChangedHint");
+            // WPF NT: the notification window exists only with Win32.
+            return;
         }
 
         //+---------------------------------------------------------------------
@@ -46,33 +48,10 @@ namespace System.Windows.Media
             // Remember the pointer to the owner MediaContext that we'll forward the broadcasts to.
             _ownerMediaContext = ownerMediaContext;
 
-            // Create a top-level, invisible window so we can get the WM_DWMCOMPOSITIONCHANGED
-            // and other DWM notifications that are broadcasted to top-level windows only.
-            HwndWrapper hwndNotification;
-            hwndNotification = new HwndWrapper(0, NativeMethods.WS_POPUP, 0, 0, 0, 0, 0, "MediaContextNotificationWindow", IntPtr.Zero, null);
-
-            _hwndNotificationHook = new HwndWrapperHook(MessageFilter);
-
-            _hwndNotification = hwndNotification;
-            _hwndNotification.AddHook(_hwndNotificationHook);
-
+            // WPF NT: without Win32, the composition engine notifies the media context directly (see
+            // SetAsChannelNotificationWindow).
             _isDisposed = false;
-
-            //
-            // On Vista, we need to know when the Magnifier goes on and off
-            // in order to switch to and from software rendering because the
-            // Vista Magnifier cannot magnify D3D content. To receive the
-            // window message informing us of this, we must tell the DWM
-            // we are MIL content.
-            //
-            // The Win7 Magnifier can magnify D3D content so it's not an
-            // issue there. In fact, Win7 doesn't even send the WM.
-            //
-            // If the DWM is not running, this call will result in NoOp.
-            //
-
-            ChangeWindowMessageFilter(s_dwmRedirectionEnvironmentChanged, 1 /* MSGFLT_ADD */);
-            MS.Internal.HRESULT.Check(MilContent_AttachToHwnd(_hwndNotification.Handle));
+            return;
         }
 
         public void Dispose()
@@ -82,9 +61,12 @@ namespace System.Windows.Media
                 //
                 // If DWM is not running, this call will result in NoOp.
                 //
-                MS.Internal.HRESULT.Check(MilContent_DetachFromHwnd(_hwndNotification.Handle));
+                if (_hwndNotification != null)
+                {
+                    MS.Internal.HRESULT.Check(MilContent_DetachFromHwnd(_hwndNotification.Handle));
 
-                _hwndNotification.Dispose();
+                    _hwndNotification.Dispose();
+                }
 
                 _hwndNotificationHook = null;
                 _hwndNotification = null;
@@ -118,7 +100,9 @@ namespace System.Windows.Media
         {
             ObjectDisposedException.ThrowIf(_isDisposed, typeof(MediaContextNotificationWindow));
 
-            _ownerMediaContext.Channel.SetNotificationWindow(_hwndNotification.Handle, s_channelNotifyMessage);
+            // WPF NT: without a window (IntPtr.Zero), the managed composition engine notifies the media context through
+            // its dispatcher.
+            _ownerMediaContext.Channel.SetNotificationWindow(_hwndNotification?.Handle ?? IntPtr.Zero, s_channelNotifyMessage);
         }
 
         /// <summary>
@@ -154,15 +138,15 @@ namespace System.Windows.Media
             return IntPtr.Zero;
         }
 
-        [DllImport(DllImport.MilCore)]
-        private static extern int MilContent_AttachToHwnd(
+        // WPF NT: managed replacement of a native entry point.
+        private static int MilContent_AttachToHwnd(
             IntPtr hwnd
-            );
+            ) => global::MS.Internal.WpfNt.Interop.MilCore.MilContent_AttachToHwnd(hwnd);
 
-        [DllImport(DllImport.MilCore)]
-        private static extern int MilContent_DetachFromHwnd(
+        // WPF NT: managed replacement of a native entry point.
+        private static int MilContent_DetachFromHwnd(
             IntPtr hwnd
-            );
+            ) => global::MS.Internal.WpfNt.Interop.MilCore.MilContent_DetachFromHwnd(hwnd);
 
         /// <summary>
         /// Allow lower integrity applications to send specified window messages

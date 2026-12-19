@@ -1,0 +1,24 @@
+<Project>
+  <!--
+    WPF NT's Microsoft.Web.WebView2.WinForms (docs/WEBVIEW.md): the Windows Forms WebView2 control for winforms-nt
+    (docs/INTEROP.md), a thin control over WPF NT's Microsoft.Web.WebView2.Core: it paints the engine's frames and
+    forwards mouse and keyboard input. It compiles against the WinForms-NT package
+    from nuget.org (eng/WPF-NT/WinFormsNt.targets).
+  -->
+  <Import Project="Sdk.props" Sdk="Microsoft.NET.Sdk" />
+  <Import Project="../WebView2.props" />
+  <PropertyGroup>
+    <AssemblyName>Microsoft.Web.WebView2.WinForms</AssemblyName>
+    <RootNamespace>Microsoft.Web.WebView2.WinForms</RootNamespace>
+    <RunAnalyzersDuringBuild>false</RunAnalyzersDuringBuild>
+    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
+    <NoWarn>$(NoWarn);WFNT0001;WFO1000</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Core/Microsoft.Web.WebView2.Core.csproj" />
+    <ProjectReference Include="$(WpfNtSourceDir)WpfNt.Platform/WpfNt.Platform.csproj" Condition="'$(WpfNtPrebuilt)' == '' And '$(WPFNT_PREBUILT)' == ''" />
+    <Reference Include="$([MSBuild]::EnsureTrailingSlash('$(WpfNtPrebuilt)$(WPFNT_PREBUILT)'))lib/WpfNt.Platform.dll" Private="false" Condition="'$(WpfNtPrebuilt)$(WPFNT_PREBUILT)' != ''" />
+  </ItemGroup>
+  <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
+  <Import Project="$(WpfNtRoot)eng/WPF-NT/WinFormsNt.targets" />
+</Project>

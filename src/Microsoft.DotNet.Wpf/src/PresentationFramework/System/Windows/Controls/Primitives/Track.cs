@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 //
 // Description: Contains the Track class.
@@ -19,6 +21,7 @@ namespace System.Windows.Controls.Primitives
     /// Track handles layout of the parts of a ScrollBar and Slider.
     /// </summary>
     [Localizability(LocalizationCategory.None, Readability = Readability.Unreadable)] // cannot be read & localized as string    
+    [System.ComponentModel.ToolboxItem(false)]
     public class Track : FrameworkElement
     {
         //-------------------------------------------------------------------

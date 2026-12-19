@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 
 #region Using declarations
@@ -36,6 +38,8 @@ namespace Microsoft.Windows.Controls.Ribbon
     [StyleTypedProperty(Property = "ItemContainerStyle", StyleTargetType = typeof(RibbonGalleryItem))]
     [TemplatePart(Name = ItemsHostName, Type = typeof(ItemsPresenter))]
     [TemplatePart(Name = HeaderPresenterName, Type = typeof(ContentPresenter))]
+    [System.ComponentModel.ToolboxItem(true)]
+    [System.ComponentModel.ToolboxItemFilter("WpfNt.Ribbon", System.ComponentModel.ToolboxItemFilterType.Require)]
     public class RibbonGalleryCategory : HeaderedItemsControl, IWeakEventListener
     {
         #region Constructors

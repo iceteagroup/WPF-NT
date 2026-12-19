@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 
 using System.Windows.Data;
@@ -11,6 +13,7 @@ namespace System.Windows.Controls.Primitives
     /// Subclass of Grid that knows how to freeze certain cells in place when scrolled.
     /// Used as the panel for the DataGridRow to hold the header, cells, and details.
     /// </summary>
+    [System.ComponentModel.ToolboxItem(false)]
     public class SelectiveScrollingGrid : Grid
     {
         /// <summary>

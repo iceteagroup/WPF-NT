@@ -1,4 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Modifications Copyright (c) Ice Tea Group LLC. Licensed under the MIT license.
+       WPF NT: without HandleCollector. -->
   <PropertyGroup>
     <ProjectGuid>{152C4B33-3B53-4180-B8BC-7BB0BC91A2ED}</ProjectGuid>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
@@ -21,7 +23,6 @@
     <Compile Include="$(WpfSharedDir)\System\Windows\Interop\OperatingSystemVersion.cs" />
     <Compile Include="$(WpfSharedDir)\System\Windows\Interop\OSVersionHelper.cs" />
     <Compile Include="$(WpfSharedDir)\MS\Win32\ExternDll.cs" />
-    <Compile Include="$(WpfSharedDir)\MS\Win32\HandleCollector.cs" />
     <Compile Include="$(WpfSharedDir)\MS\Win32\LoadLibraryHelper.cs" />
     <Compile Include="$(WpfSharedDir)\MS\Win32\NativeMethodsCLR.cs" />
     <Compile Include="$(WpfSharedDir)\MS\Win32\NativeMethodsOther.cs" />

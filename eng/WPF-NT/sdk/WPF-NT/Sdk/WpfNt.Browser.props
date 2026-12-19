@@ -1,0 +1,50 @@
+<!-- Copyright (c) Ice Tea Group LLC. Licensed under the MIT license. -->
+<Project>
+  <!--
+    The WPF-NT project SDK for a web page (docs/WASM.md, docs/PACKAGING.md "Browser"): imported by Sdk.targets when the
+    project's RuntimeIdentifier is browser-wasm,
+
+      <Project Sdk="IceTeaGroup.WPF-NT/<version>">
+        <PropertyGroup>
+          <OutputType>WinExe</OutputType>
+          <TargetFramework>net10.0</TargetFramework>
+          <RuntimeIdentifier>browser-wasm</RuntimeIdentifier>     (or: dotnet publish -r browser-wasm)
+        </PropertyGroup>
+      </Project>
+
+    before Microsoft.NET.Sdk's targets. The project then builds as a Microsoft.NET.Sdk.WebAssembly application: that
+    SDK's props are imported here (after the project's own properties, which is why the properties it sets
+    unconditionally are the ones a browser application cannot choose anyway), its targets after Microsoft.NET.Sdk's.
+    No workload is needed for the interpreter; AOT (RunAOTCompilation=true) needs wasm-tools.
+  -->
+  <Import Project="Sdk.props" Sdk="Microsoft.NET.Sdk.WebAssembly" />
+
+  <PropertyGroup>
+    <!-- A web page is a console-style executable to the WebAssembly SDK. -->
+    <OutputType>Exe</OutputType>
+    <_WpfNtIsApp>true</_WpfNtIsApp>
+    <AllowUnsafeBlocks Condition="'$(AllowUnsafeBlocks)' == ''">true</AllowUnsafeBlocks>
+    <SatelliteResourceLanguages Condition="'$(SatelliteResourceLanguages)' == ''">en</SatelliteResourceLanguages>
+    <!-- index.html's import map and preload link are filled in by the WebAssembly SDK. -->
+    <OverrideHtmlAssetPlaceholders Condition="'$(OverrideHtmlAssetPlaceholders)' == ''">true</OverrideHtmlAssetPlaceholders>
+    <!--
+      Trimming: only the framework is trimmed. WPF finds what it runs by reflection (XAML, bindings, type converters),
+      so the WPF NT assemblies and the application stay whole (WpfNt.Trimming.targets).
+    -->
+    <TrimMode Condition="'$(TrimMode)' == ''">partial</TrimMode>
+    <SuppressTrimAnalysisWarnings Condition="'$(SuppressTrimAnalysisWarnings)' == ''">true</SuppressTrimAnalysisWarnings>
+    <NoWarn>$(NoWarn);IL2026;IL2104;IL2072;IL2075;IL2067;IL2070;IL3000</NoWarn>
+    <!-- Fonts are served as files: precompressed too (the SDK's default patterns have *.otf but not *.ttf). -->
+    <CompressionIncludePatterns>$(CompressionIncludePatterns);**/*.ttf</CompressionIncludePatterns>
+    <!-- Cultures: the runtime's ICU data for the browser's language is loaded (InvariantGlobalization=true leaves it out). -->
+    <InvariantGlobalization Condition="'$(InvariantGlobalization)' == ''">false</InvariantGlobalization>
+    <!--
+      The entry point. The markup compiler's App.Main calls the blocking Application.Run, which only browsers with
+      JavaScript Promise Integration can run; unless the project has a StartupObject of its own, the SDK generates one
+      that loads the fonts and starts the application with BrowserApplication.RunAsync (WpfNt.Browser.targets), so the
+      project of a desktop application runs in every browser as it is.
+    -->
+    <WpfNtBrowserGenerateMain Condition="'$(WpfNtBrowserGenerateMain)' == '' And '$(StartupObject)' == ''">true</WpfNtBrowserGenerateMain>
+    <StartupObject Condition="'$(WpfNtBrowserGenerateMain)' == 'true'">WpfNtBrowserProgram</StartupObject>
+  </PropertyGroup>
+</Project>

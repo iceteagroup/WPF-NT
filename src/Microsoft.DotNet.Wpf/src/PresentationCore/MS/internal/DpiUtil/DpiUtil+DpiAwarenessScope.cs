@@ -1,5 +1,7 @@
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 
 using MS.Utility;
@@ -128,7 +130,8 @@ namespace MS.Internal
             /// <see cref="DpiAwarenessScope"/> will be ignored silently when SetThreadDpiAwarenessContext
             /// is not supported.
             /// </summary>
-            private static bool OperationSupported { get; set; } = true;
+            // WPF NT: thread DPI awareness exists only on Windows (user32).
+            private static bool OperationSupported { get; set; } = OperatingSystem.IsWindows();
 
             /// <summary>
             /// Gets a value indicating whether the current thread is in DPI_HOSTING_BEHAVIOR_MIXED

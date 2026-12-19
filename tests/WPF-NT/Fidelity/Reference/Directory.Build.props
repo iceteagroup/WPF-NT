@@ -1,0 +1,9 @@
+<Project>
+  <!--
+    Copyright (c) Ice Tea Group LLC.
+    Licensed under the MIT license.
+
+    The reference renderer builds against Microsoft's WPF (the WindowsDesktop SDK), not against this repository's
+    WPF sources: this file and Directory.Build.targets stop MSBuild from importing the repository's build files.
+  -->
+</Project>

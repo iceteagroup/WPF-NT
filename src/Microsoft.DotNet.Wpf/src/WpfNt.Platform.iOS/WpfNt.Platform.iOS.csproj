@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    WPF NT platform backend for iOS and iPadOS (docs/PLAN.md, sections 7.2 and 9.6): WPF on a UI thread of its own
+    with a blocking dispatcher loop, a UIView as the screen (top-level windows, dialogs and popups composited into its
+    layer on a compositor thread), touch as WPF touch and mouse input with drag-to-scroll, the Apple Pencil as WPF pen
+    input, the hardware and soft keyboard through UIKeyInput/UITextInput (marked text as WPF compositions), safe areas,
+    the lifecycle, UIPasteboard and UIAccessibility. WpfNtAppDelegate hosts a WPF Application.
+
+    It is a plain SDK project (Directory.Build.props next to it stops the repository's Arcade settings, which do not
+    know the ios target framework; NuGet.config next to it restores the iOS packs from nuget.org). Build it from the
+    app that uses it (samples/NorthwindDashboard.iOS). WPF NT itself: the prebuilt folder (WpfNtPrebuilt, required).
+    On Linux, where the iOS workload does not exist, eng/WPF-NT/ios-compile-check.sh compiles these sources against the
+    iOS reference assembly.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-ios</TargetFramework>
+    <SupportedOSPlatformVersion>15.0</SupportedOSPlatformVersion>
+    <AssemblyName>WpfNt.Platform.iOS</AssemblyName>
+    <RootNamespace>WpfNt.Platform.iOS</RootNamespace>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <NoWarn>$(NoWarn);CA1416;CA1422</NoWarn>
+    <WpfNtPrebuilt Condition="'$(WpfNtPrebuilt)' == ''">$(WPFNT_PREBUILT)</WpfNtPrebuilt>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="$(WpfNtPrebuilt)/lib/WpfNt.Platform.dll" Private="false" />
+    <Reference Include="$(WpfNtPrebuilt)/lib/WindowsBase.dll" Private="false" />
+    <Reference Include="$(WpfNtPrebuilt)/lib/PresentationCore.dll" Private="false" />
+    <Reference Include="$(WpfNtPrebuilt)/lib/PresentationFramework.dll" Private="false" />
+    <Reference Include="$(WpfNtPrebuilt)/lib/System.Xaml.dll" Private="false" />
+    <Reference Include="$(WpfNtPrebuilt)/lib/UIAutomationProvider.dll" Private="false" />
+    <Reference Include="$(WpfNtPrebuilt)/lib/UIAutomationTypes.dll" Private="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Touch code shared by the Android and iOS backends (WPF level; also compiled into the headless tests). -->
+    <Compile Include="../WpfNt.Platform.Mobile/*.cs" Link="Mobile/%(Filename)%(Extension)" />
+    <!-- The links and MIME types of the device features (internal to WpfNt.Platform, which is signed). -->
+    <Compile Include="../WpfNt.Platform/Devices/DeviceLinks.cs" Link="Device/DeviceLinks.cs" />
+  </ItemGroup>
+</Project>

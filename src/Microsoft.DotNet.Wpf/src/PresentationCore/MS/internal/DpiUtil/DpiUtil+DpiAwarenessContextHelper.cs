@@ -1,5 +1,7 @@
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 
 using MS.Utility;
@@ -30,7 +32,8 @@ namespace MS.Internal
             /// True if user32.dll!GetWindowDpiAwarenessContext is supported on
             /// the current platform, otherwise False
             /// </summary>
-            private static bool IsGetWindowDpiAwarenessContextMethodSupported { get; set; } = true;
+            // WPF NT: user32 exists only on Windows.
+            private static bool IsGetWindowDpiAwarenessContextMethodSupported { get; set; } = OperatingSystem.IsWindows();
 
             /// <summary>
             /// Attempts to Get DPI Awareness context handle from the HWND directly.

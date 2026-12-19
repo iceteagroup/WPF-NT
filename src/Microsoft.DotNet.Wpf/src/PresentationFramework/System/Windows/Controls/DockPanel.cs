@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 //
 // Description: Contains the DockPanel class.
@@ -52,6 +54,7 @@ namespace System.Windows.Controls
     /// there is no more space; this happens when previous children have consumed all available space, or a child
     /// with Dock set to Fill is encountered.
     /// </summary>
+    [System.ComponentModel.ToolboxItem(true)]
     public class DockPanel : Panel
     {
         //-------------------------------------------------------------------
@@ -199,6 +202,14 @@ namespace System.Windows.Controls
         {
             UIElementCollection children = InternalChildren;
 
+            // WPF NT: m:Layout.Spacing after each visible child that another visible child follows, and m:Layout.Padding
+            // (WpfNt.Windows.Controls.Layout; zero when unset, so the layout is unchanged).
+            double wpfNtSpacing = global::WpfNt.Windows.Controls.Layout.GetSpacing(this);
+            Thickness wpfNtPadding = global::WpfNt.Windows.Controls.Layout.GetPadding(this);
+            bool wpfNtPadded = wpfNtPadding != default(Thickness);
+            if (wpfNtPadded) { constraint = global::WpfNt.Windows.Controls.Layout.Deflate(constraint, wpfNtPadding); }
+            int wpfNtLastVisible = wpfNtSpacing != 0.0 ? WpfNtLastVisible(children, children.Count) : -1;
+
             double parentWidth       = 0;   // Our current required width due to children thus far.
             double parentHeight      = 0;   // Our current required height due to children thus far.
             double accumulatedWidth  = 0;   // Total width consumed by children.
@@ -230,18 +241,19 @@ namespace System.Windows.Controls
                 // will deal with computing our minimum size (parentSize) due to that accumulation.
                 // Therefore, we only need to compute our minimum size (parentSize) in dimensions that this child does
                 //   not accumulate: Width for Top/Bottom, Height for Left/Right.
+                double wpfNtGap = (i < wpfNtLastVisible && child.Visibility != Visibility.Collapsed) ? wpfNtSpacing : 0.0;
                 switch (DockPanel.GetDock(child))
                 {
                     case Dock.Left:
                     case Dock.Right:
                         parentHeight = Math.Max(parentHeight, accumulatedHeight + childDesiredSize.Height);
-                        accumulatedWidth += childDesiredSize.Width;
+                        accumulatedWidth += childDesiredSize.Width + wpfNtGap;
                         break;
 
                     case Dock.Top:
                     case Dock.Bottom:
                         parentWidth = Math.Max(parentWidth, accumulatedWidth + childDesiredSize.Width);
-                        accumulatedHeight += childDesiredSize.Height;
+                        accumulatedHeight += childDesiredSize.Height + wpfNtGap;
                         break;
                 }
             }
@@ -250,7 +262,22 @@ namespace System.Windows.Controls
             parentWidth = Math.Max(parentWidth, accumulatedWidth);
             parentHeight = Math.Max(parentHeight, accumulatedHeight);
 
-            return (new Size(parentWidth, parentHeight));
+            Size wpfNtDesired = new Size(parentWidth, parentHeight);
+            return wpfNtPadded ? global::WpfNt.Windows.Controls.Layout.Inflate(wpfNtDesired, wpfNtPadding) : wpfNtDesired;
+        }
+
+        // WPF NT: the index of the last child before end that is not collapsed (-1: none).
+        private static int WpfNtLastVisible(UIElementCollection children, int end)
+        {
+            for (int i = end - 1; i >= 0; i--)
+            {
+                if (children[i] != null && children[i].Visibility != Visibility.Collapsed)
+                {
+                    return i;
+                }
+            }
+
+            return -1;
         }
 
         /// <summary>
@@ -263,6 +290,13 @@ namespace System.Windows.Controls
             UIElementCollection children = InternalChildren;
             int totalChildrenCount = children.Count;
             int nonFillChildrenCount = totalChildrenCount - (LastChildFill ? 1 : 0);
+
+            // WPF NT: m:Layout.Spacing and m:Layout.Padding (zero when unset).
+            Size wpfNtArrangeSize = arrangeSize;
+            double wpfNtSpacing = global::WpfNt.Windows.Controls.Layout.GetSpacing(this);
+            Thickness wpfNtPadding = global::WpfNt.Windows.Controls.Layout.GetPadding(this);
+            if (wpfNtPadding != default(Thickness)) { arrangeSize = global::WpfNt.Windows.Controls.Layout.Deflate(arrangeSize, wpfNtPadding); }
+            int wpfNtLastVisible = wpfNtSpacing != 0.0 ? WpfNtLastVisible(children, totalChildrenCount) : -1;
 
             double accumulatedLeft   = 0;
             double accumulatedTop    = 0;
@@ -283,36 +317,41 @@ namespace System.Windows.Controls
 
                 if (i < nonFillChildrenCount)
                 {
+                    double wpfNtGap = (i < wpfNtLastVisible && child.Visibility != Visibility.Collapsed) ? wpfNtSpacing : 0.0;
                     switch (DockPanel.GetDock(child))
                     {
                         case Dock.Left:
                             accumulatedLeft += childDesiredSize.Width;
                             rcChild.Width = childDesiredSize.Width;
+                            accumulatedLeft += wpfNtGap;
                             break;
 
                         case Dock.Right:
                             accumulatedRight += childDesiredSize.Width;
                             rcChild.X = Math.Max(0.0, arrangeSize.Width - accumulatedRight);
                             rcChild.Width = childDesiredSize.Width;
+                            accumulatedRight += wpfNtGap;
                             break;
 
                         case Dock.Top:
                             accumulatedTop += childDesiredSize.Height;
                             rcChild.Height = childDesiredSize.Height;
+                            accumulatedTop += wpfNtGap;
                             break;
 
                         case Dock.Bottom:
                             accumulatedBottom += childDesiredSize.Height;
                             rcChild.Y = Math.Max(0.0, arrangeSize.Height - accumulatedBottom);
                             rcChild.Height = childDesiredSize.Height;
+                            accumulatedBottom += wpfNtGap;
                             break;
                     }
                 }
 
-                child.Arrange(rcChild);
+                child.Arrange(global::WpfNt.Windows.Controls.Layout.Offset(rcChild, wpfNtPadding));
             }
 
-            return (arrangeSize);
+            return (wpfNtArrangeSize);
         }
 
         #endregion Protected Methods

@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 /* SSS_DROP_BEGIN */
 
@@ -3061,41 +3063,37 @@ namespace MS.Internal.PtsHost.UnsafeNativeMethods
         // Object handlers
         // ------------------------------------------------------------------
 
-        [DllImport(DllImport.PresentationNative)]
-        internal static extern int GetFloaterHandlerInfo(
-            [In] 
+        // WPF NT: managed replacement of a native entry point.
+        internal static int GetFloaterHandlerInfo(
             ref FSFLOATERINIT pfsfloaterinit,   // IN:  pointer to floater init data (callbacks)
-            IntPtr pFloaterObjectInfo);         // IN:  pointer to floater object info
+            IntPtr pFloaterObjectInfo) => global::MS.Internal.WpfNt.Interop.Pts.GetFloaterHandlerInfo(ref pfsfloaterinit, pFloaterObjectInfo);         // IN:  pointer to floater object info
 
-        [DllImport(DllImport.PresentationNative)]
-        internal static extern int GetTableObjHandlerInfo(
-            [In] 
+        // WPF NT: managed replacement of a native entry point.
+        internal static int GetTableObjHandlerInfo(
             ref FSTABLEOBJINIT pfstableobjinit, // IN:  pointer to floater init data (callbacks)
-            IntPtr pTableObjectInfo);           // IN:  pointer to floater object info
+            IntPtr pTableObjectInfo) => global::MS.Internal.WpfNt.Interop.Pts.GetTableObjHandlerInfo(ref pfstableobjinit, pTableObjectInfo);           // IN:  pointer to floater object info
 
-        [DllImport(DllImport.PresentationNative)]
-        internal static extern int CreateInstalledObjectsInfo(
-            [In] 
+        // WPF NT: managed replacement of a native entry point.
+        internal static int CreateInstalledObjectsInfo(
             ref FSIMETHODS fssubtrackparamethods,//IN:  pointer to subtrack paragraph callbacks
             ref FSIMETHODS fssubpageparamethods,// IN:  pointer to subpage paragraph callbacks
             out IntPtr pInstalledObjects,       // OUT: pointer to installed objects array
-            out int cInstalledObjects);         // OUT: size of installed objects array
+            out int cInstalledObjects) => global::MS.Internal.WpfNt.Interop.Pts.CreateInstalledObjectsInfo(ref fssubtrackparamethods, ref fssubpageparamethods, out pInstalledObjects, out cInstalledObjects);         // OUT: size of installed objects array
 
-        [DllImport(DllImport.PresentationNative)]
-        internal static extern int DestroyInstalledObjectsInfo(
-            IntPtr pInstalledObjects);          // IN:  pointer to installed objects array
+        // WPF NT: managed replacement of a native entry point.
+        internal static int DestroyInstalledObjectsInfo(
+            IntPtr pInstalledObjects) => global::MS.Internal.WpfNt.Interop.Pts.DestroyInstalledObjectsInfo(pInstalledObjects);          // IN:  pointer to installed objects array
         // ------------------------------------------------------------------
         // fscrcontxt.h
         // ------------------------------------------------------------------
-        [DllImport(DllImport.PresentationNative)]
-        internal static extern int CreateDocContext(
-            [In] 
+        // WPF NT: managed replacement of a native entry point.
+        internal static int CreateDocContext(
             ref FSCONTEXTINFO fscontextinfo,    // IN:  pointer to context information
-            out IntPtr pfscontext);             // OUT: pointer to the FS context
+            out IntPtr pfscontext) => global::MS.Internal.WpfNt.Interop.Pts.CreateDocContext(ref fscontextinfo, out pfscontext);             // OUT: pointer to the FS context
 
-        [DllImport(DllImport.PresentationNative)]
-        internal static extern int DestroyDocContext(
-            IntPtr pfscontext);                 // IN:  pointer to the FS context
+        // WPF NT: managed replacement of a native entry point.
+        internal static int DestroyDocContext(
+            IntPtr pfscontext) => global::MS.Internal.WpfNt.Interop.Pts.DestroyDocContext(pfscontext);                 // IN:  pointer to the FS context
 #if NEVER
         [DllImport(DllImport.PresentationNative)]
         internal static extern int FsSetDebugFlags(
@@ -3106,47 +3104,47 @@ namespace MS.Internal.PtsHost.UnsafeNativeMethods
         // ------------------------------------------------------------------
         // fscrpage.h
         // ------------------------------------------------------------------
-        [DllImport(DllImport.PresentationNative)]
-        internal static extern int FsCreatePageFinite(
+        // WPF NT: managed replacement of a native entry point.
+        internal static int FsCreatePageFinite(
             IntPtr pfscontext,                  // IN:  ptr to FS context
             IntPtr pfsBRPageStart,              // IN:  ptr to brk record of prev. page
             IntPtr fsnmSectStart,               // IN:  name of the section to start from, if pointer to break rec is NULL
             out FSFMTR pfsfmtrOut,              // OUT: formatting result
             out IntPtr ppfsPageOut,             // OUT: ptr to page, opaque to client
-            out IntPtr ppfsBRPageOut);          // OUT: break record of the page
+            out IntPtr ppfsBRPageOut) => global::MS.Internal.WpfNt.Interop.Pts.FsCreatePageFinite(pfscontext, pfsBRPageStart, fsnmSectStart, out pfsfmtrOut, out ppfsPageOut, out ppfsBRPageOut);          // OUT: break record of the page
 
-        [DllImport(DllImport.PresentationNative)]
-        internal static extern int FsUpdateFinitePage(
+        // WPF NT: managed replacement of a native entry point.
+        internal static int FsUpdateFinitePage(
             IntPtr pfscontext,                  // IN:  ptr to FS context
             IntPtr pfspage,                     // IN:  ptr to page to update
             IntPtr pfsBRPageStart,              // IN:  ptr to brk record of prev. page
             IntPtr fsnmSectStart,               // IN:  name of the section to start from, if pointer to break rec is NULL
             out FSFMTR pfsfmtrOut,              // OUT: formatting result
-            out IntPtr ppfsBRPageOut);          // OUT: break record of the page
+            out IntPtr ppfsBRPageOut) => global::MS.Internal.WpfNt.Interop.Pts.FsUpdateFinitePage(pfscontext, pfspage, pfsBRPageStart, fsnmSectStart, out pfsfmtrOut, out ppfsBRPageOut);          // OUT: break record of the page
 
-        [DllImport(DllImport.PresentationNative)]
-        internal static extern int FsCreatePageBottomless(
+        // WPF NT: managed replacement of a native entry point.
+        internal static int FsCreatePageBottomless(
             IntPtr pfscontext,                  // IN:  ptr to FS context
             IntPtr fsnmsect,                    // IN:  name of the section to start from
             out FSFMTRBL pfsfmtrbl,             // OUT: formatting result
-            out IntPtr ppfspage);               // OUT: ptr to page, opaque to client
+            out IntPtr ppfspage) => global::MS.Internal.WpfNt.Interop.Pts.FsCreatePageBottomless(pfscontext, fsnmsect, out pfsfmtrbl, out ppfspage);               // OUT: ptr to page, opaque to client
 
-        [DllImport(DllImport.PresentationNative)]
-        internal static extern int FsUpdateBottomlessPage(
+        // WPF NT: managed replacement of a native entry point.
+        internal static int FsUpdateBottomlessPage(
             IntPtr pfscontext,                  // IN:  ptr to FS context
             IntPtr pfspage,                     // IN:  ptr to page to update
             IntPtr fsnmsect,                    // IN:  name of the section to start from
-            out FSFMTRBL pfsfmtrbl);            // OUT: formatting result
+            out FSFMTRBL pfsfmtrbl) => global::MS.Internal.WpfNt.Interop.Pts.FsUpdateBottomlessPage(pfscontext, pfspage, fsnmsect, out pfsfmtrbl);            // OUT: formatting result
 
-        [DllImport(DllImport.PresentationNative)]
-        internal static extern int FsClearUpdateInfoInPage(
+        // WPF NT: managed replacement of a native entry point.
+        internal static int FsClearUpdateInfoInPage(
             IntPtr pfscontext,                  // IN:  ptr to FS context
-            IntPtr pfspage);                    // IN:  ptr to page to clear
+            IntPtr pfspage) => global::MS.Internal.WpfNt.Interop.Pts.FsClearUpdateInfoInPage(pfscontext, pfspage);                    // IN:  ptr to page to clear
 
-        [DllImport(DllImport.PresentationNative)]
-        internal static extern int FsDestroyPage(
+        // WPF NT: managed replacement of a native entry point.
+        internal static int FsDestroyPage(
             IntPtr pfscontext,                  // IN:  ptr to FS context
-            IntPtr pfspage);                    // IN:  ptr to page
+            IntPtr pfspage) => global::MS.Internal.WpfNt.Interop.Pts.FsDestroyPage(pfscontext, pfspage);                    // IN:  ptr to page
 
 #if NEVER
 [DllImport(DllImport.PresentationNative)]//CASRemoval:
@@ -3156,17 +3154,17 @@ internal static extern int FsDuplicatePageBreakRecord(
     out IntPtr ppfsbreakrecpage);   // OUT: ptr to duplicate break record
 #endif
 
-        [DllImport(DllImport.PresentationNative)]
-        internal static extern int FsDestroyPageBreakRecord(
+        // WPF NT: managed replacement of a native entry point.
+        internal static int FsDestroyPageBreakRecord(
             IntPtr pfscontext,                  // IN:  ptr to FS context
-            IntPtr pfsbreakrec);                // IN:  ptr to page break record
+            IntPtr pfsbreakrec) => global::MS.Internal.WpfNt.Interop.Pts.FsDestroyPageBreakRecord(pfscontext, pfsbreakrec);                // IN:  ptr to page break record
 
         // ------------------------------------------------------------------
         // fscrsubp.h
         // ------------------------------------------------------------------
 
-        [DllImport(DllImport.PresentationNative)]
-        internal static extern unsafe int FsCreateSubpageFinite(
+        // WPF NT: managed replacement of a native entry point.
+        internal static unsafe int FsCreateSubpageFinite(
             IntPtr pfsContext,                  // IN:  ptr to FS context
             IntPtr pBRSubPageStart,             // IN: ptr to brk record of subpage
             int fFromPreviousPage,              // IN:  break record was created on previous page
@@ -3196,10 +3194,10 @@ internal static extern int FsDuplicatePageBreakRecord(
             out int dvrUsed,                    // OUT: dvrUsed
             out FSBBOX fsBBox,                  // OUT: subpage bbox
             out IntPtr pfsMcsClient,            // OUT: margin collapsing state at the bottom
-            out int topSpace);                  // OUT: top space due to collapsed margins
+            out int topSpace) => global::MS.Internal.WpfNt.Interop.Pts.FsCreateSubpageFinite(pfsContext, pBRSubPageStart, fFromPreviousPage, nSeg, pFtnRej, fEmptyOk, fSuppressTopSpace, fswdir, lWidth, lHeight, ref rcMargin, cColumns, rgColumnInfo, fApplyColumnBalancing, cSegmentAreas, rgnSegmentForArea, rgSpanForSegmentArea, cHeightAreas, rgHeightForArea, rgSpanForHeightArea, fAllowOverhangBottom, fsksuppresshardbreakbeforefirstparaIn, out fsfmtr, out pSubPage, out pBRSubPageOut, out dvrUsed, out fsBBox, out pfsMcsClient, out topSpace);                  // OUT: top space due to collapsed margins
 
-        [DllImport(DllImport.PresentationNative)]
-        internal static extern unsafe int FsCreateSubpageBottomless(
+        // WPF NT: managed replacement of a native entry point.
+        internal static unsafe int FsCreateSubpageBottomless(
             IntPtr pfsContext,                  // IN:  ptr to FS context
             IntPtr nSeg,                        // IN:  name of the segment to start from
             int fSuppressTopSpace,              // IN:  suppress top space?
@@ -3223,10 +3221,10 @@ internal static extern int FsDuplicatePageBreakRecord(
             out FSBBOX pfsBBox,                 // OUT: subpage bbox
             out IntPtr pfsMcsClient,            // OUT: margin collapsing state at the bottom
             out int pTopSpace,                  // OUT: top space due to collapsed margins
-            out int fPageBecomesUninterruptible);// OUT: interruption is prohibited from now on
+            out int fPageBecomesUninterruptible) => global::MS.Internal.WpfNt.Interop.Pts.FsCreateSubpageBottomless(pfsContext, nSeg, fSuppressTopSpace, fswdir, lWidth, urMargin, durMargin, vrMargin, cColumns, rgColumnInfo, cSegmentAreas, rgnSegmentForArea, rgSpanForSegmentArea, cHeightAreas, rgHeightForArea, rgSpanForHeightArea, fINterrruptible, out pfsfmtr, out ppSubPage, out pdvrUsed, out pfsBBox, out pfsMcsClient, out pTopSpace, out fPageBecomesUninterruptible);// OUT: interruption is prohibited from now on
 
-        [DllImport(DllImport.PresentationNative)]
-        internal static extern unsafe int FsUpdateBottomlessSubpage(
+        // WPF NT: managed replacement of a native entry point.
+        internal static unsafe int FsUpdateBottomlessSubpage(
             IntPtr pfsContext,                  // IN:  ptr to FS context
             IntPtr pfsSubpage,                  // IN:  ptr to the subpage
             IntPtr nmSeg,                       // IN:  name of the segment to start from
@@ -3250,72 +3248,72 @@ internal static extern int FsDuplicatePageBreakRecord(
             out FSBBOX pfsBBox,                 // OUT: subpage bbox
             out IntPtr pfsMcsClient,            // OUT: margin collapsing state at the bottom
             out int pTopSpace,                  // OUT: top space due to collapsed margins
-            out int fPageBecomesUninterruptible);// OUT: interruption is prohibited from now on
+            out int fPageBecomesUninterruptible) => global::MS.Internal.WpfNt.Interop.Pts.FsUpdateBottomlessSubpage(pfsContext, pfsSubpage, nmSeg, fSuppressTopSpace, fswdir, lWidth, urMargin, durMargin, vrMargin, cColumns, rgColumnInfo, cSegmentAreas, rgnSegmentForArea, rgSpanForSegmentArea, cHeightAreas, rgHeightForArea, rgSpanForHeightArea, fINterrruptible, out pfsfmtr, out pdvrUsed, out pfsBBox, out pfsMcsClient, out pTopSpace, out fPageBecomesUninterruptible);// OUT: interruption is prohibited from now on
 
-        [DllImport(DllImport.PresentationNative)]
-        internal static extern int FsCompareSubpages(
+        // WPF NT: managed replacement of a native entry point.
+        internal static int FsCompareSubpages(
             IntPtr pfsContext,                  // IN:  ptr to FS context
             IntPtr pfsSubpageOld,               // IN:  ptr to the old subpage
             IntPtr pfsSubpageNew,               // IN:  ptr to the new subpage
-            out FSCOMPRESULT fsCompResult);     // OUT: comparison result
+            out FSCOMPRESULT fsCompResult) => global::MS.Internal.WpfNt.Interop.Pts.FsCompareSubpages(pfsContext, pfsSubpageOld, pfsSubpageNew, out fsCompResult);     // OUT: comparison result
 
-        [DllImport(DllImport.PresentationNative)]
-        internal static extern int FsClearUpdateInfoInSubpage(
+        // WPF NT: managed replacement of a native entry point.
+        internal static int FsClearUpdateInfoInSubpage(
             IntPtr pfscontext,                  // IN:  ptr to FS context
-            IntPtr pSubpage);                   // IN:  ptr to subpage
+            IntPtr pSubpage) => global::MS.Internal.WpfNt.Interop.Pts.FsClearUpdateInfoInSubpage(pfscontext, pSubpage);                   // IN:  ptr to subpage
 
-        [DllImport(DllImport.PresentationNative)]
-        internal static extern int FsDestroySubpage(
+        // WPF NT: managed replacement of a native entry point.
+        internal static int FsDestroySubpage(
             IntPtr pfsContext,                  // IN:  ptr to FS context
-            IntPtr pSubpage);                   // IN:  ptr to subpage
+            IntPtr pSubpage) => global::MS.Internal.WpfNt.Interop.Pts.FsDestroySubpage(pfsContext, pSubpage);                   // IN:  ptr to subpage
 
-        [DllImport(DllImport.PresentationNative)]
-        internal static extern int FsDuplicateSubpageBreakRecord(
+        // WPF NT: managed replacement of a native entry point.
+        internal static int FsDuplicateSubpageBreakRecord(
             IntPtr pfsContext,                  // IN:  ptr to FS context
             IntPtr pBreakRecSubPageIn,          // IN:  ptr to subpage break record
-            out IntPtr ppBreakRecSubPageOut);   // OUT: ptr to duplicate break record
+            out IntPtr ppBreakRecSubPageOut) => global::MS.Internal.WpfNt.Interop.Pts.FsDuplicateSubpageBreakRecord(pfsContext, pBreakRecSubPageIn, out ppBreakRecSubPageOut);   // OUT: ptr to duplicate break record
 
-        [DllImport(DllImport.PresentationNative)]
-        internal static extern int FsDestroySubpageBreakRecord(
+        // WPF NT: managed replacement of a native entry point.
+        internal static int FsDestroySubpageBreakRecord(
             IntPtr pfscontext,                  // IN:  ptr to FS context
-            IntPtr pfsbreakrec);                // IN:  ptr to subpage break record
+            IntPtr pfsbreakrec) => global::MS.Internal.WpfNt.Interop.Pts.FsDestroySubpageBreakRecord(pfscontext, pfsbreakrec);                // IN:  ptr to subpage break record
 
-        [DllImport(DllImport.PresentationNative)]
-        internal static extern int FsGetSubpageColumnBalancingInfo(
+        // WPF NT: managed replacement of a native entry point.
+        internal static int FsGetSubpageColumnBalancingInfo(
             IntPtr pfsContext,                  // IN:  ptr to FS context
             IntPtr pSubpage,                    // IN:  ptr to the subpage
             out uint fswdir,                    // OUT: writing direction for results
             out int lLineNumber,                // OUT: number of text lines
             out int lLineHeights,               // OUT: sum of all line heights
-            out int lMinimumLineHeight);        // OUT: minimum line height
+            out int lMinimumLineHeight) => global::MS.Internal.WpfNt.Interop.Pts.FsGetSubpageColumnBalancingInfo(pfsContext, pSubpage, out fswdir, out lLineNumber, out lLineHeights, out lMinimumLineHeight);        // OUT: minimum line height
 
-        [DllImport(DllImport.PresentationNative)]
-        internal static extern int FsGetNumberSubpageFootnotes(
+        // WPF NT: managed replacement of a native entry point.
+        internal static int FsGetNumberSubpageFootnotes(
             IntPtr pfsContext,                  // IN:  ptr to FS context
             IntPtr pSubpage,                    // IN:  ptr to the subpage
-            out int cFootnotes);                // OUT: number of footnotes
+            out int cFootnotes) => global::MS.Internal.WpfNt.Interop.Pts.FsGetNumberSubpageFootnotes(pfsContext, pSubpage, out cFootnotes);                // OUT: number of footnotes
 
-        [DllImport(DllImport.PresentationNative)]
-        internal static extern unsafe int FsGetSubpageFootnoteInfo(
+        // WPF NT: managed replacement of a native entry point.
+        internal static unsafe int FsGetSubpageFootnoteInfo(
             IntPtr pfsContext,                  // IN:  ptr to FS context
             IntPtr pSubpage,                    // IN:  ptr to the subpage
             int cArraySize,                     // IN:  size of FSFTNINFO array
             int indexStart,                     // IN:  first index in FSFTNINFO array to be used by this subpage
             out uint fswdir,                    // OUT: writing direction for results
             PTS.FSFTNINFO* rgFootnoteInfo,      // IN/OUT: array of footnote info
-            out int indexLim);                  // OUT: lim index used by this subpage
+            out int indexLim) => global::MS.Internal.WpfNt.Interop.Pts.FsGetSubpageFootnoteInfo(pfsContext, pSubpage, cArraySize, indexStart, out fswdir, rgFootnoteInfo, out indexLim);                  // OUT: lim index used by this subpage
 
-        [DllImport(DllImport.PresentationNative)]
-        internal static extern int FsTransferDisplayInfoSubpage(
+        // WPF NT: managed replacement of a native entry point.
+        internal static int FsTransferDisplayInfoSubpage(
             IntPtr pfsContext,                  // IN:  ptr to FS context
             IntPtr pSubpageOld,                 // IN:  ptr to the old subpage
-            IntPtr pfsSubpageNew);              // IN:  ptr to the new subpage
+            IntPtr pfsSubpageNew) => global::MS.Internal.WpfNt.Interop.Pts.FsTransferDisplayInfoSubpage(pfsContext, pSubpageOld, pfsSubpageNew);              // IN:  ptr to the new subpage
 
         // ------------------------------------------------------------------
         // fscrsubtrack.h
         // ------------------------------------------------------------------
-        [DllImport(DllImport.PresentationNative)]
-        internal static extern int FsFormatSubtrackFinite(
+        // WPF NT: managed replacement of a native entry point.
+        internal static int FsFormatSubtrackFinite(
             IntPtr pfsContext,                  // IN:  ptr to FS context
             IntPtr pfsBRSubtackIn,              // IN:  ptr to brk record of subtrack
             int fFromPreviousPage,              // IN:  break record was created on previous page
@@ -3326,7 +3324,7 @@ internal static extern int FsDuplicatePageBreakRecord(
             int fEmptyOk,                       // IN:  fEmptyOK
             int fSuppressTopSpace,              // IN:  fSuppressTopSpace
             uint fswdir,                        // IN:  direction
-            [In] ref FSRECT fsRectToFill,       // IN:  rectangle to fill
+            ref FSRECT fsRectToFill,       // IN:  rectangle to fill
             IntPtr pfsMcsClientIn,              // IN:  input margin collapsing state
             FSKCLEAR fsKClearIn,                // IN:  clear property that must be satisfied
             FSKSUPPRESSHARDBREAKBEFOREFIRSTPARA fsksuppresshardbreakbeforefirstpara,
@@ -3338,10 +3336,10 @@ internal static extern int FsDuplicatePageBreakRecord(
             out FSBBOX pfsBBox,                 // OUT: subtrack bbox
             out IntPtr ppfsMcsClientOut,        // OUT: margin collapsing state at the bottom
             out FSKCLEAR pfsKClearOut,          // OUT: ClearIn for the next paragraph
-            out int pTopSpace);                 // OUT: top space due to collapsed margin
+            out int pTopSpace) => global::MS.Internal.WpfNt.Interop.Pts.FsFormatSubtrackFinite(pfsContext, pfsBRSubtackIn, fFromPreviousPage, fsnmSegment, iArea, pfsFtnRej, pfsGeom, fEmptyOk, fSuppressTopSpace, fswdir, ref fsRectToFill, pfsMcsClientIn, fsKClearIn, fsksuppresshardbreakbeforefirstpara, out pfsfmtr, out ppfsSubtrack, out pfsBRSubtrackOut, out pdvrUsed, out pfsBBox, out ppfsMcsClientOut, out pfsKClearOut, out pTopSpace);                 // OUT: top space due to collapsed margin
 
-        [DllImport(DllImport.PresentationNative)]
-        internal static extern int FsFormatSubtrackBottomless(
+        // WPF NT: managed replacement of a native entry point.
+        internal static int FsFormatSubtrackBottomless(
             IntPtr pfsContext,                  // IN:  ptr to FS context
             IntPtr fsnmSegment,                 // IN:  name of the segment to start from
             int iArea,                          // IN:  column-span area index
@@ -3361,10 +3359,10 @@ internal static extern int FsDuplicatePageBreakRecord(
             out IntPtr ppfsMcsClientOut,        // OUT: margin collapsing state at the bottom
             out FSKCLEAR pfsKClearOut,          // OUT: ClearIn for the next paragraph
             out int pTopSpace,                  // OUT: top space due to collapsed margin
-            out int pfCanBeInterruptedOut);     // OUT: interruption is prohibited from now on
+            out int pfCanBeInterruptedOut) => global::MS.Internal.WpfNt.Interop.Pts.FsFormatSubtrackBottomless(pfsContext, fsnmSegment, iArea, pfsGeom, fSuppressTopSpace, fswdir, ur, dur, vr, pfsMcsClientIn, fsKClearIn, fCanBeInterruptedIn, out pfsfmtrbl, out ppfsSubtrack, out pdvrUsed, out pfsBBox, out ppfsMcsClientOut, out pfsKClearOut, out pTopSpace, out pfCanBeInterruptedOut);     // OUT: interruption is prohibited from now on
 
-        [DllImport(DllImport.PresentationNative)]
-        internal static extern int FsUpdateBottomlessSubtrack(
+        // WPF NT: managed replacement of a native entry point.
+        internal static int FsUpdateBottomlessSubtrack(
             IntPtr pfsContext,                  // IN:  ptr to FS context
             IntPtr pfsSubtrack,                 // IN:  ptr to subtrack
             IntPtr fsnmSegment,                 // IN:  name of the segment to start from
@@ -3384,60 +3382,60 @@ internal static extern int FsDuplicatePageBreakRecord(
             out IntPtr ppfsMcsClientOut,        // OUT: margin collapsing state at the bottom
             out FSKCLEAR pfsKClearOut,          // OUT: ClearIn for the next paragraph
             out int pTopSpace,                  // OUT: top space due to collapsed margin
-            out int pfCanBeInterruptedOut);     // OUT: interruption is prohibited from now on
+            out int pfCanBeInterruptedOut) => global::MS.Internal.WpfNt.Interop.Pts.FsUpdateBottomlessSubtrack(pfsContext, pfsSubtrack, fsnmSegment, iArea, pfsGeom, fSuppressTopSpace, fswdir, ur, dur, vr, pfsMcsClientIn, fsKClearIn, fCanBeInterruptedIn, out pfsfmtrbl, out pdvrUsed, out pfsBBox, out ppfsMcsClientOut, out pfsKClearOut, out pTopSpace, out pfCanBeInterruptedOut);     // OUT: interruption is prohibited from now on
 
-        [DllImport(DllImport.PresentationNative)]
-        internal static extern int FsSynchronizeBottomlessSubtrack(
+        // WPF NT: managed replacement of a native entry point.
+        internal static int FsSynchronizeBottomlessSubtrack(
             IntPtr pfsContext,                  // IN:  ptr to FS context
             IntPtr pfsSubtrack,                 // IN:  ptr to subtrack
             IntPtr pfsGeom,                     // IN:  geometry
             uint fswdir,                        // IN:  direction
-            int vrShift);                       // IN:  shift by this value
+            int vrShift) => global::MS.Internal.WpfNt.Interop.Pts.FsSynchronizeBottomlessSubtrack(pfsContext, pfsSubtrack, pfsGeom, fswdir, vrShift);                       // IN:  shift by this value
 
-        [DllImport(DllImport.PresentationNative)]
-        internal static extern int FsCompareSubtrack(
+        // WPF NT: managed replacement of a native entry point.
+        internal static int FsCompareSubtrack(
             IntPtr pfsContext,                  // IN:  ptr to FS context
             IntPtr pfsSubtrackOld,              // IN:  ptr to old subtrack
             IntPtr pfsSubtrackNew,              // IN:  ptr to new subtrack
             uint fswdir,                        // IN:  fswdir
             out FSCOMPRESULT fsCompResult,      // OUT: comparison result
-            out int dvrShifted);                // OUT: dvrShifted if result is fscmprShifted
+            out int dvrShifted) => global::MS.Internal.WpfNt.Interop.Pts.FsCompareSubtrack(pfsContext, pfsSubtrackOld, pfsSubtrackNew, fswdir, out fsCompResult, out dvrShifted);                // OUT: dvrShifted if result is fscmprShifted
 
-        [DllImport(DllImport.PresentationNative)]
-        internal static extern int FsClearUpdateInfoInSubtrack(
+        // WPF NT: managed replacement of a native entry point.
+        internal static int FsClearUpdateInfoInSubtrack(
             IntPtr pfsContext,                  // IN:  ptr to FS context
-            IntPtr pfsSubtrack);                // IN:  ptr to subtrack
+            IntPtr pfsSubtrack) => global::MS.Internal.WpfNt.Interop.Pts.FsClearUpdateInfoInSubtrack(pfsContext, pfsSubtrack);                // IN:  ptr to subtrack
 
-        [DllImport(DllImport.PresentationNative)]
-        internal static extern int FsDestroySubtrack(
+        // WPF NT: managed replacement of a native entry point.
+        internal static int FsDestroySubtrack(
             IntPtr pfsContext,                  // IN:  ptr to FS context
-            IntPtr pfsSubtrack);                // IN:  ptr to subtrack
+            IntPtr pfsSubtrack) => global::MS.Internal.WpfNt.Interop.Pts.FsDestroySubtrack(pfsContext, pfsSubtrack);                // IN:  ptr to subtrack
 
-        [DllImport(DllImport.PresentationNative)]
-        internal static extern int FsDuplicateSubtrackBreakRecord(
+        // WPF NT: managed replacement of a native entry point.
+        internal static int FsDuplicateSubtrackBreakRecord(
             IntPtr pfsContext,                  // IN:  ptr to FS context
             IntPtr pfsBRSubtrackIn,             // IN:  ptr to brk record of subtrack
-            out IntPtr ppfsBRSubtrackOut);      // OUT: ptr to duplicate break record
+            out IntPtr ppfsBRSubtrackOut) => global::MS.Internal.WpfNt.Interop.Pts.FsDuplicateSubtrackBreakRecord(pfsContext, pfsBRSubtrackIn, out ppfsBRSubtrackOut);      // OUT: ptr to duplicate break record
 
-        [DllImport(DllImport.PresentationNative)]
-        internal static extern int FsDestroySubtrackBreakRecord(
+        // WPF NT: managed replacement of a native entry point.
+        internal static int FsDestroySubtrackBreakRecord(
             IntPtr pfscontext,                  // IN:  ptr to FS context
-            IntPtr pfsbreakrec);                // IN:  ptr to subtrack break record
+            IntPtr pfsbreakrec) => global::MS.Internal.WpfNt.Interop.Pts.FsDestroySubtrackBreakRecord(pfscontext, pfsbreakrec);                // IN:  ptr to subtrack break record
 
-        [DllImport(DllImport.PresentationNative)]
-        internal static extern int FsGetSubtrackColumnBalancingInfo(
+        // WPF NT: managed replacement of a native entry point.
+        internal static int FsGetSubtrackColumnBalancingInfo(
             IntPtr pfscontext,                  // IN:  ptr to FS context
             IntPtr pfsSubtrack,                 // IN:  ptr to subtrack
             uint fswdir,                        // IN:  fswdir
             out int lLineNumber,                // OUT: number of text lines
             out int lLineHeights,               // OUT: sum of all line heights
-            out int lMinimumLineHeight);        // OUT: minimum line height
+            out int lMinimumLineHeight) => global::MS.Internal.WpfNt.Interop.Pts.FsGetSubtrackColumnBalancingInfo(pfscontext, pfsSubtrack, fswdir, out lLineNumber, out lLineHeights, out lMinimumLineHeight);        // OUT: minimum line height
 
-        [DllImport(DllImport.PresentationNative)]
-        internal static extern int FsGetNumberSubtrackFootnotes(
+        // WPF NT: managed replacement of a native entry point.
+        internal static int FsGetNumberSubtrackFootnotes(
             IntPtr pfscontext,                  // IN:  ptr to FS context
             IntPtr pfsSubtrack,                 // IN:  ptr to subtrack
-            out int cFootnotes);                // OUT: number of footnotes
+            out int cFootnotes) => global::MS.Internal.WpfNt.Interop.Pts.FsGetNumberSubtrackFootnotes(pfscontext, pfsSubtrack, out cFootnotes);                // OUT: number of footnotes
 
 #if NEVER
 FSERR FSAPI FsGetSubtrackFootnoteInfo(
@@ -3465,11 +3463,11 @@ FSERR FSAPI FsShiftSubtrackVertical(
 
 #endif
 
-        [DllImport(DllImport.PresentationNative)]
-        internal static extern int FsTransferDisplayInfoSubtrack(
+        // WPF NT: managed replacement of a native entry point.
+        internal static int FsTransferDisplayInfoSubtrack(
             IntPtr pfscontext,                  // IN:  ptr to FS context
             IntPtr pfsSubtrackOld,              // IN:  ptr to old subtrack
-            IntPtr pfsSubtrackNew);             // IN: ptr to new subtrack
+            IntPtr pfsSubtrackNew) => global::MS.Internal.WpfNt.Interop.Pts.FsTransferDisplayInfoSubtrack(pfscontext, pfsSubtrackOld, pfsSubtrackNew);             // IN: ptr to new subtrack
         // ------------------------------------------------------------------
         // fsfloater.h
         // ------------------------------------------------------------------
@@ -3477,11 +3475,11 @@ FSERR FSAPI FsShiftSubtrackVertical(
         // ------------------------------------------------------------------
         // fsfloaterquery.h
         // ------------------------------------------------------------------
-        [DllImport(DllImport.PresentationNative)]
-        internal static extern int FsQueryFloaterDetails(
+        // WPF NT: managed replacement of a native entry point.
+        internal static int FsQueryFloaterDetails(
             IntPtr pfsContext,                  // IN:  ptr to FS context
             IntPtr pfsfloater,                  // IN:
-            out FSFLOATERDETAILS fsfloaterdetails); // OUT:
+            out FSFLOATERDETAILS fsfloaterdetails) => global::MS.Internal.WpfNt.Interop.Pts.FsQueryFloaterDetails(pfsContext, pfsfloater, out fsfloaterdetails); // OUT:
         // ------------------------------------------------------------------
         // fsftnrej.h
         // ------------------------------------------------------------------
@@ -3589,11 +3587,11 @@ FSERR FSAPI FsGetIntervals(
         // ------------------------------------------------------------------
         // fsquery.h
         // ------------------------------------------------------------------
-        [DllImport(DllImport.PresentationNative)]
-        internal static extern int FsQueryPageDetails(
+        // WPF NT: managed replacement of a native entry point.
+        internal static int FsQueryPageDetails(
             IntPtr pfsContext,                  // IN:  ptr to FS context
             IntPtr pPage,                       // IN:  ptr to page
-            out FSPAGEDETAILS pPageDetails);    // OUT: page details
+            out FSPAGEDETAILS pPageDetails) => global::MS.Internal.WpfNt.Interop.Pts.FsQueryPageDetails(pfsContext, pPage, out pPageDetails);    // OUT: page details
 
 #if NEVER
 FSERR FSAPI FsQueryPageFootnoteColumnList(
@@ -3616,27 +3614,27 @@ FSERR FSAPI FsQueryFootnoteColumnTrackList(
             LONG*);                     /* OUT: actual number of tracks                 */
 #endif
 
-        [DllImport(DllImport.PresentationNative)]
-        internal static extern unsafe int FsQueryPageSectionList(
+        // WPF NT: managed replacement of a native entry point.
+        internal static unsafe int FsQueryPageSectionList(
             IntPtr pfsContext,                  // IN:  ptr to FS context
             IntPtr pPage,                       // IN:  ptr to page
             int cArraySize,                     // IN:  size of array of section descriptions
             FSSECTIONDESCRIPTION* rgSectionDescription, // OUT: array of section descriptions
-            out int cActualSize);               // OUT: actual number of sections
+            out int cActualSize) => global::MS.Internal.WpfNt.Interop.Pts.FsQueryPageSectionList(pfsContext, pPage, cArraySize, rgSectionDescription, out cActualSize);               // OUT: actual number of sections
 
-        [DllImport(DllImport.PresentationNative)]
-        internal static extern int FsQuerySectionDetails(
+        // WPF NT: managed replacement of a native entry point.
+        internal static int FsQuerySectionDetails(
             IntPtr pfsContext,                  // IN:  ptr to FS context
             IntPtr pSection,                    // IN:  ptr to section
-            out FSSECTIONDETAILS pSectionDetails); // OUT: section details
+            out FSSECTIONDETAILS pSectionDetails) => global::MS.Internal.WpfNt.Interop.Pts.FsQuerySectionDetails(pfsContext, pSection, out pSectionDetails); // OUT: section details
 
-        [DllImport(DllImport.PresentationNative)]
-        internal static extern unsafe int FsQuerySectionBasicColumnList(
+        // WPF NT: managed replacement of a native entry point.
+        internal static unsafe int FsQuerySectionBasicColumnList(
             IntPtr pfsContext,                  // IN:  ptr to FS context
             IntPtr pSection,                    // IN:  ptr to section
             int cArraySize,                     // IN:  size of array of track descriptions
             FSTRACKDESCRIPTION* rgColumnDescription, // OUT: array of track descriptions
-            out int cActualSize);               // OUT: actual number of tracks
+            out int cActualSize) => global::MS.Internal.WpfNt.Interop.Pts.FsQuerySectionBasicColumnList(pfsContext, pSection, cArraySize, rgColumnDescription, out cActualSize);               // OUT: actual number of tracks
 #if NEVER
         [DllImport(DllImport.PresentationNative)]
         internal static extern unsafe int FsQuerySegmentDefinedColumnSpanAreaList(
@@ -3686,33 +3684,33 @@ FSERR FSAPI FsQueryCompositeColumnFootnoteList(
             LONG*);                     /* OUT: actual number of footnotes              */
 #endif
 
-        [DllImport(DllImport.PresentationNative)]
-        internal static extern int FsQueryTrackDetails(
+        // WPF NT: managed replacement of a native entry point.
+        internal static int FsQueryTrackDetails(
             IntPtr pfsContext,                  // IN:  ptr to FS context
             IntPtr pTrack,                      // IN:  ptr to track
-            out FSTRACKDETAILS pTrackDetails);  // OUT: track details
+            out FSTRACKDETAILS pTrackDetails) => global::MS.Internal.WpfNt.Interop.Pts.FsQueryTrackDetails(pfsContext, pTrack, out pTrackDetails);  // OUT: track details
 
-        [DllImport(DllImport.PresentationNative)]
-        internal static extern unsafe int FsQueryTrackParaList(
+        // WPF NT: managed replacement of a native entry point.
+        internal static unsafe int FsQueryTrackParaList(
             IntPtr pfsContext,                  // IN:  ptr to FS context
             IntPtr pTrack,                      // IN:  ptr to track
             int cParas,                         // IN:  size of array of para descriptions
             FSPARADESCRIPTION* rgParaDesc,      // OUT: array of para descriptions
-            out int cParaDesc);                 // OUT: actual number of paragraphs
+            out int cParaDesc) => global::MS.Internal.WpfNt.Interop.Pts.FsQueryTrackParaList(pfsContext, pTrack, cParas, rgParaDesc, out cParaDesc);                 // OUT: actual number of paragraphs
 
-        [DllImport(DllImport.PresentationNative)]
-        internal static extern unsafe int FsQuerySubpageDetails(
+        // WPF NT: managed replacement of a native entry point.
+        internal static unsafe int FsQuerySubpageDetails(
             IntPtr pfsContext,                  // IN:  ptr to FS context
             IntPtr pSubPage,                    // IN:  ptr to subpage
-            out FSSUBPAGEDETAILS pSubPageDetails);// OUT: subpage details
+            out FSSUBPAGEDETAILS pSubPageDetails) => global::MS.Internal.WpfNt.Interop.Pts.FsQuerySubpageDetails(pfsContext, pSubPage, out pSubPageDetails);// OUT: subpage details
 
-        [DllImport(DllImport.PresentationNative)]
-        internal static extern unsafe int FsQuerySubpageBasicColumnList(
+        // WPF NT: managed replacement of a native entry point.
+        internal static unsafe int FsQuerySubpageBasicColumnList(
             IntPtr pfsContext,                  // IN:  ptr to FS context
             IntPtr pSubPage,                    // IN:  ptr to subpage
             int cArraySize,                     // IN:  size of array of track descriptions
             FSTRACKDESCRIPTION* rgColumnDescription, // OUT: array of track descriptions
-            out int cActualSize);               // OUT: actual number of tracks
+            out int cActualSize) => global::MS.Internal.WpfNt.Interop.Pts.FsQuerySubpageBasicColumnList(pfsContext, pSubPage, cArraySize, rgColumnDescription, out cActualSize);               // OUT: actual number of tracks
 
 #if NEVER
         [DllImport(DllImport.PresentationNative)]
@@ -3732,49 +3730,49 @@ FSERR FSAPI FsQueryCompositeColumnFootnoteList(
             out int cActualSize);               // OUT: actual number of height-defined areas
 #endif
 
-        [DllImport(DllImport.PresentationNative)]
-        internal static extern int FsQuerySubtrackDetails(
+        // WPF NT: managed replacement of a native entry point.
+        internal static int FsQuerySubtrackDetails(
             IntPtr pfsContext,                  // IN:  ptr to FS context
             IntPtr pSubTrack,                   // IN:  ptr to subtrack
-            out FSSUBTRACKDETAILS pSubTrackDetails);// OUT: subpage details
+            out FSSUBTRACKDETAILS pSubTrackDetails) => global::MS.Internal.WpfNt.Interop.Pts.FsQuerySubtrackDetails(pfsContext, pSubTrack, out pSubTrackDetails);// OUT: subpage details
 
-        [DllImport(DllImport.PresentationNative)]
-        internal static extern unsafe int FsQuerySubtrackParaList(
+        // WPF NT: managed replacement of a native entry point.
+        internal static unsafe int FsQuerySubtrackParaList(
             IntPtr pfsContext,                  // IN:  ptr to FS context
             IntPtr pSubTrack,                   // IN:  ptr to subtrack
             int cParas,                         // IN:  size of array of para descriptions
             FSPARADESCRIPTION* rgParaDesc,      // OUT: array of para descriptions
-            out int cParaDesc);                 // OUT: actual number of paragraphs
+            out int cParaDesc) => global::MS.Internal.WpfNt.Interop.Pts.FsQuerySubtrackParaList(pfsContext, pSubTrack, cParas, rgParaDesc, out cParaDesc);                 // OUT: actual number of paragraphs
 
-        [DllImport(DllImport.PresentationNative)]
-        internal static extern int FsQueryTextDetails(
+        // WPF NT: managed replacement of a native entry point.
+        internal static int FsQueryTextDetails(
             IntPtr pfsContext,                  // IN:  ptr to FS context
             IntPtr pPara,                       // IN:  ptr to text para
-            out FSTEXTDETAILS pTextDetails);    // OUT: text details
+            out FSTEXTDETAILS pTextDetails) => global::MS.Internal.WpfNt.Interop.Pts.FsQueryTextDetails(pfsContext, pPara, out pTextDetails);    // OUT: text details
 
-        [DllImport(DllImport.PresentationNative)]
-        internal static extern unsafe int FsQueryLineListSingle(
+        // WPF NT: managed replacement of a native entry point.
+        internal static unsafe int FsQueryLineListSingle(
             IntPtr pfsContext,                  // IN:  ptr to FS context
             IntPtr pPara,                       // IN:  ptr to text para
             int cLines,                         // IN:  size of array of line descriptions
             FSLINEDESCRIPTIONSINGLE* rgLineDesc,// OUT: array of line descriptions
-            out int cLineDesc);                 // OUT: actual number of lines
+            out int cLineDesc) => global::MS.Internal.WpfNt.Interop.Pts.FsQueryLineListSingle(pfsContext, pPara, cLines, rgLineDesc, out cLineDesc);                 // OUT: actual number of lines
 
-        [DllImport(DllImport.PresentationNative)]
-        internal static extern unsafe int FsQueryLineListComposite(
+        // WPF NT: managed replacement of a native entry point.
+        internal static unsafe int FsQueryLineListComposite(
             IntPtr pfsContext,                  // IN:  ptr to FS context
             IntPtr pPara,                       // IN:  ptr to text para
             int cElements,                      // IN:  size of array of line descriptions
             FSLINEDESCRIPTIONCOMPOSITE* rgLineDescription, // OUT: array of line descriptions
-            out int cLineElements);             // OUT: actual number of lines
+            out int cLineElements) => global::MS.Internal.WpfNt.Interop.Pts.FsQueryLineListComposite(pfsContext, pPara, cElements, rgLineDescription, out cLineElements);             // OUT: actual number of lines
 
-        [DllImport(DllImport.PresentationNative)]
-        internal static extern unsafe int FsQueryLineCompositeElementList(
+        // WPF NT: managed replacement of a native entry point.
+        internal static unsafe int FsQueryLineCompositeElementList(
             IntPtr pfsContext,                  // IN:  ptr to FS context
             IntPtr pLine,                       // IN:  ptr to line
             int cElements,                      // IN:  size of array of line elements
             FSLINEELEMENT* rgLineElement,       // OUT: array of line elements
-            out int cLineElements);             // OUT: actual number of line elements
+            out int cLineElements) => global::MS.Internal.WpfNt.Interop.Pts.FsQueryLineCompositeElementList(pfsContext, pLine, cElements, rgLineElement, out cLineElements);             // OUT: actual number of line elements
 #if NEVER
         [DllImport(DllImport.PresentationNative)]
         internal static unsafe extern int FsQueryDcpLineVariantsFromCachedTextPara(
@@ -3785,19 +3783,19 @@ FSERR FSAPI FsQueryCompositeColumnFootnoteList(
             out int cLineActual);               // OUT: actual number of dcp's
 #endif
 
-        [DllImport(DllImport.PresentationNative)]
-        internal static extern unsafe int FsQueryAttachedObjectList(
+        // WPF NT: managed replacement of a native entry point.
+        internal static unsafe int FsQueryAttachedObjectList(
             IntPtr pfsContext,                  // IN:  ptr to FS context
             IntPtr pPara,                       // IN:  ptr to text para
             int cAttachedObject,                // IN:  size of array of attached object descriptions
             FSATTACHEDOBJECTDESCRIPTION* rgAttachedObjects,      // OUT: array of attached object descriptions
-            out int cAttachedObjectDesc);               // OUT: actual number of figures
+            out int cAttachedObjectDesc) => global::MS.Internal.WpfNt.Interop.Pts.FsQueryAttachedObjectList(pfsContext, pPara, cAttachedObject, rgAttachedObjects, out cAttachedObjectDesc);               // OUT: actual number of figures
 
-        [DllImport(DllImport.PresentationNative)]
-        internal static extern unsafe int FsQueryFigureObjectDetails(
+        // WPF NT: managed replacement of a native entry point.
+        internal static unsafe int FsQueryFigureObjectDetails(
         			IntPtr pfsContext, /* IN: ptr to FS context						*/
         			IntPtr pPara,      /* IN: ptr to figure para						*/
-        			out FSFIGUREDETAILS fsFigureDetails);			/* OUT: figure details							*/
+        			out FSFIGUREDETAILS fsFigureDetails) => global::MS.Internal.WpfNt.Interop.Pts.FsQueryFigureObjectDetails(pfsContext, pPara, out fsFigureDetails);			/* OUT: figure details							*/
 
 
         // ------------------------------------------------------------------
@@ -3811,43 +3809,43 @@ FSERR FSAPI FsQueryCompositeColumnFootnoteList(
         // ------------------------------------------------------------------
         // fstableobjquery.h
         // ------------------------------------------------------------------
-        [DllImport(DllImport.PresentationNative)]
-        internal static extern unsafe int FsQueryTableObjDetails(
+        // WPF NT: managed replacement of a native entry point.
+        internal static unsafe int FsQueryTableObjDetails(
             IntPtr pfscontext,                          // IN:  
             IntPtr pfstableobj,                         // IN:  
-            out FSTABLEOBJDETAILS pfstableobjdetails);  // OUT: 
+            out FSTABLEOBJDETAILS pfstableobjdetails) => global::MS.Internal.WpfNt.Interop.Pts.FsQueryTableObjDetails(pfscontext, pfstableobj, out pfstableobjdetails);  // OUT: 
 
         // FsQueryTableObjFigureCountWord               //  -- MS Word specific 
         // FsQueryTableObjFigureListWord                //  -- MS Word specific 
-        [DllImport(DllImport.PresentationNative)]
-        internal static extern unsafe int FsQueryTableObjTableProperDetails(
+        // WPF NT: managed replacement of a native entry point.
+        internal static unsafe int FsQueryTableObjTableProperDetails(
             IntPtr pfscontext,                          // IN:  
             IntPtr pfstableProper,                      // IN:  
-            out FSTABLEDETAILS pfstabledetailsProper);  // OUT: 
+            out FSTABLEDETAILS pfstabledetailsProper) => global::MS.Internal.WpfNt.Interop.Pts.FsQueryTableObjTableProperDetails(pfscontext, pfstableProper, out pfstabledetailsProper);  // OUT: 
 
-        [DllImport(DllImport.PresentationNative)]
-        internal static extern unsafe int FsQueryTableObjRowList(
+        // WPF NT: managed replacement of a native entry point.
+        internal static unsafe int FsQueryTableObjRowList(
             IntPtr pfscontext,                          // IN:  
             IntPtr pfstableProper,                      // IN:  
             int cRows,                                  // IN:  
             FSTABLEROWDESCRIPTION* rgtablerowdescr,     // OUT: 
-            out int pcRowsActual);                      // OUT: 
+            out int pcRowsActual) => global::MS.Internal.WpfNt.Interop.Pts.FsQueryTableObjRowList(pfscontext, pfstableProper, cRows, rgtablerowdescr, out pcRowsActual);                      // OUT: 
 
-        [DllImport(DllImport.PresentationNative)]
-        internal static extern unsafe int FsQueryTableObjRowDetails(
+        // WPF NT: managed replacement of a native entry point.
+        internal static unsafe int FsQueryTableObjRowDetails(
             IntPtr pfscontext,                          // IN:  
             IntPtr pfstablerow,                         // IN:  
-            out FSTABLEROWDETAILS ptableorowdetails);   // OUT: 
+            out FSTABLEROWDETAILS ptableorowdetails) => global::MS.Internal.WpfNt.Interop.Pts.FsQueryTableObjRowDetails(pfscontext, pfstablerow, out ptableorowdetails);   // OUT: 
 
-        [DllImport(DllImport.PresentationNative)]
-        internal static extern unsafe int FsQueryTableObjCellList(
+        // WPF NT: managed replacement of a native entry point.
+        internal static unsafe int FsQueryTableObjCellList(
             IntPtr pfscontext,                          // IN:  
             IntPtr pfstablerow,                         // IN:  
             int cCells,                                 // IN:  
             FSKUPDATE* rgfskupd,                        // OUT: 
             IntPtr* rgpfscell,                          // OUT: 
             FSTABLEKCELLMERGE* rgkcellmerge,            // OUT: 
-            out int pcCellsActual);                     // OUT: 
+            out int pcCellsActual) => global::MS.Internal.WpfNt.Interop.Pts.FsQueryTableObjCellList(pfscontext, pfstablerow, cCells, rgfskupd, rgpfscell, rgkcellmerge, out pcCellsActual);                     // OUT: 
 
 
         // ------------------------------------------------------------------
@@ -3883,21 +3881,21 @@ FSERR FSAPI FsQueryCompositeColumnFootnoteList(
         // FsTransformPoint
         // FsTransformVector
 
-        [DllImport(DllImport.PresentationNative)]
-        internal static extern unsafe int FsTransformRectangle(
+        // WPF NT: managed replacement of a native entry point.
+        internal static unsafe int FsTransformRectangle(
             uint fswdirIn,                          // IN:  
             ref FSRECT rectPage,                    // IN:  
             ref FSRECT rectTransform,
             uint fswdirOut,
-            out FSRECT rectOut);
+            out FSRECT rectOut) => global::MS.Internal.WpfNt.Interop.Pts.FsTransformRectangle(fswdirIn, ref rectPage, ref rectTransform, fswdirOut, out rectOut);
 
-        [DllImport(DllImport.PresentationNative)]
-        internal static extern unsafe int FsTransformBbox(
+        // WPF NT: managed replacement of a native entry point.
+        internal static unsafe int FsTransformBbox(
             uint fswdirIn,                          // IN:  
             ref FSRECT rectPage,                    // IN:  
             ref FSBBOX bboxTransform,
             uint fswdirOut,
-            out FSBBOX bboxOut); 
+            out FSBBOX bboxOut) => global::MS.Internal.WpfNt.Interop.Pts.FsTransformBbox(fswdirIn, ref rectPage, ref bboxTransform, fswdirOut, out bboxOut); 
 
         // ------------------------------------------------------------------
         // fswordframe.h

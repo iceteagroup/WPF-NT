@@ -1,0 +1,82 @@
+<!--
+  The contacts list (the Wisej ContactsView): the toolbar (new, edit, delete, log a call or an email, the advanced
+  filter, the column chooser, CSV export, the count), the search, the quick filter chips with counts, and the grid with
+  its context menu. Double-click or Enter opens a contact, Delete deletes it.
+-->
+<UserControl x:Class="RelayCrm.Views.ContactsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:RelayCrm.Controls">
+  <Border Style="{DynamicResource Rl.PageCard}" Margin="16">
+    <DockPanel>
+      <Border Style="{DynamicResource Rl.ToolBar}" CornerRadius="12,12,0,0">
+        <DockPanel>
+          <TextBlock DockPanel.Dock="Right" Style="{DynamicResource Rl.ToolText}" Text="{Binding CountText}" />
+          <WrapPanel>
+            <Button Style="{DynamicResource Rl.ToolButton}" c:Ui.Icon="plus-lg" Content="New contact..." Command="{Binding NewCommand}" />
+            <Button Style="{DynamicResource Rl.ToolButton}" c:Ui.Icon="pencil" Content="Edit..." Command="{Binding EditCommand}" />
+            <Button Style="{DynamicResource Rl.ToolButton}" c:Ui.Icon="trash" Content="Delete" Command="{Binding DeleteCommand}" />
+            <Border Style="{DynamicResource Rl.ToolSeparator}" />
+            <Button Style="{DynamicResource Rl.ToolButton}" c:Ui.Icon="telephone" Content="Log call..." Command="{Binding LogCallCommand}" />
+            <Button Style="{DynamicResource Rl.ToolButton}" c:Ui.Icon="envelope" Content="Log email..." Command="{Binding LogEmailCommand}" />
+            <Border Style="{DynamicResource Rl.ToolSeparator}" />
+            <ToggleButton Style="{DynamicResource Rl.ToolButton}" c:Ui.Icon="funnel" Content="Filter..." ToolTip="Advanced filter"
+                          IsChecked="{Binding HasAdvancedFilter, Mode=OneWay}" Command="{Binding FilterCommand}" />
+            <Button x:Name="columnsButton" Style="{DynamicResource Rl.ToolButton}" c:Ui.Icon="layout-three-columns" Content="Columns" Click="columnsButton_Click" />
+            <Button Style="{DynamicResource Rl.ToolButton}" c:Ui.Icon="download" Content="Export CSV" Command="{Binding ExportCommand}" />
+          </WrapPanel>
+        </DockPanel>
+      </Border>
+
+      <WrapPanel x:Name="filters" DockPanel.Dock="Top" Margin="12,10,12,2">
+        <TextBox x:Name="searchBox" Style="{DynamicResource Rl.SearchBox}" Width="300" Margin="0,0,12,6"
+                 c:Ui.Placeholder="Name, title, company, email, phone or tag" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}"
+                 AutomationProperties.Name="Search contacts" />
+        <ChipGroup x:Name="quickFilter" Margin="0,0,12,6" ShowCounts="True" SegmentSize="Small" VerticalAlignment="Center"
+                   SelectedIndex="{Binding QuickFilterIndex, Mode=TwoWay}" />
+        <Button Style="{DynamicResource Rl.Button}" c:Ui.Icon="x-circle" Content="Clear filters" Margin="0,0,12,6"
+                Command="{Binding ClearFiltersCommand}" Visibility="{Binding IsFiltered, Converter={StaticResource BoolVisible}}" />
+        <TextBlock Style="{DynamicResource Rl.MutedText}" Margin="0,0,0,6" Text="{Binding AdvancedText}" />
+      </WrapPanel>
+
+      <Grid>
+        <DataGrid x:Name="grid" ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected, Mode=TwoWay}" RowHeight="44"
+                  MouseDoubleClick="grid_MouseDoubleClick" PreviewKeyDown="grid_PreviewKeyDown">
+          <DataGrid.ContextMenu>
+            <ContextMenu>
+              <MenuItem Header="_Open" FontWeight="SemiBold" Command="{Binding OpenCommand}" />
+              <Separator />
+              <MenuItem Header="Log _call..." c:Ui.Icon="telephone" Command="{Binding LogCallCommand}" />
+              <MenuItem Header="Log _email..." c:Ui.Icon="envelope" Command="{Binding LogEmailCommand}" />
+              <Separator />
+              <MenuItem Header="E_dit..." c:Ui.Icon="pencil" Command="{Binding EditCommand}" />
+              <MenuItem Header="De_lete" c:Ui.Icon="trash" Command="{Binding DeleteCommand}" />
+            </ContextMenu>
+          </DataGrid.ContextMenu>
+          <DataGrid.Columns>
+            <DataGridViewAvatarColumn x:Name="colName" Header="Name" DataPropertyName="FullName" TextMember="FullName" Width="*" MinWidth="180" SortMemberPath="FullName" />
+            <DataGridTextColumn Header="Job title" Binding="{Binding Title}" Width="150" />
+            <DataGridTextColumn Header="Company" Binding="{Binding Company}" Width="170" />
+            <DataGridTextColumn Header="Email" Binding="{Binding Email}" Width="230" />
+            <DataGridTextColumn Header="Phone" Binding="{Binding Phone}" Width="120" />
+            <DataGridViewChipColumn x:Name="colStage" Header="Stage" DataPropertyName="Stage" Width="110" SortMemberPath="Stage" />
+            <DataGridViewAvatarColumn Header="Owner" DataPropertyName="Owner" TextMember="Owner" Width="160" SortMemberPath="Owner" />
+            <DataGridTextColumn Header="Last contacted" Binding="{Binding LastContactedText}" Width="120" SortMemberPath="LastContacted">
+              <DataGridTextColumn.ElementStyle>
+                <Style TargetType="TextBlock">
+                  <Style.Triggers>
+                    <DataTrigger Binding="{Binding LastContactedText}" Value="never">
+                      <Setter Property="Foreground" Value="{DynamicResource Rl.Muted}" />
+                    </DataTrigger>
+                  </Style.Triggers>
+                </Style>
+              </DataGridTextColumn.ElementStyle>
+            </DataGridTextColumn>
+          </DataGrid.Columns>
+        </DataGrid>
+        <EmptyState Kind="NoResults" Icon="{c:Svg person}" Title="{Binding EmptyTitle}" ActionText="{Binding EmptyAction}" ActionClick="emptyState_ActionClick"
+                    Visibility="{Binding IsEmpty, Converter={StaticResource BoolVisible}}" />
+      </Grid>
+    </DockPanel>
+  </Border>
+</UserControl>

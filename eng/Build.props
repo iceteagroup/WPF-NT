@@ -1,9 +1,10 @@
+<!-- Modifications Copyright (c) Ice Tea Group LLC. Licensed under the MIT license. -->
 <Project>
 
-  <!-- Only build the Microsoft.NET.Sdk.WindowsDesktop package on non-Windows. -->
-  <ItemGroup Condition="'$(OS)' != 'Windows_NT'">
-    <ProjectToBuild Include="$(RepoRoot)packaging/Microsoft.NET.Sdk.WindowsDesktop/Microsoft.NET.Sdk.WindowsDesktop.ArchNeutral.csproj" />
-    <ProjectToBuild Include="$(RepoRoot)packaging/Microsoft.Dotnet.Wpf.ProjectTemplates/Microsoft.DotNet.Wpf.ProjectTemplates.ArchNeutral.csproj" />
-  </ItemGroup>
+  <!--
+    WPF NT: dotnet/wpf's packaging projects (the Microsoft.DotNet.Wpf.GitHub transport package, the WindowsDesktop
+    SDK, the project templates, the Arcade WPF SDK package) are not part of this repository. WPF NT is built with
+    eng/WPF-NT/make-prebuilt.sh and WPF-NT.slnx, and ships WpfNt.* packages (eng/WPF-NT/pack-*.sh).
+  -->
 
 </Project>

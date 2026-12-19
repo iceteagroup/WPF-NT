@@ -1,0 +1,191 @@
+<!-- Copyright (c) Ice Tea Group LLC. Licensed under the MIT license. -->
+<!--
+  Buttons: a rounded frame (Theme.CornerRadius) of the control colors; hover, press and checked states swap the
+  background, foreground and border brushes. IsDefault buttons use the default colors (Bootstrap: primary; Breeze: the
+  focus color).
+    Button, RepeatButton           the control colors
+    ToggleButton                   checked: the checked colors
+    Theme.DefaultButton            the default colors for any button (common key AccentButtonStyle)
+    Theme.FlatButton               no frame until hovered (tool buttons, icon buttons; common key SubtleButtonStyle)
+    Theme.DangerButton             a destructive action (common key DangerButtonStyle)
+    Theme.ButtonTemplate           the template: a frame of the Background, BorderBrush and Foreground the styles set
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+
+  <!--
+    The template draws the frame with the control's Background, BorderBrush and Foreground; the styles set those for
+    each state with triggers, so applications can restyle a button with setters alone.
+  -->
+  <ControlTemplate x:Key="Theme.ButtonTemplate" TargetType="{x:Type ButtonBase}">
+    <Border x:Name="Frame" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{DynamicResource Theme.CornerRadius}" SnapsToDevicePixels="True">
+      <ContentPresenter x:Name="Content" Margin="{TemplateBinding Padding}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" RecognizesAccessKey="True" SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
+    </Border>
+  </ControlTemplate>
+
+  <Style x:Key="Theme.ButtonBase" TargetType="{x:Type ButtonBase}">
+    <Setter Property="FontFamily" Value="{DynamicResource Theme.FontFamily}" />
+    <Setter Property="FontSize" Value="{DynamicResource Theme.FontSize}" />
+    <Setter Property="MinHeight" Value="{DynamicResource Theme.ControlHeight}" />
+    <Setter Property="MinWidth" Value="{DynamicResource Theme.ControlHeight}" />
+    <Setter Property="Padding" Value="{DynamicResource Theme.ButtonPadding}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Background" Value="{DynamicResource Theme.ControlBackgroundBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource Theme.ControlForegroundBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Theme.ControlBorderBrush}" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="FocusVisualStyle" Value="{StaticResource Theme.FocusVisual}" />
+    <Setter Property="SnapsToDevicePixels" Value="True" />
+    <Setter Property="UseLayoutRounding" Value="True" />
+    <Setter Property="Template" Value="{StaticResource Theme.ButtonTemplate}" />
+    <Style.Triggers>
+      <Trigger Property="IsMouseOver" Value="True">
+        <Setter Property="Background" Value="{DynamicResource Theme.ControlHoverBackgroundBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource Theme.ControlHoverForegroundBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Theme.ControlHoverBorderBrush}" />
+      </Trigger>
+      <Trigger Property="IsPressed" Value="True">
+        <Setter Property="Background" Value="{DynamicResource Theme.ControlPressedBackgroundBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource Theme.ControlPressedForegroundBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Theme.ControlPressedBorderBrush}" />
+      </Trigger>
+      <Trigger Property="IsEnabled" Value="False">
+        <Setter Property="Background" Value="{DynamicResource Theme.ControlBackgroundBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource Theme.DisabledForegroundBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Theme.BorderBrush}" />
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+
+  <Style x:Key="Theme.DefaultButton" TargetType="{x:Type ButtonBase}" BasedOn="{StaticResource Theme.ButtonBase}">
+    <Setter Property="Background" Value="{DynamicResource Theme.DefaultBackgroundBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource Theme.DefaultForegroundBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Theme.DefaultBorderBrush}" />
+    <Style.Triggers>
+      <Trigger Property="IsMouseOver" Value="True">
+        <Setter Property="Background" Value="{DynamicResource Theme.DefaultHoverBackgroundBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource Theme.DefaultForegroundBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Theme.DefaultBorderBrush}" />
+      </Trigger>
+      <Trigger Property="IsPressed" Value="True">
+        <Setter Property="Background" Value="{DynamicResource Theme.DefaultPressedBackgroundBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource Theme.DefaultForegroundBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Theme.DefaultBorderBrush}" />
+      </Trigger>
+      <Trigger Property="IsEnabled" Value="False">
+        <Setter Property="Opacity" Value="0.65" />
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+  <Style x:Key="AccentButtonStyle" TargetType="{x:Type ButtonBase}" BasedOn="{StaticResource Theme.DefaultButton}" />
+
+  <!-- A destructive action: the danger color, filled (Bootstrap's btn-danger, Breeze's negative color). -->
+  <Style x:Key="Theme.DangerButton" TargetType="{x:Type ButtonBase}" BasedOn="{StaticResource Theme.ButtonBase}">
+    <Setter Property="Background" Value="{DynamicResource Theme.DangerFillBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource Theme.OnDangerFillBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Theme.DangerFillBrush}" />
+    <Style.Triggers>
+      <Trigger Property="IsMouseOver" Value="True">
+        <Setter Property="Background" Value="{DynamicResource Theme.DangerFillBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource Theme.OnDangerFillBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Theme.DangerFillBrush}" />
+        <Setter Property="Opacity" Value="0.9" />
+      </Trigger>
+      <Trigger Property="IsPressed" Value="True">
+        <Setter Property="Background" Value="{DynamicResource Theme.DangerFillBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource Theme.OnDangerFillBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Theme.DangerFillBrush}" />
+        <Setter Property="Opacity" Value="0.8" />
+      </Trigger>
+      <Trigger Property="IsEnabled" Value="False">
+        <Setter Property="Background" Value="{DynamicResource Theme.DangerFillBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource Theme.OnDangerFillBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Theme.DangerFillBrush}" />
+        <Setter Property="Opacity" Value="0.65" />
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+
+  <Style TargetType="{x:Type Button}" BasedOn="{StaticResource Theme.ButtonBase}">
+    <Style.Triggers>
+      <!-- IsDefault: the default colors (the states repeat Theme.DefaultButton's; a style cannot switch BasedOn). -->
+      <MultiTrigger>
+        <MultiTrigger.Conditions>
+          <Condition Property="IsDefault" Value="True" />
+          <Condition Property="IsEnabled" Value="True" />
+        </MultiTrigger.Conditions>
+        <Setter Property="Background" Value="{DynamicResource Theme.DefaultBackgroundBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource Theme.DefaultForegroundBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Theme.DefaultBorderBrush}" />
+      </MultiTrigger>
+      <MultiTrigger>
+        <MultiTrigger.Conditions>
+          <Condition Property="IsDefault" Value="True" />
+          <Condition Property="IsMouseOver" Value="True" />
+        </MultiTrigger.Conditions>
+        <Setter Property="Background" Value="{DynamicResource Theme.DefaultHoverBackgroundBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource Theme.DefaultForegroundBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Theme.DefaultBorderBrush}" />
+      </MultiTrigger>
+      <MultiTrigger>
+        <MultiTrigger.Conditions>
+          <Condition Property="IsDefault" Value="True" />
+          <Condition Property="IsPressed" Value="True" />
+        </MultiTrigger.Conditions>
+        <Setter Property="Background" Value="{DynamicResource Theme.DefaultPressedBackgroundBrush}" />
+      </MultiTrigger>
+    </Style.Triggers>
+  </Style>
+  <Style TargetType="{x:Type RepeatButton}" BasedOn="{StaticResource Theme.ButtonBase}" />
+
+  <Style TargetType="{x:Type ToggleButton}" BasedOn="{StaticResource Theme.ButtonBase}">
+    <Style.Triggers>
+      <MultiTrigger>
+        <MultiTrigger.Conditions>
+          <Condition Property="IsChecked" Value="True" />
+          <Condition Property="IsEnabled" Value="True" />
+        </MultiTrigger.Conditions>
+        <Setter Property="Background" Value="{DynamicResource Theme.ControlCheckedBackgroundBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource Theme.ControlCheckedForegroundBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Theme.ControlCheckedBorderBrush}" />
+      </MultiTrigger>
+    </Style.Triggers>
+  </Style>
+
+  <!-- No frame until hovered: tool bar buttons, icon buttons. -->
+  <Style x:Key="Theme.FlatButton" TargetType="{x:Type ButtonBase}" BasedOn="{StaticResource Theme.ButtonBase}">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource Theme.WindowForegroundBrush}" />
+    <Setter Property="Padding" Value="6,4" />
+    <Style.Triggers>
+      <Trigger Property="IsMouseOver" Value="True">
+        <Setter Property="Background" Value="{DynamicResource Theme.HoverBackgroundBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource Theme.HoverForegroundBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Theme.ControlHoverBorderBrush}" />
+      </Trigger>
+      <Trigger Property="IsPressed" Value="True">
+        <Setter Property="Background" Value="{DynamicResource Theme.ControlPressedBackgroundBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource Theme.ControlPressedForegroundBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Theme.ControlPressedBorderBrush}" />
+      </Trigger>
+      <Trigger Property="ToggleButton.IsChecked" Value="True">
+        <Setter Property="Background" Value="{DynamicResource Theme.ControlCheckedBackgroundBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource Theme.ControlCheckedForegroundBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Theme.ControlCheckedBorderBrush}" />
+      </Trigger>
+      <Trigger Property="IsEnabled" Value="False">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource Theme.DisabledForegroundBrush}" />
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+
+  <!-- The common keys every WPF NT theme defines (docs/themes/README.md, "Common styles"). -->
+  <Style x:Key="SubtleButtonStyle" TargetType="{x:Type ButtonBase}" BasedOn="{StaticResource Theme.FlatButton}" />
+  <Style x:Key="DangerButtonStyle" TargetType="{x:Type ButtonBase}" BasedOn="{StaticResource Theme.DangerButton}" />
+</ResourceDictionary>

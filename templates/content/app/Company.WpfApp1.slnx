@@ -1,0 +1,12 @@
+<Solution>
+  <Project Path="Company.WpfApp1/Company.WpfApp1.csproj" />
+<!--#if (browser) -->
+  <Project Path="Company.WpfApp1.Browser/Company.WpfApp1.Browser.csproj" />
+<!--#endif -->
+<!--#if (android) -->
+  <Project Path="Company.WpfApp1.Android/Company.WpfApp1.Android.csproj" />
+<!--#endif -->
+<!--#if (ios) -->
+  <Project Path="Company.WpfApp1.iOS/Company.WpfApp1.iOS.csproj" />
+<!--#endif -->
+</Solution>

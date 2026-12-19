@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 
 using MS.Internal;
@@ -25,6 +27,7 @@ namespace System.Windows.Controls
     /// but it is expected that (like a Menu) it will often be docked to the top or side of the application window.     
     /// </summary>
     [ContentProperty("ToolBars")]
+    [System.ComponentModel.ToolboxItem(true)]
     public class ToolBarTray : FrameworkElement, IAddChild
     {
         //-------------------------------------------------------------------
@@ -360,7 +363,7 @@ namespace System.Windows.Controls
                 {
                     ToolBar toolBar = band[toolBarIndex];
                     remainingLength -= toolBar.MinLength;
-                    if (remainingLength < 0)
+                    if (DoubleUtil.LessThan(remainingLength, 0))
                     {
                         remainingLength = 0;
                         break;
@@ -380,7 +383,7 @@ namespace System.Windows.Controls
                     bandThickness = Math.Max(bandThickness, fHorizontal ? toolBar.DesiredSize.Height : toolBar.DesiredSize.Width);
                     bandLength += fHorizontal ? toolBar.DesiredSize.Width : toolBar.DesiredSize.Height;
                     remainingLength -= fHorizontal ? toolBar.DesiredSize.Width : toolBar.DesiredSize.Height;
-                    if (remainingLength < 0)
+                    if (DoubleUtil.LessThan(remainingLength, 0))
                     {
                         remainingLength = 0;
                     }

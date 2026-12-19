@@ -1,0 +1,163 @@
+<!-- Copyright (c) Ice Tea Group LLC. Licensed under the MIT license. -->
+<!--
+  Selection controls: CheckBox (a rounded box with a check or dash), RadioButton (a ring with a dot) and Theme.Switch
+  (alias SwitchStyle, for a CheckBox or ToggleButton: a pill track with a knob). Theme.CheckSize sets the box size.
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+
+  <Style x:Key="Theme.CheckBase" TargetType="{x:Type ToggleButton}">
+    <Setter Property="Foreground" Value="{DynamicResource Theme.WindowForegroundBrush}" />
+    <Setter Property="Background" Value="{DynamicResource Theme.CheckBackgroundBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Theme.CheckBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="FontFamily" Value="{DynamicResource Theme.FontFamily}" />
+    <Setter Property="FontSize" Value="{DynamicResource Theme.FontSize}" />
+    <Setter Property="Padding" Value="8,0,0,0" />
+    <Setter Property="MinHeight" Value="24" />
+    <Setter Property="HorizontalContentAlignment" Value="Left" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+    <Setter Property="SnapsToDevicePixels" Value="True" />
+  </Style>
+
+  <Style TargetType="{x:Type CheckBox}" BasedOn="{StaticResource Theme.CheckBase}">
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="{x:Type CheckBox}">
+          <Grid Background="Transparent">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Grid Width="{DynamicResource Theme.CheckSize}" Height="{DynamicResource Theme.CheckSize}" VerticalAlignment="Center">
+              <Border x:Name="Ring" Margin="{DynamicResource Theme.FocusRingMargin}" BorderThickness="{DynamicResource Theme.FocusRingThickness}" BorderBrush="{DynamicResource Theme.FocusRingBrush}" CornerRadius="{DynamicResource Theme.FocusRingCornerRadius}" Visibility="Collapsed" />
+              <Border x:Name="Box" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{DynamicResource Theme.SmallCornerRadius}" />
+              <Viewbox Margin="1">
+                <Path x:Name="Mark" Width="16" Height="16" Data="{StaticResource Theme.CheckGlyph}" Stroke="{DynamicResource Theme.CheckMarkBrush}" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Visibility="Collapsed" />
+              </Viewbox>
+            </Grid>
+            <ContentPresenter x:Name="Content" Grid.Column="1" Margin="{TemplateBinding Padding}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" RecognizesAccessKey="True" />
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="HasContent" Value="False">
+              <Setter TargetName="Content" Property="Margin" Value="0" />
+            </Trigger>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource Theme.InputHoverBorderBrush}" />
+            </Trigger>
+            <Trigger Property="IsChecked" Value="True">
+              <Setter TargetName="Box" Property="Background" Value="{DynamicResource Theme.CheckedBackgroundBrush}" />
+              <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource Theme.CheckedBorderBrush}" />
+              <Setter TargetName="Mark" Property="Visibility" Value="Visible" />
+            </Trigger>
+            <Trigger Property="IsChecked" Value="{x:Null}">
+              <Setter TargetName="Box" Property="Background" Value="{DynamicResource Theme.CheckedBackgroundBrush}" />
+              <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource Theme.CheckedBorderBrush}" />
+              <Setter TargetName="Mark" Property="Data" Value="{StaticResource Theme.DashGlyph}" />
+              <Setter TargetName="Mark" Property="Visibility" Value="Visible" />
+            </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+              <Setter TargetName="Ring" Property="Visibility" Value="Visible" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter Property="Foreground" Value="{DynamicResource Theme.DisabledForegroundBrush}" />
+              <Setter TargetName="Box" Property="Opacity" Value="0.5" />
+              <Setter TargetName="Mark" Property="Opacity" Value="0.8" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style TargetType="{x:Type RadioButton}" BasedOn="{StaticResource Theme.CheckBase}">
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="{x:Type RadioButton}">
+          <Grid Background="Transparent">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Grid Width="{DynamicResource Theme.CheckSize}" Height="{DynamicResource Theme.CheckSize}" VerticalAlignment="Center">
+              <!-- An oversized radius makes the square ring a circle. -->
+              <Border x:Name="Ring" Margin="{DynamicResource Theme.FocusRingMargin}" BorderThickness="{DynamicResource Theme.FocusRingThickness}" BorderBrush="{DynamicResource Theme.FocusRingBrush}" CornerRadius="100" Visibility="Collapsed" />
+              <Ellipse x:Name="Circle" Fill="{TemplateBinding Background}" Stroke="{TemplateBinding BorderBrush}" StrokeThickness="1" />
+              <Ellipse x:Name="Dot" Fill="{DynamicResource Theme.CheckMarkBrush}" Margin="4.5" Visibility="Collapsed" />
+            </Grid>
+            <ContentPresenter x:Name="Content" Grid.Column="1" Margin="{TemplateBinding Padding}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" RecognizesAccessKey="True" />
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="HasContent" Value="False">
+              <Setter TargetName="Content" Property="Margin" Value="0" />
+            </Trigger>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Circle" Property="Stroke" Value="{DynamicResource Theme.InputHoverBorderBrush}" />
+            </Trigger>
+            <Trigger Property="IsChecked" Value="True">
+              <Setter TargetName="Circle" Property="Fill" Value="{DynamicResource Theme.CheckedBackgroundBrush}" />
+              <Setter TargetName="Circle" Property="Stroke" Value="{DynamicResource Theme.CheckedBorderBrush}" />
+              <Setter TargetName="Dot" Property="Visibility" Value="Visible" />
+            </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+              <Setter TargetName="Ring" Property="Visibility" Value="Visible" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter Property="Foreground" Value="{DynamicResource Theme.DisabledForegroundBrush}" />
+              <Setter TargetName="Circle" Property="Opacity" Value="0.5" />
+              <Setter TargetName="Dot" Property="Opacity" Value="0.6" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- A switch: a pill track twice as wide as high (CheckSize), the knob at the start, at the end when checked. -->
+  <Style x:Key="Theme.Switch" TargetType="{x:Type ToggleButton}" BasedOn="{StaticResource Theme.CheckBase}">
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="{x:Type ToggleButton}">
+          <Grid Background="Transparent">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Grid Width="36" Height="18" VerticalAlignment="Center">
+              <Border x:Name="Ring" Margin="{DynamicResource Theme.FocusRingMargin}" BorderThickness="{DynamicResource Theme.FocusRingThickness}" BorderBrush="{DynamicResource Theme.FocusRingBrush}" CornerRadius="13" Visibility="Collapsed" />
+              <Border x:Name="Track" Background="{DynamicResource Theme.SwitchTrackBrush}" BorderBrush="{DynamicResource Theme.SwitchTrackBorderBrush}" BorderThickness="1" CornerRadius="9" />
+              <Ellipse x:Name="Knob" Width="12" Height="12" Margin="3,0" HorizontalAlignment="Left" Fill="{DynamicResource Theme.SwitchKnobBrush}" />
+            </Grid>
+            <ContentPresenter x:Name="Content" Grid.Column="1" Margin="{TemplateBinding Padding}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" RecognizesAccessKey="True" />
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="HasContent" Value="False">
+              <Setter TargetName="Content" Property="Margin" Value="0" />
+            </Trigger>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Track" Property="BorderBrush" Value="{DynamicResource Theme.InputHoverBorderBrush}" />
+            </Trigger>
+            <Trigger Property="IsChecked" Value="True">
+              <Setter TargetName="Track" Property="Background" Value="{DynamicResource Theme.SwitchCheckedTrackBrush}" />
+              <Setter TargetName="Track" Property="BorderBrush" Value="{DynamicResource Theme.SwitchCheckedTrackBrush}" />
+              <Setter TargetName="Knob" Property="Fill" Value="{DynamicResource Theme.SwitchCheckedKnobBrush}" />
+              <Setter TargetName="Knob" Property="HorizontalAlignment" Value="Right" />
+            </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+              <Setter TargetName="Ring" Property="Visibility" Value="Visible" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter Property="Foreground" Value="{DynamicResource Theme.DisabledForegroundBrush}" />
+              <Setter TargetName="Track" Property="Opacity" Value="0.5" />
+              <Setter TargetName="Knob" Property="Opacity" Value="0.6" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style x:Key="SwitchStyle" TargetType="{x:Type ToggleButton}" BasedOn="{StaticResource Theme.Switch}" />
+</ResourceDictionary>

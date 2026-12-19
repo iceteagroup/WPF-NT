@@ -1,0 +1,521 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "Ice Tea Group",
+  "classifications": [
+    "Desktop",
+    "Mobile",
+    "Web",
+    "WPF NT"
+  ],
+  "identity": "IceTeaGroup.WpfNT.App.CSharp",
+  "groupIdentity": "IceTeaGroup.WpfNT.App",
+  "name": "WPF NT App",
+  "description": "A WPF application for WPF NT: one project for Windows, macOS and Linux, with optional Android, iOS and browser (WebAssembly) heads, a theme, MCP for AI agents and fluent markup.",
+  "shortName": "wpf-nt",
+  "defaultName": "WpfNTApp1",
+  "sourceName": "Company.WpfApp1",
+  "preferNameDirectory": true,
+  "tags": {
+    "language": "C#",
+    "type": "project"
+  },
+  "symbols": {
+    "Framework": {
+      "type": "parameter",
+      "description": "The target framework of the project.",
+      "datatype": "choice",
+      "choices": [
+        {
+          "choice": "net10.0",
+          "description": ".NET 10"
+        }
+      ],
+      "defaultValue": "net10.0",
+      "displayName": "Framework"
+    },
+    "theme": {
+      "type": "parameter",
+      "description": "The application's ThemeMode (App.xaml).",
+      "datatype": "choice",
+      "choices": [
+        {
+          "choice": "None",
+          "description": "No theme: WPF's default look (Aero2)"
+        },
+        {
+          "choice": "System",
+          "description": "Fluent (Windows 11), following the system's light/dark"
+        },
+        {
+          "choice": "Light",
+          "description": "Fluent, light"
+        },
+        {
+          "choice": "Dark",
+          "description": "Fluent, dark"
+        },
+        {
+          "choice": "Native",
+          "description": "The system's own family (Android, iOS, Breeze on KDE, Fluent elsewhere)"
+        },
+        {
+          "choice": "Android",
+          "description": "Material 3"
+        },
+        {
+          "choice": "iOS",
+          "description": "iOS"
+        },
+        {
+          "choice": "Bootstrap",
+          "description": "Bootstrap 5"
+        },
+        {
+          "choice": "Breeze",
+          "description": "KDE Plasma Breeze"
+        }
+      ],
+      "defaultValue": "None",
+      "replaces": "NT_THEME_NAME",
+      "displayName": "Theme"
+    },
+    "mcp": {
+      "type": "parameter",
+      "description": "Application.EnableMcp(): lets an AI agent (wpf-nt mcp) inspect and drive the running app.",
+      "datatype": "choice",
+      "choices": [
+        {
+          "choice": "debug",
+          "description": "In Debug builds"
+        },
+        {
+          "choice": "always",
+          "description": "In every build"
+        },
+        {
+          "choice": "off",
+          "description": "Not enabled (WPF_NT_MCP=1 still turns it on)"
+        }
+      ],
+      "defaultValue": "debug",
+      "displayName": "MCP for AI agents"
+    },
+    "ui": {
+      "type": "parameter",
+      "description": "How the main window is written.",
+      "datatype": "choice",
+      "choices": [
+        {
+          "choice": "designer",
+          "description": "XAML (MainWindow.xaml) that opens in the WPF NT designer"
+        },
+        {
+          "choice": "markup",
+          "description": "Fluent markup in C# (System.Windows.Controls.Markup), no XAML"
+        }
+      ],
+      "defaultValue": "designer",
+      "displayName": "Main window"
+    },
+    "reference": {
+      "type": "parameter",
+      "description": "How the project gets WPF-NT.",
+      "datatype": "choice",
+      "choices": [
+        {
+          "choice": "package",
+          "description": "Microsoft.NET.Sdk with a PackageReference (recommended)"
+        },
+        {
+          "choice": "sdk",
+          "description": "The WPF-NT project SDK, its version in global.json"
+        }
+      ],
+      "defaultValue": "package",
+      "displayName": "Reference style"
+    },
+    "NtVersion": {
+      "type": "parameter",
+      "description": "The WPF-NT version to reference, or 'float' for the newest (*-*).",
+      "datatype": "text",
+      "defaultValue": "@NT_DEFAULT@",
+      "displayName": "WPF-NT version"
+    },
+    "android": {
+      "type": "parameter",
+      "datatype": "bool",
+      "defaultValue": "false",
+      "description": "Add an Android head project (the android workload).",
+      "displayName": "Android"
+    },
+    "ios": {
+      "type": "parameter",
+      "datatype": "bool",
+      "defaultValue": "false",
+      "description": "Add an iOS head project (the ios workload).",
+      "displayName": "iOS"
+    },
+    "browser": {
+      "type": "parameter",
+      "datatype": "bool",
+      "defaultValue": "false",
+      "description": "Add a browser head project (WebAssembly).",
+      "displayName": "Browser (WebAssembly)"
+    },
+    "skipRestore": {
+      "type": "parameter",
+      "datatype": "bool",
+      "description": "If specified, skips the automatic restore of the project on create.",
+      "defaultValue": "false",
+      "displayName": "Skip restore"
+    },
+    "hasTheme": {
+      "type": "computed",
+      "value": "(theme != \"None\")"
+    },
+    "markup": {
+      "type": "computed",
+      "value": "(ui == \"markup\")"
+    },
+    "sdk": {
+      "type": "computed",
+      "value": "(reference == \"sdk\")"
+    },
+    "multi": {
+      "type": "computed",
+      "value": "(android || ios || browser)"
+    },
+    "ntPackageVersion": {
+      "type": "generated",
+      "generator": "regex",
+      "replaces": "NT_PACKAGE_VERSION",
+      "parameters": {
+        "source": "NtVersion",
+        "steps": [
+          {
+            "regex": "^float$",
+            "replacement": "*-*"
+          }
+        ]
+      }
+    },
+    "ntSdkVersion": {
+      "type": "generated",
+      "generator": "regex",
+      "replaces": "NT_SDK_VERSION",
+      "parameters": {
+        "source": "NtVersion",
+        "steps": [
+          {
+            "regex": "^float$",
+            "replacement": "@NT_VERSION@"
+          }
+        ]
+      }
+    },
+    "appIdName": {
+      "type": "generated",
+      "generator": "casing",
+      "parameters": {
+        "source": "name",
+        "toLower": true
+      }
+    },
+    "appId": {
+      "type": "generated",
+      "generator": "regex",
+      "parameters": {
+        "source": "appIdName",
+        "steps": [
+          {
+            "regex": "[^a-z0-9]",
+            "replacement": ""
+          }
+        ]
+      }
+    },
+    "appIdPrefixed": {
+      "type": "generated",
+      "generator": "join",
+      "parameters": {
+        "symbols": [
+          {
+            "type": "const",
+            "value": "com.companyname."
+          },
+          {
+            "type": "ref",
+            "value": "appId"
+          }
+        ]
+      },
+      "replaces": "COMPANY_APP_ID"
+    },
+    "HostIdentifier": {
+      "type": "bind",
+      "binding": "HostIdentifier"
+    }
+  },
+  "sources": [
+    {
+      "source": "./Company.WpfApp1/",
+      "target": "./",
+      "condition": "(!multi)",
+      "exclude": [
+        "**/[Bb]in/**",
+        "**/[Oo]bj/**"
+      ],
+      "modifiers": [
+        {
+          "condition": "(markup)",
+          "exclude": [
+            "MainWindow.xaml",
+            "MainWindow.xaml.cs"
+          ]
+        },
+        {
+          "condition": "(!markup)",
+          "exclude": [
+            "MainWindow.cs"
+          ]
+        },
+        {
+          "condition": "(mcp == \"off\")",
+          "exclude": [
+            ".mcp.json"
+          ]
+        },
+        {
+          "condition": "(!sdk)",
+          "exclude": [
+            "global.json"
+          ]
+        }
+      ]
+    },
+    {
+      "source": "./",
+      "target": "./",
+      "condition": "(multi)",
+      "exclude": [
+        ".template.config/**",
+        "**/[Bb]in/**",
+        "**/[Oo]bj/**",
+        "Company.WpfApp1/.mcp.json",
+        "Company.WpfApp1/global.json",
+        "Company.WpfApp1/AGENTS.md"
+      ],
+      "modifiers": [
+        {
+          "condition": "(markup)",
+          "exclude": [
+            "Company.WpfApp1/MainWindow.xaml",
+            "Company.WpfApp1/MainWindow.xaml.cs"
+          ]
+        },
+        {
+          "condition": "(!markup)",
+          "exclude": [
+            "Company.WpfApp1/MainWindow.cs"
+          ]
+        },
+        {
+          "condition": "(!browser)",
+          "exclude": [
+            "Company.WpfApp1.Browser/**"
+          ]
+        },
+        {
+          "condition": "(!android)",
+          "exclude": [
+            "Company.WpfApp1.Android/**"
+          ]
+        },
+        {
+          "condition": "(!ios)",
+          "exclude": [
+            "Company.WpfApp1.iOS/**"
+          ]
+        }
+      ]
+    },
+    {
+      "source": "./Company.WpfApp1/",
+      "target": "./",
+      "condition": "(multi)",
+      "include": [
+        ".mcp.json",
+        "global.json",
+        "AGENTS.md"
+      ],
+      "modifiers": [
+        {
+          "condition": "(mcp == \"off\")",
+          "exclude": [
+            ".mcp.json"
+          ]
+        },
+        {
+          "condition": "(!sdk)",
+          "exclude": [
+            "global.json"
+          ]
+        }
+      ]
+    }
+  ],
+  "SpecialCustomOperations": {
+    "**/*.slnx": {
+      "operations": [
+        {
+          "type": "conditional",
+          "configuration": {
+            "actionableIf": [
+              "<!--#if"
+            ],
+            "actionableElse": [
+              "#else",
+              "<!--#else"
+            ],
+            "actionableElseif": [
+              "#elseif",
+              "<!--#elseif"
+            ],
+            "endif": [
+              "#endif",
+              "<!--#endif"
+            ],
+            "trim": "true",
+            "wholeLine": "true"
+          }
+        }
+      ]
+    }
+  },
+  "primaryOutputs": [
+    {
+      "condition": "(!multi)",
+      "path": "Company.WpfApp1.csproj"
+    },
+    {
+      "condition": "(!multi && !markup)",
+      "path": "MainWindow.xaml"
+    },
+    {
+      "condition": "(!multi && markup)",
+      "path": "MainWindow.cs"
+    },
+    {
+      "condition": "(multi)",
+      "path": "Company.WpfApp1/Company.WpfApp1.csproj"
+    },
+    {
+      "condition": "(multi && !markup)",
+      "path": "Company.WpfApp1/MainWindow.xaml"
+    },
+    {
+      "condition": "(multi && markup)",
+      "path": "Company.WpfApp1/MainWindow.cs"
+    },
+    {
+      "condition": "(browser)",
+      "path": "Company.WpfApp1.Browser/Company.WpfApp1.Browser.csproj"
+    },
+    {
+      "condition": "(android)",
+      "path": "Company.WpfApp1.Android/Company.WpfApp1.Android.csproj"
+    },
+    {
+      "condition": "(ios)",
+      "path": "Company.WpfApp1.iOS/Company.WpfApp1.iOS.csproj"
+    }
+  ],
+  "postActions": [
+    {
+      "id": "restore1",
+      "condition": "(!skipRestore && (!multi))",
+      "description": "Restore NuGet packages required by this project.",
+      "manualInstructions": [
+        {
+          "text": "Run 'dotnet restore'"
+        }
+      ],
+      "actionId": "210D431B-A78B-4D2F-B762-4ED3E3EA9025",
+      "continueOnError": true,
+      "args": {
+        "files": "Company.WpfApp1.csproj"
+      }
+    },
+    {
+      "id": "restore2",
+      "condition": "(!skipRestore && (multi))",
+      "description": "Restore NuGet packages required by this project.",
+      "manualInstructions": [
+        {
+          "text": "Run 'dotnet restore'"
+        }
+      ],
+      "actionId": "210D431B-A78B-4D2F-B762-4ED3E3EA9025",
+      "continueOnError": true,
+      "args": {
+        "files": "./Company.WpfApp1/Company.WpfApp1.csproj"
+      }
+    },
+    {
+      "id": "restore3",
+      "condition": "(!skipRestore && (browser))",
+      "description": "Restore NuGet packages required by this project.",
+      "manualInstructions": [
+        {
+          "text": "Run 'dotnet restore'"
+        }
+      ],
+      "actionId": "210D431B-A78B-4D2F-B762-4ED3E3EA9025",
+      "continueOnError": true,
+      "args": {
+        "files": "./Company.WpfApp1.Browser/Company.WpfApp1.Browser.csproj"
+      }
+    },
+    {
+      "id": "restore4",
+      "condition": "(!skipRestore && (android))",
+      "description": "Restore NuGet packages required by this project.",
+      "manualInstructions": [
+        {
+          "text": "Run 'dotnet restore'"
+        }
+      ],
+      "actionId": "210D431B-A78B-4D2F-B762-4ED3E3EA9025",
+      "continueOnError": true,
+      "args": {
+        "files": "./Company.WpfApp1.Android/Company.WpfApp1.Android.csproj"
+      }
+    },
+    {
+      "id": "restore5",
+      "condition": "(!skipRestore && (ios))",
+      "description": "Restore NuGet packages required by this project.",
+      "manualInstructions": [
+        {
+          "text": "Run 'dotnet restore'"
+        }
+      ],
+      "actionId": "210D431B-A78B-4D2F-B762-4ED3E3EA9025",
+      "continueOnError": true,
+      "args": {
+        "files": "./Company.WpfApp1.iOS/Company.WpfApp1.iOS.csproj"
+      }
+    },
+    {
+      "id": "editor",
+      "condition": "(HostIdentifier != \"dotnetcli\" && HostIdentifier != \"dotnetcli-preview\")",
+      "description": "Opens the main file in the editor.",
+      "manualInstructions": [],
+      "actionId": "84C0DA21-51C8-4541-9940-6CA19AF04EE6",
+      "args": {
+        "files": "1"
+      },
+      "continueOnError": true
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+<!-- Copyright (c) Ice Tea Group LLC. Licensed under the MIT license. -->
+<!-- Replaces the WPF NT repository's Directory.Build.props: these projects stand alone. -->
+<Project>
+  <PropertyGroup>
+    <!-- The WPF-NT version of CodeLibrary's PackageReference (the project SDK's version is in global.json). -->
+    <WpfNtPackageVersion Condition="'$(WpfNtPackageVersion)' == ''">0.1.0-dev</WpfNtPackageVersion>
+  </PropertyGroup>
+</Project>

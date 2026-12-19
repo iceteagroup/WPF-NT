@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 
 #region Using declarations
@@ -24,6 +26,7 @@ namespace Microsoft.Windows.Controls.Ribbon
     ///  A container for controls placed on the ribbon.
     /// </summary>
     [TemplatePart(Name = PART_ContentPresenter, Type = typeof(RibbonContentPresenter))]
+    [System.ComponentModel.ToolboxItem(false)]
     public class RibbonControl : ContentControl
     {
         #region Fields

@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Analyzers of the differences between WPF and the frameworks wpf-nt-import converts from that a build does not
+    report (docs/MIGRATION.md, "Analyzers"): in C# and in XAML (the project's XAML files as additional files). Shipped
+    with wpf-nt-import, which adds them to the projects it converts.
+  -->
+  <PropertyGroup>
+    <CopyrightMicrosoft>Copyright (c) Ice Tea Group LLC</CopyrightMicrosoft>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <AssemblyName>WpfNt.Import.Analyzers</AssemblyName>
+    <RootNamespace>WpfNt.Import.Analyzers</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <Platforms>AnyCPU</Platforms>
+    <IsShipping>false</IsShipping>
+    <EnforceExtendedAnalyzerRules>true</EnforceExtendedAnalyzerRules>
+    <IsRoslynComponent>true</IsRoslynComponent>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);IDE0073;CA1305;CA1307;CA1309;CA1310;CA1847;CA1865;CA1866;CA2249;CA1845;CA1860;CA1861;RS2008;RS1036;CA1311;CA1304;CA1862;CS1591;SYSLIB1045</NoWarn>
+    <CLSCompliant>false</CLSCompliant>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.12.0" PrivateAssets="all" />
+  </ItemGroup>
+</Project>

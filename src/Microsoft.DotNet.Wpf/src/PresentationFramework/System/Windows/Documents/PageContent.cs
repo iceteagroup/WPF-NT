@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 using MS.Internal;
 using MS.Internal.Documents;
@@ -31,6 +33,7 @@ namespace System.Windows.Documents
     /// page visual tree always rooted at FixedPage.
     /// </summary>
     [ContentProperty("Child")]
+    [System.ComponentModel.ToolboxItem(false)]
     public sealed class PageContent : FrameworkElement, IAddChildInternal, IUriContext
     {
         //--------------------------------------------------------------------
@@ -602,19 +605,7 @@ namespace System.Windows.Documents
             if (BindUriHelper.IsXamlMimeType(mimeType))
             {
                 XpsValidatingLoader loader = new XpsValidatingLoader();
-                try
-                {
-                    o = loader.Load(pageStream, baseUri, pc, mimeType);
-                }
-                catch (NullReferenceException) when (
-                    !FrameworkAppContextSwitches.OptOutOfNavigationTypeRestrictiveXamlBlock)
-                {
-                    // A dangerous type (e.g. MediaElement, WebBrowser, Frame) was stripped
-                    // from the XAML node stream by RestrictiveXamlXmlReader, leaving a null
-                    // child that the XAML object writer cannot add to the parent collection.
-                    // Treat the page as unloadable rather than crashing the application.
-                    o = null;
-                }
+                o = loader.Load(pageStream, baseUri, pc, mimeType);
             }
             else if (MS.Internal.MimeTypeMapper.BamlMime.AreTypeAndSubTypeEqual(mimeType))
             {

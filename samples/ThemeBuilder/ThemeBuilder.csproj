@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    The WPF NT theme builder: creates and edits custom desktop themes (theme definitions, docs/themes/CUSTOM.md) with a
+    live preview of the standard and modern controls, and exports their XAML (docs/themes/THEME-BUILDER.md).
+
+    Build:     dotnet build samples/ThemeBuilder -c Release -p:Platform=x64 -p:WpfNtPrebuilt=<prebuilt folder>
+    Run:       dotnet <out>/ThemeBuilder.dll [definition.theme.json]
+    Self-test: dotnet <out>/ThemeBuilder.dll with the option selftest (headless; exits with the number of failures)
+    Pictures:  dotnet <out>/ThemeBuilder.dll with the option shots and a folder (headless)
+
+    The theme generator (Generator/) is eng/WPF-NT/generate-desktop-themes.py in C#: it reads that script's tables,
+    the shared styles and the built-in definitions, embedded here, and writes the same XAML.
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>ThemeBuilder</AssemblyName>
+    <RootNamespace>ThemeBuilder</RootNamespace>
+    <StartupObject>ThemeBuilder.Program</StartupObject>
+    <IsShipping>false</IsShipping>
+    <Platforms>x64;x86;arm64</Platforms>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <NoWarn>$(NoWarn);CS1591;IDE1006;CA1416;CS0618</NoWarn>
+    <RunAnalyzersDuringBuild>false</RunAnalyzersDuringBuild>
+    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+  <Import Project="$(WpfNtRoot)eng/WPF-NT/WpfNtApp.targets" />
+  <ItemGroup>
+    <Compile Include="**/*.cs" Exclude="obj/**;bin/**" />
+  </ItemGroup>
+  <!-- The generator's inputs: its tables, the shared styles and the built-in definitions. -->
+  <PropertyGroup>
+    <_ThemesDir>$(WpfNtSourceDir)Themes/</_ThemesDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="$(_ThemesDir)DesktopShared/theme-tables.json" LogicalName="ThemeBuilder.Shared.theme-tables.json" Link="Shared/theme-tables.json" />
+    <EmbeddedResource Include="$(_ThemesDir)DesktopShared/Styles/*.xaml" LogicalName="ThemeBuilder.Shared.Styles.%(Filename)%(Extension)" Link="Shared/Styles/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="$(_ThemesDir)PresentationFramework.Bootstrap/Bootstrap.theme.json" LogicalName="ThemeBuilder.Themes.Bootstrap.theme.json" Link="Shared/Bootstrap.theme.json" />
+    <EmbeddedResource Include="$(_ThemesDir)PresentationFramework.Breeze/Breeze.theme.json" LogicalName="ThemeBuilder.Themes.Breeze.theme.json" Link="Shared/Breeze.theme.json" />
+  </ItemGroup>
+</Project>

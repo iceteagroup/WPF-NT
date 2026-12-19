@@ -1,0 +1,21 @@
+<!-- Copyright (c) Ice Tea Group LLC. Licensed under the MIT license. -->
+<Project>
+  <!--
+    The WPF-NT project SDK, for projects made for Microsoft's WPF (Sdk.targets, docs/MIGRATION.md): imported by
+    Microsoft.NET.TargetFrameworkInference.targets right after it read the target framework (AfterTargetFrameworkInferenceTargets).
+    A target framework such as net8.0-windows stays the project's name for it, but stands for .NETCoreApp 10.0 with no
+    target platform: WPF NT runs on every operating system, so the build must not be one for Windows (no
+    Microsoft.WindowsDesktop.App framework, no Windows SDK projections, no [SupportedOSPlatform("windows")]).
+  -->
+  <PropertyGroup>
+    <TargetPlatformIdentifier></TargetPlatformIdentifier>
+    <TargetPlatformVersion></TargetPlatformVersion>
+    <EffectiveTargetPlatformVersion></EffectiveTargetPlatformVersion>
+    <TargetPlatformMinVersion></TargetPlatformMinVersion>
+    <SupportedOSPlatformVersion></SupportedOSPlatformVersion>
+    <_TargetPlatformVersionUsesCsWinRT3>false</_TargetPlatformVersionUsesCsWinRT3>
+  </PropertyGroup>
+
+  <!-- A hook the project had set itself. -->
+  <Import Project="$(_WpfNtAfterTargetFrameworkInferenceTargets)" Condition="'$(_WpfNtAfterTargetFrameworkInferenceTargets)' != ''" />
+</Project>

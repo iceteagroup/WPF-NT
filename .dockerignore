@@ -1,0 +1,7 @@
+# The build context of deploy/Dockerfile: the sources only (no build output, no repository-local SDK).
+.git
+.dotnet
+.vs
+**/bin
+**/obj
+artifacts

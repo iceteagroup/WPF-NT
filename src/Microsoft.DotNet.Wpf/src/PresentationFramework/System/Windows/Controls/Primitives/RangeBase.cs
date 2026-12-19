@@ -16,7 +16,7 @@ namespace System.Windows.Controls.Primitives
     /// </summary>
     /// <ExternalAPI/>
     [DefaultEvent("ValueChanged"), DefaultProperty("Value")]
-    public abstract class RangeBase : Control
+    public abstract partial class RangeBase : Control
     {
         #region Constructors
 

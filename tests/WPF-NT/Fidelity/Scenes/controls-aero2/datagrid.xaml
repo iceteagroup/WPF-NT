@@ -1,0 +1,16 @@
+<!--
+  Copyright (c) Ice Tea Group LLC.
+  Licensed under the MIT license.
+-->
+<!-- fidelity: theme=Aero2 -->
+<Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:sys="clr-namespace:System;assembly=System.Runtime" Width="260" Height="140">
+  <DataGrid Margin="8" AutoGenerateColumns="False" HeadersVisibility="Column" CanUserAddRows="False" IsReadOnly="True" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Hidden">
+    <DataGrid.ItemsSource>
+      <x:Array Type="{x:Type sys:String}"><sys:String>Alpha</sys:String><sys:String>Bravo</sys:String><sys:String>Charlie</sys:String><sys:String>Delta</sys:String></x:Array>
+    </DataGrid.ItemsSource>
+    <DataGrid.Columns>
+      <DataGridTextColumn Header="Name" Binding="{Binding}" Width="120" />
+      <DataGridTextColumn Header="Length" Binding="{Binding Length}" Width="80" />
+    </DataGrid.Columns>
+  </DataGrid>
+</Grid>

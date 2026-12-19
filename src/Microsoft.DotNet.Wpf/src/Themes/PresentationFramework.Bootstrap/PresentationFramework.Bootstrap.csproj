@@ -1,0 +1,38 @@
+<!-- Copyright (c) Ice Tea Group LLC. Licensed under the MIT license. -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    The Bootstrap theme of WPF NT: Bootstrap 5.3's look (light and dark color modes) for the standard WPF
+    controls, plus Bootstrap's button variants, cards, alerts and badges as keyed styles. Applications select it with
+    ThemeMode "Bootstrap", "Bootstrap.Light" or "Bootstrap.Dark" (docs/themes/BOOTSTRAP.md);
+    ThemeManager loads Themes/Bootstrap.Light.xaml or Themes/Bootstrap.Dark.xaml by pack URI. Those two dictionaries are generated
+    from the theme's definition (*.theme.json), Styles/ and the shared desktop styles (Themes/DesktopShared/Styles) by
+    eng/WPF-NT/generate-desktop-themes.py.
+  -->
+  <PropertyGroup>
+    <AssemblyName>PresentationFramework.Bootstrap</AssemblyName>
+    <ResolveAssemblyWarnOrErrorOnTargetArchitectureMismatch>None</ResolveAssemblyWarnOrErrorOnTargetArchitectureMismatch>
+    <Platforms>x86;x64;arm64</Platforms>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <IsShipping>true</IsShipping>
+    <CLSCompliant>false</CLSCompliant>
+    <!-- Markup compilation with the repository's PresentationBuildTasks (as the Fluent theme). -->
+    <InternalMarkupCompilation>true</InternalMarkupCompilation>
+    <NoInternalTypeHelper>true</NoInternalTypeHelper>
+    <RunAnalyzersDuringBuild>false</RunAnalyzersDuringBuild>
+    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
+  </PropertyGroup>
+
+  <!-- Only the generated, self-contained theme dictionaries are compiled. -->
+  <ItemGroup>
+    <Page Include="Themes/*.xaml" Generator="MSBuild:Compile" />
+    <None Include="*.theme.json;Resources/*.xaml;Styles/*.xaml;../DesktopShared/Styles/*.xaml;../DesktopShared/theme.schema.json" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="$(WpfSourceDir)System.Xaml/System.Xaml.csproj" />
+    <ProjectReference Include="$(WpfSourceDir)WindowsBase/WindowsBase.csproj" />
+    <ProjectReference Include="$(WpfSourceDir)PresentationCore/PresentationCore.csproj" />
+    <ProjectReference Include="$(WpfSourceDir)PresentationFramework/PresentationFramework.csproj" />
+  </ItemGroup>
+</Project>

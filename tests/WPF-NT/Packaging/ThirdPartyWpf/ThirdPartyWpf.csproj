@@ -1,0 +1,29 @@
+<!-- Copyright (c) Ice Tea Group LLC. Licensed under the MIT license. -->
+<Project Sdk="IceTeaGroup.WPF-NT">
+  <!--
+    Build check of third-party WPF packages with the WPF-NT project SDK (docs/PACKAGING.md, "Third-party WPF packages"):
+    Microsoft.Xaml.Behaviors.Wpf (MIT; only lib/net462 and lib/netX.Y-windows7.0) and MahApps.Metro (MIT; lib/netcoreapp3.1
+    with <frameworkReference name="Microsoft.WindowsDesktop.App.WPF" />, and ControlzEx). Restore takes their Windows
+    assets, the framework reference is dropped, and the markup compiler resolves Interaction.Triggers and the MahApps
+    controls against them and WPF NT's assemblies. ModernWpfUI (MIT; lib/netcoreapp3.0, which references the Windows
+    Runtime contracts, next to lib/net5.0-windows7.0) and MaterialDesignThemes (MIT; build files for any framework next to
+    lib/net8.0-windows7.0 and net10.0-windows7.0): the SDK uses their Windows builds, without which the build fails with
+    NETSDK1149 (ModernWpfUI) and MC3074 (MaterialDesignThemes: no assembly). Built, not run (downloaded assemblies are not
+    executed here; samples/ControlLibraries runs them).
+
+      eng/WPF-NT/pack-sdk.sh (options: see the script), then: dotnet build tests/WPF-NT/Packaging/ThirdPartyWpf
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Xaml.Behaviors.Wpf" Version="1.1.142" />
+    <PackageReference Include="MahApps.Metro" Version="2.4.11" />
+    <PackageReference Include="ModernWpfUI" Version="0.9.6" />
+    <PackageReference Include="MaterialDesignThemes" Version="5.4.0" />
+  </ItemGroup>
+</Project>

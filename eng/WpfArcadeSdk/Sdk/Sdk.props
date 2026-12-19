@@ -1,3 +1,4 @@
+<!-- Modifications Copyright (c) Ice Tea Group LLC. Licensed under the MIT license. -->
 <Project>
   <!-- Importing Arcade's Sdk.props should always be the first thing we do. However this is not a hard rule, 
        it's just a convention for ensuring correctness and consistency in our build environment. If anything 
@@ -51,9 +52,7 @@
     <DebugType Condition="'$(Configuration)'=='Release'">pdbonly</DebugType>
     
     <PerlCommand>"$(RepoRoot).tools\native\bin\strawberry-perl\$(StrawberryPerlVersion)\portableshell.bat"</PerlCommand>
-    
-    <WpfCppProps>$(WpfArcadeSdkToolsDir)Wpf.Cpp.props</WpfCppProps>
-    <GenerateModuleDefinitionFileTargets>$(WpfArcadeSdkToolsDir)GenerateModuleDefinitionFile.targets</GenerateModuleDefinitionFileTargets>
+
   </PropertyGroup>
 
   <PropertyGroup>

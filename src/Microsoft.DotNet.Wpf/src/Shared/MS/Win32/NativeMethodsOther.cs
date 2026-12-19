@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 using System;
 using System.Runtime.InteropServices;
@@ -206,18 +208,8 @@ namespace MS.Win32
 
         internal abstract class WpfSafeHandle : SafeHandleZeroOrMinusOneIsInvalid
         {
-            private int _collectorId;
-
-            protected WpfSafeHandle(bool ownsHandle, int collectorId) : base(ownsHandle)
+            protected WpfSafeHandle(bool ownsHandle) : base(ownsHandle)
             {
-                HandleCollector.Add(collectorId);
-                _collectorId = collectorId;
-            }
-
-            protected override void Dispose(bool disposing)
-            {
-                HandleCollector.Remove(_collectorId);
-                base.Dispose(disposing);
             }
 
             // ReleaseHandle implementation is deferred to derived classes.
@@ -230,7 +222,7 @@ namespace MS.Win32
             {
             }
             
-            private BitmapHandle(bool ownsHandle) : base(ownsHandle, NativeMethods.CommonHandles.GDI)
+            private BitmapHandle(bool ownsHandle) : base(ownsHandle)
             {
             }
             
@@ -255,7 +247,7 @@ namespace MS.Win32
 
         internal sealed class IconHandle : WpfSafeHandle
         {
-            private IconHandle() : base(true, NativeMethods.CommonHandles.Icon)
+            private IconHandle() : base(true)
             {
             }
 
@@ -280,7 +272,7 @@ namespace MS.Win32
 
         internal sealed class CursorHandle : WpfSafeHandle
         {
-            private CursorHandle() : base(true, NativeMethods.CommonHandles.Cursor)
+            private CursorHandle() : base(true)
             {
             }
 

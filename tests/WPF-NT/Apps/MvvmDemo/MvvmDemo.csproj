@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Control composition and MVVM data binding on WPF NT (docs/PLAN.md, goal 7): view models, commands, collection
+    views, validation, converters, data templates and a lookless custom control, in a Window loaded from XAML.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <WpfNtWindowsBackend Condition="'$(WpfNtWindowsBackend)' == ''">true</WpfNtWindowsBackend>
+    <IsShipping>false</IsShipping>
+    <Platforms>x64;x86;arm64</Platforms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- Dependency property fields follow the WPF convention (XxxProperty), not the repository's s_ prefix. -->
+    <NoWarn>$(NoWarn);CS1591;IDE1006</NoWarn>
+  </PropertyGroup>
+  <Import Project="$(WpfNtRoot)eng/WPF-NT/WpfNtApp.targets" />
+  <ItemGroup>
+    <None Include="*.xaml" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="$(WpfNtRoot)artifacts/native/sdl3/*" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+  </ItemGroup>
+</Project>

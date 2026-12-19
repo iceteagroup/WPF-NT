@@ -1,0 +1,66 @@
+<!-- Copyright (c) Ice Tea Group LLC. Licensed under the MIT license. -->
+<Project>
+  <!--
+    WPF/WinForms interop (docs/INTEROP.md): the WindowsFormsIntegration bridge, WPF NT's Microsoft.Web.WebView2.WinForms,
+    their tests and samples compile against winforms-nt (github.com/iceteagroup/WinForms-NT) from its official NuGet
+    package, WinForms-NT on nuget.org, at its newest version (WinFormsNtVersion, *-*, eng/WPF-NT/WpfNt.props). WPF NT
+    never builds or ships its own copy of winforms-nt: the package is the only one.
+
+    Usage, after the Sdk targets: <Import Project="$(WpfNtRoot)eng/WPF-NT/WinFormsNt.targets" />
+  -->
+  <ItemGroup>
+    <!--
+      The controls (System.Windows.Forms) and, through the package's dependency SystemDrawing-NT, System.Drawing.Managed
+      (SDM, the System.Drawing it draws with). Libraries (the bridge, the WebView2 control) do not pass the package on:
+      an application references it itself (the WPF-NT SDK does that for UseWindowsForms, Sdk.targets).
+    -->
+    <PackageReference Include="IceTeaGroup.WinForms-NT" Version="$(WinFormsNtVersion)" PrivateAssets="all" Condition="'$(OutputType)' == 'Library'" />
+    <PackageReference Include="IceTeaGroup.WinForms-NT" Version="$(WinFormsNtVersion)" Condition="'$(OutputType)' != 'Library'" />
+  </ItemGroup>
+
+  <!--
+    Windows Forms code is compiled against SDM's System.Drawing (Bitmap, Graphics, Font): WPF NT's own reference to SDM
+    (WpfNt.targets, WpfNtApp.targets) is run time only, so here SDM's compile assets come back, whichever of the two
+    is evaluated first.
+  -->
+  <ItemGroup>
+    <PackageReference Update="IceTeaGroup.SystemDrawing-NT" ExcludeAssets="none" />
+    <PackageReference Include="IceTeaGroup.SystemDrawing-NT" Version="$(SystemDrawingNtVersion)"
+                      Condition="'@(PackageReference->AnyHaveMetadataValue('Identity', 'IceTeaGroup.SystemDrawing-NT'))' != 'true'" />
+  </ItemGroup>
+
+  <!--
+    With ImplicitUsings the package gives Windows Forms projects the global usings System.Drawing and System.Windows.Forms;
+    in a project of WPF and Windows Forms they make Application, Button, TextBox and Point ambiguous (CS0104). As
+    Microsoft's SDK with UseWPF and UseWindowsForms, the interop projects get neither.
+  -->
+  <ItemGroup>
+    <Using Remove="System.Drawing" />
+    <Using Remove="System.Windows.Forms" />
+  </ItemGroup>
+
+  <!--
+    The package's lib/net10.0 holds winforms-nt's backends and its own WebView2 control as well
+    (System.Windows.Forms.WebView2, which defines Microsoft.Web.WebView2.Core's types again: CS0433 with WPF NT's
+    stand-in). The interop projects compile against the controls (System.Windows.Forms) only; the rest stays a run-time
+    asset.
+  -->
+  <Target Name="WinFormsNtCompileAgainstControlsOnly" AfterTargets="ResolvePackageAssets">
+    <ItemGroup>
+      <ResolvedCompileFileDefinitions Remove="@(ResolvedCompileFileDefinitions)"
+                                      Condition="'%(ResolvedCompileFileDefinitions.NuGetPackageId)' == 'IceTeaGroup.WinForms-NT' And '%(Filename)' != 'System.Windows.Forms'" />
+    </ItemGroup>
+  </Target>
+
+  <!--
+    System.Drawing.Common, which WpfNtApp.targets gives every WPF NT application (SDM loads its types at run
+    time), defines the System.Drawing types SDM defines too (Bitmap, Graphics, Font: CS0433). The package's own targets
+    hide the compile assets of the System.Drawing.Common package (WinFormsNTHideSystemDrawingCommon); a reference to it
+    that reaches the compiler another way gets an alias here, so the interop projects see SDM's types only.
+  -->
+  <Target Name="WinFormsNtAliasSystemDrawingCommon" AfterTargets="FindReferenceAssembliesForReferences" BeforeTargets="CoreCompile">
+    <ItemGroup>
+      <ReferencePathWithRefAssemblies Update="@(ReferencePathWithRefAssemblies)" Condition="'%(Filename)' == 'System.Drawing.Common'" Aliases="SystemDrawingCommon" />
+    </ItemGroup>
+  </Target>
+</Project>

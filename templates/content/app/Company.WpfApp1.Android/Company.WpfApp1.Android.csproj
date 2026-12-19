@@ -1,0 +1,45 @@
+<Project Sdk="IceTeaGroup.WPF-NT/NT_SDK_VERSION">
+
+  <!--
+    Company.WpfApp1 on Android: the sources of ../Company.WpfApp1 on the WPF NT Android backend, hosted by MainActivity.
+      dotnet build -t:Run            (the android workload; a device or an emulator)
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-android</TargetFramework>
+    <SupportedOSPlatformVersion>24</SupportedOSPlatformVersion>
+    <OutputType>Exe</OutputType>
+    <ApplicationId>COMPANY_APP_ID</ApplicationId>
+    <ApplicationTitle>Company.WpfApp1</ApplicationTitle>
+    <ApplicationVersion>1</ApplicationVersion>
+    <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>Company.WpfApp1</RootNamespace>
+    <AssemblyName>Company.WpfApp1</AssemblyName>
+    <EnableDefaultPageItems>false</EnableDefaultPageItems>
+    <EnableDefaultApplicationDefinition>false</EnableDefaultApplicationDefinition>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- WPF's Application and Window, not Android's. -->
+    <Using Remove="Android.App" />
+    <Using Remove="Android.Widget" />
+  </ItemGroup>
+
+  <!-- The app: every source file and XAML page of ../Company.WpfApp1 but its own project files. -->
+  <ItemGroup>
+    <Compile Include="../Company.WpfApp1/**/*.cs" Exclude="../Company.WpfApp1/obj/**;../Company.WpfApp1/bin/**" Link="App/%(RecursiveDir)%(Filename)%(Extension)" />
+    <ApplicationDefinition Include="../Company.WpfApp1/App.xaml" Link="App.xaml" Generator="MSBuild:Compile" />
+    <Page Include="../Company.WpfApp1/**/*.xaml" Exclude="../Company.WpfApp1/App.xaml;../Company.WpfApp1/obj/**;../Company.WpfApp1/bin/**" Link="App/%(RecursiveDir)%(Filename)%(Extension)" Generator="MSBuild:Compile" />
+  </ItemGroup>
+<!--#if (markup) -->
+
+  <ItemGroup>
+    <Using Include="System.Windows" />
+    <Using Include="System.Windows.Controls" />
+    <Using Include="System.Windows.Controls.Markup" />
+    <Using Include="System.Windows.Controls.Markup.GridSize" Static="true" />
+  </ItemGroup>
+<!--#endif -->
+
+</Project>

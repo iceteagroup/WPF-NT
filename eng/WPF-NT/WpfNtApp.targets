@@ -1,0 +1,220 @@
+<Project>
+  <!--
+    References for WPF NT applications and tests inside this repository: every WPF NT assembly (as project
+    references) and the packages the WPF assemblies depend on, which Microsoft's WindowsDesktop framework would
+    otherwise provide. The WPF-NT package's project SDK (eng/WPF-NT/sdk/WPF-NT, docs/PACKAGING.md) does the same for applications
+    outside it.
+
+    Usage: <Import Project="$(WpfNtRoot)eng/WPF-NT/WpfNtApp.targets" />
+  -->
+  <PropertyGroup>
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+    <!--
+      Prebuilt mode: WpfNtPrebuilt (or the WPFNT_PREBUILT environment variable) names a folder holding built WPF NT
+      assemblies (eng/WPF-NT/make-prebuilt.sh). Projects then reference those instead of building WPF NT from source,
+      which lets several worktrees build applications and libraries in parallel.
+    -->
+    <WpfNtPrebuilt Condition="'$(WpfNtPrebuilt)' == ''">$(WPFNT_PREBUILT)</WpfNtPrebuilt>
+    <!--
+      The native Windows backend (WpfNt.Platform.Windows, docs/PLAN.md 7.2) next to the application makes it WPF NT's
+      platform on Windows (SDL3 stays next to it: WPFNT_PLATFORM=Sdl). Desktop applications (WinExe) get it unless
+      WpfNtWindowsBackend=false; other projects with WpfNtWindowsBackend=true.
+    -->
+    <WpfNtWindowsBackend Condition="'$(WpfNtWindowsBackend)' == '' And '$(OutputType)' == 'WinExe'">true</WpfNtWindowsBackend>
+    <!--
+      The native X11 backend (WpfNt.Platform.X11, docs/PLAN.md 7.2) next to desktop applications (Exe and WinExe): WPF NT's
+      platform on X11 sessions (PlatformServices lists X11 before Sdl there; on Wayland sessions the native Wayland
+      backend comes first, then SDL3, then X11 through XWayland; WPFNT_PLATFORM=Sdl selects SDL3). WpfNtX11Backend=false
+      leaves it out.
+    -->
+    <WpfNtX11Backend Condition="'$(WpfNtX11Backend)' == '' And ('$(OutputType)' == 'WinExe' Or '$(OutputType)' == 'Exe') And '$(TargetPlatformIdentifier)' == ''">true</WpfNtX11Backend>
+    <!--
+      The native Wayland backend (WpfNt.Platform.Wayland, docs/PLAN.md 7.2) next to desktop applications (Exe and
+      WinExe): WPF NT's platform on Wayland sessions (PlatformServices lists Wayland before Sdl and X11 when
+      WAYLAND_DISPLAY is set; a compositor it cannot use falls back to them; WPFNT_PLATFORM=Sdl or X11 selects another).
+      WpfNtWaylandBackend=false leaves it out.
+    -->
+    <WpfNtWaylandBackend Condition="'$(WpfNtWaylandBackend)' == '' And ('$(OutputType)' == 'WinExe' Or '$(OutputType)' == 'Exe') And '$(TargetPlatformIdentifier)' == ''">true</WpfNtWaylandBackend>
+    <!--
+      The native macOS backend (WpfNt.Platform.MacOS, docs/PLAN.md 7.2): next to every desktop application it is WPF NT's
+      platform on macOS (PlatformServices lists MacOS before Sdl; WPFNT_PLATFORM=Sdl selects SDL3).
+      WpfNtMacOSBackend=false leaves it out.
+    -->
+    <WpfNtMacOSBackend Condition="'$(WpfNtMacOSBackend)' == '' And ('$(OutputType)' == 'WinExe' Or '$(OutputType)' == 'Exe') And '$(TargetPlatformIdentifier)' == ''">true</WpfNtMacOSBackend>
+    <!--
+      The remote backend (WpfNt.Platform.Remote, docs/REMOTE.md) next to desktop applications (Exe and WinExe): the
+      application runs on a server and a web browser shows it (wpf-nt serve). Never chosen by default, only with
+      WPFNT_PLATFORM=remote. WpfNtRemoteBackend=false leaves it out.
+    -->
+    <WpfNtRemoteBackend Condition="'$(WpfNtRemoteBackend)' == '' And ('$(OutputType)' == 'WinExe' Or '$(OutputType)' == 'Exe') And '$(TargetPlatformIdentifier)' == ''">true</WpfNtRemoteBackend>
+    <!--
+      WPF NT's Microsoft.Win32.Registry (src/Microsoft.DotNet.Wpf/src/WpfNt.Registry): an emulated registry for Linux and
+      macOS in place of dotnet/runtime's, whose Unix build is a stub (Registry.CurrentUser and the other roots are null,
+      every member throws). WPF itself reads the registry (Application.PlaySound, SystemParameters) and so do applications
+      written for Windows. As in the WPF-NT package (eng/WPF-NT/sdk/WPF-NT/Sdk/Sdk.targets) it replaces the framework's
+      assembly next to desktop applications (Exe and WinExe) that do not target Windows, unless WpfNtRegistry=false; its
+      file version is above the framework's, so the host takes the application's copy.
+    -->
+    <_WpfNtTargetsWindows Condition="$(RuntimeIdentifier.StartsWith('win'))">true</_WpfNtTargetsWindows>
+    <_WpfNtTargetsWindows Condition="'$(RuntimeIdentifier)' == '' And '$(OS)' == 'Windows_NT'">true</_WpfNtTargetsWindows>
+    <WpfNtRegistry Condition="'$(WpfNtRegistry)' == '' And ('$(OutputType)' == 'WinExe' Or '$(OutputType)' == 'Exe') And '$(TargetPlatformIdentifier)' == '' And '$(_WpfNtTargetsWindows)' != 'true' And !$(RuntimeIdentifier.StartsWith('browser'))">true</WpfNtRegistry>
+    <_WpfNtPrebuiltDir Condition="'$(WpfNtPrebuilt)' != ''">$([MSBuild]::EnsureTrailingSlash('$(WpfNtPrebuilt)'))</_WpfNtPrebuiltDir>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(WpfNtPrebuilt)' != ''">
+    <Reference Include="$(_WpfNtPrebuiltDir)lib/*.dll" Exclude="$(_WpfNtPrebuiltDir)lib/WpfNt.Modern.dll" Private="true" Condition="'$(MSBuildProjectName)' != 'WpfNt.Accessibility'" />
+    <Reference Include="$(_WpfNtPrebuiltDir)lib/*.dll" Exclude="$(_WpfNtPrebuiltDir)lib/WpfNt.Modern.dll;$(_WpfNtPrebuiltDir)lib/WpfNt.Accessibility.dll" Private="true" Condition="'$(MSBuildProjectName)' == 'WpfNt.Accessibility'" />
+    <None Include="$(_WpfNtPrebuiltDir)native/*" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+    <Reference Include="$(_WpfNtPrebuiltDir)optional/WpfNt.Platform.Windows.dll" Private="true"
+               Condition="'$(WpfNtWindowsBackend)' == 'true' And Exists('$(_WpfNtPrebuiltDir)optional/WpfNt.Platform.Windows.dll')" />
+    <Reference Include="$(_WpfNtPrebuiltDir)optional/WpfNt.Platform.X11.dll" Private="true"
+               Condition="'$(WpfNtX11Backend)' == 'true' And Exists('$(_WpfNtPrebuiltDir)optional/WpfNt.Platform.X11.dll')" />
+    <Reference Include="$(_WpfNtPrebuiltDir)optional/WpfNt.Platform.Wayland.dll" Private="true"
+               Condition="'$(WpfNtWaylandBackend)' == 'true' And Exists('$(_WpfNtPrebuiltDir)optional/WpfNt.Platform.Wayland.dll')" />
+    <Reference Include="$(_WpfNtPrebuiltDir)optional/WpfNt.Platform.MacOS.dll" Private="true"
+               Condition="'$(WpfNtMacOSBackend)' == 'true' And Exists('$(_WpfNtPrebuiltDir)optional/WpfNt.Platform.MacOS.dll')" />
+    <Reference Include="$(_WpfNtPrebuiltDir)optional/WpfNt.Platform.Remote.dll" Private="true"
+               Condition="'$(WpfNtRemoteBackend)' == 'true' And Exists('$(_WpfNtPrebuiltDir)optional/WpfNt.Platform.Remote.dll')" />
+    <!-- The emulated registry (WpfNtRegistry, above), kept out of lib/ because Windows uses the real one. -->
+    <Reference Include="$(_WpfNtPrebuiltDir)optional/registry/Microsoft.Win32.Registry.dll" Private="true"
+               Condition="'$(WpfNtRegistry)' == 'true' And Exists('$(_WpfNtPrebuiltDir)optional/registry/Microsoft.Win32.Registry.dll')" />
+  </ItemGroup>
+
+  <!-- SDM (SystemDrawing-NT on nuget.org), from source and prebuilt: PresentationCore's text, images and rendering. WPF NT
+       carries no copy of it (a prebuilt keeps it apart, in sdm/, for the desktop runtime only). Run time only, as for an
+       application of the WPF-NT package; a project that references SDM itself keeps its own reference. -->
+  <ItemGroup Condition="'@(PackageReference->AnyHaveMetadataValue('Identity', 'IceTeaGroup.SystemDrawing-NT'))' != 'true'">
+    <PackageReference Include="IceTeaGroup.SystemDrawing-NT" Version="$(SystemDrawingNtVersion)" ExcludeAssets="compile" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(WpfNtPrebuilt)' == ''">
+    <ProjectReference Include="$(WpfSourceDir)WindowsBase/WindowsBase.csproj" />
+    <ProjectReference Include="$(WpfSourceDir)System.Xaml/System.Xaml.csproj" />
+    <ProjectReference Include="$(WpfSourceDir)PresentationCore/PresentationCore.csproj" />
+    <ProjectReference Include="$(WpfSourceDir)PresentationFramework/PresentationFramework.csproj" />
+    <ProjectReference Include="$(WpfSourceDir)ReachFramework/ReachFramework.csproj" />
+    <ProjectReference Include="$(WpfSourceDir)PresentationUI/PresentationUI.csproj" />
+    <ProjectReference Include="$(WpfSourceDir)UIAutomation/UIAutomationTypes/UIAutomationTypes.csproj" />
+    <ProjectReference Include="$(WpfSourceDir)UIAutomation/UIAutomationProvider/UIAutomationProvider.csproj" />
+    <ProjectReference Include="$(WpfSourceDir)System.Windows.Input.Manipulations/System.Windows.Input.Manipulations.csproj" />
+    <ProjectReference Include="$(WpfSourceDir)System.Windows.Primitives/System.Windows.Primitives.csproj" />
+    <ProjectReference Include="$(WpfNtSourceDir)DirectWriteForwarder.Managed/DirectWriteForwarder.csproj" />
+    <ProjectReference Include="$(WpfNtSourceDir)System.Printing.Managed/System.Printing.csproj" />
+    <ProjectReference Include="$(WpfNtSourceDir)WpfNt.Platform/WpfNt.Platform.csproj" />
+    <!-- Theme assemblies are loaded by name at run time. -->
+    <ProjectReference Include="$(WpfSourceDir)Themes/PresentationFramework.Aero2/PresentationFramework.Aero2.csproj" />
+    <ProjectReference Include="$(WpfSourceDir)Themes/PresentationFramework.Fluent/PresentationFramework.Fluent.csproj" />
+    <!-- WPF NT themes (ThemeMode "Android", "iOS", "Bootstrap", "Breeze", "Native"): the iOS theme when its project is in the tree. -->
+    <ProjectReference Include="$(WpfNtSourceDir)Themes/PresentationFramework.Android/PresentationFramework.Android.csproj" />
+    <ProjectReference Include="$(WpfNtSourceDir)Themes/PresentationFramework.Bootstrap/PresentationFramework.Bootstrap.csproj" />
+    <ProjectReference Include="$(WpfNtSourceDir)Themes/PresentationFramework.Breeze/PresentationFramework.Breeze.csproj" />
+    <ProjectReference Include="$(WpfNtSourceDir)Themes/PresentationFramework.iOS/PresentationFramework.iOS.csproj"
+                      Condition="Exists('$(WpfNtSourceDir)Themes/PresentationFramework.iOS/PresentationFramework.iOS.csproj')" />
+    <ProjectReference Include="$(WpfNtSourceDir)WpfNt.Platform.Sdl/WpfNt.Platform.Sdl.csproj" />
+    <!-- Desktop accessibility (AT-SPI2 on Linux, UI Automation on Windows), started by the SDL backend. -->
+    <ProjectReference Include="$(WpfNtSourceDir)WpfNt.Accessibility/WpfNt.Accessibility.csproj" Condition="'$(MSBuildProjectName)' != 'WpfNt.Accessibility'" />
+    <!-- The native Windows backend (WpfNtWindowsBackend, above): WPF NT's platform on Windows when it is next to the application. -->
+    <ProjectReference Include="$(WpfNtSourceDir)WpfNt.Platform.Windows/WpfNt.Platform.Windows.csproj" Condition="'$(WpfNtWindowsBackend)' == 'true'" />
+    <!-- The native X11 backend (WpfNtX11Backend, above): WPF NT's platform on X11 sessions. -->
+    <ProjectReference Include="$(WpfNtSourceDir)WpfNt.Platform.X11/WpfNt.Platform.X11.csproj" Condition="'$(WpfNtX11Backend)' == 'true'" />
+    <!-- The native Wayland backend (WpfNtWaylandBackend, above): WPF NT's platform on Wayland sessions. -->
+    <ProjectReference Include="$(WpfNtSourceDir)WpfNt.Platform.Wayland/WpfNt.Platform.Wayland.csproj" Condition="'$(WpfNtWaylandBackend)' == 'true'" />
+    <!-- The native macOS backend (WpfNtMacOSBackend, above). -->
+    <ProjectReference Include="$(WpfNtSourceDir)WpfNt.Platform.MacOS/WpfNt.Platform.MacOS.csproj" Condition="'$(WpfNtMacOSBackend)' == 'true'" />
+    <!-- The remote backend (WpfNtRemoteBackend, above): WPFNT_PLATFORM=remote, wpf-nt serve. -->
+    <ProjectReference Include="$(WpfNtSourceDir)WpfNt.Platform.Remote/WpfNt.Platform.Remote.csproj" Condition="'$(WpfNtRemoteBackend)' == 'true'" />
+    <!--
+      The emulated registry (WpfNtRegistry, above): built, then referenced as a file (_WpfNtReferenceRegistry, below) as
+      the package and the prebuilt reference it. As a project reference its deps.json entry has no assembly version
+      and file version 0.0.0.0, and the host takes the framework's Microsoft.Win32.Registry over it.
+    -->
+    <ProjectReference Include="$(WpfNtSourceDir)WpfNt.Registry/WpfNt.Registry.csproj" Condition="'$(WpfNtRegistry)' == 'true'"
+                      ReferenceOutputAssembly="false" OutputItemType="_WpfNtRegistryAssembly" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(WpfNtPrebuilt)' == '' And ('$(OutputType)' == 'WinExe' Or '$(OutputType)' == 'Exe')">
+    <!--
+      What the prebuilt's lib/ (and so the WPF-NT package and the desktop runtime) has besides the assemblies above, so an
+      application built from source runs as one built against the prebuilt or the package: the assemblies of Microsoft's
+      WindowsDesktop framework that are loaded by name (compiled XAML loads every assembly of the WPF XAML namespace,
+      System.Windows.Controls.Ribbon included; theme dictionaries by pack URI, the classic themes included) or referenced
+      by some applications (eng/WPF-NT/WpfNt.PrebuiltExtras.proj), and WPF NT's Microsoft.Win32.SystemEvents in place of
+      dotnet/runtime's (the System.Drawing.Common package's), whose members throw outside Windows. Applications only:
+      libraries reference what they use.
+    -->
+    <ProjectReference Include="$(WpfSourceDir)System.Windows.Controls.Ribbon/System.Windows.Controls.Ribbon.csproj" />
+    <ProjectReference Include="$(WpfSourceDir)UIAutomation/UIAutomationClient/UIAutomationClient.csproj" />
+    <ProjectReference Include="$(WpfSourceDir)Themes/PresentationFramework.Aero/PresentationFramework.Aero.csproj" />
+    <ProjectReference Include="$(WpfSourceDir)Themes/PresentationFramework.AeroLite/PresentationFramework.AeroLite.csproj" />
+    <ProjectReference Include="$(WpfSourceDir)Themes/PresentationFramework.Classic/PresentationFramework.Classic.csproj" />
+    <ProjectReference Include="$(WpfSourceDir)Themes/PresentationFramework.Luna/PresentationFramework.Luna.csproj" />
+    <ProjectReference Include="$(WpfSourceDir)Themes/PresentationFramework.Royale/PresentationFramework.Royale.csproj" />
+    <ProjectReference Include="$(WpfSourceDir)Extensions/PresentationFramework-SystemCore/PresentationFramework-SystemCore.csproj" />
+    <ProjectReference Include="$(WpfSourceDir)Extensions/PresentationFramework-SystemData/PresentationFramework-SystemData.csproj" />
+    <ProjectReference Include="$(WpfSourceDir)Extensions/PresentationFramework-SystemDrawing/PresentationFramework-SystemDrawing.csproj" />
+    <ProjectReference Include="$(WpfSourceDir)Extensions/PresentationFramework-SystemXml/PresentationFramework-SystemXml.csproj" />
+    <ProjectReference Include="$(WpfSourceDir)Extensions/PresentationFramework-SystemXmlLinq/PresentationFramework-SystemXmlLinq.csproj" />
+    <ProjectReference Include="$(WpfSourceDir)System.Windows.Presentation/System.Windows.Presentation.csproj" />
+    <ProjectReference Include="$(WpfNtSourceDir)WpfNt.SystemEvents/WpfNt.SystemEvents.csproj" />
+  </ItemGroup>
+
+  <!--
+    The modern controls (KpiPanel, ChartView, KanbanBoard, ...) are built-in WPF NT controls: every application
+    references them, from source (also in prebuilt mode, so they can be worked on against a prebuilt WPF NT).
+  -->
+  <ItemGroup Condition="'$(MSBuildProjectName)' != 'WpfNt.Modern' And !$(MSBuildProjectName.StartsWith('WpfNt.Modern_')) And '$(MSBuildProjectName)' != 'WpfNt.Accessibility'">
+    <ProjectReference Include="$(WpfNtSourceDir)WpfNt.Modern/WpfNt.Modern.csproj" />
+  </ItemGroup>
+
+  <!-- Prebuilt mode: the markup compiler comes from the prebuilt folder too. -->
+  <PropertyGroup Condition="'$(WpfNtPrebuilt)' != '' And '$(InternalMarkupCompilation)' == 'true'">
+    <PbtDir>$(_WpfNtPrebuiltDir)pbt/</PbtDir>
+    <_PresentationBuildTasksAssembly>$(PbtDir)PresentationBuildTasks.dll</_PresentationBuildTasksAssembly>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="$(SystemIOPackagingPackage)" Version="$(SystemIOPackagingVersion)" />
+    <PackageReference Include="System.Configuration.ConfigurationManager" Version="$(SystemConfigurationConfigurationManagerPackageVersion)" />
+    <PackageReference Include="System.Diagnostics.EventLog" Version="$(SystemDiagnosticsEventLogPackageVersion)" />
+    <PackageReference Include="System.Formats.Nrbf" Version="$(SystemFormatsNrbfVersion)" />
+    <PackageReference Include="System.Security.Cryptography.Xml" Version="$(SystemSecurityCryptographyXmlPackageVersion)" />
+    <PackageReference Include="System.Security.Permissions" Version="$(SystemSecurityPermissionsPackageVersion)" />
+    <PackageReference Include="System.Windows.Extensions" Version="$(SystemWindowsExtensionsPackageVersion)" />
+    <!-- WindowsDesktop provides it to WPF applications; SDM (SVG images) loads its types. -->
+    <PackageReference Include="System.Drawing.Common" Version="$(SystemDrawingCommonVersion)" />
+    <MicrosoftPrivateWinFormsReference Include="System.Private.Windows.Core" />
+    <MicrosoftPrivateWinFormsReference Include="Accessibility" />
+  </ItemGroup>
+
+  <!--
+    The emulated registry (WpfNtRegistry) replaces the reference pack's Microsoft.Win32.Registry (same name and API): the
+    framework's reference is removed so its types are not seen twice (as eng/WPF-NT/sdk/WPF-NT/Sdk/WpfNt.Build.targets
+    does in the package).
+  -->
+  <Target Name="_WpfNtRemoveFrameworkRegistry" AfterTargets="ResolveTargetingPackAssets"
+          BeforeTargets="_HandlePackageFileConflicts;ResolveAssemblyReferences"
+          Condition="'$(WpfNtRegistry)' == 'true' And ('$(WpfNtPrebuilt)' == '' Or Exists('$(_WpfNtPrebuiltDir)optional/registry/Microsoft.Win32.Registry.dll'))">
+    <ItemGroup>
+      <_WpfNtFrameworkRegistry Include="@(Reference)" Condition="'%(Reference.ExternallyResolved)' == 'true' And '%(Reference.FrameworkReferenceName)' == 'Microsoft.NETCore.App' And '%(Filename)' == 'Microsoft.Win32.Registry'" />
+      <Reference Remove="@(_WpfNtFrameworkRegistry)" />
+    </ItemGroup>
+  </Target>
+
+  <Target Name="_WpfNtReferenceRegistry" AfterTargets="ResolveProjectReferences" BeforeTargets="ResolveAssemblyReferences"
+          Condition="'$(WpfNtRegistry)' == 'true' And '$(WpfNtPrebuilt)' == ''">
+    <ItemGroup>
+      <Reference Include="@(_WpfNtRegistryAssembly->'%(FullPath)')" Private="true" />
+    </ItemGroup>
+  </Target>
+
+  <!--
+    System.Windows.Extensions (dotnet/runtime) ships a build where every type throws outside Windows. WPF needs its
+    XamlAccessLevel (plain managed code in the Windows build), so WPF NT applications use the Windows build everywhere.
+  -->
+  <Target Name="WpfNtUseWindowsExtensionsEverywhere" AfterTargets="CopyFilesToOutputDirectory" Condition="'$(OS)' != 'Windows_NT'">
+    <PropertyGroup>
+      <_WpfNtWindowsExtensions>$(NuGetPackageRoot)system.windows.extensions/$(SystemWindowsExtensionsPackageVersion)/runtimes/win/lib/$(TargetFramework)/System.Windows.Extensions.dll</_WpfNtWindowsExtensions>
+    </PropertyGroup>
+    <Copy SourceFiles="$(_WpfNtWindowsExtensions)" DestinationFolder="$(OutDir)" Condition="Exists('$(_WpfNtWindowsExtensions)')" />
+  </Target>
+  <Import Project="$(MSBuildThisFileDirectory)WpfNt.Trimming.targets" />
+</Project>

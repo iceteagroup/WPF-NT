@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 //
 // Description:
@@ -26,6 +28,7 @@ namespace System.Windows.Controls
     [TemplatePart(Name = "PART_Track", Type = typeof(FrameworkElement))]
     [TemplatePart(Name = "PART_Indicator", Type = typeof(FrameworkElement))]
     [TemplatePart(Name = "PART_GlowRect", Type = typeof(FrameworkElement))]
+    [System.ComponentModel.ToolboxItem(true)]
     public class ProgressBar : RangeBase
     {
         #region Constructors
@@ -335,13 +338,19 @@ namespace System.Windows.Controls
         {
             base.OnApplyTemplate();
 
-            _track?.SizeChanged -= OnTrackSizeChanged;
+            if (_track != null)
+            {
+                _track.SizeChanged -= OnTrackSizeChanged;
+            }
 
             _track = GetTemplateChild(TrackTemplateName) as FrameworkElement;
             _indicator = GetTemplateChild(IndicatorTemplateName) as FrameworkElement;
             _glow = GetTemplateChild(GlowingRectTemplateName) as FrameworkElement;
             
-            _track?.SizeChanged += OnTrackSizeChanged;
+            if (_track != null)
+            {
+                _track.SizeChanged += OnTrackSizeChanged;
+            }
 
             if (this.IsIndeterminate)
                 SetProgressBarGlowElementBrush();

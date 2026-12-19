@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 
 using MS.Internal;
@@ -59,6 +61,7 @@ namespace System.Windows.Controls
     [TemplatePart(Name = "PART_HorizontalScrollBar", Type = typeof(ScrollBar))]
     [TemplatePart(Name = "PART_VerticalScrollBar", Type = typeof(ScrollBar))]
     [TemplatePart(Name = "PART_ScrollContentPresenter", Type = typeof(ScrollContentPresenter))]
+    [System.ComponentModel.ToolboxItem(true)]
     public class ScrollViewer : ContentControl
     {
         //-------------------------------------------------------------------
@@ -1102,6 +1105,9 @@ namespace System.Windows.Controls
         {
             if (e.Handled) { return; }
 
+            // WPF NT: a pinch's Ctrl+wheel notch goes to an element that zooms with it; it never scrolls (docs/TOUCH.md).
+            if (WpfNt.Windows.Input.TouchGestures.IsPinchNotch) { return; }
+
             if (!HandlesMouseWheelScrolling)
             {
                 return;
@@ -1109,12 +1115,83 @@ namespace System.Windows.Controls
 
             if (ScrollInfo != null)
             {
-                if (e.Delta < 0) { ScrollInfo.MouseWheelDown(); }
+                // WPF NT: scroll chaining (WpfNt.Windows.Controls.ScrollChaining). A notch this viewer cannot use (at
+                // its end in the wheel's direction, or not scrollable vertically) is left unhandled, so the scroll
+                // viewer around it scrolls; so is one while an outer viewer keeps the wheel (the wheel transaction).
+                // The AppContext switch WpfNt.Input.WheelScrollChaining=false restores WPF's behaviour (always handled).
+                if (global::WpfNt.Windows.Controls.ScrollChaining.ShouldPassWheel(this, e, global::WpfNt.Windows.Controls.ScrollChaining.CanWheel(this, e.Delta)))
+                {
+                    return;
+                }
+
+                // WPF NT: a delta that is not whole notches (a touchpad, a smooth-scrolling mouse) scrolls by its
+                // share of a notch (WheelByFraction); WPF scrolled a whole notch for each of them, so a touchpad, which
+                // sends many small deltas, scrolled many times too far. Whole notches (a mouse wheel) scroll as in WPF.
+                if (e.Delta % Mouse.MouseWheelDeltaForOneLine != 0 && !s_wheelNotchesOnly)
+                {
+                    WheelByFraction(e.Delta, e.Timestamp);
+                }
+                else if (e.Delta < 0) { ScrollInfo.MouseWheelDown(); }
                 else { ScrollInfo.MouseWheelUp(); }
+                global::WpfNt.Windows.Controls.ScrollChaining.OnWheelScrolled(this, e);
             }
 
             e.Handled = true;
         }
+
+        // WPF NT: a wheel delta of a fraction of a notch. Pixel scrolling moves by that fraction of a notch's 48 pixels,
+        // from where the previous delta of the same movement left the offset (a scroll viewer applies a new offset at its
+        // next layout, which several deltas may come before), shown on whole device pixels (the renderer then shifts the
+        // pixels and paints the uncovered strip). Item scrolling (a virtualizing list) adds the deltas up and scrolls a
+        // notch for each whole notch. The AppContext switch WpfNt.Input.WheelNotchesOnly=true restores WPF's behaviour.
+        private void WheelByFraction(int delta, int timestamp)
+        {
+            IScrollInfo info = ScrollInfo;
+            bool pixels = !CanContentScroll || info is ScrollContentPresenter || info is VirtualizingStackPanel { IsPixelBased: true };
+            if (!pixels)
+            {
+                if (Math.Sign(delta) != Math.Sign(_wheelUnits))
+                {
+                    _wheelUnits = 0;
+                }
+
+                _wheelUnits += delta;
+                for (; _wheelUnits >= Mouse.MouseWheelDeltaForOneLine; _wheelUnits -= Mouse.MouseWheelDeltaForOneLine)
+                {
+                    info.MouseWheelUp();
+                }
+
+                for (; _wheelUnits <= -Mouse.MouseWheelDeltaForOneLine; _wheelUnits += Mouse.MouseWheelDeltaForOneLine)
+                {
+                    info.MouseWheelDown();
+                }
+
+                return;
+            }
+
+            // The offset the previous delta asked for, its fraction of a device pixel included, while the movement goes
+            // on (deltas less than a quarter of a second apart) and nothing else moved the content: the offset is still
+            // the one that delta started from (layout has not applied it yet) or the one it showed.
+            double offset = VerticalOffset;
+            double from = !double.IsNaN(_wheelTarget) && (offset == _wheelFrom || offset == _wheelShown) && unchecked(timestamp - _wheelTime) is >= 0 and < 250
+                ? _wheelTarget
+                : offset;
+            double to = Math.Clamp(from - (delta * _mouseWheelDelta / Mouse.MouseWheelDeltaForOneLine), 0, Math.Max(0, ScrollableHeight));
+            _wheelFrom = offset;
+            _wheelTarget = to;
+            _wheelTime = timestamp;
+
+            double scale = VisualTreeHelper.GetDpi(this).DpiScaleY;
+            double shown = scale > 0 ? Math.Clamp(Math.Round(to * scale) / scale, 0, Math.Max(0, ScrollableHeight)) : to;
+            _wheelShown = shown;
+            if (shown != offset)
+            {
+                ScrollToVerticalOffset(shown);
+            }
+        }
+
+        // WPF NT: the AppContext switch WpfNt.Input.WheelNotchesOnly (WheelByFraction).
+        private static readonly bool s_wheelNotchesOnly = AppContext.TryGetSwitch("WpfNt.Input.WheelNotchesOnly", out bool notchesOnly) && notchesOnly;
 
         /// <summary>
         /// This is the method that responds to the MouseButtonEvent event.
@@ -1606,6 +1683,15 @@ namespace System.Windows.Controls
                         PanningMode = panningMode
                     };
 
+                    // WPF NT: the scrollable elements around this viewer, for the axes this viewer cannot scroll along
+                    // in the direction the pan starts (scroll chaining; AppContext switch WpfNt.Input.TouchScrollChaining).
+                    if (global::WpfNt.Windows.Controls.ScrollChaining.IsTouchChainingEnabled)
+                    {
+                        global::WpfNt.Windows.Controls.ScrollChain chain = global::WpfNt.Windows.Controls.ScrollChain.ForAncestors(this);
+                        _panningInfo.Chain = chain.Count > 0 ? chain : null;
+                        _panningInfo.ChainOrigin = ChainOrigin();
+                    }
+
                     // Determine pixels per offset value. This is useful when performing non-pixel scrolling.
 
                     double viewportWidth = ViewportWidth + 1d; // Using +1 to account for last partially visible item in viewport
@@ -1722,13 +1808,13 @@ namespace System.Windows.Controls
         {
             Debug.Assert(_panningInfo != null);
             PanningMode panningMode = _panningInfo.PanningMode;
-            if (panningMode != PanningMode.VerticalOnly)
+            if (panningMode != PanningMode.VerticalOnly && !ChainManipulation(e, true))
             {
                 // Scroll horizontally unless the mode is VerticalOnly
                 ManipulateScroll(e.DeltaManipulation.Translation.X, e.CumulativeManipulation.Translation.X, true);
             }
 
-            if (panningMode != PanningMode.HorizontalOnly)
+            if (panningMode != PanningMode.HorizontalOnly && !ChainManipulation(e, false))
             {
                 // Scroll vertically unless the mode is HorizontalOnly
                 ManipulateScroll(e.DeltaManipulation.Translation.Y, e.CumulativeManipulation.Translation.Y, false);
@@ -1767,6 +1853,91 @@ namespace System.Windows.Controls
                     }
                 }
             }
+        }
+
+        /// <summary>
+        /// WPF NT: scroll chaining of a pan, by the platform's policy (WpfNt.Windows.Controls.ScrollChaining.TouchPolicy).
+        /// Latched: each axis is decided when the pan first moves along it: this viewer scrolls it if it can scroll in
+        /// that direction (to its end, with WPF's boundary feedback), else the scrollable elements around it do (the
+        /// innermost that can, to its end; WpfNt.Windows.Controls.ScrollChain). Handed over (Windows' DirectManipulation
+        /// chaining): every delta that this viewer cannot use (it is at its end that way) goes to the elements around
+        /// it, inertia included; WPF's boundary feedback only when none of them can use it either. Returns true when
+        /// the delta was chained (this viewer does not scroll along that axis for it).
+        /// </summary>
+        private bool ChainManipulation(ManipulationDeltaEventArgs e, bool isHorizontal)
+        {
+            global::WpfNt.Windows.Controls.ScrollChain chain = _panningInfo.Chain;
+            if (chain == null)
+            {
+                return false;
+            }
+
+            Orientation axis = isHorizontal ? Orientation.Horizontal : Orientation.Vertical;
+            double delta = isHorizontal ? e.DeltaManipulation.Translation.X : e.DeltaManipulation.Translation.Y;
+            int state = isHorizontal ? _panningInfo.HorizontalChain : _panningInfo.VerticalChain;
+
+            // The translation is in this viewer's coordinates, and scrolling the elements around it moves this viewer:
+            // the finger's own movement adds how far the viewer moved since the last delta (not for inertia, whose
+            // deltas come from the release velocity).
+            Point origin = ChainOrigin();
+            double moved = isHorizontal ? origin.X - _panningInfo.ChainOrigin.X : origin.Y - _panningInfo.ChainOrigin.Y;
+            _panningInfo.ChainOrigin = isHorizontal ? new Point(origin.X, _panningInfo.ChainOrigin.Y) : new Point(_panningInfo.ChainOrigin.X, origin.Y);
+            if (!e.IsInertial)
+            {
+                delta += moved;
+            }
+
+            if (state == 0)
+            {
+                double cumulative = isHorizontal ? e.CumulativeManipulation.Translation.X : e.CumulativeManipulation.Translation.Y;
+                if (DoubleUtil.IsZero(cumulative))
+                {
+                    return false;
+                }
+
+                // A finger moving down (positive translation) moves the content towards its start.
+                state = global::WpfNt.Windows.Controls.ScrollChaining.CanScroll(this, axis, -cumulative) ? 1 : 2;
+                if (isHorizontal)
+                {
+                    _panningInfo.HorizontalChain = state;
+                }
+                else
+                {
+                    _panningInfo.VerticalChain = state;
+                }
+
+                // The movement so far, which this viewer did not use, goes to the chain.
+                delta = cumulative + (e.IsInertial ? 0 : moved);
+            }
+
+            bool handOver = e.IsInertial ? chain.Policy.HandOverFling : chain.Policy.HandOverDuringPan;
+            if (handOver && global::WpfNt.Windows.Controls.ScrollChaining.Chains(this, axis))
+            {
+                // This viewer first, while it can scroll that way; at its end the rest goes outwards.
+                if (global::WpfNt.Windows.Controls.ScrollChaining.CanScroll(this, axis, -delta))
+                {
+                    return false;
+                }
+
+                double chained = -delta * PanningRatio;
+                double rest = chain.ScrollBy(axis, chained, e.IsInertial);
+                return Math.Abs(rest - chained) > global::WpfNt.Windows.Controls.ScrollChaining.Epsilon;
+            }
+
+            if (state == 1 || !global::WpfNt.Windows.Controls.ScrollChaining.Chains(this, axis))
+            {
+                return false;
+            }
+
+            chain.ScrollBy(axis, -delta * PanningRatio);
+            return true;
+        }
+
+        // WPF NT: where this viewer is in its window (scroll chaining moves it).
+        private Point ChainOrigin()
+        {
+            Visual root = PresentationSource.FromVisual(this)?.RootVisual;
+            return root != null && root != this && root.IsAncestorOf(this) ? TransformToAncestor(root).Transform(default) : default;
         }
 
         private void ManipulateScroll(double delta, double cumulativeTranslation, bool isHorizontal)
@@ -2002,6 +2173,34 @@ namespace System.Windows.Controls
             }
 
             public bool InVerticalFeedback
+            {
+                get;
+                set;
+            }
+
+            /// <summary>WPF NT: the scrollable elements around the viewer (scroll chaining), or null.</summary>
+            public global::WpfNt.Windows.Controls.ScrollChain Chain
+            {
+                get;
+                set;
+            }
+
+            /// <summary>WPF NT: where the viewer was in its window at the last delta (scroll chaining).</summary>
+            public Point ChainOrigin
+            {
+                get;
+                set;
+            }
+
+            /// <summary>WPF NT: whether the viewer pans horizontally itself (1), the chain does (2), or not decided yet (0).</summary>
+            public int HorizontalChain
+            {
+                get;
+                set;
+            }
+
+            /// <summary>WPF NT: as <see cref="HorizontalChain"/>, vertically.</summary>
+            public int VerticalChain
             {
                 get;
                 set;
@@ -2861,6 +3060,15 @@ namespace System.Windows.Controls
         // DevDiv:1139804
         // Tracks if the current main input to the ScrollViewer result in a Tap gesture
         private bool _seenTapGesture = false;
+
+        // WPF NT: wheel deltas of a fraction of a notch (WheelByFraction): the units not scrolled yet (item scrolling);
+        // the offset the last delta asked for, the offset it started from, the one it showed and when it came (pixel
+        // scrolling).
+        private int _wheelUnits;
+        private double _wheelTarget = double.NaN;
+        private double _wheelFrom;
+        private double _wheelShown;
+        private int _wheelTime;
 
         // Scrolling physical "line" metrics.
         internal const double _scrollLineDelta = 16.0;   // Default physical amount to scroll with one Up/Down/Left/Right key

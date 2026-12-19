@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 using MS.Win32;
 using System.Windows.Interop;
@@ -21,7 +23,8 @@ namespace System.Windows.Threading
     {
         static Dispatcher()
         {
-            _msgProcessQueue = UnsafeNativeMethods.RegisterWindowMessage("DispatcherProcessQueue");
+            // WPF NT: the message id is only used by the Win32 message loop.
+            _msgProcessQueue = (WindowMessage)0;
             _globalLock = new object();
             _dispatchers = new List<WeakReference>();
             _possibleDispatcher = new WeakReference(null);
@@ -314,8 +317,80 @@ namespace System.Windows.Threading
                 throw new InvalidOperationException(SR.DispatcherProcessingDisabled);
             }
 
+            // WPF NT: where the thread cannot block in a message loop (a web page without JavaScript Promise
+            // Integration; the headless platform's "no nested loops" mode, whose outermost frame still runs).
+            WpfNt.Platform.IPlatform platform = WpfNt.Platform.PlatformServices.Current;
+            if (!platform.BlockingCallsSupported && !(dispatcher._frameDepth == 0 && platform.OutermostFrameSupported))
+            {
+                throw new PlatformNotSupportedException(WpfNt.Platform.PlatformServices.BlockingUnsupportedMessage(
+                    dispatcher._frameDepth == 0 ? "Dispatcher.Run/PushFrame" : "A nested Dispatcher.PushFrame",
+                    "await Dispatcher.PushFrameAsync(frame) (or Application.RunAsync, Window.ShowDialogAsync, MessageBox.ShowAsync)"));
+            }
+
             dispatcher.PushFrameImpl(frame);
         }
+
+        /// <summary>
+        ///     WPF NT: the awaitable form of <see cref="PushFrame"/>. Returns at once; the task completes when
+        ///     <paramref name="frame"/> ends (its <see cref="DispatcherFrame.Continue"/> becomes false, all frames
+        ///     are asked to exit or the dispatcher shuts down). No nested message loop runs: the dispatcher's own
+        ///     loop goes on, and the code after the <c>await</c> continues from it. Works on every platform, also
+        ///     where a thread cannot block (docs/WASM.md).
+        /// </summary>
+        /// <param name="frame">The frame to wait for.</param>
+        public static System.Threading.Tasks.Task PushFrameAsync(DispatcherFrame frame)
+        {
+            ArgumentNullException.ThrowIfNull(frame);
+
+            Dispatcher dispatcher = Dispatcher.CurrentDispatcher;
+            if(dispatcher._hasShutdownFinished)
+            {
+                throw new InvalidOperationException(SR.DispatcherHasShutdown);
+            }
+
+            if(frame.Dispatcher != dispatcher)
+            {
+                throw new InvalidOperationException(SR.MismatchedDispatchers);
+            }
+
+            return frame.WhenExited();
+        }
+
+        /// <summary>
+        ///     WPF NT: completes after the dispatcher has processed the work queued so far at
+        ///     <paramref name="priority"/> and above (input, layout and rendering for the default,
+        ///     <see cref="DispatcherPriority.Background"/>): the awaitable form of the "DoEvents" idiom
+        ///     (a nested frame ended by a posted callback), without a nested message loop.
+        /// </summary>
+        public System.Threading.Tasks.Task DoEventsAsync(DispatcherPriority priority = DispatcherPriority.Background)
+        {
+            return InvokeAsync(static () => { }, priority).Task;
+        }
+
+        // WPF NT: the frames awaited with PushFrameAsync (dispatcher thread).
+        internal void AddAsyncFrame(DispatcherFrame frame)
+        {
+            (_asyncFrames ??= new List<DispatcherFrame>()).Add(frame);
+        }
+
+        internal void RemoveAsyncFrame(DispatcherFrame frame)
+        {
+            _asyncFrames?.Remove(frame);
+        }
+
+        // WPF NT: ends the awaited frames that honor exit requests (ExitAllFrames, shutdown).
+        private void ExitAsyncFrames()
+        {
+            if (_asyncFrames is { Count: > 0 } frames)
+            {
+                foreach (DispatcherFrame frame in frames.ToArray())
+                {
+                    frame.ExitIfRequested();
+                }
+            }
+        }
+
+        private List<DispatcherFrame> _asyncFrames;
 
         /// <summary>
         ///     Requests that all nested frames exit.
@@ -324,6 +399,9 @@ namespace System.Windows.Threading
         {
 
             Dispatcher dispatcher = Dispatcher.CurrentDispatcher;
+
+            // WPF NT: the frames awaited with PushFrameAsync.
+            dispatcher.ExitAsyncFrames();
             if(dispatcher._frameDepth > 0)
             {
                 dispatcher._exitAllFrames = true;
@@ -1732,12 +1810,8 @@ namespace System.Windows.Threading
 
             _defaultDispatcherSynchronizationContext = new DispatcherSynchronizationContext(this);
 
-            // Create the message-only window we use to receive messages
-            // that tell us to process the queue.
-            _window = new MessageOnlyHwndWrapper();
-
-            _hook = new HwndWrapperHook(WndProcHook);
-            _window.AddHook(_hook);
+            // WPF NT: outside Win32, the platform layer provides the message loop.
+            _platformLoop = WpfNt.Platform.PlatformServices.Current.CreateDispatcherLoop(new PlatformLoopClient(this));
 
             // Verify that the accessibility switches are set prior to any major UI code running.
             AccessibilitySwitches.VerifySwitches(this);
@@ -1779,6 +1853,9 @@ namespace System.Windows.Threading
                 }
 
                 _hasShutdownStarted = true;
+
+                // WPF NT: the frames awaited with PushFrameAsync end as running frames do.
+                ExitAsyncFrames();
 
                 // Because we may have to defer the actual shutting-down until
                 // later, we need to remember the execution context we started
@@ -1842,12 +1919,16 @@ namespace System.Windows.Threading
             // as shutdown.  This is because the window will need the dispatcher
             // to execute the window proc.
             MessageOnlyHwndWrapper window = null;
+            WpfNt.Platform.Threading.IDispatcherLoop platformLoop = null;
             lock(_instanceLock)
             {
                 window = _window;
                 _window = null;
+                platformLoop = _platformLoop;
+                _platformLoop = null;
             }
-            window.Dispose();
+            window?.Dispose();
+            platformLoop?.Dispose();
 
             // Mark this dispatcher as shut down.  Attempts to BeginInvoke
             // or Invoke will result in an exception.
@@ -2061,6 +2142,16 @@ namespace System.Windows.Threading
                 {
                     while(frame.Continue)
                     {
+                        // WPF NT: outside Win32, the platform loop waits for and handles the next event.
+                        WpfNt.Platform.Threading.IDispatcherLoop platformLoop = _platformLoop;
+                        if (platformLoop != null)
+                        {
+                            if (!platformLoop.RunOnce())
+                                break;
+
+                            continue;
+                        }
+
                         if (!GetMessage(ref msg, IntPtr.Zero, 0, 0))
                             break;
 
@@ -2243,6 +2334,14 @@ namespace System.Windows.Threading
                 PromoteTimers(Environment.TickCount);
             }
 
+            RaiseIdleIfInactive();
+
+            return IntPtr.Zero ;
+        }
+
+        // WPF NT: the end of WndProcHook, shared with the platform loop.
+        private void RaiseIdleIfInactive()
+        {
             // We are about to return to the OS.  If there is nothing left
             // to do in the queue, then we will effectively go to sleep.
             // This is the condition that means Idle.
@@ -2264,12 +2363,61 @@ namespace System.Windows.Threading
 
                 ComponentDispatcher.RaiseIdle();
             }
+        }
 
-            return IntPtr.Zero ;
+        // WPF NT: receives the platform loop's events (the counterpart of WndProcHook).
+        private sealed class PlatformLoopClient : WpfNt.Platform.Threading.IDispatcherLoopClient
+        {
+            private readonly Dispatcher _dispatcher;
+
+            internal PlatformLoopClient(Dispatcher dispatcher) => _dispatcher = dispatcher;
+
+            public void OnProcessQueue() => Handle(Event.ProcessQueue);
+
+            public void OnBackgroundTimer() => Handle(Event.BackgroundTimer);
+
+            public void OnTimer() => Handle(Event.Timer);
+
+            private void Handle(Event e)
+            {
+                Dispatcher d = _dispatcher;
+                if(d._disableProcessingCount > 0)
+                {
+                    throw new InvalidOperationException(SR.DispatcherProcessingDisabledButStillPumping);
+                }
+
+                switch (e)
+                {
+                    case Event.ProcessQueue:
+                    case Event.BackgroundTimer:
+                        d.ProcessQueue();
+                        break;
+                    case Event.Timer:
+                        d._isWin32TimerSet = false;
+                        d.PromoteTimers(Environment.TickCount);
+                        break;
+                }
+
+                d.RaiseIdleIfInactive();
+            }
+
+            private enum Event
+            {
+                ProcessQueue,
+                BackgroundTimer,
+                Timer,
+            }
         }
 
         private bool IsInputPending()
         {
+            // WPF NT: outside Win32, ask the platform loop.
+            WpfNt.Platform.Threading.IDispatcherLoop platformLoop = _platformLoop;
+            if (platformLoop != null)
+            {
+                return platformLoop.IsInputPending();
+            }
+
             int retVal = 0;
 
             // We need to know if there is any pending input in the Win32
@@ -2337,7 +2485,20 @@ namespace System.Windows.Threading
             {
                 // If forcing the processing request, we will discard any
                 // existing request (timer or message) and request again.
-                if (force)
+                if (force && _platformLoop != null)
+                {
+                    // WPF NT: outside Win32, withdraw the pending request from the platform loop.
+                    if (_postedProcessingType == PROCESS_BACKGROUND)
+                    {
+                        _platformLoop.KillBackgroundTimer();
+                    }
+                    else if (_postedProcessingType == PROCESS_FOREGROUND)
+                    {
+                        _platformLoop.CancelProcessingRequest();
+                    }
+                    _postedProcessingType = PROCESS_NONE;
+                }
+                else if (force)
                 {
                     if (_postedProcessingType == PROCESS_BACKGROUND)
                     {
@@ -2370,7 +2531,7 @@ namespace System.Windows.Threading
             return succeeded;
         }
 
-        private bool IsWindowNull() => _window is null;
+        private bool IsWindowNull() => _window is null && _platformLoop is null;
 
         private bool RequestForegroundProcessing()
         {
@@ -2381,14 +2542,19 @@ namespace System.Windows.Threading
                 // processing.
                 if(_postedProcessingType == PROCESS_BACKGROUND)
                 {
-                    SafeNativeMethods.KillTimer(new HandleRef(this, _window.Handle), TIMERID_BACKGROUND);
+                    if (_platformLoop != null)
+                        _platformLoop.KillBackgroundTimer();
+                    else
+                        SafeNativeMethods.KillTimer(new HandleRef(this, _window.Handle), TIMERID_BACKGROUND);
                 }
 
                 _postedProcessingType = PROCESS_FOREGROUND;
 
                 // We have foreground items to process.
                 // By posting a message, Win32 will service us fairly promptly.
-                bool succeeded = UnsafeNativeMethods.TryPostMessage(new HandleRef(this, _window.Handle), _msgProcessQueue, IntPtr.Zero, IntPtr.Zero);
+                bool succeeded = _platformLoop != null
+                    ? _platformLoop.RequestProcessing()
+                    : UnsafeNativeMethods.TryPostMessage(new HandleRef(this, _window.Handle), _msgProcessQueue, IntPtr.Zero, IntPtr.Zero);
                 if (!succeeded)
                 {
                     OnRequestProcessingFailure("TryPostMessage");
@@ -2412,7 +2578,9 @@ namespace System.Windows.Threading
                 {
                     _postedProcessingType = PROCESS_BACKGROUND;
 
-                    succeeded = SafeNativeMethods.TrySetTimer(new HandleRef(this, _window.Handle), TIMERID_BACKGROUND, DELTA_BACKGROUND);
+                    succeeded = _platformLoop != null
+                        ? _platformLoop.SetBackgroundTimer(DELTA_BACKGROUND)
+                        : SafeNativeMethods.TrySetTimer(new HandleRef(this, _window.Handle), TIMERID_BACKGROUND, DELTA_BACKGROUND);
                     if (!succeeded)
                     {
                         OnRequestProcessingFailure("TrySetTimer");
@@ -2649,10 +2817,13 @@ namespace System.Windows.Threading
                 // We are being called on the dispatcher thread so we can rely on
                 // _window.Value being non-null without taking the instance lock.
 
-                SafeNativeMethods.SetTimer(
-                    new HandleRef(this, _window.Handle),
-                    TIMERID_TIMERS,
-                    delta);
+                if (_platformLoop != null)
+                    _platformLoop.SetTimer(delta);
+                else
+                    SafeNativeMethods.SetTimer(
+                        new HandleRef(this, _window.Handle),
+                        TIMERID_TIMERS,
+                        delta);
 
                 _isWin32TimerSet = true;
             }
@@ -2665,9 +2836,12 @@ namespace System.Windows.Threading
                 // We are being called on the dispatcher thread so we can rely on
                 // _window.Value being non-null without taking the instance lock.
 
-                SafeNativeMethods.KillTimer(
-                    new HandleRef(this, _window.Handle),
-                    TIMERID_TIMERS);
+                if (_platformLoop != null)
+                    _platformLoop.KillTimer();
+                else
+                    SafeNativeMethods.KillTimer(
+                        new HandleRef(this, _window.Handle),
+                        TIMERID_TIMERS);
 
                 _isWin32TimerSet = false;
             }
@@ -2689,6 +2863,9 @@ namespace System.Windows.Threading
             {
                 // first time we've seen this exception - add data to the exception
                 e.Data.Add(ExceptionDataKey, null);
+
+                // WPF NT: the MCP agent records it (docs/MCP.md); the application's handlers still decide.
+                WpfNtExceptionObserver?.Invoke(e);
             }
             else
             {
@@ -2809,6 +2986,19 @@ namespace System.Windows.Threading
         private Thread _dispatcherThread;
 
         private int _frameDepth;
+
+        /// <summary>
+        /// WPF NT: the depth of nested frames (<see cref="PushFrame"/>): 1 in <c>Run</c>, more in a <c>ShowDialog</c>,
+        /// a <c>MessageBox</c> or a nested <c>PushFrame</c>. The MCP agent's modal depth (docs/MCP.md).
+        /// </summary>
+        internal int WpfNtFrameDepth => _frameDepth;
+
+        /// <summary>
+        /// WPF NT: sees every exception an operation of any dispatcher throws, once, before the dispatcher's
+        /// <c>UnhandledException</c> handlers (the MCP agent, docs/MCP.md). It must not throw.
+        /// </summary>
+        internal static Action<Exception> WpfNtExceptionObserver;
+
         internal bool _exitAllFrames;       // used from DispatcherFrame
         private bool _startingShutdown;
         internal bool _hasShutdownStarted;  // used from DispatcherFrame
@@ -2821,6 +3011,9 @@ namespace System.Windows.Threading
         private static PriorityRange _idlePriorityRange = new PriorityRange(DispatcherPriority.SystemIdle, true, DispatcherPriority.ContextIdle, true);
 
         private MessageOnlyHwndWrapper _window;
+
+        // WPF NT: the platform message loop, used instead of _window outside Win32.
+        private WpfNt.Platform.Threading.IDispatcherLoop _platformLoop;
 
         private HwndWrapperHook _hook;
 

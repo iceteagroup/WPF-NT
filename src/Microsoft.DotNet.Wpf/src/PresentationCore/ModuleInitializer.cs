@@ -1,5 +1,7 @@
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 using System.Reflection;
 using System.Runtime.CompilerServices;
@@ -20,6 +22,12 @@ internal static class ModuleInitializer
     [ModuleInitializer]
     public static void Initialize()
     {
+        // WPF NT: DPI awareness and DirectWrite are Windows concerns; the platform layer handles them elsewhere.
+        if (!OperatingSystem.IsWindows())
+        {
+            return;
+        }
+
         IsProcessDpiAware();
 
         DWriteLoader.LoadDWrite();
@@ -48,8 +56,15 @@ internal static class ModuleInitializer
 
         if (!disableDpiAware)
         {
-            // DpiAware composition is enabled for this application.
-            SetProcessDPIAware_Internal();
+            // WPF NT: with a platform backend (the native Windows backend, SDL) the process is per-monitor DPI aware (v2),
+            // as Win32 applications declare in their manifest, rather than system aware with per-monitor threads (mixed
+            // mode, where the title bar of a window on a monitor whose scale differs from the system DPI was taller than
+            // a native window's). An application manifest that set the awareness first wins.
+            if (!SetProcessDpiAwarenessContext_Internal(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2))
+            {
+                // DpiAware composition is enabled for this application.
+                SetProcessDPIAware_Internal();
+            }
         }
 
         // Only when DisableDpiAwareness attribute is set in Application assembly,
@@ -58,4 +73,23 @@ internal static class ModuleInitializer
 
     [DllImport("user32.dll", EntryPoint = "SetProcessDPIAware")]
     private static extern void SetProcessDPIAware_Internal();
+
+    private const nint DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2 = -4;
+
+    [DllImport("user32.dll", EntryPoint = "SetProcessDpiAwarenessContext")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool SetProcessDpiAwarenessContext_Native(nint context);
+
+    private static bool SetProcessDpiAwarenessContext_Internal(nint context)
+    {
+        try
+        {
+            return SetProcessDpiAwarenessContext_Native(context);
+        }
+        catch (EntryPointNotFoundException)
+        {
+            // Before Windows 10 1703.
+            return false;
+        }
+    }
 }

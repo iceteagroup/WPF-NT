@@ -82,7 +82,7 @@ namespace MS.Win32.Penimc
         internal static extern IntPtr RegisterDllForSxSCOM();
 
         [DllImport(ExternDll.Penimc, CharSet = CharSet.Auto)]
-        internal static extern void SetDisablePenImcBoundsCheckProtection([MarshalAs(UnmanagedType.Bool)] bool value);
+        internal static extern void SetDisablePenImcBoundsCheckProtection([MarshalAs(UnmanagedType.Bool)] bool value); 
 
         #endregion
 

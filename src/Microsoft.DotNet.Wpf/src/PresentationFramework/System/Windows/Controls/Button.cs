@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 using System.Windows.Automation.Peers;
 using System.Windows.Controls.Primitives;
@@ -14,6 +16,7 @@ namespace System.Windows.Controls
     ///     Represents the standard button component that inherently reacts to the Click event.
     /// The Button control is one of the most basic forms of user interface (UI).
     /// </summary>
+    [System.ComponentModel.ToolboxItem(true)]
     public class Button: ButtonBase
     {
         #region Constructors

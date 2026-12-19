@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 using System.Runtime.InteropServices;
 using System.Threading;
@@ -62,6 +64,19 @@ namespace Microsoft.Win32
             // Call GetActiveWindow to retrieve the window handle to the active window
             // attached to the calling thread's message queue.  We'll set the owner of
             // the common dialog to this handle.
+            // WPF NT: outside Win32 the owner is the active platform window; no parking or temporary HWND.
+            global::WpfNt.Platform.PlatformServices.ThrowIfBlockingUnsupported(GetType().Name + ".ShowDialog", "await dialog.ShowDialogAsync()");
+            _hwndOwnerWindow = UnsafeNativeMethods.GetActiveWindow();
+            try
+            {
+                ComponentDispatcher.CriticalPushModal();
+                return RunDialog(_hwndOwnerWindow);
+            }
+            finally
+            {
+                ComponentDispatcher.CriticalPopModal();
+            }
+
             IntPtr hwndOwner = UnsafeNativeMethods.GetActiveWindow();
 
             if (hwndOwner == IntPtr.Zero)
@@ -131,7 +146,7 @@ namespace Microsoft.Win32
             }
 
             // Get the handle of the owner window using WindowInteropHelper.
-            IntPtr hwndOwner = (new WindowInteropHelper(owner)).Handle;
+            IntPtr hwndOwner = MS.Internal.WpfNt.Dialogs.PlatformDialogHost.OwnerHandle(owner);
 
             // Just in case, check if the window's handle is zero.
             if (hwndOwner == IntPtr.Zero)
@@ -142,6 +157,9 @@ namespace Microsoft.Win32
             // Store the handle of the owner window inside our class so we can use it
             // to center the dialog later.
             _hwndOwnerWindow = hwndOwner;
+
+            // WPF NT: where the thread cannot block.
+            global::WpfNt.Platform.PlatformServices.ThrowIfBlockingUnsupported(GetType().Name + ".ShowDialog", "await dialog.ShowDialogAsync(owner)");
 
             // Signal that this thread is going to go modal.
             try
@@ -154,6 +172,52 @@ namespace Microsoft.Win32
             {
                 ComponentDispatcher.CriticalPopModal();
             }
+        }
+
+        /// <summary>
+        /// WPF NT: the awaitable form of <see cref="ShowDialog()"/>. Shows the dialog and returns at once; the task
+        /// completes with the result when the dialog closes. For the file and folder dialogs no nested message loop
+        /// runs (their prompts, such as the overwrite question, are awaited too), so it works on every platform, also
+        /// where a thread cannot block (docs/WASM.md). A dialog derived from <see cref="CommonDialog"/> that only
+        /// implements <see cref="RunDialog"/> is run with it (it blocks, or throws where it cannot).
+        /// </summary>
+        public System.Threading.Tasks.Task<Nullable<bool>> ShowDialogAsync()
+        {
+            return ShowDialogAsync(null);
+        }
+
+        /// <summary>WPF NT: the awaitable form of <see cref="ShowDialog(Window)"/>; see <see cref="ShowDialogAsync()"/>.</summary>
+        public System.Threading.Tasks.Task<Nullable<bool>> ShowDialogAsync(Window owner)
+        {
+            CheckPermissionsToShowDialog();
+            return MS.Internal.WpfNt.Dialogs.PlatformDialogHost.OnDispatcherContext(() => ShowDialogCoreAsync(owner));
+        }
+
+        private async System.Threading.Tasks.Task<Nullable<bool>> ShowDialogCoreAsync(Window owner)
+        {
+
+            if (!Environment.UserInteractive)
+            {
+                throw new InvalidOperationException(SR.CantShowModalOnNonInteractive);
+            }
+
+            IntPtr hwndOwner = owner == null ? UnsafeNativeMethods.GetActiveWindow() : MS.Internal.WpfNt.Dialogs.PlatformDialogHost.OwnerHandle(owner);
+            _hwndOwnerWindow = hwndOwner;
+            try
+            {
+                ComponentDispatcher.CriticalPushModal();
+                return await RunDialogAsync(hwndOwner);
+            }
+            finally
+            {
+                ComponentDispatcher.CriticalPopModal();
+            }
+        }
+
+        // WPF NT: the dialog without a nested message loop; the default runs RunDialog.
+        private protected virtual System.Threading.Tasks.Task<bool> RunDialogAsync(IntPtr hwndOwner)
+        {
+            return System.Threading.Tasks.Task.FromResult(RunDialog(hwndOwner));
         }
 
         #endregion Public Methods

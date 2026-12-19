@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 //
 // Description:
@@ -17,6 +19,7 @@ namespace System.Windows.Controls
     /// <summary>
     /// Renders the specified StrokeCollection data.
     /// </summary>
+    [System.ComponentModel.ToolboxItem(false)]
     public class InkPresenter : Decorator
     {                                        
         //-------------------------------------------------------------------------------
@@ -449,9 +452,11 @@ namespace System.Windows.Controls
             Debug.Assert(newStrokes != null, "Cannot set a null to InkPresenter");
 
             // Remove the event handlers from the old stroke collection
-
-            // Stop listening on events from the stroke collection.
-            oldStrokes?.StrokesChanged -= new StrokeCollectionChangedEventHandler(OnStrokesChanged);
+            if ( null != oldStrokes )
+            {
+                // Stop listening on events from the stroke collection.
+                oldStrokes.StrokesChanged -= new StrokeCollectionChangedEventHandler(OnStrokesChanged);
+            }
 
             // Start listening on events from the stroke collection.
             newStrokes.StrokesChanged += new StrokeCollectionChangedEventHandler(OnStrokesChanged);

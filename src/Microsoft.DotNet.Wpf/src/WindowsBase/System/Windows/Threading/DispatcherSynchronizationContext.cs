@@ -1,5 +1,7 @@
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 using System.Threading;
 
@@ -81,7 +83,8 @@ namespace System.Windows.Threading
         /// </summary>
         public override int Wait(IntPtr[] waitHandles, bool waitAll, int millisecondsTimeout)
         {
-            if(_dispatcher._disableProcessingCount > 0)
+            // WPF NT: without kernel32 (and its message pumping waits), the managed default.
+            if(_dispatcher._disableProcessingCount > 0 && OperatingSystem.IsWindows())
             {
                 // Call into native code directly in order to avoid the default
                 // CLR locking behavior which pumps messages under contention.

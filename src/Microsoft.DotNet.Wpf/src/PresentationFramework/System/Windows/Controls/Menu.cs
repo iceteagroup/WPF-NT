@@ -1,5 +1,7 @@
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 
 using MS.Internal.KnownBoxes;
@@ -19,6 +21,7 @@ namespace System.Windows.Controls
 #if OLD_AUTOMATION
     [Automation(AccessibilityControlType = "Menu")]
 #endif
+    [System.ComponentModel.ToolboxItem(true)]
     public class Menu : MenuBase
     {
         //-------------------------------------------------------------------
@@ -237,7 +240,7 @@ namespace System.Windows.Controls
                 // We need to exit menu mode because it holds capture and prevents
                 // the system menu from showing.
                 IsMenuMode = false;
-                System.Windows.Interop.HwndSource source = PresentationSource.CriticalFromVisual(this) as System.Windows.Interop.HwndSource;
+                System.Windows.Interop.HwndSource source = System.Windows.Interop.HwndSource.Win32Only(PresentationSource.CriticalFromVisual(this)); // WPF NT: Win32 HwndSources only
                 if (source != null)
                 {
                     source.ShowSystemMenu();

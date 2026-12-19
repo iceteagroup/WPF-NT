@@ -1788,7 +1788,10 @@ namespace System.Windows.Controls.Primitives
 
             // Detach scroll handler from old scroll viewer.
             // Note that this.ScrollViewer will walk the tree from current TextEditor's render scope up to its ui scope.
-            this.ScrollViewer?.ScrollChanged -= new ScrollChangedEventHandler(OnScrollChanged);
+            if (this.ScrollViewer != null)
+            {
+                this.ScrollViewer.ScrollChanged -= new ScrollChangedEventHandler(OnScrollChanged);
+            }
 
             // Invalidate our cached copy of scroll viewer.
             _scrollViewer = null;

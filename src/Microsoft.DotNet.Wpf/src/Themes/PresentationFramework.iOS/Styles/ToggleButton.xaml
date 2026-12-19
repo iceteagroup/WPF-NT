@@ -1,0 +1,25 @@
+<!-- Copyright (c) Ice Tea Group LLC. Licensed under the MIT license. -->
+<!-- ToggleButton: a gray button that is filled with the tint while checked (a selected bar button / toggle). -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <Style TargetType="ToggleButton" BasedOn="{StaticResource iOS.ButtonBase}">
+    <Style.Triggers>
+      <Trigger Property="IsChecked" Value="True">
+        <Setter Property="Background" Value="{DynamicResource iOS.Tint}" />
+        <Setter Property="Foreground" Value="{DynamicResource iOS.OnTint}" />
+      </Trigger>
+      <Trigger Property="IsChecked" Value="{x:Null}">
+        <Setter Property="Background" Value="{DynamicResource iOS.TintedFill}" />
+      </Trigger>
+      <MultiTrigger>
+        <MultiTrigger.Conditions>
+          <Condition Property="IsChecked" Value="True" />
+          <Condition Property="IsEnabled" Value="False" />
+        </MultiTrigger.Conditions>
+        <Setter Property="Background" Value="{DynamicResource iOS.TertiarySystemFill}" />
+        <Setter Property="Foreground" Value="{DynamicResource iOS.TertiaryLabel}" />
+      </MultiTrigger>
+    </Style.Triggers>
+  </Style>
+</ResourceDictionary>

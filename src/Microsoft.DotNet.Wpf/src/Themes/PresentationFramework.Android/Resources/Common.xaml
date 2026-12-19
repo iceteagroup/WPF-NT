@@ -1,0 +1,137 @@
+<!-- Copyright (c) Ice Tea Group LLC. Licensed under the MIT license. -->
+<!--
+  Resources shared by the light and dark Android themes: the font, the Material 3 type scale, shapes (corner radii),
+  sizes and the glyphs the styles draw (all drawn here as paths, no icon font).
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+
+  <!-- Roboto (Android), Noto Sans (Linux), Segoe UI (Windows), then the platform's fallback. -->
+  <FontFamily x:Key="Material.FontFamily">Roboto, Noto Sans, Segoe UI</FontFamily>
+
+  <!-- Type scale (sizes in dp: WPF units). -->
+  <sys:Double x:Key="Material.DisplayLargeFontSize">57</sys:Double>
+  <sys:Double x:Key="Material.DisplayMediumFontSize">45</sys:Double>
+  <sys:Double x:Key="Material.DisplaySmallFontSize">36</sys:Double>
+  <sys:Double x:Key="Material.HeadlineLargeFontSize">32</sys:Double>
+  <sys:Double x:Key="Material.HeadlineMediumFontSize">28</sys:Double>
+  <sys:Double x:Key="Material.HeadlineSmallFontSize">24</sys:Double>
+  <sys:Double x:Key="Material.TitleLargeFontSize">22</sys:Double>
+  <sys:Double x:Key="Material.TitleMediumFontSize">16</sys:Double>
+  <sys:Double x:Key="Material.TitleSmallFontSize">14</sys:Double>
+  <sys:Double x:Key="Material.BodyLargeFontSize">16</sys:Double>
+  <sys:Double x:Key="Material.BodyMediumFontSize">14</sys:Double>
+  <sys:Double x:Key="Material.BodySmallFontSize">12</sys:Double>
+  <sys:Double x:Key="Material.LabelLargeFontSize">14</sys:Double>
+  <sys:Double x:Key="Material.LabelMediumFontSize">12</sys:Double>
+  <sys:Double x:Key="Material.LabelSmallFontSize">11</sys:Double>
+
+  <!-- Shapes. -->
+  <CornerRadius x:Key="Material.ShapeExtraSmall">4</CornerRadius>
+  <CornerRadius x:Key="Material.ShapeSmall">8</CornerRadius>
+  <CornerRadius x:Key="Material.ShapeMedium">12</CornerRadius>
+  <CornerRadius x:Key="Material.ShapeLarge">16</CornerRadius>
+  <CornerRadius x:Key="Material.ShapeExtraLarge">28</CornerRadius>
+  <!-- Kept for compatibility. Not a stadium: Border scales an oversized radius per side, so a wide border becomes an
+       ellipse. Templates use material:MaterialShape.Full="True" (xmlns:material="clr-namespace:WpfNt.Themes.Android;assembly=PresentationFramework.Android"). -->
+  <CornerRadius x:Key="Material.ShapeFull">1000</CornerRadius>
+  <CornerRadius x:Key="Material.ShapeExtraSmallTop">4,4,0,0</CornerRadius>
+
+  <!-- Sizes. -->
+  <sys:Double x:Key="Material.TouchTarget">48</sys:Double>
+  <sys:Double x:Key="Material.ButtonHeight">40</sys:Double>
+  <sys:Double x:Key="Material.TextFieldHeight">56</sys:Double>
+
+  <!-- Glyphs (drawn for this theme, in a 24 x 24 box unless noted). -->
+  <Geometry x:Key="Material.CheckGlyph">M 6.5,12.5 L 10,16 L 17.5,8.5</Geometry>
+  <Geometry x:Key="Material.IndeterminateGlyph">M 7,12 L 17,12</Geometry>
+  <Geometry x:Key="Material.ChevronDownGlyph">M 7,10 L 12,15 L 17,10</Geometry>
+  <Geometry x:Key="Material.ChevronUpGlyph">M 7,14 L 12,9 L 17,14</Geometry>
+  <Geometry x:Key="Material.ChevronRightGlyph">M 10,7 L 15,12 L 10,17</Geometry>
+  <Geometry x:Key="Material.ChevronLeftGlyph">M 14,7 L 9,12 L 14,17</Geometry>
+  <Geometry x:Key="Material.ArrowDropDownGlyph">M 7,10 L 12,15 L 17,10 Z</Geometry>
+  <Geometry x:Key="Material.ArrowDropUpGlyph">M 7,14 L 12,9 L 17,14 Z</Geometry>
+  <Geometry x:Key="Material.ArrowDropRightGlyph">M 10,7 L 15,12 L 10,17 Z</Geometry>
+  <Geometry x:Key="Material.ArrowDropLeftGlyph">M 14,7 L 9,12 L 14,17 Z</Geometry>
+  <Geometry x:Key="Material.CalendarGlyph">M 6,5 L 18,5 A 2,2 0 0 1 20,7 L 20,18 A 2,2 0 0 1 18,20 L 6,20 A 2,2 0 0 1 4,18 L 4,7 A 2,2 0 0 1 6,5 Z M 4,10 L 20,10 M 8,3 L 8,6.5 M 16,3 L 16,6.5</Geometry>
+  <Geometry x:Key="Material.CloseGlyph">M 7,7 L 17,17 M 17,7 L 7,17</Geometry>
+  <Geometry x:Key="Material.MoreGlyph">M 12,6 m -1.5,0 a 1.5,1.5 0 1 0 3,0 a 1.5,1.5 0 1 0 -3,0 M 12,12 m -1.5,0 a 1.5,1.5 0 1 0 3,0 a 1.5,1.5 0 1 0 -3,0 M 12,18 m -1.5,0 a 1.5,1.5 0 1 0 3,0 a 1.5,1.5 0 1 0 -3,0</Geometry>
+  <Geometry x:Key="Material.GripGlyph">M 8,9 L 16,9 M 8,12 L 16,12 M 8,15 L 16,15</Geometry>
+  <Geometry x:Key="Material.ResizeGripGlyph">M 10,1 L 1,10 M 10,5 L 5,10 M 10,9 L 9,10</Geometry>
+
+  <!-- Text styles of the type scale: Style="{DynamicResource Material.TitleLarge}" on a TextBlock. -->
+  <Style x:Key="Material.TextBase" TargetType="{x:Type TextBlock}">
+    <Setter Property="FontFamily" Value="{DynamicResource Material.FontFamily}" />
+    <Setter Property="TextWrapping" Value="NoWrap" />
+    <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+  </Style>
+  <Style x:Key="Material.DisplayLarge" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource Material.TextBase}">
+    <Setter Property="FontSize" Value="57" />
+    <Setter Property="LineHeight" Value="64" />
+  </Style>
+  <Style x:Key="Material.DisplayMedium" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource Material.TextBase}">
+    <Setter Property="FontSize" Value="45" />
+    <Setter Property="LineHeight" Value="52" />
+  </Style>
+  <Style x:Key="Material.DisplaySmall" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource Material.TextBase}">
+    <Setter Property="FontSize" Value="36" />
+    <Setter Property="LineHeight" Value="44" />
+  </Style>
+  <Style x:Key="Material.HeadlineLarge" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource Material.TextBase}">
+    <Setter Property="FontSize" Value="32" />
+    <Setter Property="LineHeight" Value="40" />
+  </Style>
+  <Style x:Key="Material.HeadlineMedium" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource Material.TextBase}">
+    <Setter Property="FontSize" Value="28" />
+    <Setter Property="LineHeight" Value="36" />
+  </Style>
+  <Style x:Key="Material.HeadlineSmall" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource Material.TextBase}">
+    <Setter Property="FontSize" Value="24" />
+    <Setter Property="LineHeight" Value="32" />
+  </Style>
+  <Style x:Key="Material.TitleLarge" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource Material.TextBase}">
+    <Setter Property="FontSize" Value="22" />
+    <Setter Property="LineHeight" Value="28" />
+  </Style>
+  <Style x:Key="Material.TitleMedium" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource Material.TextBase}">
+    <Setter Property="FontSize" Value="16" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="LineHeight" Value="24" />
+  </Style>
+  <Style x:Key="Material.TitleSmall" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource Material.TextBase}">
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="LineHeight" Value="20" />
+  </Style>
+  <Style x:Key="Material.BodyLarge" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource Material.TextBase}">
+    <Setter Property="FontSize" Value="16" />
+    <Setter Property="LineHeight" Value="24" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+  <Style x:Key="Material.BodyMedium" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource Material.TextBase}">
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="LineHeight" Value="20" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+  <Style x:Key="Material.BodySmall" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource Material.TextBase}">
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="LineHeight" Value="16" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+  <Style x:Key="Material.LabelLarge" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource Material.TextBase}">
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="LineHeight" Value="20" />
+  </Style>
+  <Style x:Key="Material.LabelMedium" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource Material.TextBase}">
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="LineHeight" Value="16" />
+  </Style>
+  <Style x:Key="Material.LabelSmall" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource Material.TextBase}">
+    <Setter Property="FontSize" Value="11" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="LineHeight" Value="16" />
+  </Style>
+</ResourceDictionary>

@@ -1,0 +1,33 @@
+<!-- Copyright (c) Ice Tea Group LLC. Licensed under the MIT license. -->
+<!--
+  Window, NavigationWindow, Page, UserControl, ContentControl's text: the window background and foreground and the
+  body font. Implicit styles in application resources do not apply to classes derived from Window (a WPF rule): give
+  those windows Style="{StaticResource {x:Type Window}}" (ThemeManager does so for windows it styles).
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+  <Style x:Key="Theme.WindowBase" TargetType="{x:Type Window}">
+    <Setter Property="Background" Value="{DynamicResource Theme.WindowBackgroundBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource Theme.WindowForegroundBrush}" />
+    <Setter Property="FontFamily" Value="{DynamicResource Theme.FontFamily}" />
+    <Setter Property="FontSize" Value="{DynamicResource Theme.FontSize}" />
+    <Setter Property="TextOptions.TextFormattingMode" Value="Ideal" />
+    <Setter Property="UseLayoutRounding" Value="True" />
+  </Style>
+  <Style TargetType="{x:Type Window}" BasedOn="{StaticResource Theme.WindowBase}" />
+  <Style TargetType="{x:Type NavigationWindow}" BasedOn="{StaticResource Theme.WindowBase}" />
+
+  <Style TargetType="{x:Type Page}">
+    <Setter Property="Background" Value="{DynamicResource Theme.WindowBackgroundBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource Theme.WindowForegroundBrush}" />
+    <Setter Property="FontFamily" Value="{DynamicResource Theme.FontFamily}" />
+    <Setter Property="FontSize" Value="{DynamicResource Theme.FontSize}" />
+  </Style>
+
+  <Style TargetType="{x:Type UserControl}">
+    <Setter Property="Foreground" Value="{DynamicResource Theme.WindowForegroundBrush}" />
+    <Setter Property="FontFamily" Value="{DynamicResource Theme.FontFamily}" />
+    <Setter Property="FontSize" Value="{DynamicResource Theme.FontSize}" />
+  </Style>
+</ResourceDictionary>

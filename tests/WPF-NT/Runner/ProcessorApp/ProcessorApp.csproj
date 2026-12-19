@@ -1,0 +1,36 @@
+<Project>
+  <!--
+    A small .NET program for tests/WPF-NT/Runner/test-runner.sh, built there in the two ways an application for
+    Windows can be tied to a processor (docs/RUNNER.md, "What it runs"):
+
+      -p:PlatformTarget=x64 (or arm64)        an assembly for one processor: wpf-nt on a machine of another must
+                                              refuse it (exit code 126), and "wpf-nt check" must say why
+      publish -r win-x64 -p:PublishReadyToRun=true -p:PlatformTarget=AnyCPU
+                                              an assembly for any processor that carries code compiled ahead of time
+                                              for Windows: wpf-nt must run it, from its IL
+
+    It prints "ProcessorApp ran" and exits with 0.
+  -->
+  <PropertyGroup>
+    <ImportDirectoryBuildProps>false</ImportDirectoryBuildProps>
+    <ImportDirectoryBuildTargets>false</ImportDirectoryBuildTargets>
+    <ImportDirectoryPackagesProps>false</ImportDirectoryPackagesProps>
+    <!-- Each way of building it has its own folders (-p:Variant=<name>): the same sources, different properties. -->
+    <Variant Condition="'$(Variant)' == ''">any</Variant>
+    <BaseOutputPath>$(MSBuildThisFileDirectory)../../../../artifacts/bin/ProcessorApp/$(Variant)/</BaseOutputPath>
+    <BaseIntermediateOutputPath>$(MSBuildThisFileDirectory)../../../../artifacts/obj/ProcessorApp/$(Variant)/</BaseIntermediateOutputPath>
+  </PropertyGroup>
+  <Import Project="Sdk.props" Sdk="Microsoft.NET.Sdk" />
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <SelfContained>false</SelfContained>
+    <UseAppHost>false</UseAppHost>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <RunAnalyzersDuringBuild>false</RunAnalyzersDuringBuild>
+    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
+  </PropertyGroup>
+  <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
+</Project>

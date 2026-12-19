@@ -1,0 +1,33 @@
+<Project>
+  <!--
+    A .NET console tool built for Windows as Visual Studio builds one (framework-dependent, win-x64, with its apphost
+    ProcessLaunchTool.exe next to ProcessLaunchTool.dll and ProcessLaunchTool.runtimeconfig.json). ProcessLaunchProbe
+    starts the .exe with Process.Start; on Linux and macOS the WPF NT desktop runtime's compatibility layer runs it with
+    dotnet (docs/COMPATIBILITY.md, "Windows .NET executables"). ProcessLaunchProbe.csproj builds it into its own output
+    folder (tool/).
+  -->
+  <PropertyGroup>
+    <ImportDirectoryBuildProps>false</ImportDirectoryBuildProps>
+    <ImportDirectoryBuildTargets>false</ImportDirectoryBuildTargets>
+    <ImportDirectoryPackagesProps>false</ImportDirectoryPackagesProps>
+    <BaseOutputPath>$(MSBuildThisFileDirectory)../../../../../artifacts/bin/ProcessLaunchTool/</BaseOutputPath>
+    <BaseIntermediateOutputPath>$(MSBuildThisFileDirectory)../../../../../artifacts/obj/ProcessLaunchTool/</BaseIntermediateOutputPath>
+  </PropertyGroup>
+  <Import Project="Sdk.props" Sdk="Microsoft.NET.Sdk" />
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <!-- A Windows apphost, but an assembly for any processor (what applications built without a RID are): it also
+         loads on arm64 (macOS). With the RID alone the assembly would be x64-only. -->
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <SelfContained>false</SelfContained>
+    <UseAppHost>true</UseAppHost>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <RunAnalyzersDuringBuild>false</RunAnalyzersDuringBuild>
+    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
+  </PropertyGroup>
+  <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
+</Project>

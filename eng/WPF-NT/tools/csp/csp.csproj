@@ -1,0 +1,29 @@
+﻿<!-- Modifications Copyright (c) Ice Tea Group LLC. Licensed under the MIT license. -->
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <AssemblyName>csp</AssemblyName>
+    <OutputType>exe</OutputType>
+    <PlatformTarget>x86</PlatformTarget>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <StartupObject>MS.Internal.Csp.MainClass</StartupObject>
+    <!-- dotnet/wpf's style overrides (src/Microsoft.DotNet.Wpf/src/.editorconfig) do not reach this folder. -->
+    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
+  </PropertyGroup>
+
+  <ItemGroup>
+  	<Compile Include="GlobalUsings.cs" />
+    <Compile Include="MainClass.cs" />
+    <Compile Include="Project.cs" />
+    <Compile Include="TempDirectory.cs" />
+    <Compile Include="CsPrimeParser.cs" />
+    <Compile Include="CsPrimeRuntime.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="System"/>
+    <Reference Include="System.Windows.Forms"/>
+  </ItemGroup>
+
+</Project>

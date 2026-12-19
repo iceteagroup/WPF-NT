@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 using System.Runtime.InteropServices;
 using System.Windows;
@@ -162,8 +164,15 @@ namespace MS.Internal
         /// </summary>
         public static Point ClientToScreen(Point pointClient, PresentationSource presentationSource)
         {
+            // WPF NT: platform windows know their position on the screen.
+            if (presentationSource is MS.Internal.WpfNt.Hosting.PlatformPresentationSource platformSource)
+            {
+                Point origin = platformSource.ScreenOrigin;
+                return new Point(pointClient.X + origin.X, pointClient.Y + origin.Y);
+            }
+
             // For now we only know how to use HwndSource.
-            HwndSource inputSource = presentationSource as HwndSource;
+            HwndSource inputSource = System.Windows.Interop.HwndSource.Win32Only(presentationSource); // WPF NT: Win32 HwndSources only
             if(inputSource == null)
             {
                 return pointClient;
@@ -184,8 +193,15 @@ namespace MS.Internal
         /// </summary>
         internal static Point ScreenToClient(Point pointScreen, PresentationSource presentationSource)
         {
+            // WPF NT: platform windows know their position on the screen.
+            if (presentationSource is MS.Internal.WpfNt.Hosting.PlatformPresentationSource platformSource)
+            {
+                Point origin = platformSource.ScreenOrigin;
+                return new Point(pointScreen.X - origin.X, pointScreen.Y - origin.Y);
+            }
+
             // For now we only know how to use HwndSource.
-            HwndSource inputSource = presentationSource as HwndSource;
+            HwndSource inputSource = System.Windows.Interop.HwndSource.Win32Only(presentationSource); // WPF NT: Win32 HwndSources only
             if(inputSource == null)
             {
                 return pointScreen;

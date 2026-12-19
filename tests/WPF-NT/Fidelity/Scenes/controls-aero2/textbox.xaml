@@ -1,0 +1,11 @@
+<!--
+  Copyright (c) Ice Tea Group LLC.
+  Licensed under the MIT license.
+-->
+<!-- fidelity: theme=Aero2 -->
+<StackPanel xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Width="220" Height="150" Margin="0">
+  <TextBox Text="Text box content" Margin="8,8,8,4" />
+  <TextBox Text="" Margin="8,4" />
+  <TextBox Text="Disabled" IsEnabled="False" Margin="8,4" />
+  <TextBox Text="Multi-line text box&#10;second line" AcceptsReturn="True" Height="44" Margin="8,4" />
+</StackPanel>

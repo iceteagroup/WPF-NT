@@ -1,0 +1,66 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "Ice Tea Group",
+  "classifications": [
+    "WPF NT"
+  ],
+  "identity": "IceTeaGroup.WpfNT.PdfViewerWindow.CSharp",
+  "groupIdentity": "IceTeaGroup.WpfNT.PdfViewerWindow",
+  "name": "WPF NT PDF Viewer Window",
+  "description": "A window with the WPF NT PDF viewer (view, annotate, fill and sign): adds the IceTeaGroup.WPF-NT.PdfViewer package.",
+  "shortName": "wpf-nt-pdfwindow",
+  "defaultName": "PdfViewerWindow1",
+  "sourceName": "PdfViewerWindow1",
+  "preferDefaultName": true,
+  "tags": {
+    "language": "C#",
+    "type": "item"
+  },
+  "symbols": {
+    "DefaultNamespace": {
+      "type": "bind",
+      "binding": "msbuild:RootNamespace",
+      "replaces": "Company.Namespace",
+      "defaultValue": "Company.Namespace"
+    },
+    "HostIdentifier": {
+      "type": "bind",
+      "binding": "HostIdentifier"
+    }
+  },
+  "primaryOutputs": [
+    {
+      "path": "PdfViewerWindow1.xaml"
+    }
+  ],
+  "postActions": [
+    {
+      "id": "editor",
+      "condition": "(HostIdentifier != \"dotnetcli\" && HostIdentifier != \"dotnetcli-preview\")",
+      "description": "Opens the main file in the editor.",
+      "manualInstructions": [],
+      "actionId": "84C0DA21-51C8-4541-9940-6CA19AF04EE6",
+      "args": {
+        "files": "0"
+      },
+      "continueOnError": true
+    },
+    {
+      "id": "addPackage",
+      "description": "Adds the IceTeaGroup.WPF-NT.PdfViewer package to the project.",
+      "actionId": "B17581D1-C5C9-4489-8F0A-004BE667B814",
+      "args": {
+        "referenceType": "package",
+        "reference": "IceTeaGroup.WPF-NT.PdfViewer",
+        "version": "@PDFVIEWER_VERSION@",
+        "projectFileExtensions": ".csproj"
+      },
+      "manualInstructions": [
+        {
+          "text": "Run 'dotnet add package IceTeaGroup.WPF-NT.PdfViewer --version @PDFVIEWER_VERSION@'"
+        }
+      ],
+      "continueOnError": true
+    }
+  ]
+}

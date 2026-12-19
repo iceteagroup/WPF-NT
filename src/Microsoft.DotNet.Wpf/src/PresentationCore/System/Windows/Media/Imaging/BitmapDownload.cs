@@ -126,40 +126,59 @@ namespace System.Windows.Media.Imaging
             entry.inputUri = uri;
             entry.inputStream = stream;
 
-            string cacheFolder = MS.Win32.WinInet.InternetCacheFolder.LocalPath;
             bool passed = false;
 
-            // Get the file path 
-            StringBuilder tmpFileName = new StringBuilder(NativeMethods.MAX_PATH);
-            MS.Win32.UnsafeNativeMethods.GetTempFileName(cacheFolder, "WPF", 0, tmpFileName);
-              
-            try
+            // WPF NT: outside Windows there is no WinInet cache folder nor Win32 CreateFile: the download goes to a
+            // temporary file of the platform's temp folder, deleted when it is closed, as on Windows.
+            if (!OperatingSystem.IsWindows())
             {
-                string pathToUse = tmpFileName.ToString();
-                SafeFileHandle fileHandle = MS.Win32.UnsafeNativeMethods.CreateFile(
-                    pathToUse,
-                    dwDesiredAccess: NativeMethods.GENERIC_READ | NativeMethods.GENERIC_WRITE,
-                    dwShareMode: 0,
-                    lpSecurityAttributes: null,
-                    dwCreationDisposition: NativeMethods.CREATE_ALWAYS,
-                    dwFlagsAndAttributes: NativeMethods.FILE_ATTRIBUTE_TEMPORARY | NativeMethods.FILE_FLAG_DELETE_ON_CLOSE,
-                    hTemplateFile: IntPtr.Zero
-                    );
-
-                if (fileHandle.IsInvalid)
+                try
                 {
-                    throw new Win32Exception();
+                    string pathToUse = Path.GetTempFileName();
+                    entry.outputStream = new FileStream(pathToUse, FileMode.Create, FileAccess.ReadWrite, FileShare.None, 4096, FileOptions.DeleteOnClose);
+                    entry.streamPath = pathToUse;
+                    passed = true;
                 }
-                    
-                entry.outputStream = new FileStream(fileHandle, FileAccess.ReadWrite);
-                entry.streamPath = pathToUse;
-                passed = true;
-            }
-            catch(Exception e)
-            {
-                if (CriticalExceptions.IsCriticalException(e))
+                catch (Exception e) when (!CriticalExceptions.IsCriticalException(e))
                 {
-                    throw;
+                }
+            }
+            else
+            {
+                string cacheFolder = MS.Win32.WinInet.InternetCacheFolder.LocalPath;
+
+                // Get the file path 
+                StringBuilder tmpFileName = new StringBuilder(NativeMethods.MAX_PATH);
+                MS.Win32.UnsafeNativeMethods.GetTempFileName(cacheFolder, "WPF", 0, tmpFileName);
+              
+                try
+                {
+                    string pathToUse = tmpFileName.ToString();
+                    SafeFileHandle fileHandle = MS.Win32.UnsafeNativeMethods.CreateFile(
+                        pathToUse,
+                        dwDesiredAccess: NativeMethods.GENERIC_READ | NativeMethods.GENERIC_WRITE,
+                        dwShareMode: 0,
+                        lpSecurityAttributes: null,
+                        dwCreationDisposition: NativeMethods.CREATE_ALWAYS,
+                        dwFlagsAndAttributes: NativeMethods.FILE_ATTRIBUTE_TEMPORARY | NativeMethods.FILE_FLAG_DELETE_ON_CLOSE,
+                        hTemplateFile: IntPtr.Zero
+                        );
+
+                    if (fileHandle.IsInvalid)
+                    {
+                        throw new Win32Exception();
+                    }
+                    
+                    entry.outputStream = new FileStream(fileHandle, FileAccess.ReadWrite);
+                    entry.streamPath = pathToUse;
+                    passed = true;
+                }
+                catch(Exception e)
+                {
+                    if (CriticalExceptions.IsCriticalException(e))
+                    {
+                        throw;
+                    }
                 }
             }
 

@@ -1,0 +1,236 @@
+#!/usr/bin/env python3
+# Copyright (c) Ice Tea Group LLC.
+# Licensed under the MIT license.
+"""
+Generates the native trampoline library of WPF NT's Win32 compatibility layer (docs/COMPATIBILITY.md) from the export
+table src/Microsoft.DotNet.Wpf/src/WpfNt.Win32Compat/Exports.tsv:
+
+  generate.py             writes src/Microsoft.DotNet.Wpf/src/WpfNt.Win32Compat/native/win32compat.g.c
+  generate.py --check     exits 1 when the committed file is not what the table gives (CI)
+  generate.py --markdown  prints the function table of docs/COMPATIBILITY.md
+
+The C file needs no C library (freestanding, no headers), so one compiler builds it for every RID
+(eng/WPF-NT/win32compat/build-native.sh). Each exported Win32 name is a function taking twelve integer arguments (the
+most a function of the table has: CreateWindowEx; a caller that passes fewer leaves the rest unread): a
+default returns its value, a real function jumps to the managed implementation that WpfNt.Win32Compat binds at start
+(wpfnt_win32compat_bind), or returns 0 while none is bound. With a trace callback set (WPFNT_WIN32COMPAT_TRACE=1) each
+call reports its table index first.
+
+The library also forwards libSystem.Native (SystemNative.txt, docs/COMPATIBILITY.md "Windows .NET executables"): each
+listed name is exported as a jump through a table that WpfNt.Win32Compat fills (wpfnt_win32compat_forward_set), so the
+arguments reach the target untouched, whatever its signature. The jumps are written in assembly for x64 and arm64, ELF
+and Mach-O.
+"""
+import os
+import re
+import sys
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
+PROJECT = os.path.join(ROOT, "src", "Microsoft.DotNet.Wpf", "src", "WpfNt.Win32Compat")
+TABLE = os.path.join(PROJECT, "Exports.tsv")
+FORWARDS = os.path.join(PROJECT, "SystemNative.txt")
+OUTPUT = os.path.join(PROJECT, "native", "win32compat.g.c")
+IDENT = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
+
+
+def read_table():
+    rows = []
+    seen = set()
+    with open(TABLE, encoding="utf-8") as f:
+        for number, line in enumerate(f, 1):
+            line = line.rstrip("\n")
+            if not line.strip() or line.startswith("#"):
+                continue
+            cols = line.split("\t")
+            if len(cols) != 5:
+                sys.exit(f"{TABLE}:{number}: expected 5 tab-separated columns, got {len(cols)}")
+            dll, export, status, value, note = cols
+            if status not in ("real", "default"):
+                sys.exit(f"{TABLE}:{number}: status must be real or default")
+            if export in seen:
+                sys.exit(f"{TABLE}:{number}: {export} is listed twice (one library exports every DLL's names)")
+            seen.add(export)
+            rows.append((dll, export, status, value, note))
+    return rows
+
+
+def read_forwards():
+    names = []
+    with open(FORWARDS, encoding="utf-8") as f:
+        for number, line in enumerate(f, 1):
+            line = line.strip()
+            if not line or line.startswith("#"):
+                continue
+            if not IDENT.match(line) or line in names:
+                sys.exit(f"{FORWARDS}:{number}: {line} is not an identifier or is listed twice")
+            names.append(line)
+    return names
+
+
+def forward_stubs(names):
+    """The jump stubs of the forwarded names: one per architecture and object format."""
+    variants = [
+        ("defined(__x86_64__) && !defined(__APPLE__)", "",
+         lambda n, o: f".globl {n}\\n.type {n},@function\\n.p2align 4\\n{n}:\\n    jmp *wpfnt_fwd_table+{o}(%rip)\\n"),
+        ("defined(__x86_64__) && defined(__APPLE__)", "_",
+         lambda n, o: f".globl _{n}\\n.p2align 4\\n_{n}:\\n    jmp *_wpfnt_fwd_table+{o}(%rip)\\n"),
+        ("defined(__aarch64__) && !defined(__APPLE__)", "",
+         lambda n, o: f".globl {n}\\n.type {n},%function\\n.p2align 2\\n{n}:\\n    adrp x16, wpfnt_fwd_table+{o}\\n"
+                      f"    ldr x16, [x16, #:lo12:wpfnt_fwd_table+{o}]\\n    br x16\\n"),
+        ("defined(__aarch64__) && defined(__APPLE__)", "_",
+         lambda n, o: f".globl _{n}\\n.p2align 2\\n_{n}:\\n    adrp x16, _wpfnt_fwd_table@PAGE\\n"
+                      f"    add x16, x16, _wpfnt_fwd_table@PAGEOFF\\n    ldr x16, [x16, #{o}]\\n    br x16\\n"),
+    ]
+    out = []
+    for index, (condition, _, stub) in enumerate(variants):
+        out.append(f"#{'if' if index == 0 else 'elif'} {condition}")
+        out.append("__asm__(")
+        out.append('    ".text\\n"')
+        for i, name in enumerate(names):
+            out.append(f'    "{stub(name, i * 8)}"')
+        out.append(");")
+    out.append("#else")
+    out.append('#error "libwpfnt_win32compat: no forwarding stubs for this architecture"')
+    out.append("#endif")
+    return out
+
+
+def c_string(s):
+    return '"' + s.replace("\\", "\\\\").replace('"', '\\"') + '"'
+
+
+def generate(rows, forwards):
+    out = []
+    w = out.append
+    w("// Copyright (c) Ice Tea Group LLC.")
+    w("// Licensed under the MIT license.")
+    w("")
+    w("// Generated by eng/WPF-NT/win32compat/generate.py from WpfNt.Win32Compat/Exports.tsv: do not edit.")
+    w("// WPF NT's Win32 compatibility layer, native side (docs/COMPATIBILITY.md). Freestanding: no C library.")
+    w("")
+    w("typedef __INTPTR_TYPE__ iptr;")
+    w("typedef iptr (*impl12)(iptr, iptr, iptr, iptr, iptr, iptr, iptr, iptr, iptr, iptr, iptr, iptr);")
+    w("typedef void (*trace_fn)(int index);")
+    w("")
+    w('#define EXPORT __attribute__((visibility("default")))')
+    w("#define ARGS iptr a0, iptr a1, iptr a2, iptr a3, iptr a4, iptr a5, iptr a6, iptr a7, iptr a8, iptr a9, iptr a10, iptr a11")
+    w("#define UNUSED (void)a0; (void)a1; (void)a2; (void)a3; (void)a4; (void)a5; (void)a6; (void)a7; (void)a8; (void)a9; (void)a10; (void)a11")
+    w("// SYM: the symbol of an export that is a C identifier. QSYM: of one that is not (an ordinal, #135). A compiler")
+    w("// that writes assembly text (gcc) copies the label into it, where such a name must be quoted; clang takes the label")
+    w("// as the symbol's name itself, and quotes would become part of the name (\"#135\" with the quotes, which no dlsym")
+    w("// of #135 finds). Mach-O symbols carry the C underscore.")
+    w("#ifdef __APPLE__")
+    w('#define SYM(name) "_" name')
+    w("#else")
+    w("#define SYM(name) name")
+    w("#endif")
+    w("#ifdef __clang__")
+    w("#define QSYM(name) SYM(name)")
+    w("#else")
+    w('#define QSYM(name) "\\"" SYM(name) "\\""')
+    w("#endif")
+    w("")
+    w(f"#define COUNT {len(rows)}")
+    w("static void* volatile g_impl[COUNT];")
+    w("static trace_fn volatile g_trace;")
+    w("")
+    w("static const char* const k_dll[COUNT] = {")
+    for r in rows:
+        w(f"    {c_string(r[0])},")
+    w("};")
+    w("")
+    w("static const char* const k_export[COUNT] = {")
+    for r in rows:
+        w(f"    {c_string(r[1])},")
+    w("};")
+    w("")
+    w("// The managed implementation of a real function; null for a default.")
+    w("static const char* const k_impl[COUNT] = {")
+    for r in rows:
+        w(f"    {c_string(r[3]) if r[2] == 'real' else '0'},")
+    w("};")
+    w("")
+    for i, (dll, export, status, value, note) in enumerate(rows):
+        label = f"SYM({c_string(export)})" if IDENT.match(export) else f"QSYM({c_string(export)})"
+        w(f"// {dll}!{export} ({status}): {note}")
+        w(f"EXPORT iptr e{i}(ARGS) __asm__({label});")
+        if status == "real":
+            w(f"iptr e{i}(ARGS) {{ trace_fn t = g_trace; if (t) t({i}); impl12 f = (impl12)g_impl[{i}]; if (f) return f(a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11); return 0; }}")
+        else:
+            w(f"iptr e{i}(ARGS) {{ UNUSED; trace_fn t = g_trace; if (t) t({i}); return (iptr)({value}); }}")
+    w("")
+    w("static const void* const k_address[COUNT] = {")
+    for i in range(len(rows)):
+        w(f"    (const void*)e{i},")
+    w("};")
+    w("")
+    w("static int same(const char* a, const char* b)")
+    w("{")
+    w("    while (*a && *a == *b) { a++; b++; }")
+    w("    return *a == *b;")
+    w("}")
+    w("")
+    w("// Binds a managed implementation to every export it implements; returns how many.")
+    w("EXPORT int wpfnt_win32compat_bind(const char* impl, void* fn)")
+    w("{")
+    w("    int n = 0;")
+    w("    for (int i = 0; i < COUNT; i++) { if (k_impl[i] && same(k_impl[i], impl)) { g_impl[i] = fn; n++; } }")
+    w("    return n;")
+    w("}")
+    w("")
+    w("EXPORT void wpfnt_win32compat_set_trace(trace_fn fn) { g_trace = fn; }")
+    w("EXPORT int wpfnt_win32compat_count(void) { return COUNT; }")
+    w("EXPORT const char* wpfnt_win32compat_dll(int i) { return i >= 0 && i < COUNT ? k_dll[i] : 0; }")
+    w("EXPORT const char* wpfnt_win32compat_export(int i) { return i >= 0 && i < COUNT ? k_export[i] : 0; }")
+    w("EXPORT const char* wpfnt_win32compat_impl(int i) { return i >= 0 && i < COUNT ? k_impl[i] : 0; }")
+    w("EXPORT int wpfnt_win32compat_is_bound(int i) { return i >= 0 && i < COUNT && g_impl[i] != 0; }")
+    w("EXPORT const void* wpfnt_win32compat_address(int i) { return i >= 0 && i < COUNT ? k_address[i] : 0; }")
+    w("")
+    w("// libSystem.Native forwarders (SystemNative.txt): each export jumps through its slot of wpfnt_fwd_table, so the")
+    w("// arguments (registers and stack) reach the function in the slot untouched.")
+    w(f"#define FORWARD_COUNT {len(forwards)}")
+    w('__attribute__((visibility("hidden"), aligned(16))) void* volatile wpfnt_fwd_table[FORWARD_COUNT];')
+    w("")
+    w("static const char* const k_forward[FORWARD_COUNT] = {")
+    for name in forwards:
+        w(f"    {c_string(name)},")
+    w("};")
+    w("")
+    for line in forward_stubs(forwards):
+        w(line)
+    w("")
+    w("EXPORT int wpfnt_win32compat_forward_count(void) { return FORWARD_COUNT; }")
+    w("EXPORT const char* wpfnt_win32compat_forward_name(int i) { return i >= 0 && i < FORWARD_COUNT ? k_forward[i] : 0; }")
+    w("EXPORT void wpfnt_win32compat_forward_set(int i, void* fn) { if (i >= 0 && i < FORWARD_COUNT) wpfnt_fwd_table[i] = fn; }")
+    return "\n".join(out) + "\n"
+
+
+def markdown(rows):
+    lines = ["| DLL | Function | Status | Behavior |", "|---|---|---|---|"]
+    for dll, export, status, value, note in rows:
+        shown = "real" if status == "real" else f"default (`{value}`)"
+        lines.append(f"| {dll} | `{export}` | {shown} | {note.replace('|', '/')} |")
+    real = sum(1 for r in rows if r[2] == "real")
+    lines.append("")
+    lines.append(f"{len(rows)} exports: {real} real, {len(rows) - real} defaults.")
+    return "\n".join(lines) + "\n"
+
+
+def main():
+    rows = read_table()
+    if "--markdown" in sys.argv:
+        sys.stdout.write(markdown(rows))
+        return
+    text = generate(rows, read_forwards())
+    if "--check" in sys.argv:
+        current = open(OUTPUT, encoding="utf-8").read() if os.path.exists(OUTPUT) else ""
+        if current != text:
+            sys.exit(f"{OUTPUT} is out of date: run eng/WPF-NT/win32compat/generate.py")
+        return
+    with open(OUTPUT, "w", encoding="utf-8", newline="\n") as f:
+        f.write(text)
+    print(f"{OUTPUT}: {len(rows)} exports")
+
+
+if __name__ == "__main__":
+    main()

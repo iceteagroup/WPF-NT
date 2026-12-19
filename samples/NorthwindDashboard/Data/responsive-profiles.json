@@ -1,0 +1,430 @@
+{
+  "OrderDialog": {
+    "colUnitPrice": {
+      "Phone": {
+        "Visible": "False"
+      }
+    },
+    "colDiscount": {
+      "Phone": {
+        "Visible": "False"
+      }
+    },
+    "partiesPanel": {
+      "Phone": {
+        "Size": "772, 158"
+      }
+    },
+    "customerAvatar": {
+      "Phone": {
+        "Size": "300, 48"
+      }
+    },
+    "salesRepAvatar": {
+      "Phone": {
+        "Anchor": "Top, Left",
+        "Location": "0, 58"
+      }
+    },
+    "shipToLabel": {
+      "Phone": {
+        "Location": "0, 112",
+        "Size": "300, 40"
+      }
+    },
+    "footerPanel": {
+      "Phone": {
+        "Size": "772, 96"
+      }
+    },
+    "totalsLabel": {
+      "Phone": {
+        "Dock": "Bottom",
+        "Size": "772, 28"
+      }
+    }
+  },
+  "MainPage": {
+    "sidebar": {
+      "Phone": {
+        "Visible": "False",
+        "Size": "232, 900"
+      },
+      "Tablet": {
+        "Visible": "True",
+        "Size": "64, 900"
+      }
+    },
+    "brandLabel": {
+      "Tablet": {
+        "Visible": "False"
+      }
+    },
+    "brandCaption": {
+      "Tablet": {
+        "Visible": "False"
+      }
+    },
+    "navigationLabel": {
+      "Tablet": {
+        "Visible": "False"
+      }
+    },
+    "sourceLabel": {
+      "Tablet": {
+        "Visible": "False"
+      }
+    },
+    "sourceCaption": {
+      "Tablet": {
+        "Visible": "False"
+      }
+    },
+    "overviewButton": {
+      "Tablet": {
+        "Display": "Icon"
+      }
+    },
+    "salesButton": {
+      "Tablet": {
+        "Display": "Icon"
+      }
+    },
+    "ordersButton": {
+      "Tablet": {
+        "Display": "Icon"
+      }
+    },
+    "fulfillmentButton": {
+      "Tablet": {
+        "Display": "Icon"
+      }
+    },
+    "productsButton": {
+      "Tablet": {
+        "Display": "Icon"
+      }
+    },
+    "customersButton": {
+      "Tablet": {
+        "Display": "Icon"
+      }
+    },
+    "teamButton": {
+      "Tablet": {
+        "Display": "Icon"
+      }
+    },
+    "topBar": {
+      "Phone": {
+        "Padding": "12, 12, 16, 8",
+        "Size": "375, 112"
+      },
+      "Tablet": {
+        "Padding": "24, 12, 20, 12",
+        "Size": "1208, 72"
+      }
+    },
+    "toolsPanel": {
+      "Phone": {
+        "Dock": "Bottom",
+        "Size": "347, 44"
+      },
+      "Tablet": {
+        "Dock": "Right",
+        "Size": "320, 48"
+      }
+    },
+    "userAvatar": {
+      "Phone": {
+        "Visible": "False"
+      },
+      "Tablet": {
+        "Visible": "False"
+      }
+    },
+    "searchButton": {
+      "Phone": {
+        "Display": "Icon",
+        "Size": "40, 36"
+      },
+      "Tablet": {
+        "Display": "Icon",
+        "Size": "40, 36"
+      }
+    },
+    "menuPanel": {
+      "Phone": {
+        "Visible": "True"
+      }
+    }
+  },
+  "CustomersView": {
+    "colPlace": {
+      "Phone": {
+        "Visible": "False"
+      }
+    },
+    "colOrders": {
+      "Phone": {
+        "Visible": "False"
+      }
+    },
+    "colTrend": {
+      "Phone": {
+        "Visible": "False"
+      },
+      "Tablet": {
+        "Visible": "False"
+      }
+    },
+    "colLastOrder": {
+      "Phone": {
+        "Visible": "False"
+      },
+      "Tablet": {
+        "Visible": "False"
+      }
+    },
+    "colChange": {
+      "Phone": {
+        "Visible": "False"
+      }
+    },
+    "colRevenue": {
+      "Phone": {
+        "Width": "100"
+      }
+    }
+  },
+  "OrdersView": {
+    "colOrder": {
+      "Phone": {
+        "Width": "76"
+      }
+    },
+    "colSalesRep": {
+      "Phone": {
+        "Visible": "False"
+      },
+      "Tablet": {
+        "Visible": "False"
+      }
+    },
+    "colStatus": {
+      "Phone": {
+        "Visible": "False"
+      }
+    },
+    "colDelivery": {
+      "Phone": {
+        "Visible": "False"
+      },
+      "Tablet": {
+        "Visible": "False"
+      }
+    },
+    "colItems": {
+      "Phone": {
+        "Visible": "False"
+      },
+      "Tablet": {
+        "Visible": "False"
+      }
+    },
+    "colAmount": {
+      "Phone": {
+        "Width": "92"
+      }
+    },
+    "colActions": {
+      "Phone": {
+        "Visible": "False"
+      }
+    },
+    "layout": {
+      "Phone": {
+        "Padding": "8, 4, 8, 8"
+      }
+    },
+    "statusFilter": {
+      "Phone": {
+        "Dock": "Top",
+        "Size": "343, 76"
+      },
+      "Tablet": {
+        "Dock": "Top",
+        "Size": "680, 44"
+      }
+    },
+    "advancedButton": {
+      "Phone": {
+        "Dock": "Right",
+        "Display": "Icon",
+        "Size": "44, 36"
+      },
+      "Tablet": {
+        "Dock": "Right",
+        "Display": "Both",
+        "Size": "170, 36"
+      }
+    },
+    "searchBox": {
+      "Phone": {
+        "Dock": "Fill"
+      },
+      "Tablet": {
+        "Dock": "Fill"
+      }
+    }
+  },
+  "OverviewView": {
+    "colUnitsTrend": {
+      "Phone": {
+        "Visible": "False"
+      }
+    },
+    "colUnits": {
+      "Phone": {
+        "Visible": "False"
+      }
+    },
+    "colShare": {
+      "Phone": {
+        "Visible": "False"
+      }
+    }
+  },
+  "ProductsView": {
+    "colPrice": {
+      "Phone": {
+        "Visible": "False"
+      }
+    },
+    "colUnitsTrend": {
+      "Phone": {
+        "Visible": "False"
+      }
+    },
+    "colStock": {
+      "Phone": {
+        "Visible": "False"
+      }
+    },
+    "colActions": {
+      "Phone": {
+        "Visible": "False"
+      }
+    },
+    "inventoryCard": {
+      "Phone": {
+        "MinimumSize": "0, 224"
+      },
+      "Tablet": {
+        "MinimumSize": "0, 190"
+      }
+    },
+    "inStockChip": {
+      "Phone": {
+        "Location": "16, 56"
+      },
+      "Tablet": {
+        "Location": "16, 56"
+      }
+    },
+    "incomingChip": {
+      "Phone": {
+        "Location": "162, 56"
+      },
+      "Tablet": {
+        "Location": "162, 56"
+      }
+    },
+    "reorderChip": {
+      "Phone": {
+        "Location": "16, 90"
+      },
+      "Tablet": {
+        "Location": "308, 56"
+      }
+    },
+    "outOfStockChip": {
+      "Phone": {
+        "Location": "162, 90"
+      },
+      "Tablet": {
+        "Location": "16, 90"
+      }
+    },
+    "discontinuedChip": {
+      "Phone": {
+        "Location": "16, 124"
+      },
+      "Tablet": {
+        "Location": "162, 90"
+      }
+    }
+  },
+  "SalesView": {
+    "colPeriodOrders": {
+      "Phone": {
+        "Visible": "False"
+      }
+    },
+    "colPeriodAverage": {
+      "Phone": {
+        "Visible": "False"
+      }
+    },
+    "colPeriodPrevious": {
+      "Phone": {
+        "Visible": "False"
+      },
+      "Tablet": {
+        "Visible": "False"
+      }
+    },
+    "colPeriodRevenue": {
+      "Phone": {
+        "Width": "110"
+      }
+    },
+    "colPeriodChange": {
+      "Phone": {
+        "Width": "96"
+      }
+    }
+  },
+  "TeamView": {
+    "colOrders": {
+      "Phone": {
+        "Visible": "False"
+      }
+    },
+    "colAverage": {
+      "Phone": {
+        "Visible": "False"
+      }
+    },
+    "colShare": {
+      "Phone": {
+        "Visible": "False"
+      }
+    },
+    "colTrend": {
+      "Phone": {
+        "Visible": "False"
+      }
+    },
+    "colRevenue": {
+      "Phone": {
+        "Width": "88"
+      }
+    },
+    "colChange": {
+      "Phone": {
+        "Width": "86"
+      }
+    }
+  }
+}

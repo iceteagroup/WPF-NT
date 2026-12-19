@@ -1,0 +1,49 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "Ice Tea Group",
+  "classifications": [
+    "WPF NT"
+  ],
+  "identity": "IceTeaGroup.WpfNT.CustomControl.VisualBasic",
+  "groupIdentity": "IceTeaGroup.WpfNT.CustomControl",
+  "name": "WPF NT Custom Control",
+  "description": "A lookless custom control (CustomControl1.vb) and its default style (Themes/CustomControl1.xaml, merge it into Themes/Generic.xaml).",
+  "shortName": "wpf-nt-customcontrol",
+  "defaultName": "CustomControl1",
+  "sourceName": "CustomControl1",
+  "preferDefaultName": true,
+  "tags": {
+    "language": "VB",
+    "type": "item"
+  },
+  "symbols": {
+    "DefaultNamespace": {
+      "type": "bind",
+      "binding": "msbuild:RootNamespace",
+      "replaces": "Company.Namespace",
+      "defaultValue": "Company.Namespace"
+    },
+    "HostIdentifier": {
+      "type": "bind",
+      "binding": "HostIdentifier"
+    }
+  },
+  "primaryOutputs": [
+    {
+      "path": "CustomControl1.vb"
+    }
+  ],
+  "postActions": [
+    {
+      "id": "editor",
+      "condition": "(HostIdentifier != \"dotnetcli\" && HostIdentifier != \"dotnetcli-preview\")",
+      "description": "Opens the main file in the editor.",
+      "manualInstructions": [],
+      "actionId": "84C0DA21-51C8-4541-9940-6CA19AF04EE6",
+      "args": {
+        "files": "0"
+      },
+      "continueOnError": true
+    }
+  ]
+}

@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 using System.Windows.Media; // Brush, Transform
 using System.Windows.Media.Animation; // AnimationClock
@@ -946,151 +948,22 @@ namespace System.Windows.Documents
         // Win32 application have the compatibility to handle the caret event which is Magnifier or Tablet Tip.
         private void Win32CreateCaret()
         {
-            if (!_isSelectionActive)
-            {
-                // We do not want to interfere with Win32 caret
-                // if this Adorner isnt representing active selection
-                return;
-            }
-
-            // Create Win32 caret if the height of caret is changed or
-            // doesn't exist Win32 caret.
-            if (!_win32Caret || _win32Height != _height)
-            {
-                // Create Win32 caret to support Win32 application(like Magnifier) that want to
-                // sync Avalon caret position.
-                IntPtr hwnd = IntPtr.Zero;
-                PresentationSource source = PresentationSource.CriticalFromVisual(this);
-
-                if (source != null)
-                {
-                        hwnd = (source as IWin32Window).Handle;
-                }
-
-                if (hwnd != IntPtr.Zero)
-                {
-                    // Convert _height (fixed at 96 dpi) to device units.
-                    double deviceHeight = source.CompositionTarget.TransformToDevice.Transform(new Point(0, _height)).Y;
-
-                    // Win32 CreateCaret automatically destroys the previous caret shape,
-                    // if any, regardless of the window that owns the caret.
-
-                    // Create and show Win32 empty caret for win32 compatibility.
-                    // Creating Win32 empty caret and show it will generate the accesibility event
-                    // so that Win32 application will have the compatibility who listen the caret event.
-                    // Specified height with the current caret height will sync the win32 caret which
-                    // Win32 Magnifer rely on the caret height to scroll their window.
-                    NativeMethods.BitmapHandle bitmap = UnsafeNativeMethods.CreateBitmap(/*width*/ 1, /*height*/ ConvertToInt32(deviceHeight), /*panels*/ 1, /*bitsPerPixel*/ 1, /*bits*/ null);
-
-                    // Specified width and height as zero since they will be ignored by setting the bitmap.
-                    bool returnValue = UnsafeNativeMethods.CreateCaret(new HandleRef(null, hwnd), bitmap, /*width*/ 0, /*height*/ 0);
-
-                    int win32Error = Marshal.GetLastWin32Error();
-                    if (returnValue)
-                    {
-                        _win32Caret = true;
-                        _win32Height = _height;
-                    }
-                    else
-                    {
-                        _win32Caret = false;
-
-                        // Throw the Win32 exception with GetLastWin32Error.
-                        throw new System.ComponentModel.Win32Exception(win32Error);
-                    }
-                }
-            }
+            // WPF NT: the system caret (followed by accessibility tools) is Win32's; platform bridges come later.
+            return;
         }
 
         // Destroy Win32 caret if we create it with checking Win32 error.
         private void Win32DestroyCaret()
         {
-            if (!_isSelectionActive)
-            {
-                // We do not want to interfere with Win32 caret
-                // if this Adorner isnt representing active selection
-                return;
-            }
-
-            // We only destroy the caret what we created a Win32 caret.
-            if (_win32Caret)
-            {
-                // Destroy Win32 caret.
-                bool returnValue = SafeNativeMethods.DestroyCaret();
-                int win32Error = Marshal.GetLastWin32Error();
-                if (!returnValue)
-                {
-                    // Suppress Win32 error of failing DestroyCaret(), because CreateCaret()can
-                    // automatically destroys caret resource, if any, regardless of the owns caret.
-                    // Mshtml module can create Win32 caret when Avalon is loaded by IE, so our Win32
-                    // caret resousce is already destroyed.
-                    //throw new System.ComponentModel.Win32Exception(win32Error);
-                }
-
-                _win32Caret = false;
-                _win32Height = 0;
-            }
+            // WPF NT: the system caret (followed by accessibility tools) is Win32's; platform bridges come later.
+            return;
         }
 
         // Set Win32 caret position with checking Win32 error.
         private void Win32SetCaretPos()
         {
-            if (!_isSelectionActive)
-            {
-                // We do not want to interfere with Win32 caret
-                // if this Adorner isnt representing active selection
-                return;
-            }
-
-            // Create Win32 caret if win32 caret isn't created yet or destroyed already.
-            if (!_win32Caret)
-            {
-                Win32CreateCaret();
-            }
-
-            // Get the presentation source to find a root visual.
-            PresentationSource source = null;
-            source = PresentationSource.CriticalFromVisual(this);
-            if (source != null)
-            {
-                // Calculate the current caret position then transform the point to the window's client position
-                // so that Win32 applicatioin like as Magnifer(MSAA) or Tablet Ink icon can track the right
-                // caret position by calling Win32 SetCaretPos that will generate MSAA event message
-                // as EVENT_OBJECT_LOCATIONCHANGE.
-                Point win32CaretPoint = new Point(0, 0);
-                GeneralTransform transform = _caretElement.TransformToAncestor(source.RootVisual);
-                if (!transform.TryTransform(win32CaretPoint, out win32CaretPoint))
-                {
-                    // Reset the win32 caret point as zero if TryTransform is failed
-                    win32CaretPoint = new Point(0, 0);
-                }
-
-                // Convert visual point (fixed at 96 dpi) to device units.
-                win32CaretPoint = source.CompositionTarget.TransformToDevice.Transform(win32CaretPoint);
-
-                bool win32Return = SafeNativeMethods.SetCaretPos(ConvertToInt32(win32CaretPoint.X), ConvertToInt32(win32CaretPoint.Y));
-                // GetLastWin32Error() have to be called immediately not to break FxCop rule
-                // even though we ignore the first fail of SetCaretPos.
-                int win32Error = Marshal.GetLastWin32Error();
-                if (!win32Return)
-                {
-                    // Suppress the first chance fail of Win32 SetCaretPos. Because Win32 caret can be
-                    // created by Win32 application(like as mshtml.dll) that destroying our avalon Win32
-                    // caret resource to update Avalon caret position to the system. So we try to create
-                    // our own Win32 caret resource here and try to set the caret position again.
-                    // Throw the exception if we still have a fail of SetCaretPos on the second time.
-                    _win32Caret = false;
-                    Win32CreateCaret();
-
-                    win32Return = SafeNativeMethods.SetCaretPos(ConvertToInt32(win32CaretPoint.X), ConvertToInt32(win32CaretPoint.Y));
-                    win32Error = Marshal.GetLastWin32Error();
-                    if (!win32Return)
-                    {
-                        // Throw the Win32 exception with GetLastWin32Error.
-                        throw new System.ComponentModel.Win32Exception(win32Error);
-                    }
-                }
-            }
+            // WPF NT: the system caret (followed by accessibility tools) is Win32's; platform bridges come later.
+            return;
         }
 
         // Converts a double into a 32 bit integer, truncating values that

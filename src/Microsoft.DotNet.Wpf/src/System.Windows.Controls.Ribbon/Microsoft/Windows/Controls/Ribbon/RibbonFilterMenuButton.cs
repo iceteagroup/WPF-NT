@@ -1,5 +1,7 @@
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 
 using System.Windows.Data;
@@ -23,6 +25,7 @@ namespace Microsoft.Windows.Controls.Ribbon
     ///   if they just want to restyle a few properties.
     /// </summary>
     [TemplatePart(Name = CurrentFilterItemTemplatePartName, Type = typeof(ContentPresenter))]
+    [System.ComponentModel.ToolboxItem(false)]
     public class RibbonFilterMenuButton : RibbonMenuButton
     {
         #region Constructor
@@ -46,7 +49,11 @@ namespace Microsoft.Windows.Controls.Ribbon
             base.OnApplyTemplate();
 
             RibbonToggleButton filterToggleButton = this.Template.FindName(RibbonMenuButton.ToggleButtonTemplatePartName, this) as RibbonToggleButton;
-            filterToggleButton?.Loaded += new RoutedEventHandler(OnFilterToggleButtonLoaded);
+
+            if (filterToggleButton != null)
+            {
+                filterToggleButton.Loaded += new RoutedEventHandler(OnFilterToggleButtonLoaded);
+            }
         }
         
         // We must set up bindings so that the current filter, a separate RibbonMenuItem hosted in

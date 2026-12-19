@@ -1,0 +1,49 @@
+<!-- Default styles of the Planning group of the modern controls (KanbanBoard, GanttView, SchedulerView, OrgChart, MapView). -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:m="clr-namespace:System.Windows.Controls">
+  <!-- (A clr-namespace mapping: the markup compiler cannot resolve this assembly's own XmlnsDefinition while compiling it.) -->
+  <!-- OrgChart (orgchart mixin): 13px text, focusable, clipped. -->
+  <Style TargetType="{x:Type m:OrgChart}">
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="Focusable" Value="True" />
+    <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+    <Setter Property="ClipToBounds" Value="True" />
+    <Setter Property="MinHeight" Value="120" />
+    <Setter Property="MinWidth" Value="120" />
+  </Style>
+  <!-- KanbanBoard (kanbanboard mixin). -->
+  <Style TargetType="{x:Type m:KanbanBoard}">
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="Focusable" Value="True" />
+    <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+    <Setter Property="ClipToBounds" Value="True" />
+    <Setter Property="MinHeight" Value="120" />
+  </Style>
+  <!-- GanttView (ganttview mixin). -->
+  <Style TargetType="{x:Type m:GanttView}">
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="Focusable" Value="True" />
+    <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+    <Setter Property="ClipToBounds" Value="True" />
+    <Setter Property="MinHeight" Value="120" />
+  </Style>
+  <!-- SchedulerView (schedulerview mixin). -->
+  <Style TargetType="{x:Type m:SchedulerView}">
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="Focusable" Value="True" />
+    <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+    <Setter Property="ClipToBounds" Value="True" />
+    <Setter Property="MinHeight" Value="160" />
+    <Setter Property="MinWidth" Value="320" />
+  </Style>
+  <!-- MapView (mapview mixin). -->
+  <Style TargetType="{x:Type m:MapView}">
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="Focusable" Value="True" />
+    <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+    <Setter Property="ClipToBounds" Value="True" />
+    <Setter Property="MinHeight" Value="120" />
+    <Setter Property="MinWidth" Value="160" />
+  </Style>
+</ResourceDictionary>

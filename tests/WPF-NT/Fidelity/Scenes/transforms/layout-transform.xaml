@@ -1,0 +1,9 @@
+<!--
+  Copyright (c) Ice Tea Group LLC.
+  Licensed under the MIT license.
+-->
+<StackPanel xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Width="200" Height="150" Orientation="Horizontal">
+  <Button Content="Rotated" Margin="8"><Button.LayoutTransform><RotateTransform Angle="90" /></Button.LayoutTransform></Button>
+  <Border Background="Gold" Margin="8" Padding="4" VerticalAlignment="Top"><Border.LayoutTransform><RotateTransform Angle="-30" /></Border.LayoutTransform><TextBlock Text="Layout transform" /></Border>
+  <TextBlock Text="Scaled" Margin="4" VerticalAlignment="Bottom"><TextBlock.LayoutTransform><ScaleTransform ScaleX="1.5" ScaleY="2" /></TextBlock.LayoutTransform></TextBlock>
+</StackPanel>

@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 
 using Microsoft.Win32; // for RegistryKey class
@@ -189,6 +191,9 @@ namespace System.Windows.Input
         {
             get
             {
+                // WPF NT: the WISP and WM_POINTER stacks are Win32; platform touch and pen input come through the
+                // platform layer (docs/PLAN.md, section 7.1): outside Win32 the pointer stack runs on WPF NT's pointer
+                // functions (MS.Internal.WpfNt.Interop.PlatformPointers), fed by the platforms' pen input.
                 return !CoreAppContextSwitches.DisableStylusAndTouchSupport;
             }
         }
@@ -203,9 +208,8 @@ namespace System.Windows.Input
             {
                 if (!_isPointerStackEnabled.HasValue)
                 {
-                    _isPointerStackEnabled = IsStylusAndTouchSupportEnabled
-                        && (CoreAppContextSwitches.EnablePointerSupport || IsPointerEnabledInRegistry)
-                        && OSVersionHelper.IsOsWindows10RS2OrGreater;
+                    // WPF NT: a platform's pens use the pointer stack.
+                    _isPointerStackEnabled = IsStylusAndTouchSupportEnabled;
                 }
 
                 return _isPointerStackEnabled.Value;
@@ -391,8 +395,14 @@ namespace System.Windows.Input
         /// <returns>The TransformToDevice matrix corresponding to the DpiScale of the source</returns>
         protected Matrix GetAndCacheTransformToDeviceMatrix(PresentationSource source)
         {
-            var hwndSource = source as HwndSource;
+            var hwndSource = System.Windows.Interop.HwndSource.Win32Only(source); // WPF NT: Win32 HwndSources only
             Matrix toDevice = Matrix.Identity;
+
+            // WPF NT: a platform window's scale.
+            if (hwndSource is null && source?.CompositionTarget is { } target)
+            {
+                return target.TransformToDevice;
+            }
 
             if (hwndSource?.CompositionTarget != null)
             {

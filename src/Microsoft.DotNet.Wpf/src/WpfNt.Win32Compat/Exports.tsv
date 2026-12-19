@@ -1,0 +1,416 @@
+# Copyright (c) Ice Tea Group LLC.
+# Licensed under the MIT license.
+#
+# The Win32 functions of WPF NT's Win32 compatibility layer (docs/COMPATIBILITY.md): one row per exported name of the
+# native library libwpfnt_win32compat. eng/WPF-NT/win32compat/generate.py makes native/win32compat.g.c from it (and
+# the function table of docs/COMPATIBILITY.md with --markdown).
+#
+# Columns (tab-separated): dll, export, status, value, note
+#   status real:    implemented on WPF NT's platform layer; value = the [UnmanagedCallersOnly(EntryPoint = ...)] method
+#                   in this assembly that implements it (an A/W pair and the undecorated name can share one).
+#   status default: a documented safe default; value = the C expression returned (int, BOOL, HRESULT, handle).
+# On Linux and macOS the runtime binds an import that is not ExactSpelling to the undecorated name only (no A/W
+# probing), whatever its CharSet: CharSet.Auto and Ansi strings are UTF-8 there, CharSet.Unicode strings UTF-16. So the
+# undecorated name of a function with strings decides per call: structures by their cbSize (MONITORINFOEXA/W,
+# NONCLIENTMETRICSA/W), input strings by their bytes (an ASCII first character followed by a zero byte is UTF-16), and
+# output strings are UTF-8 (pinvoke.net's CharSet.Auto declarations). NameA and NameW are exact.
+# Real functions take at most 8 arguments (the trampoline forwards 8 integer registers).
+#
+# dll	export	status	value	note
+user32	GetSystemMetrics	real	GetSystemMetrics	the platform's screens and settings (Win32SystemMetrics), SM_CMONITORS, SM_REMOTESESSION 0
+user32	GetSystemMetricsForDpi	real	GetSystemMetricsForDpi	GetSystemMetrics scaled from 96 DPI for the size metrics
+user32	SystemParametersInfo	real	SystemParametersInfoAuto	as SystemParametersInfoA or W by the structure's size
+user32	SystemParametersInfoA	real	SystemParametersInfoA	SPI_GETWORKAREA, NONCLIENTMETRICS, ICONTITLELOGFONT, HIGHCONTRAST, integer and boolean SPI_GET* (Win32SystemMetrics); other actions fail; LOGFONTA
+user32	SystemParametersInfoW	real	SystemParametersInfoW	as SystemParametersInfoA, LOGFONTW
+user32	SystemParametersInfoForDpi	real	SystemParametersInfoForDpi	SystemParametersInfoW with font heights at the DPI
+user32	MonitorFromPoint	real	MonitorFromPoint	HMONITOR = screen index + 1 (Win32Handles)
+user32	MonitorFromRect	real	MonitorFromRect	the screen the rectangle overlaps most, MONITOR_DEFAULTTO*
+user32	MonitorFromWindow	real	MonitorFromWindow	the screen of the window's bounds
+user32	GetMonitorInfo	real	GetMonitorInfoAuto	as GetMonitorInfoA or W by cbSize (72: MONITORINFOEXA, 104: MONITORINFOEXW)
+user32	GetMonitorInfoA	real	GetMonitorInfoA	bounds, work area, MONITORINFOF_PRIMARY; MONITORINFOEXA device name \\.\DISPLAYn
+user32	GetMonitorInfoW	real	GetMonitorInfoW	as GetMonitorInfoA (MONITORINFOEXW)
+user32	EnumDisplayMonitors	real	EnumDisplayMonitors	every screen (clipped to the rectangle), HDC ignored
+user32	GetDpiForWindow	real	GetDpiForWindow	96 x the window's scale (0 for a handle that is no window)
+user32	GetDpiForSystem	real	GetDpiForSystem	96 x the primary screen's scale
+user32	IsProcessDPIAware	real	IsProcessDPIAware	TRUE: WPF NT scales per monitor
+user32	SetProcessDPIAware	default	1	succeeds; WPF NT is DPI aware
+user32	SetProcessDpiAwarenessContext	default	1	succeeds; WPF NT is per-monitor DPI aware
+user32	SetThreadDpiAwarenessContext	default	-4	returns DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2 as the previous context
+user32	GetThreadDpiAwarenessContext	default	-4	DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2
+user32	GetWindowDpiAwarenessContext	default	-4	DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2
+user32	GetAwarenessFromDpiAwarenessContext	default	2	DPI_AWARENESS_PER_MONITOR_AWARE
+user32	AreDpiAwarenessContextsEqual	default	1	every context is per-monitor v2
+user32	SetThreadCursorCreationScaling	default	96	returns the previous scaling DPI
+user32	GetCursorPos	real	GetCursorPos	the pointer's last screen position over a WPF NT window (InputState)
+user32	SetCursorPos	default	0	fails: applications cannot move the pointer
+user32	GetKeyState	real	GetKeyState	WPF NT's key state (InputState)
+user32	GetAsyncKeyState	real	GetAsyncKeyState	WPF NT's key state, high bit while down
+user32	GetKeyboardState	real	GetKeyboardState	the 256 key states
+user32	GetKeyboardLayout	real	GetKeyboardLayout	HKL of the current culture's keyboard layout id
+user32	MapVirtualKey	default	0	no mapping
+user32	MapVirtualKeyW	default	0	no mapping
+user32	GetDoubleClickTime	real	GetDoubleClickTime	ISystemSettings.DoubleClickTime
+user32	GetCaretBlinkTime	real	GetCaretBlinkTime	ISystemSettings.CaretBlinkTime
+user32	GetMessagePos	real	GetMessagePos	the pointer position, packed
+user32	GetMessageTime	real	GetMessageTime	milliseconds since start (Environment.TickCount)
+user32	IsWindow	real	IsWindow	a registered WPF NT window (Win32Handles), or the desktop window
+user32	IsWindowVisible	real	IsWindowVisible	the window is shown
+user32	IsWindowEnabled	real	IsWindowEnabled	false while a modal dialog disables it
+user32	IsIconic	real	IsIconic	Window.WindowState is Minimized
+user32	IsZoomed	real	IsZoomed	Window.WindowState is Maximized
+user32	IsChild	default	0	WPF NT windows have no child windows
+user32	GetWindowRect	real	GetWindowRect	the window rectangle: the client area and the system frame where the platform knows it (X11 _NET_FRAME_EXTENTS, the macOS window frame, SDL border sizes), else the client area
+user32	GetClientRect	real	GetClientRect	0, 0, client width, client height
+user32	ClientToScreen	real	ClientToScreen	adds the client origin
+user32	ScreenToClient	real	ScreenToClient	subtracts the client origin
+user32	MapWindowPoints	real	MapWindowPoints	between the windows' client origins (zero: the screen)
+user32	WindowFromPoint	real	WindowFromPoint	the topmost shown WPF NT window whose window rectangle has the point
+user32	GetParent	real	GetParent	the owner of an owned top-level window (as Win32), else zero
+user32	GetAncestor	real	GetAncestor	GA_PARENT: the desktop; GA_ROOT: the window; GA_ROOTOWNER: the last owner
+user32	GetWindow	real	GetWindow	GW_OWNER, GW_HWNDFIRST/LAST/NEXT/PREV in WPF NT's z-order
+user32	GetTopWindow	real	GetTopWindow	the topmost window of the process
+user32	GetDesktopWindow	real	GetDesktopWindow	a pseudo handle (Win32Handles.DesktopWindow)
+user32	GetWindowText	real	GetWindowTextA	the title (UTF-8)
+user32	GetWindowTextA	real	GetWindowTextA	the title (UTF-8)
+user32	GetWindowTextW	real	GetWindowTextW	the title
+user32	GetWindowTextLength	real	GetWindowTextLengthA	the title's length (UTF-8 bytes)
+user32	GetWindowTextLengthA	real	GetWindowTextLengthA	the title's length (UTF-8 bytes)
+user32	GetWindowTextLengthW	real	GetWindowTextLengthW	the title's length
+user32	SetWindowText	real	SetWindowTextAuto	Window.Title (UTF-8 or UTF-16 by the bytes)
+user32	SetWindowTextA	real	SetWindowTextA	Window.Title
+user32	SetWindowTextW	real	SetWindowTextW	Window.Title
+user32	FindWindow	real	FindWindowAuto	as FindWindowA (UTF-8 or UTF-16 by the bytes)
+user32	FindWindowA	real	FindWindowA	a window of the process by title; with a class name zero (WPF NT windows have no Win32 classes)
+user32	FindWindowW	real	FindWindowW	as FindWindowA
+user32	SetWindowPos	real	SetWindowPos	moves and sizes the window rectangle (SWP_NOMOVE, SWP_NOSIZE, SWP_SHOWWINDOW, SWP_HIDEWINDOW); z-order flags ignored
+user32	MoveWindow	real	MoveWindow	moves and sizes the window rectangle
+user32	ShowWindow	real	ShowWindow	Window.Show/Hide/WindowState; returns whether it was visible
+user32	BringWindowToTop	real	BringWindowToTop	activates the window
+user32	SetForegroundWindow	real	SetForegroundWindow	activates the window
+user32	SetActiveWindow	real	SetActiveWindow	activates the window; returns the previous active window
+user32	GetForegroundWindow	real	GetForegroundWindow	the active WPF NT window, or zero when another application is active
+user32	GetActiveWindow	real	GetForegroundWindow	the active WPF NT window
+user32	GetFocus	real	GetForegroundWindow	the active WPF NT window (keyboard focus is inside WPF)
+user32	EnumWindows	real	EnumWindows	the process's top-level windows, top first
+user32	EnumThreadWindows	real	EnumThreadWindows	the thread's windows
+user32	EnumDesktopWindows	real	EnumDesktopWindows	as EnumWindows
+user32	GetWindowThreadProcessId	real	GetWindowThreadProcessId	the creating thread (operating system id) and the process id
+user32	GetWindowLong	real	GetWindowLong	GWL_STYLE, GWL_EXSTYLE from the window's state; other indices: the value set
+user32	GetWindowLongW	real	GetWindowLong	as GetWindowLong
+user32	GetWindowLongA	real	GetWindowLong	as GetWindowLong
+user32	GetWindowLongPtr	real	GetWindowLong	as GetWindowLong
+user32	GetWindowLongPtrW	real	GetWindowLong	as GetWindowLong
+user32	GetWindowLongPtrA	real	GetWindowLong	as GetWindowLong
+user32	SetWindowLong	real	SetWindowLong	stores the value, returns the previous; style changes have no effect
+user32	SetWindowLongW	real	SetWindowLong	as SetWindowLong
+user32	SetWindowLongA	real	SetWindowLong	as SetWindowLong
+user32	SetWindowLongPtr	real	SetWindowLong	as SetWindowLong
+user32	SetWindowLongPtrW	real	SetWindowLong	as SetWindowLong
+user32	SetWindowLongPtrA	real	SetWindowLong	as SetWindowLong
+user32	GetWindowPlacement	real	GetWindowPlacement	show state and normal position (the window rectangle)
+user32	SendMessage	real	SendMessage	the window's HwndSource hooks first (AddHook; registered, WM_USER and WM_APP messages included); unhandled WM_CLOSE, WM_SYSCOMMAND (SC_CLOSE, SC_MINIMIZE, SC_MAXIMIZE, SC_RESTORE) as DefWindowProc; others return 0
+user32	SendMessageW	real	SendMessage	as SendMessage
+user32	SendMessageA	real	SendMessage	as SendMessage
+user32	SendMessageTimeout	default	0	fails (no message loop of HWNDs)
+user32	SendMessageTimeoutW	default	0	fails
+user32	PostMessage	real	PostMessage	as SendMessage, on the window's dispatcher thread later
+user32	PostMessageW	real	PostMessage	as PostMessage
+user32	PostMessageA	real	PostMessage	as PostMessage
+user32	RegisterWindowMessage	real	RegisterWindowMessageAuto	the process's message id of the name (0xC000 to 0xFFFF; UTF-8 or UTF-16 by the bytes)
+user32	RegisterWindowMessageW	real	RegisterWindowMessageW	as RegisterWindowMessage
+user32	RegisterWindowMessageA	real	RegisterWindowMessageA	as RegisterWindowMessage
+user32	LoadString	real	LoadStringA	as LoadStringA (output UTF-8)
+user32	LoadStringW	real	LoadStringW	user32's caption button texts (900 to 905: Minimize, Maximize, Restore Up, Restore Down, Help, Close; cchBufferMax 0: a pointer to the text); other modules and ids: 0 (ERROR_RESOURCE_NAME_NOT_FOUND)
+user32	LoadStringA	real	LoadStringA	as LoadStringW, UTF-8
+user32	DestroyWindow	real	DestroyWindow	closes a WPF NT window
+user32	GetDC	real	GetDC	a pseudo HDC of the window (Win32Handles), for GetDeviceCaps
+user32	GetWindowDC	real	GetDC	as GetDC
+user32	ReleaseDC	real	ReleaseDC	releases a pseudo HDC
+user32	BeginPaint	default	0	no painting through GDI
+user32	EndPaint	default	1	succeeds
+user32	FlashWindowEx	real	FlashWindowEx	the platform's attention request (X11 _NET_WM_STATE_DEMANDS_ATTENTION, macOS requestUserAttention, SDL_FlashWindow) while the window is not active; FLASHW_STOP ends it; returns whether it was active
+user32	FlashWindow	real	FlashWindow	as FlashWindowEx (bInvert: request, else stop)
+user32	SetWindowDisplayAffinity	default	1	succeeds without effect (capture is not prevented)
+user32	GetWindowDisplayAffinity	real	GetWindowDisplayAffinity	WDA_NONE
+user32	SetWindowCompositionAttribute	default	0	fails: the application keeps its non-composited look
+user32	SetWinEventHook	real	SetWinEventHook	EVENT_SYSTEM_FOREGROUND when a window of the process becomes the foreground window, on the hooking thread's synchronization context; other events are not reported
+user32	UnhookWinEvent	real	UnhookWinEvent	removes the hook
+user32	SetWindowRgn	default	1	succeeds; the window keeps its shape
+user32	GetWindowRgn	default	0	ERROR: no region
+user32	GetProcessWindowStation	real	GetProcessWindowStation	a pseudo handle of the interactive window station
+user32	GetUserObjectInformation	real	GetUserObjectInformationA	as GetUserObjectInformationA
+user32	GetUserObjectInformationA	real	GetUserObjectInformationA	UOI_FLAGS: WSF_VISIBLE (an interactive session); UOI_NAME WinSta0
+user32	GetUserObjectInformationW	real	GetUserObjectInformationW	as GetUserObjectInformationA
+user32	AttachThreadInput	default	1	succeeds: WPF NT's windows share one input state
+user32	CreateWindowExW	real	CreateWindowExW	a window of a class registered with RegisterClassEx: a handle, WM_NCCREATE and WM_CREATE (CREATESTRUCT with lpCreateParams) to its window procedure, which then gets the messages sent or posted to it; never shown (the shell integration library's MessageWindow, notification windows). System classes (STATIC, EDIT, ...): fails with ERROR_CANNOT_FIND_WND_CLASS
+user32	CreateWindowEx	real	CreateWindowExAuto	as CreateWindowExW (UTF-16 or UTF-8 names)
+user32	DefWindowProc	real	DefWindowProc	WM_NCCREATE: TRUE; WM_CLOSE: destroys a window made with CreateWindowEx; other messages: 0
+user32	DefWindowProcW	real	DefWindowProc	as DefWindowProc
+user32	DefWindowProcA	real	DefWindowProc	as DefWindowProc
+user32	CreateWindowExA	real	CreateWindowExA	as CreateWindowExW, UTF-8
+user32	RegisterClassExW	real	RegisterClassExW	registers the class (name, window procedure) and returns its atom; ERROR_CLASS_ALREADY_EXISTS for a name in use
+user32	RegisterClassExA	real	RegisterClassExA	as RegisterClassExW, UTF-8
+user32	RegisterClassEx	real	RegisterClassExAuto	as RegisterClassExW (UTF-16 or UTF-8 name)
+user32	RegisterClassW	real	RegisterClassExW	as RegisterClassExW (WNDCLASS has the procedure and the name at the same offsets)
+user32	RegisterClassA	real	RegisterClassExA	as RegisterClassExW, UTF-8
+user32	RegisterClass	real	RegisterClassExAuto	as RegisterClassExW (UTF-16 or UTF-8 name)
+user32	UnregisterClassW	real	UnregisterClassW	removes the class (by name or atom)
+user32	UnregisterClassA	real	UnregisterClassA	as UnregisterClassW, UTF-8
+user32	UnregisterClass	real	UnregisterClassAuto	as UnregisterClassW (UTF-16 or UTF-8 name)
+user32	CallWindowProc	real	CallWindowProc	calls the window procedure (one kept from SetWindowLongPtr(GWLP_WNDPROC)); a null procedure: DefWindowProc
+user32	CallWindowProcW	real	CallWindowProc	as CallWindowProc
+user32	CallWindowProcA	real	CallWindowProc	as CallWindowProc
+user32	CreateIconIndirect	real	CreateIconIndirect	an icon or cursor from GdiObjects bitmaps (color with alpha or mask, or a monochrome mask); a WPF Cursor of its handle (CursorInteropHelper.Create) shows it
+user32	GetIconInfo	real	GetIconInfo	new 32-bit color and monochrome mask bitmaps of the icon, hot spot
+user32	DestroyCursor	real	DestroyCursor	releases a cursor of CreateIconIndirect; succeeds for others
+user32	DestroyIcon	real	DestroyIcon	as DestroyCursor
+user32	CopyIcon	real	CopyIcon	a copy of an icon of CreateIconIndirect
+user32	LoadCursor	real	LoadCursor	LoadCursor(NULL, IDC_*): a system cursor handle; module resources do not exist
+user32	LoadCursorW	real	LoadCursorW	as LoadCursor
+user32	LoadCursorA	real	LoadCursorA	as LoadCursor
+user32	SetCursor	real	SetCursor	remembers the cursor, returns the previous one (WPF sets the pointer's cursor itself)
+user32	GetCursor	real	GetCursor	the cursor SetCursor set
+user32	LoadImage	default	0	fails
+user32	LoadImageW	default	0	fails
+user32	EnableMenuItem	default	-1	the menu item does not exist
+user32	GetSystemMenu	default	0	no system menu
+user32	TrackPopupMenu	default	0	no menu
+user32	GetScrollPos	default	0	0
+user32	SetScrollPos	default	0	0
+user32	MessageBeep	real	MessageBeep	the platform's system sound for the type (PlatformSounds: MB_ICONHAND, MB_ICONQUESTION, MB_ICONEXCLAMATION, MB_ICONASTERISK, else the default sound); succeeds without a sound where the platform has none
+user32	SetWindowsHookEx	default	0x486F0001	a hook handle; the hook procedure is not called (AvalonDock installs a WH_CBT hook to follow Win32 focus, which WPF NT windows do not have)
+user32	SetWindowsHookExW	default	0x486F0001	as SetWindowsHookEx
+user32	SetWindowsHookExA	default	0x486F0001	as SetWindowsHookEx
+user32	UnhookWindowsHookEx	default	1	succeeds
+user32	CallNextHookEx	default	0	no next hook
+user32	CreateCaret	default	1	succeeds: no system caret (AvalonEdit makes one for accessibility tools and input methods; the text input area comes from ImmSetCompositionWindow)
+user32	SetCaretPos	default	1	succeeds without a system caret
+user32	DestroyCaret	default	1	succeeds without a system caret
+user32	ShowCaret	default	1	succeeds without a system caret
+user32	HideCaret	default	1	succeeds without a system caret
+user32	SetFocus	default	0	no previous Win32 focus window; WPF NT windows take the keyboard focus when they are activated
+user32	SetParent	default	0	fails: no child windows
+user32	RedrawWindow	default	1	succeeds; WPF NT renders its windows itself
+user32	InvalidateRect	default	1	succeeds; WPF NT renders its windows itself
+user32	UpdateWindow	default	1	succeeds; WPF NT renders its windows itself
+user32	AdjustWindowRectEx	default	1	succeeds and leaves the rectangle as it is (the frame belongs to the window manager)
+user32	RemoveMenu	default	1	succeeds without a system menu
+user32	DrawMenuBar	default	1	succeeds without a menu bar
+user32	TrackPopupMenuEx	default	0	no system menu
+user32	ChangeWindowMessageFilter	default	1	succeeds
+user32	ChangeWindowMessageFilterEx	default	1	succeeds
+user32	SetClassLong	default	0	no window classes
+user32	SetClassLongPtr	default	0	no window classes
+user32	SetClassLongPtrW	default	0	no window classes
+user32	UpdateLayeredWindow	real	UpdateLayeredWindow	a window made with CreateWindowEx takes the position and size and is not shown; other windows fail (WPF NT draws its windows)
+user32	SendInput	default	0	no input is injected
+user32	BeginDeferWindowPos	real	BeginDeferWindowPos	a list of window positions (HDWP)
+user32	DeferWindowPos	real	DeferWindowPos	adds a window's position to the list; an unknown window fails and ends the list
+user32	EndDeferWindowPos	real	EndDeferWindowPos	applies the list, one SetWindowPos per entry in order
+user32	SetLayeredWindowAttributes	real	SetLayeredWindowAttributes	LWA_ALPHA: the platform window's opacity (IPlatformWindow.SetOpacity); a color key has no effect
+user32	GetLayeredWindowAttributes	default	0	fails: no attributes to read back
+user32	GetWindowInfo	real	GetWindowInfo	WINDOWINFO from the window and client rectangles, GetWindowLong's styles, the active state
+user32	SetWindowPlacement	real	SetWindowPlacement	the normal position (a window not minimized or maximized, or one the show command restores), then the show command
+user32	EnableWindow	real	EnableWindow	the platform window's input (IPlatformWindow.SetEnabled); returns whether it was disabled
+user32	GetCapture	real	GetCapture	the WPF NT window with pointer capture (InputState)
+user32	ReleaseCapture	real	ReleaseCapture	WPF releases the mouse capture of the window that has it (as after WM_CAPTURECHANGED); succeeds also without a capture
+user32	GetPhysicalCursorPos	real	GetPhysicalCursorPos	as GetCursorPos (device pixels)
+user32	ChildWindowFromPointEx	real	ChildWindowFromPointEx	the window itself for a point in its client area (no child windows)
+user32	FindWindowEx	real	FindWindowExAuto	FindWindow among top-level windows after the given one; no child windows
+user32	FindWindowExW	real	FindWindowExW	as FindWindowEx
+user32	FindWindowExA	real	FindWindowExA	as FindWindowEx
+user32	SetProp	real	SetPropAuto	a window property (by name or atom), kept per window
+user32	SetPropW	real	SetPropW	as SetProp
+user32	SetPropA	real	SetPropA	as SetProp
+user32	GetProp	real	GetPropAuto	the property's value, 0 when not set
+user32	GetPropW	real	GetPropW	as GetProp
+user32	GetPropA	real	GetPropA	as GetProp
+user32	RemoveProp	real	RemovePropAuto	removes the property and returns its value
+user32	RemovePropW	real	RemovePropW	as RemoveProp
+user32	RemovePropA	real	RemovePropA	as RemoveProp
+user32	GetSysColor	real	GetSysColor	the platform's system color as a COLORREF (ISystemSettings.GetSystemColor)
+user32	IntersectRect	real	IntersectRect	the intersection; FALSE and an empty rectangle when there is none
+user32	UnionRect	real	UnionRect	the bounding rectangle (empty rectangles are ignored)
+user32	OffsetRect	real	OffsetRect	moves the rectangle
+user32	InflateRect	real	InflateRect	grows (or shrinks) the rectangle
+user32	PtInRect	real	PtInRect	the point is inside (right and bottom edges are outside)
+user32	IsRectEmpty	real	IsRectEmpty	no width or no height
+user32	EqualRect	real	EqualRect	the same four coordinates
+user32	SetRect	real	SetRect	sets the four coordinates
+user32	SetRectEmpty	real	SetRectEmpty	all zero
+user32	CopyRect	real	CopyRect	copies the rectangle
+user32	AdjustWindowRect	default	1	as AdjustWindowRectEx: succeeds and leaves the rectangle as it is
+user32	AllowSetForegroundWindow	default	1	succeeds: no foreground lock
+user32	AddClipboardFormatListener	default	1	accepted; WM_CLIPBOARDUPDATE is not sent
+user32	RemoveClipboardFormatListener	default	1	accepted
+user32	TrackMouseEvent	default	1	accepted; WM_MOUSELEAVE and WM_MOUSEHOVER are not sent (WPF NT's input goes to WPF directly)
+user32	FillRect	default	1	succeeds; draws nothing (brushes are not kept, windows are drawn by WPF NT)
+user32	DestroyMenu	default	1	succeeds: no menus
+user32	InsertMenu	default	0	fails: no system menu to insert into
+user32	InsertMenuW	default	0	as InsertMenu
+user32	InsertMenuItem	default	0	as InsertMenu
+user32	InsertMenuItemW	default	0	as InsertMenu
+user32	AppendMenu	default	0	as InsertMenu
+user32	AppendMenuW	default	0	as InsertMenu
+user32	GetClassLong	default	0	no class data (window classes keep their procedure only)
+user32	GetClassLongW	default	0	as GetClassLong
+user32	GetClassLongA	default	0	as GetClassLong
+user32	GetClassLongPtr	default	0	as GetClassLong
+user32	GetClassLongPtrW	default	0	as GetClassLong
+user32	GetClassLongPtrA	default	0	as GetClassLong
+user32	GetKeyNameText	default	0	no key name (MapVirtualKey gives no scan codes); callers show the key's own name
+user32	GetKeyNameTextW	default	0	as GetKeyNameText
+user32	GetKeyNameTextA	default	0	as GetKeyNameText
+user32	ToUnicode	default	0	no translation: text input comes from the platform (WPF's TextInput)
+user32	ToUnicodeEx	default	0	as ToUnicode
+user32	GetShellWindow	default	0	no shell desktop window
+user32	GetWindowCompositionAttribute	default	0	fails: no composition attributes
+shcore	GetDpiForMonitor	real	GetDpiForMonitor	96 x the screen's scale (effective, angular and raw)
+shcore	GetScaleFactorForMonitor	real	GetScaleFactorForMonitor	the screen's scale in percent
+shcore	SetProcessDpiAwareness	default	0	S_OK
+shcore	GetProcessDpiAwareness	real	GetProcessDpiAwareness	PROCESS_PER_MONITOR_DPI_AWARE
+gdi32	GetDeviceCaps	real	GetDeviceCaps	LOGPIXELSX/Y, HORZRES, VERTRES, DESKTOPHORZRES/VERTRES, HORZSIZE/VERTSIZE, BITSPIXEL, PLANES, VREFRESH
+gdi32	CreateCompatibleDC	real	CreateCompatibleDC	a memory device context (pseudo HDC) with a stock 1 x 1 monochrome bitmap
+gdi32	CreateDC	default	0	fails
+gdi32	DeleteDC	real	DeleteDC	releases a pseudo HDC and its selection
+gdi32	CreateCompatibleBitmap	real	CreateCompatibleBitmap	32 bits per pixel (monochrome for a memory device context without a bitmap, as GDI)
+gdi32	CreateBitmap	real	CreateBitmap	a device-dependent bitmap of 1 or 32 bits per pixel with its initial bits
+gdi32	SelectObject	real	SelectObject	a bitmap into a memory device context (returns the previous); other objects accepted (a stock object returned)
+gdi32	GetCurrentObject	real	GetCurrentObject	OBJ_BITMAP: the selected bitmap; others a stock object
+gdi32	BitBlt	real	BitBlt	between memory device contexts' bitmaps: SRCCOPY, SRCPAINT, SRCAND, SRCINVERT, NOTSRCCOPY, DSTINVERT, BLACKNESS, WHITENESS; window device contexts: no effect
+gdi32	DeleteObject	real	DeleteObject	frees a GdiObjects bitmap (not while selected into a device context); succeeds for other objects
+gdi32	GetObject	real	GetObjectAuto	a bitmap's BITMAP (or DIBSECTION for a DIB section); other objects 0
+gdi32	GetObjectW	real	GetObjectW	as GetObject
+gdi32	GetObjectA	real	GetObjectA	as GetObject
+gdi32	GetStockObject	real	GetStockObject	pseudo stock objects (SelectObject accepts them)
+gdi32	CreateRectRgn	default	0x0E000001	a pseudo region (SetWindowRgn ignores it)
+gdi32	CreateRectRgnIndirect	default	0x0E000001	a pseudo region
+gdi32	CreateRoundRectRgn	default	0x0E000001	a pseudo region
+gdi32	CombineRgn	default	2	SIMPLEREGION: regions are pseudo handles (SetWindowRgn has no effect)
+gdi32	CreateSolidBrush	default	0x0E000002	a pseudo brush
+gdi32	CreateDIBSection	real	CreateDIBSection	1, 24 or 32 bits per pixel (others as 32) in managed native memory, top-down or bottom-up; no file mapping section
+gdi32	GetDIBits	real	GetDIBits	the header (no bits), or the scan lines in 1, 24 or 32 bits
+gdi32	SetDIBits	real	SetDIBits	scan lines into a bitmap
+dwmapi	DwmIsCompositionEnabled	real	DwmIsCompositionEnabled	TRUE
+dwmapi	DwmGetWindowAttribute	real	DwmGetWindowAttribute	DWMWA_EXTENDED_FRAME_BOUNDS (the window rectangle), DWMWA_CLOAKED (0); others E_INVALIDARG
+dwmapi	DwmSetWindowAttribute	default	0	S_OK without effect (dark title bar, corners, backdrop, caption color)
+dwmapi	DwmExtendFrameIntoClientArea	default	0	S_OK without effect
+dwmapi	DwmEnableBlurBehindWindow	default	0	S_OK without effect
+dwmapi	DwmFlush	default	0	S_OK
+dwmapi	DwmGetColorizationColor	default	0x80004001	E_NOTIMPL
+dwmapi	DwmDefWindowProc	default	0	FALSE: the message is not handled by a desktop window manager
+uxtheme	SetWindowThemeAttribute	default	0	S_OK without effect
+uxtheme	SetWindowTheme	default	0	S_OK without effect
+uxtheme	IsThemeActive	default	1	TRUE
+uxtheme	IsAppThemed	default	1	TRUE
+uxtheme	GetCurrentThemeName	real	GetCurrentThemeName	the Aero visual style (C:\Windows\resources\Themes\Aero\Aero.msstyles, NormalColor, NormalSize), as IsThemeActive says
+imm32	ImmGetContext	real	ImmGetContext	the window's input context (Win32Handles), or the one ImmAssociateContext gave it (zero: the input method is disabled for it)
+imm32	ImmReleaseContext	real	ImmReleaseContext	succeeds
+imm32	ImmAssociateContext	real	ImmAssociateContext	associates a context with the window; returns the previous one
+imm32	ImmAssociateContextEx	real	ImmAssociateContextEx	IACE_DEFAULT restores the window's own context; else associates
+imm32	ImmCreateContext	real	ImmCreateContext	a new input context
+imm32	ImmDestroyContext	real	ImmDestroyContext	destroys a context of ImmCreateContext
+imm32	ImmGetCompositionStringW	real	ImmGetCompositionStringW	the platform input method's composition (GCS_COMPSTR, GCS_COMPATTR, GCS_COMPCLAUSE, GCS_CURSORPOS) and result (GCS_RESULTSTR, GCS_RESULTCLAUSE), UTF-16
+imm32	ImmGetCompositionString	real	ImmGetCompositionStringA	as ImmGetCompositionStringA (CharSet.Auto: UTF-8)
+imm32	ImmGetCompositionStringA	real	ImmGetCompositionStringA	as ImmGetCompositionStringW, UTF-8
+imm32	ImmSetCompositionWindow	real	ImmSetCompositionWindow	CFS_POINT, CFS_FORCE_POSITION, CFS_RECT: the platform's text input area (the input method's preedit and candidates go there)
+imm32	ImmSetCandidateWindow	real	ImmSetCandidateWindow	CFS_CANDIDATEPOS, CFS_EXCLUDE: the platform's text input area
+imm32	ImmNotifyIME	real	ImmNotifyIME	NI_COMPOSITIONSTR: CPS_COMPLETE commits the composition, CPS_CANCEL/CPS_REVERT removes it; other actions succeed
+imm32	ImmGetOpenStatus	real	ImmGetOpenStatus	the open status set, or open while composing
+imm32	ImmSetOpenStatus	real	ImmSetOpenStatus	stores the open status
+imm32	ImmGetConversionStatus	real	ImmGetConversionStatus	the conversion and sentence modes set (0 by default)
+imm32	ImmSetConversionStatus	real	ImmSetConversionStatus	stores the conversion and sentence modes
+imm32	ImmSetCompositionFont	real	ImmSetCompositionFontW	the line height of the composition window (LOGFONT lfHeight)
+imm32	ImmSetCompositionFontW	real	ImmSetCompositionFontW	as ImmSetCompositionFont
+imm32	ImmSetCompositionFontA	real	ImmSetCompositionFontA	as ImmSetCompositionFont
+imm32	ImmGetDefaultIMEWnd	default	0	no IME window (the platform's input method has its own)
+imm32	ImmGetCompositionFont	default	0	fails: no composition font
+imm32	ImmGetCompositionFontW	default	0	fails: no composition font
+msctf	TF_CreateThreadMgr	real	TF_CreateThreadMgr	E_NOTIMPL with a null manager: no Text Services Framework (applications take their IMM32 path)
+msctf	TF_GetThreadMgr	real	TF_GetThreadMgr	as TF_CreateThreadMgr
+shell32	IsUserAnAdmin	real	IsUserAnAdmin	the effective user is root (geteuid() == 0)
+shell32	#680	real	IsUserAnAdmin	IsUserAnAdmin by ordinal
+shell32	SHAppBarMessage	default	0	no taskbar information
+shell32	SHParseDisplayName	default	0x80004001	E_NOTIMPL: no shell namespace (ILSpy's "Open containing folder")
+shell32	SHOpenFolderAndSelectItems	default	0x80004001	E_NOTIMPL: no shell namespace
+shell32	ILFindLastID	default	0	no item identifier lists
+ole32	CoTaskMemFree	default	0	nothing to free: the layer hands out no COM task memory
+kernel32	GetCurrentProcessId	real	GetCurrentProcessId	Environment.ProcessId
+kernel32	GetCurrentThreadId	real	GetCurrentThreadId	the operating system thread id (gettid, pthread_threadid_np)
+kernel32	QueryPerformanceCounter	real	QueryPerformanceCounter	Stopwatch.GetTimestamp
+kernel32	QueryPerformanceFrequency	real	QueryPerformanceFrequency	Stopwatch.Frequency
+kernel32	GetTickCount	real	GetTickCount	Environment.TickCount
+kernel32	GetTickCount64	real	GetTickCount64	Environment.TickCount64
+kernel32	GetModuleHandle	real	GetModuleHandleAuto	as GetModuleHandleA (UTF-8 or UTF-16 by the bytes)
+kernel32	GetModuleHandleA	real	GetModuleHandleA	null: the main module; a layer DLL name: its pseudo module; else zero (ERROR_MOD_NOT_FOUND)
+kernel32	GetModuleHandleW	real	GetModuleHandleW	as GetModuleHandleA
+kernel32	GetModuleHandleExW	real	GetModuleHandleExW	as GetModuleHandleA (GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS: the main module)
+kernel32	GetProcAddress	real	GetProcAddress	the layer's export of that DLL, else zero (ERROR_PROC_NOT_FOUND): optional-feature probes take their fallback
+kernel32	LoadLibrary	real	LoadLibraryAuto	as LoadLibraryA (UTF-8 or UTF-16 by the bytes)
+kernel32	LoadLibraryA	real	LoadLibraryA	a layer DLL: its pseudo module; else zero (ERROR_MOD_NOT_FOUND)
+kernel32	LoadLibraryW	real	LoadLibraryW	as LoadLibraryA
+kernel32	LoadLibraryEx	real	LoadLibraryExAuto	as LoadLibraryA (UTF-8 or UTF-16 by the bytes)
+kernel32	LoadLibraryExA	real	LoadLibraryExA	as LoadLibraryA
+kernel32	LoadLibraryExW	real	LoadLibraryExW	as LoadLibraryA
+kernel32	GetModuleFileName	real	GetModuleFileNameA	as GetModuleFileNameA (UTF-8)
+kernel32	GetModuleFileNameA	real	GetModuleFileNameA	the main module: the process's executable (Environment.ProcessPath)
+kernel32	GetModuleFileNameW	real	GetModuleFileNameW	as GetModuleFileNameA
+kernel32	FreeLibrary	default	1	succeeds
+kernel32	GetSystemPowerStatus	real	GetSystemPowerStatus	Linux: /sys/class/power_supply (AC, battery percent); elsewhere AC online
+kernel32	GetConsoleWindow	default	0	no console window
+kernel32	SetThreadErrorMode	default	1	succeeds
+kernel32	SetErrorMode	default	0	the previous mode
+ntdll	RtlGetVersion	real	RtlGetVersion	Windows 10.0.19045 (see docs/COMPATIBILITY.md)
+advapi32	OpenProcessToken	default	0	fails (no Windows security tokens)
+gdi32	GetPixel	real	GetPixel	a memory device context's pixel as a COLORREF; CLR_INVALID for a window or the screen
+msimg32	AlphaBlend	real	AlphaBlend	between memory device contexts: stretched (nearest pixel), constant alpha and AC_SRC_ALPHA; draws nothing on a window
+dwmapi	DwmGetCompositionTimingInfo	default	0x80004001	E_NOTIMPL: no DWM timing
+dwmapi	DwmInvalidateIconicBitmaps	default	0	S_OK: no taskbar thumbnails
+dwmapi	DwmSetIconicThumbnail	default	0	S_OK: no taskbar thumbnails
+dwmapi	DwmSetIconicLivePreviewBitmap	default	0	S_OK: no taskbar previews
+uxtheme	#104	default	0	RefreshImmersiveColorPolicyState: nothing to refresh
+uxtheme	#132	default	0	ShouldAppsUseDarkMode: FALSE (applications read the theme from the registry: AppsUseLightTheme)
+uxtheme	#133	default	0	AllowDarkModeForWindow: accepted (WPF NT draws the window)
+uxtheme	#135	default	0	AllowDarkModeForApp / SetPreferredAppMode: accepted; the previous mode is Default
+uxtheme	#136	default	0	FlushMenuThemes: nothing to flush
+uxtheme	#137	default	0	IsDarkModeAllowedForWindow: FALSE
+uxtheme	#138	default	0	ShouldSystemUseDarkMode: FALSE
+shell32	Shell_NotifyIcon	default	0	fails as without a taskbar: no notification area icons
+shell32	Shell_NotifyIconW	default	0	as Shell_NotifyIcon
+shell32	Shell_NotifyIconA	default	0	as Shell_NotifyIcon
+shell32	Shell_NotifyIconGetRect	default	0x80004005	E_FAIL: no notification area
+shell32	CommandLineToArgvW	default	0	fails (NULL): use Environment.GetCommandLineArgs
+shell32	ExtractIconEx	default	0	no icons extracted
+shell32	ExtractIconExW	default	0	as ExtractIconEx
+shell32	ExtractIconExA	default	0	as ExtractIconEx
+shell32	SHFileOperation	default	120	ERROR_CALL_NOT_IMPLEMENTED: no shell file operations
+shell32	SHFileOperationW	default	120	as SHFileOperation
+shell32	SHCreateItemFromParsingName	default	0x80004001	E_NOTIMPL: no shell namespace
+shell32	SHGetItemFromDataObject	default	0x80004001	E_NOTIMPL: no shell namespace
+shell32	GetCurrentProcessExplicitAppUserModelID	default	0x80004005	E_FAIL: none set
+shell32	SetCurrentProcessExplicitAppUserModelID	default	0	S_OK: accepted (no taskbar grouping)
+comctl32	ImageList_Destroy	default	1	succeeds: no image lists
+comctl32	InitCommonControlsEx	default	1	succeeds: no common controls to register
+comctl32	InitCommonControls	default	0	no common controls to register
+comctl32	SetWindowSubclass	default	0	fails: subclass a CreateWindowEx window with SetWindowLongPtr(GWLP_WNDPROC), hook a WPF window with HwndSource.AddHook
+comctl32	RemoveWindowSubclass	default	0	fails: nothing installed
+comctl32	DefSubclassProc	default	0	no subclass chain
+comdlg32	ChooseColor	default	0	cancelled: no Win32 common dialogs (WPF's and Windows Forms' dialogs use the platform's)
+comdlg32	ChooseColorW	default	0	as ChooseColor
+comdlg32	ChooseColorA	default	0	as ChooseColor
+comdlg32	CommDlgExtendedError	default	0	no error: the dialog was cancelled
+ole32	PropVariantClear	default	0	S_OK; frees nothing (nothing here allocates a PROPVARIANT's contents)
+kernel32	CloseHandle	default	1	succeeds: the layer gives out no kernel handles
+kernel32	LocalFree	default	0	succeeds (NULL); frees nothing: the layer allocates no local memory
+kernel32	GlobalFree	default	0	as LocalFree
+kernel32	FindFirstFileW	default	-1	INVALID_HANDLE_VALUE: no file found (use System.IO)
+kernel32	FindNextFileW	default	0	no more files
+kernel32	FindClose	default	1	succeeds
+kernel32	GetCurrentPackageFullName	default	15700	APPMODEL_ERROR_NO_PACKAGE: the process is not packaged
+kernel32	GetCurrentPackageId	default	15700	APPMODEL_ERROR_NO_PACKAGE
+kernel32	GetCurrentPackageFamilyName	default	15700	APPMODEL_ERROR_NO_PACKAGE
+kernel32	OpenProcess	default	0	fails: no process handles
+kernel32	ReadProcessMemory	default	0	fails
+kernel32	VirtualAllocEx	default	0	fails
+kernel32	VirtualFreeEx	default	0	fails
+kernel32	SetProcessWorkingSetSize	default	1	accepted without effect

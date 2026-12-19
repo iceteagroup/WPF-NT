@@ -1,5 +1,7 @@
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 
 
@@ -23,6 +25,7 @@ namespace Microsoft.Windows.Controls.Ribbon.Primitives
     /// <summary>
     ///   The default Items panel for the RibbonGalleryCategory class.
     /// </summary>
+    [System.ComponentModel.ToolboxItem(false)]
     public class RibbonGalleryItemsPanel : Panel
     {
 

@@ -1,5 +1,7 @@
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 using System.Windows;
 using System.Windows.Media;
@@ -12,16 +14,16 @@ namespace MS.Internal
 
     internal static class MILRenderTargetBitmap
     {
-        [DllImport(DllImport.MilCore, EntryPoint="MILRenderTargetBitmapGetBitmap")]//CASRemoval:
-        internal static extern int /*HRESULT*/
+        // WPF NT: managed replacement of a native entry point.
+        internal static int /*HRESULT*/
             GetBitmap(
             SafeMILHandle /* IMILRenderTargetBitmap */ THIS_PTR,
-            out BitmapSourceSafeMILHandle /* IWICBitmap */ ppIBitmap);
+            out BitmapSourceSafeMILHandle /* IWICBitmap */ ppIBitmap) => global::MS.Internal.WpfNt.Interop.MilCore.MILRenderTargetBitmapGetBitmap(THIS_PTR, out ppIBitmap);
 
-        [DllImport(DllImport.MilCore, EntryPoint = "MILRenderTargetBitmapClear")]
-        internal static extern int /*HRESULT*/
+        // WPF NT: managed replacement of a native entry point.
+        internal static int /*HRESULT*/
             Clear(
-            SafeMILHandle /* IMILRenderTargetBitmap */ THIS_PTR);
+            SafeMILHandle /* IMILRenderTargetBitmap */ THIS_PTR) => global::MS.Internal.WpfNt.Interop.MilCore.MILRenderTargetBitmapClear(THIS_PTR);
     }
 
     #endregion
@@ -30,157 +32,157 @@ namespace MS.Internal
 
     internal static class MILMedia
     {
-        [DllImport(DllImport.MilCore, EntryPoint="MILMediaOpen")]
-        internal static extern int /* HRESULT */ Open(
+        // WPF NT: managed replacement of a native entry point.
+        internal static int /* HRESULT */ Open(
             SafeMediaHandle /* IMILMedia */ THIS_PTR,
-            [In, MarshalAs(UnmanagedType.BStr)] string /* LPOLESTR */ src
-            );
+            string /* LPOLESTR */ src
+            ) => global::MS.Internal.WpfNt.Interop.MilCore.MILMediaOpen(THIS_PTR, src);
 
-        [DllImport(DllImport.MilCore, EntryPoint="MILMediaStop")]//CASRemoval:
-        internal static extern int /* HRESULT */ Stop(
+        // WPF NT: managed replacement of a native entry point.
+        internal static int /* HRESULT */ Stop(
             SafeMediaHandle /* IMILMedia */ THIS_PTR
-            );
+            ) => global::MS.Internal.WpfNt.Interop.MilCore.MILMediaStop(THIS_PTR);
 
-        [DllImport(DllImport.MilCore, EntryPoint="MILMediaClose")]//CASRemoval:
-        internal static extern int /*HRESULT */ Close(
+        // WPF NT: managed replacement of a native entry point.
+        internal static int /*HRESULT */ Close(
             SafeMediaHandle /* IMILMedia */ THIS_PTR
-            );
+            ) => global::MS.Internal.WpfNt.Interop.MilCore.MILMediaClose(THIS_PTR);
 
-        [DllImport(DllImport.MilCore, EntryPoint="MILMediaGetPosition")]//CASRemoval:
-        internal static extern int /* HRESULT */ GetPosition(
+        // WPF NT: managed replacement of a native entry point.
+        internal static int /* HRESULT */ GetPosition(
             SafeMediaHandle /* IMILMedia */ THIS_PTR,
-            ref long pllTime);
+            ref long pllTime) => global::MS.Internal.WpfNt.Interop.MilCore.MILMediaGetPosition(THIS_PTR, ref pllTime);
 
-        [DllImport(DllImport.MilCore, EntryPoint="MILMediaSetPosition")]//CASRemoval:
-        internal static extern int /* HRESULT */ SetPosition(
+        // WPF NT: managed replacement of a native entry point.
+        internal static int /* HRESULT */ SetPosition(
             SafeMediaHandle /* IMILMedia */ THIS_PTR,
-            long llTime);
+            long llTime) => global::MS.Internal.WpfNt.Interop.MilCore.MILMediaSetPosition(THIS_PTR, llTime);
 
-        [DllImport(DllImport.MilCore, EntryPoint="MILMediaSetVolume")]//CASRemoval:
-        internal static extern int /* HRESULT */ SetVolume(
+        // WPF NT: managed replacement of a native entry point.
+        internal static int /* HRESULT */ SetVolume(
             SafeMediaHandle /* IMILMedia */ THIS_PTR,
             double dblVolume
-            );
+            ) => global::MS.Internal.WpfNt.Interop.MilCore.MILMediaSetVolume(THIS_PTR, dblVolume);
 
-        [DllImport(DllImport.MilCore, EntryPoint="MILMediaSetBalance")]
-        internal static extern int /* HRESULT */ SetBalance(
+        // WPF NT: managed replacement of a native entry point.
+        internal static int /* HRESULT */ SetBalance(
             SafeMediaHandle /* IMILMedia */ THIS_PTR,
             double dblBalance
-            );
+            ) => global::MS.Internal.WpfNt.Interop.MilCore.MILMediaSetBalance(THIS_PTR, dblBalance);
 
-        [DllImport(DllImport.MilCore, EntryPoint="MILMediaSetIsScrubbingEnabled")]
-        internal static extern int /* HRESULT */ SetIsScrubbingEnabled(
+        // WPF NT: managed replacement of a native entry point.
+        internal static int /* HRESULT */ SetIsScrubbingEnabled(
             SafeMediaHandle /* IMILMedia */ THIS_PTR,
             bool isScrubbingEnabled
-            );
+            ) => global::MS.Internal.WpfNt.Interop.MilCore.MILMediaSetIsScrubbingEnabled(THIS_PTR, isScrubbingEnabled);
 
-        [DllImport(DllImport.MilCore, EntryPoint="MILMediaIsBuffering")]//CASRemoval:
-        internal static extern int /* HRESULT */ IsBuffering(
+        // WPF NT: managed replacement of a native entry point.
+        internal static int /* HRESULT */ IsBuffering(
             SafeMediaHandle /* IMILMedia */ THIS_PTR,
             ref bool pIsBuffering
-            );
+            ) => global::MS.Internal.WpfNt.Interop.MilCore.MILMediaIsBuffering(THIS_PTR, ref pIsBuffering);
 
-        [DllImport(DllImport.MilCore, EntryPoint="MILMediaCanPause")]//CASRemoval:
-        internal static extern int /* HRESULT */ CanPause(
+        // WPF NT: managed replacement of a native entry point.
+        internal static int /* HRESULT */ CanPause(
             SafeMediaHandle /* IMILMedia */ THIS_PTR,
             ref bool pCanPause
-            );
+            ) => global::MS.Internal.WpfNt.Interop.MilCore.MILMediaCanPause(THIS_PTR, ref pCanPause);
 
-        [DllImport(DllImport.MilCore, EntryPoint="MILMediaGetDownloadProgress")]//CASRemoval:
-        internal static extern int /* HRESULT */ GetDownloadProgress(
+        // WPF NT: managed replacement of a native entry point.
+        internal static int /* HRESULT */ GetDownloadProgress(
             SafeMediaHandle /* IMILMedia */ THIS_PTR,
             ref double pProgress
-            );
+            ) => global::MS.Internal.WpfNt.Interop.MilCore.MILMediaGetDownloadProgress(THIS_PTR, ref pProgress);
 
-        [DllImport(DllImport.MilCore, EntryPoint="MILMediaGetBufferingProgress")]//CASRemoval:
-        internal static extern int /* HRESULT */ GetBufferingProgress(
+        // WPF NT: managed replacement of a native entry point.
+        internal static int /* HRESULT */ GetBufferingProgress(
             SafeMediaHandle /* IMILMedia */ THIS_PTR,
             ref double pProgress
-            );
+            ) => global::MS.Internal.WpfNt.Interop.MilCore.MILMediaGetBufferingProgress(THIS_PTR, ref pProgress);
 
-        [DllImport(DllImport.MilCore, EntryPoint="MILMediaSetRate")]//CASRemoval:
-        internal static extern int /* HRESULT */ SetRate(
+        // WPF NT: managed replacement of a native entry point.
+        internal static int /* HRESULT */ SetRate(
             SafeMediaHandle /* IMILMedia */ THIS_PTR,
             double dblRate
-            );
+            ) => global::MS.Internal.WpfNt.Interop.MilCore.MILMediaSetRate(THIS_PTR, dblRate);
 
-        [DllImport(DllImport.MilCore, EntryPoint="MILMediaHasVideo")]//CASRemoval:
-        internal static extern int /* HRESULT */ HasVideo(
+        // WPF NT: managed replacement of a native entry point.
+        internal static int /* HRESULT */ HasVideo(
             SafeMediaHandle /* IMILMedia */ THIS_PTR,
             ref bool pfHasVideo
-            );
+            ) => global::MS.Internal.WpfNt.Interop.MilCore.MILMediaHasVideo(THIS_PTR, ref pfHasVideo);
 
-        [DllImport(DllImport.MilCore, EntryPoint="MILMediaHasAudio")]//CASRemoval:
-        internal static extern int /* HRESULT */ HasAudio(
+        // WPF NT: managed replacement of a native entry point.
+        internal static int /* HRESULT */ HasAudio(
             SafeMediaHandle /* IMILMedia */ THIS_PTR,
             ref bool pfHasAudio
-            );
+            ) => global::MS.Internal.WpfNt.Interop.MilCore.MILMediaHasAudio(THIS_PTR, ref pfHasAudio);
 
-        [DllImport(DllImport.MilCore, EntryPoint="MILMediaGetNaturalHeight")]//CASRemoval:
-        internal static extern int /* HRESULT */ GetNaturalHeight(
+        // WPF NT: managed replacement of a native entry point.
+        internal static int /* HRESULT */ GetNaturalHeight(
             SafeMediaHandle /* IMILMedia */ THIS_PTR,
             ref UInt32 puiHeight
-            );
+            ) => global::MS.Internal.WpfNt.Interop.MilCore.MILMediaGetNaturalHeight(THIS_PTR, ref puiHeight);
 
-        [DllImport(DllImport.MilCore, EntryPoint="MILMediaGetNaturalWidth")]//CASRemoval:
-        internal static extern int /* HRESULT */ GetNaturalWidth(
+        // WPF NT: managed replacement of a native entry point.
+        internal static int /* HRESULT */ GetNaturalWidth(
             SafeMediaHandle /* IMILMedia */ THIS_PTR,
             ref UInt32 puiWidth
-            );
+            ) => global::MS.Internal.WpfNt.Interop.MilCore.MILMediaGetNaturalWidth(THIS_PTR, ref puiWidth);
 
-        [DllImport(DllImport.MilCore, EntryPoint="MILMediaGetMediaLength")]//CASRemoval:
-        internal static extern int /* HRESULT */ GetMediaLength(
+        // WPF NT: managed replacement of a native entry point.
+        internal static int /* HRESULT */ GetMediaLength(
             SafeMediaHandle /* IMILMedia */ THIS_PTR,
             ref long pllLength
-            );
+            ) => global::MS.Internal.WpfNt.Interop.MilCore.MILMediaGetMediaLength(THIS_PTR, ref pllLength);
 
-        [DllImport(DllImport.MilCore, EntryPoint="MILMediaNeedUIFrameUpdate")]
-        internal static extern int /* HRESULT */ NeedUIFrameUpdate(
+        // WPF NT: managed replacement of a native entry point.
+        internal static int /* HRESULT */ NeedUIFrameUpdate(
             SafeMediaHandle /* IMILMedia */ THIS_PTR
-            );
+            ) => global::MS.Internal.WpfNt.Interop.MilCore.MILMediaNeedUIFrameUpdate(THIS_PTR);
 
-        [DllImport(DllImport.MilCore, EntryPoint="MILMediaShutdown")]//CASRemoval:
-        internal static extern int /* HRESULT */ Shutdown(
+        // WPF NT: managed replacement of a native entry point.
+        internal static int /* HRESULT */ Shutdown(
             IntPtr /* IMILMedia */ THIS_PTR
-            );
+            ) => global::MS.Internal.WpfNt.Interop.MilCore.MILMediaShutdown(THIS_PTR);
 
-        [DllImport(DllImport.MilCore, EntryPoint = "MILMediaProcessExitHandler")]
-        internal static extern int /*HRESULT*/ ProcessExitHandler(
+        // WPF NT: managed replacement of a native entry point.
+        internal static int /*HRESULT*/ ProcessExitHandler(
             SafeMediaHandle /* IMILMedia */ THIS_PTR
-            );
+            ) => global::MS.Internal.WpfNt.Interop.MilCore.MILMediaProcessExitHandler(THIS_PTR);
     }
     #endregion
 
     #region MILSwDoubleBufferedBitmap
     internal static class MILSwDoubleBufferedBitmap
     {
-        [DllImport(DllImport.MilCore, EntryPoint = "MILSwDoubleBufferedBitmapCreate")]
-        internal static extern int /* HRESULT */ Create(
+        // WPF NT: managed replacement of a native entry point.
+        internal static int /* HRESULT */ Create(
             uint width,
             uint height,
             double dpiX,
             double dpiY,
             ref Guid pixelFormatGuid,
             SafeMILHandle /* IWICPalette */ pPalette,
-            out SafeMILHandle /* CSwDoubleBufferedBitmap */ ppSwDoubleBufferedBitmap);
+            out SafeMILHandle /* CSwDoubleBufferedBitmap */ ppSwDoubleBufferedBitmap) => global::MS.Internal.WpfNt.Interop.MilCore.MILSwDoubleBufferedBitmapCreate(width, height, dpiX, dpiY, ref pixelFormatGuid, pPalette, out ppSwDoubleBufferedBitmap);
 
-        [DllImport(DllImport.MilCore, EntryPoint = "MILSwDoubleBufferedBitmapGetBackBuffer", PreserveSig = false)]
-        internal static extern void GetBackBuffer(
+        // WPF NT: managed replacement of a native entry point.
+        internal static void GetBackBuffer(
             SafeMILHandle /* CSwDoubleBufferedBitmap */ THIS_PTR,
             out BitmapSourceSafeMILHandle /* IWICBitmap */ pBackBuffer,
             out uint pBackBufferSize
-            );
+            ) => global::MS.Internal.WpfNt.Interop.MilCore.MILSwDoubleBufferedBitmapGetBackBuffer(THIS_PTR, out pBackBuffer, out pBackBufferSize);
 
-        [DllImport(DllImport.MilCore, EntryPoint = "MILSwDoubleBufferedBitmapAddDirtyRect", PreserveSig = false)]
-        internal static extern void AddDirtyRect(
+        // WPF NT: managed replacement of a native entry point.
+        internal static void AddDirtyRect(
             SafeMILHandle /* CSwDoubleBufferedBitmap */ THIS_PTR,
             ref Int32Rect dirtyRect
-            );
+            ) => global::MS.Internal.WpfNt.Interop.MilCore.MILSwDoubleBufferedBitmapAddDirtyRect(THIS_PTR, ref dirtyRect);
 
-        [DllImport(DllImport.MilCore, EntryPoint = "MILSwDoubleBufferedBitmapProtectBackBuffer")]
-        internal static extern int /* HRESULT */ ProtectBackBuffer(
+        // WPF NT: managed replacement of a native entry point.
+        internal static int /* HRESULT */ ProtectBackBuffer(
             SafeMILHandle /* CSwDoubleBufferedBitmap */ THIS_PTR
-            );
+            ) => global::MS.Internal.WpfNt.Interop.MilCore.MILSwDoubleBufferedBitmapProtectBackBuffer(THIS_PTR);
     }
     #endregion
 
@@ -190,9 +192,9 @@ namespace MS.Internal
     /// </summary>
     internal static class MILUpdateSystemParametersInfo
     {
-        [DllImport(DllImport.MilCore, EntryPoint="MILUpdateSystemParametersInfo")]
-        internal static extern int /* HRESULT */
-            Update();
+        // WPF NT: managed replacement of a native entry point.
+        internal static int /* HRESULT */
+            Update() => global::MS.Internal.WpfNt.Interop.MilCore.MILUpdateSystemParametersInfo();
     }
     #endregion
 

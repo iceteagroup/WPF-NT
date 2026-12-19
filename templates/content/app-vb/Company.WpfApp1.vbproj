@@ -1,0 +1,30 @@
+<!--#if (sdk) -->
+<Project Sdk="IceTeaGroup.WPF-NT">
+<!--#else -->
+<Project Sdk="Microsoft.NET.Sdk">
+<!--#endif -->
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Company.WpfApp1</RootNamespace>
+    <OptionStrict>On</OptionStrict>
+    <OptionInfer>On</OptionInfer>
+  </PropertyGroup>
+<!--#if (!sdk) -->
+
+  <ItemGroup>
+    <PackageReference Include="IceTeaGroup.WPF-NT" Version="NT_PACKAGE_VERSION" />
+  </ItemGroup>
+<!--#endif -->
+
+  <ItemGroup>
+    <Import Include="System.Windows" />
+    <Import Include="System.Windows.Controls" />
+<!--#if (markup) -->
+    <Import Include="System.Windows.Controls.Markup" />
+    <Import Include="System.Windows.Controls.Markup.GridSize" />
+<!--#endif -->
+  </ItemGroup>
+
+</Project>

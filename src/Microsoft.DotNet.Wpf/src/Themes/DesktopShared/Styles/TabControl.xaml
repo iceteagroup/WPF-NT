@@ -1,0 +1,78 @@
+<!-- Copyright (c) Ice Tea Group LLC. Licensed under the MIT license. -->
+<!--
+  TabControl: tabs on a line of the tab border color; the selected tab has the border on three sides and opens into the
+  content (Bootstrap's nav-tabs, Breeze's tab bar); the other tabs show the tab foreground and the hover color.
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+
+  <Style TargetType="{x:Type TabControl}">
+    <Setter Property="Foreground" Value="{DynamicResource Theme.WindowForegroundBrush}" />
+    <Setter Property="Background" Value="{DynamicResource Theme.TabSelectedBackgroundBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Theme.TabBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Padding" Value="12" />
+    <Setter Property="FontFamily" Value="{DynamicResource Theme.FontFamily}" />
+    <Setter Property="FontSize" Value="{DynamicResource Theme.FontSize}" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="VerticalContentAlignment" Value="Stretch" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="{x:Type TabControl}">
+          <Grid KeyboardNavigation.TabNavigation="Local" SnapsToDevicePixels="True">
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <TabPanel x:Name="HeaderPanel" Panel.ZIndex="1" IsItemsHost="True" KeyboardNavigation.TabIndex="1" Margin="0,0,0,-1" />
+            <Border x:Name="Content" Grid.Row="1" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="0,0,6,6" KeyboardNavigation.TabNavigation="Local" KeyboardNavigation.DirectionalNavigation="Contained" KeyboardNavigation.TabIndex="2">
+              <ContentPresenter x:Name="PART_SelectedContentHost" ContentSource="SelectedContent" Margin="{TemplateBinding Padding}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+            </Border>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter Property="Foreground" Value="{DynamicResource Theme.DisabledForegroundBrush}" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style TargetType="{x:Type TabItem}">
+    <Setter Property="Foreground" Value="{DynamicResource Theme.TabForegroundBrush}" />
+    <Setter Property="Background" Value="{DynamicResource Theme.TabBackgroundBrush}" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="Padding" Value="{DynamicResource Theme.TabPadding}" />
+    <Setter Property="FocusVisualStyle" Value="{StaticResource Theme.FocusVisual}" />
+    <!-- TabControl aligns the selected item's content with these (TabControl.UpdateSelectedContent): stretched, as in
+         WPF's themes. The header is centered by the template. -->
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="VerticalContentAlignment" Value="Stretch" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="{x:Type TabItem}">
+          <Border x:Name="Tab" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1,1,1,0" CornerRadius="{DynamicResource Theme.TopCornerRadius}" Padding="{TemplateBinding Padding}" Margin="0,0,2,0" SnapsToDevicePixels="True">
+            <ContentPresenter x:Name="Header" ContentSource="Header" RecognizesAccessKey="True" HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Tab" Property="BorderBrush" Value="{DynamicResource Theme.TabBorderBrush}" />
+              <Setter TargetName="Tab" Property="Background" Value="{DynamicResource Theme.HoverBackgroundBrush}" />
+            </Trigger>
+            <Trigger Property="IsSelected" Value="True">
+              <Setter Property="Panel.ZIndex" Value="1" />
+              <Setter TargetName="Tab" Property="Background" Value="{DynamicResource Theme.TabSelectedBackgroundBrush}" />
+              <Setter TargetName="Tab" Property="BorderBrush" Value="{DynamicResource Theme.TabBorderBrush}" />
+              <Setter Property="Foreground" Value="{DynamicResource Theme.TabSelectedForegroundBrush}" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter Property="Foreground" Value="{DynamicResource Theme.DisabledForegroundBrush}" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+</ResourceDictionary>

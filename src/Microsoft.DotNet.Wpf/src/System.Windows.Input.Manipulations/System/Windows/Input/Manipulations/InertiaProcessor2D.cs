@@ -414,8 +414,11 @@ namespace System.Windows.Input.Manipulations
 
             if (!object.ReferenceEquals(newBehavior, currentBehavior))
             {
-                currentBehavior?.Changed -= handler;
-                currentBehavior = null;
+                if (currentBehavior != null)
+                {
+                    currentBehavior.Changed -= handler;
+                    currentBehavior = null;
+                }
                 Reset();
                 if (newBehavior != null)
                 {

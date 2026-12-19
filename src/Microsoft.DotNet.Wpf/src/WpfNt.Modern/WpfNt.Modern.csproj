@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    WPF NT modern controls: the C# API of the Wisej.NET 4.2 modern controls (charts, gauges, chips, kanban, gantt,
+    scheduler, ...) as WPF controls (dependency properties, default styles in Themes/Generic.xaml, OnRender drawing
+    where the visual is graphics). See docs/MODERN.md.
+  -->
+  <PropertyGroup>
+    <AssemblyName>WpfNt.Modern</AssemblyName>
+    <RootNamespace>System.Windows.Controls</RootNamespace>
+    <IsShipping>true</IsShipping>
+    <Platforms>x64;x86;arm64</Platforms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <CLSCompliant>false</CLSCompliant>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <InternalMarkupCompilation>true</InternalMarkupCompilation>
+    <NoInternalTypeHelper>true</NoInternalTypeHelper>
+    <!-- Dependency property and routed event fields follow the WPF naming convention (XxxProperty, XxxEvent). -->
+    <NoWarn>$(NoWarn);IDE1006;CA1416;CS1591</NoWarn>
+    <!-- A large port of existing code: compiler diagnostics only (no style analyzers as errors). -->
+    <RunAnalyzersDuringBuild>false</RunAnalyzersDuringBuild>
+    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
+  </PropertyGroup>
+  <Import Project="$(WpfNtRoot)eng/WPF-NT/WpfNtApp.targets" />
+  <ItemGroup>
+    <Compile Include="**/*.cs" Exclude="obj/**;bin/**" />
+    <Page Include="Themes/*.xaml" Generator="MSBuild:Compile" />
+    <InternalsVisibleTo Include="WpfNt.Modern.Tests" />
+  </ItemGroup>
+</Project>

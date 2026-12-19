@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 
 using System.ComponentModel;
@@ -41,6 +43,7 @@ namespace System.Windows.Controls
 #endif
     [TemplatePart(Name = "PART_HeaderGripper", Type = typeof(Thumb))]
     [TemplatePart(Name = "PART_FloatingHeaderCanvas", Type = typeof(Canvas))]
+    [System.ComponentModel.ToolboxItem(false)]
     public class GridViewColumnHeader : ButtonBase
 #if OLD_AUTOMATION
     , IInvokeProvider

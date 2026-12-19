@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 //
 //
@@ -303,6 +305,13 @@ namespace MS.Internal.FontCache
 
             _windowsFontsLocalPath = s.ToUpperInvariant();
 
+            // WPF NT: outside Windows, the platform's system font directory plays the role of %WINDIR%\Fonts
+            // (paths are case-sensitive there, so the path is kept as is).
+            if (!OperatingSystem.IsWindows())
+            {
+                _windowsFontsLocalPath = System.IO.Path.TrimEndingDirectorySeparator(global::WpfNt.Platform.PlatformServices.Current.FontDirectories[0]) + "/";
+            }
+
             _windowsFontsUriObject = new Uri(_windowsFontsLocalPath, UriKind.Absolute);
 
             // Characters that have reserved meanings (e.g., '%', '#', '/', etc.) remain escaped in the
@@ -344,6 +353,13 @@ namespace MS.Internal.FontCache
                 {
                     lock (_dpiLock)
                     {
+                        if (!_dpiInitialized)
+                        {
+                            // WPF NT: the system DPI is the primary screen's scale.
+                            _dpi = (int)Math.Round(96 * global::WpfNt.Platform.PlatformServices.Current.Screens.All[0].Scale);
+                            _dpiInitialized = true;
+                        }
+
                         if (!_dpiInitialized)
                         {
                             HandleRef desktopWnd = new HandleRef(null, IntPtr.Zero);

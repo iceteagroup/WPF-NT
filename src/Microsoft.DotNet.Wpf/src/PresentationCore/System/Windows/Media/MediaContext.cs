@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 using System.Threading;
 using System.Windows.Threading;
@@ -719,6 +721,9 @@ namespace System.Windows.Media
                 // anymore. Set our state to idle.
                 //
                 _interlockState = InterlockState.Idle;
+
+                // WPF NT: one more committed frame presented (PresentedFrames).
+                _presentedFrames++;
 
                 switch (presentationResults)
                 {
@@ -1829,6 +1834,15 @@ namespace System.Windows.Media
 
                 MediaSystem.PropagateDirtyRectangleSettings();
 
+                // WPF NT: what is under the pointer after this frame's layout (a list scrolled under a still pointer) is
+                // found now, once, so its hover state shows in this frame instead of the next (docs/PERFORMANCE.md).
+                // Not in frames driven by the frame callback (an inertial fling, a game loop): a frame each is coming
+                // anyway, and the hit test would lengthen every one of them.
+                if (s_hoverInFrame && Rendering == null && InputManager.UnsecureCurrent.SynchronizeHitTestNow())
+                {
+                    FireInvokeOnRenderCallbacks();
+                }
+
                 // Invalidate the input devices on the InputManager
                 InputManager.UnsecureCurrent.InvalidateInputDevices();
 
@@ -1911,6 +1925,9 @@ namespace System.Windows.Media
         /// <summary>
         /// Calls all _invokeOnRenderCallbacks until no more are added
         /// </summary>
+        // WPF NT: whether the hit test after layout runs in the render pass (WPFNT_HOVER_IN_FRAME=0 turns it off).
+        private static readonly bool s_hoverInFrame = Environment.GetEnvironmentVariable("WPFNT_HOVER_IN_FRAME") != "0";
+
         private void FireInvokeOnRenderCallbacks()
         {
             int callbackLoopCount = 0;
@@ -2656,6 +2673,9 @@ namespace System.Windows.Media
         /// </summary>
         private bool _isRendering;
 
+        /// <summary>WPF NT: whether a render pass runs (a platform's live resize renders synchronously only outside one).</summary>
+        internal bool IsRendering => _isRendering;
+
         /// <summary>
         /// Indicates we are in the process of disconnecting.
         /// This flag is set so that we know not to schedule an animation
@@ -2802,6 +2822,28 @@ namespace System.Windows.Media
                         _interlockState == InterlockState.WaitingForResponse);
             }
         }
+
+        /// <summary>
+        /// WPF NT: whether this context has nothing left to show: no render due now (a render scheduled for later,
+        /// e.g. the next animation frame, does not count), nothing uncommitted, and the last commit presented. Test
+        /// harnesses wait for it (WpfNt.Platform.Windowing.RenderStatus) so that snapshots are never stale.
+        /// </summary>
+        internal bool IsRenderIdle =>
+            !_isRendering
+            && !_needToCommitChannel
+            && _interlockState != InterlockState.WaitingForResponse
+            && (_currentRenderOp is null || _currentRenderOp.Status != DispatcherOperationStatus.Pending || _currentRenderOp.Priority < DispatcherPriority.Render);
+
+        /// <summary>
+        /// WPF NT: the number of committed frames the composition engine reported as presented (interlocked
+        /// presentation: while animations or <c>CompositionTarget.Rendering</c> ask for a frame after each other). While
+        /// something animates, <see cref="IsRenderIdle"/> is true only between two frames, which a slow machine never
+        /// sees: test harnesses then wait for this count instead (WpfNt.Platform.Windowing.RenderStatus.PresentedFrames;
+        /// what was changed before a frame was rendered is shown once the frames in flight and that one are presented).
+        /// </summary>
+        internal long PresentedFrames => _presentedFrames;
+
+        private long _presentedFrames;
 
         /// <summary>
         /// We are currently in an interlocked presentation mode and the UCE

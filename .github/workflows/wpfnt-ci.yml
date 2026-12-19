@@ -1,0 +1,383 @@
+# Copyright (c) Ice Tea Group LLC.
+# Licensed under the MIT license.
+#
+# WPF NT continuous integration: Linux (build, modern-control tests, NativeAOT Northwind), Android (trimmed, fully
+# AOT-compiled Mono APK) and, on demand, macOS (build and tests on Apple silicon) and the Android emulator input tests
+# (android_input: eng/WPF-NT/android-input-test.sh on API 34 and 36 emulators). SDM comes from nuget.org
+# (SystemDrawing-NT), so no other repository is needed.
+#
+# macOS minutes cost 10x Linux minutes on private repositories, so the macOS job runs only when the workflow is
+# started by hand (Actions > WPF NT CI > Run workflow) with "Include macOS" ticked.
+#
+# Runs only when started by hand: not on push, not on pull requests.
+name: WPF NT CI
+
+on:
+  workflow_dispatch:
+    inputs:
+      macos:
+        description: Include macOS (arm64)
+        type: boolean
+        default: false
+      android_input:
+        description: Android emulator input tests only (the APK and the emulator jobs, no desktop job)
+        type: boolean
+        default: false
+      x11_desktops:
+        description: X11 backend under Xfce, KWin, Mutter and openbox, HiDPI, two monitors, IBus and Fcitx 5 (eng/WPF-NT/x11-desktops.sh)
+        type: boolean
+        default: false
+      desktop_runtime:
+        description: Runner of unmodified Windows applications (wpf-nt packed by pack-runner.sh, installed from its archive and as the .NET tool; Win32CompatProbe, ProcessLaunchProbe, ClrMdProbe and error cases through it; also on macOS with "Include macOS")
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  # A manual Android input run does not cancel (nor get cancelled by) other manual runs.
+  group: wpfnt-${{ github.ref }}${{ inputs.android_input && '-android-input' || '' }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: 1
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: 1
+
+jobs:
+  desktop:
+    name: ${{ matrix.name }}
+    if: ${{ !inputs.android_input }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        # Linux always; macOS only on a manual run with the macos input set.
+        include: ${{ fromJSON(inputs.macos && '[{"name":"Linux x64","os":"ubuntu-24.04","platform":"x64","rid":"linux-x64"},{"name":"macOS arm64","os":"macos-15","platform":"arm64","rid":"osx-arm64"}]' || '[{"name":"Linux x64","os":"ubuntu-24.04","platform":"x64","rid":"linux-x64"}]') }}
+    env:
+      WPFNT_PLATFORM: ${{ matrix.platform }}
+      WPFNT_PREBUILT: ${{ github.workspace }}/artifacts/prebuilt
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Cache NuGet packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('global.json', 'eng/Versions.props') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      - name: Fonts (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fonts-dejavu-core fonts-noto-core fonts-noto-cjk
+
+      - name: Build WPF NT (prebuilt)
+        run: eng/WPF-NT/make-prebuilt.sh "$WPFNT_PREBUILT"
+
+      - name: Modified dotnet/wpf files carry the modifications header (docs/PATCHES.md)
+        if: runner.os == 'Linux'
+        # Fetches the import commit itself when the shallow checkout lacks it.
+        run: eng/WPF-NT/check-modification-headers.sh
+
+      - name: Perl fallback outputs are current (Windows builds without Perl)
+        if: runner.os == 'Linux'
+        run: eng/WPF-NT/perl-fallback/update.sh --check
+
+      - name: Win32 compatibility layer's native source is current (docs/COMPATIBILITY.md)
+        if: runner.os == 'Linux'
+        run: python3 eng/WPF-NT/win32compat/generate.py --check
+
+      - name: Build modern-control tests
+        run: dotnet build tests/WPF-NT/Modern -c Release -p:Platform=${{ matrix.platform }} -p:WpfNtPrebuilt="$WPFNT_PREBUILT" -v:q -nologo
+
+      - name: Run modern-control tests
+        run: dotnet artifacts/bin/WpfNt.Modern.Tests/${{ matrix.platform }}/Release/net10.0/WpfNt.Modern.Tests.dll
+
+      - name: Desktop themes are generated from their definitions (docs/themes/CUSTOM.md)
+        if: runner.os == 'Linux'
+        run: python3 eng/WPF-NT/generate-desktop-themes.py --check
+
+      - name: Theme builder self-test (docs/themes/THEME-BUILDER.md)
+        run: |
+          dotnet build samples/ThemeBuilder -c Release -p:Platform=${{ matrix.platform }} -p:WpfNtPrebuilt="$WPFNT_PREBUILT" -v:q -nologo
+          dotnet artifacts/bin/ThemeBuilder/${{ matrix.platform }}/Release/net10.0/ThemeBuilder.dll --selftest
+
+      # Windows Forms interop (docs/INTEROP.md, "CI"): WindowsFormsIntegration, the sample and the interop tests compile
+      # against the WinForms-NT package from nuget.org (eng/WPF-NT/WinFormsNt.targets); the tests run.
+      - name: Windows Forms interop
+        if: runner.os == 'Linux'
+        run: |
+          dotnet build src/Microsoft.DotNet.Wpf/src/WindowsFormsIntegration -c Release -p:Platform=${{ matrix.platform }} -p:WpfNtPrebuilt="$WPFNT_PREBUILT" -v:q -nologo
+          dotnet build samples/WinFormsInWpf -c Release -p:Platform=${{ matrix.platform }} -p:WpfNtPrebuilt="$WPFNT_PREBUILT" -v:q -nologo
+          dotnet build tests/WPF-NT/Interop -c Release -p:Platform=${{ matrix.platform }} -p:WpfNtPrebuilt="$WPFNT_PREBUILT" -v:q -nologo
+          test -f artifacts/bin/WindowsFormsIntegration/${{ matrix.platform }}/Release/net10.0/WindowsFormsIntegration.dll
+          dotnet artifacts/bin/WpfNt.Interop.Tests/${{ matrix.platform }}/Release/net10.0/WpfNt.Interop.Tests.dll
+
+      - name: Fidelity against Microsoft's WPF (docs/FIDELITY.md)
+        if: runner.os == 'Linux'
+        run: |
+          dotnet build tests/WPF-NT/Fidelity/Runner -c Release -p:Platform=${{ matrix.platform }} -p:WpfNtPrebuilt="$WPFNT_PREBUILT" -v:q -nologo
+          dotnet artifacts/bin/WpfNt.Fidelity/${{ matrix.platform }}/Release/net10.0/WpfNt.Fidelity.dll --check
+          sed -n '1,/^## Scenes/p' artifacts/fidelity/report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the fidelity report
+        if: always() && runner.os == 'Linux'
+        uses: actions/upload-artifact@v4
+        with:
+          name: fidelity-report
+          path: artifacts/fidelity
+          if-no-files-found: ignore
+
+      - name: NativeAOT Northwind
+        run: >
+          dotnet publish samples/NorthwindDashboard -c Release -p:Platform=${{ matrix.platform }} -r ${{ matrix.rid }} -p:PublishAot=true
+          -p:WpfNtPrebuilt="$WPFNT_PREBUILT" -o artifacts/publish/northwind-${{ matrix.rid }} -nologo
+
+      # The native X11 backend (src/Microsoft.DotNet.Wpf/src/WpfNt.Platform.X11) on Xvfb with openbox and xcompmgr (a compositing manager:
+      # ARGB windows): its tests against the server, then
+      # HelloWindow (Probe.xaml) and the Northwind Dashboard with WPFNT_PLATFORM=X11 driven by real XTest input
+      # (tests/WPF-NT/Apps/HelloWindow/scripts/x11-probe.py), with screenshots.
+      - name: X11 backend under Xvfb
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get install -y --no-install-recommends xvfb openbox xcompmgr xdotool x11-utils xclip wmctrl imagemagick libxtst6
+          Xvfb :99 -screen 0 1024x768x24 -nolisten tcp &
+          export DISPLAY=:99
+          sleep 2
+          openbox &
+          xcompmgr &
+          sleep 2
+          dotnet artifacts/bin/WpfNt.Modern.Tests/${{ matrix.platform }}/Release/net10.0/WpfNt.Modern.Tests.dll X11PlatformTests
+          dotnet build tests/WPF-NT/Apps/HelloWindow -c Release -p:Platform=${{ matrix.platform }} -p:WpfNtPrebuilt="$WPFNT_PREBUILT" -v:q -nologo
+          dotnet build samples/NorthwindDashboard -c Release -p:Platform=${{ matrix.platform }} -p:WpfNtPrebuilt="$WPFNT_PREBUILT" -v:q -nologo
+          WPFNT_X11_TRACE=1 python3 tests/WPF-NT/Apps/HelloWindow/scripts/x11-probe.py --platform X11 \
+            --hello artifacts/bin/HelloWindow/${{ matrix.platform }}/Release/net10.0 \
+            --northwind artifacts/bin/NorthwindDashboard/${{ matrix.platform }}/Release/net10.0 \
+            --out artifacts/x11-probe
+
+      # WebView2 on WebKitGTK (docs/WEBVIEW.md): the WebKitGTK test of the modern tests and WebViewProbe (custom scheme,
+      # scripts, messages, events, typed input through xdotool, the rendered page) on the X11 backend under Xvfb.
+      - name: WebView2 on WebKitGTK under Xvfb
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get install -y --no-install-recommends libwebkit2gtk-4.1-0
+          export DISPLAY=:99
+          dotnet artifacts/bin/WpfNt.Modern.Tests/${{ matrix.platform }}/Release/net10.0/WpfNt.Modern.Tests.dll WebView2Tests
+          dotnet build tests/WPF-NT/Apps/WebViewProbe -c Release -p:Platform=${{ matrix.platform }} -p:WpfNtPrebuilt="$WPFNT_PREBUILT" -v:q -nologo
+          WPFNT_PLATFORM=X11 dotnet artifacts/bin/WebViewProbe/${{ matrix.platform }}/Release/net10.0/WebViewProbe.dll --out artifacts/x11-probe/webview --input
+
+      - name: Upload the X11 screenshots
+        if: always() && runner.os == 'Linux'
+        uses: actions/upload-artifact@v4
+        with:
+          name: x11-probe
+          path: artifacts/x11-probe
+          if-no-files-found: ignore
+
+      # Desktop sessions (x11_desktops input): the X11 backend under real window managers, HiDPI, two monitors and
+      # real input methods, as docs/PLAN.md 7.2 describes; the default on X11 sessions rests on these runs.
+      - name: X11 backend on desktop sessions
+        if: runner.os == 'Linux' && inputs.x11_desktops
+        run: |
+          sudo apt-get install -y --no-install-recommends xvfb xserver-xephyr openbox xfwm4 xfce4-panel xfce4-settings \
+            kwin-x11 kwin-style-breeze mutter dbus-x11 x11-xserver-utils xsettingsd ibus ibus-pinyin fcitx5 \
+            fcitx5-chinese-addons xdotool x11-utils xclip wmctrl imagemagick fonts-wqy-zenhei picom
+          HELLO_DIR=artifacts/bin/HelloWindow/${{ matrix.platform }}/Release/net10.0 \
+          NORTHWIND_DIR=artifacts/bin/NorthwindDashboard/${{ matrix.platform }}/Release/net10.0 \
+            eng/WPF-NT/x11-desktops.sh Release all X11
+
+      - name: Upload the desktop session screenshots
+        if: always() && runner.os == 'Linux' && inputs.x11_desktops
+        uses: actions/upload-artifact@v4
+        with:
+          name: x11-desktops
+          path: artifacts/x11-desktops
+          if-no-files-found: ignore
+
+      # The runner (desktop_runtime input; docs/RUNNER.md): wpf-nt, the WPF NT desktop runtime (WPF NT as
+      # Microsoft.WindowsDesktop.App with the Win32 compatibility layer) and its launcher, packed as users get it
+      # (eng/WPF-NT/pack-runner.sh: the archive and the .NET tool IceTeaGroup.WPF-NT.Runner, here with this RID only) and tested from the packed
+      # files, installed into an empty home with an empty environment (tests/WPF-NT/Runner/test-runner.sh): --info,
+      # --version, check, Win32CompatProbe and ProcessLaunchProbe, and what wpf-nt refuses (.NET Framework,
+      # self-contained, single-file, native, missing .NET, no display).
+      # The Windows Forms add-on (winforms-nt from the WinForms-NT package) is in the archive and the tool, and tested.
+      - name: Runner (wpf-nt) packed, installed and tested
+        if: inputs.desktop_runtime
+        timeout-minutes: 30
+        run: |
+          set -euo pipefail
+          eng/WPF-NT/pack-runner.sh --${{ matrix.platform }} "$WPFNT_PREBUILT" --rids ${{ matrix.rid }} --version 0.1.0-ci \
+            --out artifacts/runner
+          dotnet --list-runtimes
+          tests/WPF-NT/Runner/test-runner.sh --archive artifacts/runner/wpf-nt-0.1.0-ci-${{ matrix.rid }}.tar.gz \
+            --tool-feed artifacts/runner --version 0.1.0-ci
+
+      # The same probe on the newest .NET of the runner (its image has later major versions than WPF NT is built for;
+      # applications roll forward to them where .NET 10 is missing), through the tree the archive was made from. A
+      # warning, not a failure: a new .NET can change System.Diagnostics.Process, and the layer then says why it
+      # leaves it alone. Then ClrMdProbe, and the native library of the other RIDs (clang and lld).
+      # Every probe has its own time limit (eng/WPF-NT/run-with-timeout.sh), and the step one too.
+      - name: Runner on the newest .NET, ClrMdProbe, native libraries of the other RIDs
+        if: runner.os == 'Linux' && inputs.desktop_runtime
+        timeout-minutes: 20
+        run: |
+          limit="eng/WPF-NT/run-with-timeout.sh 300"
+          DOTNET_ROLL_FORWARD=LatestMajor $limit artifacts/obj/runner-pack/${{ matrix.rid }}/wpf-nt run --backend Headless --trace=launch,win32 \
+            artifacts/bin/ProcessLaunchProbe/Release/net10.0-windows/ProcessLaunchProbe.dll \
+            || echo "::warning::ProcessLaunchProbe failed on the newest .NET of the runner (see its log above)"
+          # In-process ClrMD (docs/COMPATIBILITY.md): a Windows application reads the stacks of a running .NET process;
+          # the data access library's faults must be failed calls, not the end of the application.
+          dotnet build tests/WPF-NT/Apps/ClrMdProbe -c Release -v:q -nologo
+          $limit artifacts/obj/runner-pack/${{ matrix.rid }}/wpf-nt run --backend Headless \
+            artifacts/bin/ClrMdProbe/Release/net10.0-windows/ClrMdProbe.dll
+          sudo apt-get install -y --no-install-recommends clang lld
+          # Each library is checked as it is built (check-exports.py): every name of Exports.tsv, ordinals included,
+          # under the name dlsym is asked for, in ELF and in Mach-O.
+          eng/WPF-NT/win32compat/build-native.sh artifacts/desktop-runtime/native linux-x64 linux-arm64 osx-arm64 osx-x64
+          python3 eng/WPF-NT/win32compat/check-exports.py artifacts/desktop-runtime/native/*/libwpfnt_win32compat.*
+
+      # macOS (with "Include macOS"): the probes once more with the native macOS backend, in a window (without the job's
+      # WPFNT_PLATFORM, which names the build platform here and would be taken for a backend), and what the
+      # Mach-O library looks like. Warnings, not failures: wpfnt-macos.yml (part "runner") is the run that must pass.
+      # A probe with a window runs its checks when the window has been drawn once: where that never happens (no
+      # window server session, a dialog of the system in front) it would wait for the job's whole time, so every probe
+      # has a time limit (eng/WPF-NT/run-with-timeout.sh: "timed out", a sample of the process, a screenshot), and the
+      # step one too. Not after a cancelled run, and only when the runner was packed.
+      - name: Runner on macOS, with a window; diagnostics
+        if: ${{ !cancelled() && runner.os == 'macOS' && inputs.desktop_runtime }}
+        timeout-minutes: 10
+        env:
+          RUN_TIMEOUT_SCREENSHOT_DIR: artifacts/snapshots/runner-timeouts
+        run: |
+          tree=artifacts/obj/runner-pack/${{ matrix.rid }}
+          [ -x "$tree/wpf-nt" ] || { echo "::warning::no packed runner in $tree (the step before did not get that far)"; exit 0; }
+          limit="eng/WPF-NT/run-with-timeout.sh 120"
+          env -u WPFNT_PLATFORM $limit "$tree/wpf-nt" --info || true
+          fx="$(ls -d "$tree"/shared/Microsoft.WindowsDesktop.App/*/ | head -n 1)"
+          file "$fx"libwpfnt_win32compat.dylib; otool -L "$fx"libwpfnt_win32compat.dylib; codesign -dv "$fx"libwpfnt_win32compat.dylib || true
+          python3 eng/WPF-NT/win32compat/check-exports.py "$fx"libwpfnt_win32compat.dylib || echo "::warning::libwpfnt_win32compat.dylib lacks exports"
+          env -u WPFNT_PLATFORM $limit "$tree/wpf-nt" run --trace=launch,win32 artifacts/bin/Win32CompatProbe/Release/net10.0-windows/Win32CompatProbe.dll </dev/null \
+            || echo "::warning::Win32CompatProbe failed or timed out with the macOS backend (exit code $?; see its log above)"
+          $limit "$tree/wpf-nt" run --backend Headless --trace=launch,win32 artifacts/bin/ProcessLaunchProbe/Release/net10.0-windows/ProcessLaunchProbe.dll </dev/null \
+            || echo "::warning::ProcessLaunchProbe failed or timed out on macOS (exit code $?; see its log above)"
+
+      # The archive and the tool package (never the Windows Forms add-on).
+      - name: Upload the runner
+        if: inputs.desktop_runtime
+        uses: actions/upload-artifact@v4
+        with:
+          name: wpf-nt-runner-${{ matrix.rid }}
+          path: artifacts/runner
+          if-no-files-found: ignore
+
+      - name: Upload snapshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: snapshots-${{ matrix.rid }}
+          path: artifacts/snapshots
+          if-no-files-found: ignore
+
+  android:
+    name: Android (Mono, trimmed, AOT)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      WPFNT_PREBUILT: ${{ github.workspace }}/artifacts/prebuilt
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Cache NuGet packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-android-${{ hashFiles('global.json', 'eng/Versions.props') }}
+          restore-keys: nuget-android-
+
+      - name: Android workload
+        run: dotnet workload install android --skip-sign-check
+
+      - name: Build WPF NT (prebuilt)
+        run: eng/WPF-NT/make-prebuilt.sh "$WPFNT_PREBUILT"
+
+      - name: Build APK
+        run: >
+          dotnet build samples/NorthwindDashboard.Android -c Release -p:WpfNtPrebuilt="$WPFNT_PREBUILT"
+          -p:AndroidSdkDirectory="$ANDROID_HOME" -p:JavaSdkDirectory="$JAVA_HOME"
+          -p:PublishTrimmed=true -p:AndroidLinkMode=SdkOnly -p:RunAOTCompilation=true -p:AndroidEnableProfiledAot=false
+          -nologo
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: northwind-android-apk
+          path: artifacts/bin/NorthwindDashboard.Android/Release/net10.0-android/*-Signed.apk
+
+  # Manual runs with "Android emulator input tests" (android_input): the APK on Android emulators (KVM on the Linux
+  # runner) with real input: eng/WPF-NT/android-input-test.sh taps,
+  # drags, flings, pinches, types, long-presses, rotates and presses Back on the input test page, checks what the app
+  # reports and screenshots every step (artifact android-input-<api>). Android 16 (API 36: Back through
+  # OnBackInvokedCallback) and Android 14 (API 34: OnBackPressed); both Google APIs images have Gboard and TalkBack.
+  android-emulator:
+    name: Android emulator input (API ${{ matrix.api }})
+    needs: android
+    if: ${{ inputs.android_input }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - api: 36
+            target: google_apis
+          - api: 34
+            target: google_apis
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: northwind-android-apk
+          path: artifacts/apk
+
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Input scenarios on the emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: ${{ matrix.target }}
+          arch: x86_64
+          profile: pixel_6
+          ram-size: 4096M
+          cores: 4
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -camera-back none
+          script: bash eng/WPF-NT/android-input-test.sh "$(ls artifacts/apk/*-Signed.apk | head -1)" artifacts/android-input
+
+      - name: Upload screenshots and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-input-${{ matrix.api }}
+          path: artifacts/android-input
+          if-no-files-found: ignore

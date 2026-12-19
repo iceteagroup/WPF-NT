@@ -1,5 +1,7 @@
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 //
 // Description: Implementation of the GroupBox Control
@@ -14,6 +16,7 @@ namespace System.Windows.Controls
     /// GroupBox Control class
     /// </summary>
     [Localizability(LocalizationCategory.None, Readability = Readability.Unreadable)] // cannot be read & localized as string
+    [System.ComponentModel.ToolboxItem(true)]
     public class GroupBox : HeaderedContentControl
     {
         #region Constructors

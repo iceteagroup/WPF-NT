@@ -1,0 +1,213 @@
+<!-- Copyright (c) Ice Tea Group LLC. Licensed under the MIT license. -->
+<Window x:Class="MaterialDesignSample.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+        Title="Material Design sample" Width="1200" Height="850" Left="0" Top="0"
+        WindowStartupLocation="Manual"
+        Background="{DynamicResource MaterialDesign.Brush.Background}"
+        Foreground="{DynamicResource MaterialDesign.Brush.Foreground}"
+        TextElement.Foreground="{DynamicResource MaterialDesign.Brush.Foreground}"
+        FontFamily="{materialDesign:MaterialDesignFont}">
+  <materialDesign:DialogHost Identifier="RootDialog">
+    <Grid>
+      <DockPanel>
+        <materialDesign:ColorZone DockPanel.Dock="Top" Mode="PrimaryMid" Padding="16" materialDesign:ElevationAssist.Elevation="Dp4">
+          <DockPanel>
+            <materialDesign:PopupBox DockPanel.Dock="Right" PlacementMode="BottomAndAlignRightEdges" StaysOpen="False">
+              <StackPanel>
+                <Button Content="Settings" />
+                <Button Content="Help" />
+                <Separator />
+                <Button Content="Exit" Click="Exit_Click" />
+              </StackPanel>
+            </materialDesign:PopupBox>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,16,0">
+              <materialDesign:PackIcon Kind="WeatherSunny" VerticalAlignment="Center" />
+              <ToggleButton x:Name="DarkToggle" Style="{StaticResource MaterialDesignSwitchToggleButton}" Margin="8,0"
+                            Checked="DarkToggle_Changed" Unchecked="DarkToggle_Changed" ToolTip="Dark mode" />
+              <materialDesign:PackIcon Kind="WeatherNight" VerticalAlignment="Center" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal">
+              <materialDesign:PackIcon Kind="Palette" Width="28" Height="28" VerticalAlignment="Center" />
+              <TextBlock Margin="12,0,0,0" VerticalAlignment="Center" FontSize="22" Text="Material Design on WPF NT" />
+            </StackPanel>
+          </DockPanel>
+        </materialDesign:ColorZone>
+
+        <TabControl x:Name="Tabs" materialDesign:ColorZoneAssist.Mode="Standard" Style="{StaticResource MaterialDesignFilledTabControl}">
+          <!-- Page 1: buttons and selection controls -->
+          <TabItem Header="Buttons">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+              <StackPanel Margin="24">
+                <TextBlock Style="{StaticResource MaterialDesignHeadline6TextBlock}" Text="Buttons" />
+                <WrapPanel Margin="0,12">
+                  <Button Content="RAISED" Style="{StaticResource MaterialDesignRaisedButton}" Margin="4" />
+                  <Button Content="SECONDARY" Style="{StaticResource MaterialDesignRaisedSecondaryButton}" Margin="4" />
+                  <Button Content="FLAT" Style="{StaticResource MaterialDesignFlatButton}" Margin="4" />
+                  <Button Content="OUTLINED" Style="{StaticResource MaterialDesignOutlinedButton}" Margin="4" />
+                  <Button Content="DISABLED" Style="{StaticResource MaterialDesignRaisedButton}" IsEnabled="False" Margin="4" />
+                  <Button Style="{StaticResource MaterialDesignFloatingActionButton}" Margin="12,4" ToolTip="Add">
+                    <materialDesign:PackIcon Kind="Plus" Width="24" Height="24" />
+                  </Button>
+                  <Button Style="{StaticResource MaterialDesignFloatingActionMiniSecondaryButton}" Margin="4">
+                    <materialDesign:PackIcon Kind="Pencil" />
+                  </Button>
+                  <Button Style="{StaticResource MaterialDesignIconButton}" Margin="4" ToolTip="Favorite">
+                    <materialDesign:PackIcon Kind="Heart" />
+                  </Button>
+                  <Button Style="{StaticResource MaterialDesignIconButton}" Margin="4" ToolTip="Delete">
+                    <materialDesign:PackIcon Kind="Delete" />
+                  </Button>
+                </WrapPanel>
+
+                <TextBlock Style="{StaticResource MaterialDesignHeadline6TextBlock}" Text="Selection" Margin="0,16,0,0" />
+                <WrapPanel Margin="0,12">
+                  <ToggleButton Style="{StaticResource MaterialDesignSwitchToggleButton}" IsChecked="True" Margin="4,4,16,4" />
+                  <ToggleButton Style="{StaticResource MaterialDesignSwitchToggleButton}" Margin="4,4,16,4" />
+                  <CheckBox Content="Checked" IsChecked="True" Margin="8,4" />
+                  <CheckBox Content="Unchecked" Margin="8,4" />
+                  <CheckBox Content="Indeterminate" IsThreeState="True" IsChecked="{x:Null}" Margin="8,4" />
+                  <RadioButton Content="Option A" GroupName="g" IsChecked="True" Margin="8,4" />
+                  <RadioButton Content="Option B" GroupName="g" Margin="8,4" />
+                </WrapPanel>
+
+                <TextBlock Style="{StaticResource MaterialDesignHeadline6TextBlock}" Text="Slider and ComboBox" Margin="0,16,0,0" />
+                <StackPanel Orientation="Horizontal" Margin="0,12">
+                  <Slider Width="300" Minimum="0" Maximum="100" Value="40" VerticalAlignment="Center" />
+                  <Slider Width="200" Minimum="0" Maximum="10" Value="6" TickFrequency="1" TickPlacement="BottomRight"
+                          IsSnapToTickEnabled="True" Style="{StaticResource MaterialDesign3.MaterialDesignDiscreteSlider}" Margin="24,0" VerticalAlignment="Center" />
+                  <ComboBox Width="200" materialDesign:HintAssist.Hint="Fruit" SelectedIndex="1" Margin="24,0"
+                            Style="{StaticResource MaterialDesignOutlinedComboBox}">
+                    <ComboBoxItem Content="Apple" />
+                    <ComboBoxItem Content="Banana" />
+                    <ComboBoxItem Content="Cherry" />
+                  </ComboBox>
+                </StackPanel>
+
+                <TextBlock Style="{StaticResource MaterialDesignHeadline6TextBlock}" Text="Progress" Margin="0,16,0,0" />
+                <StackPanel Orientation="Horizontal" Margin="0,12">
+                  <ProgressBar Width="300" Value="60" VerticalAlignment="Center" />
+                  <ProgressBar Width="300" IsIndeterminate="True" Margin="24,0" VerticalAlignment="Center" />
+                  <ProgressBar Style="{StaticResource MaterialDesignCircularProgressBar}" Value="70" Margin="12,0" />
+                  <ProgressBar Style="{StaticResource MaterialDesignCircularProgressBar}" IsIndeterminate="True" Margin="12,0" />
+                </StackPanel>
+
+                <TextBlock Style="{StaticResource MaterialDesignHeadline6TextBlock}" Text="Snackbar and Dialog" Margin="0,16,0,0" />
+                <StackPanel Orientation="Horizontal" Margin="0,12">
+                  <Button x:Name="SnackButton" Content="SHOW SNACKBAR" Style="{StaticResource MaterialDesignRaisedButton}" Click="Snack_Click" Margin="4" />
+                  <Button x:Name="DialogButton" Content="OPEN DIALOG" Style="{StaticResource MaterialDesignOutlinedButton}" Click="Dialog_Click" Margin="4" />
+                  <TextBlock x:Name="DialogResultText" VerticalAlignment="Center" Margin="16,0" />
+                </StackPanel>
+              </StackPanel>
+            </ScrollViewer>
+          </TabItem>
+
+          <!-- Page 2: inputs -->
+          <TabItem Header="Inputs">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+              <Grid Margin="24">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="360" />
+                  <ColumnDefinition Width="40" />
+                  <ColumnDefinition Width="360" />
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                  <TextBlock Style="{StaticResource MaterialDesignHeadline6TextBlock}" Text="Text fields" />
+                  <TextBox x:Name="NameBox" materialDesign:HintAssist.Hint="Name (standard)" Margin="0,16,0,0" />
+                  <TextBox materialDesign:HintAssist.Hint="Email (filled)" Style="{StaticResource MaterialDesignFilledTextBox}" Margin="0,16,0,0"
+                           materialDesign:TextFieldAssist.HasClearButton="True" Text="someone@example.com" />
+                  <TextBox materialDesign:HintAssist.Hint="Notes (outlined)" Style="{StaticResource MaterialDesignOutlinedTextBox}" Margin="0,16,0,0"
+                           materialDesign:HintAssist.HelperText="Up to 200 characters" AcceptsReturn="True" Height="100" TextWrapping="Wrap" />
+                  <PasswordBox materialDesign:HintAssist.Hint="Password" Style="{StaticResource MaterialDesignOutlinedPasswordBox}" Margin="0,24,0,0" />
+                  <PasswordBox materialDesign:HintAssist.Hint="Password (filled, reveal)" Style="{StaticResource MaterialDesignFilledRevealPasswordBox}" Margin="0,16,0,0" />
+                </StackPanel>
+                <StackPanel Grid.Column="2">
+                  <TextBlock Style="{StaticResource MaterialDesignHeadline6TextBlock}" Text="Date and time" />
+                  <DatePicker materialDesign:HintAssist.Hint="Pick a date" Margin="0,16,0,0" Style="{StaticResource MaterialDesignOutlinedDatePicker}" />
+                  <materialDesign:TimePicker materialDesign:HintAssist.Hint="Pick a time" Margin="0,16,0,0" Is24Hours="True"
+                                             Style="{StaticResource MaterialDesignOutlinedTimePicker}" />
+                  <TextBlock Style="{StaticResource MaterialDesignHeadline6TextBlock}" Text="Chips" Margin="0,24,0,0" />
+                  <WrapPanel Margin="0,8">
+                    <materialDesign:Chip Content="Plain chip" Margin="4" />
+                    <materialDesign:Chip Content="With icon" Margin="4" Icon="A" />
+                    <materialDesign:Chip Content="Deletable" IsDeletable="True" Margin="4" />
+                    <materialDesign:Chip Content="Outlined" Style="{StaticResource MaterialDesignOutlineChip}" Margin="4" />
+                  </WrapPanel>
+                </StackPanel>
+              </Grid>
+            </ScrollViewer>
+          </TabItem>
+
+          <!-- Page 3: cards -->
+          <TabItem Header="Cards">
+            <WrapPanel Margin="24">
+              <materialDesign:Card Width="300" Margin="8" Padding="16">
+                <StackPanel>
+                  <TextBlock Style="{StaticResource MaterialDesignHeadline5TextBlock}" Text="Card title" />
+                  <TextBlock TextWrapping="Wrap" Margin="0,8" Text="Cards contain content and actions about a single subject. This one has elevation Dp2." />
+                  <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Content="SHARE" Style="{StaticResource MaterialDesignFlatButton}" />
+                    <Button Content="LEARN MORE" Style="{StaticResource MaterialDesignFlatButton}" />
+                  </StackPanel>
+                </StackPanel>
+              </materialDesign:Card>
+              <materialDesign:Card Width="300" Margin="8" materialDesign:ElevationAssist.Elevation="Dp8">
+                <StackPanel>
+                  <materialDesign:ColorZone Mode="SecondaryMid" Height="120">
+                    <materialDesign:PackIcon Kind="Image" Width="64" Height="64" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                  </materialDesign:ColorZone>
+                  <TextBlock Margin="16,16,16,0" Style="{StaticResource MaterialDesignHeadline6TextBlock}" Text="Media card" />
+                  <TextBlock Margin="16,4,16,16" TextWrapping="Wrap" Text="Elevation Dp8 with a secondary colored header." />
+                </StackPanel>
+              </materialDesign:Card>
+              <materialDesign:Card Width="300" Margin="8" Padding="16" Background="{DynamicResource MaterialDesign.Brush.Primary}"
+                                   Foreground="{DynamicResource MaterialDesign.Brush.Primary.Foreground}">
+                <StackPanel>
+                  <materialDesign:PackIcon Kind="Rocket" Width="40" Height="40" />
+                  <TextBlock Style="{StaticResource MaterialDesignHeadline6TextBlock}" Text="Primary card" Margin="0,8" />
+                  <TextBlock TextWrapping="Wrap" Text="A card filled with the primary brush." />
+                </StackPanel>
+              </materialDesign:Card>
+            </WrapPanel>
+          </TabItem>
+
+          <!-- Page 4: lists and grid -->
+          <TabItem Header="Lists">
+            <Grid Margin="24">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="280" />
+                <ColumnDefinition Width="24" />
+                <ColumnDefinition Width="*" />
+              </Grid.ColumnDefinitions>
+              <materialDesign:Card>
+                <ListBox x:Name="People" SelectedIndex="0">
+                  <ListBox.ItemTemplate>
+                    <DataTemplate>
+                      <StackPanel Orientation="Horizontal">
+                        <materialDesign:PackIcon Kind="Account" VerticalAlignment="Center" Margin="0,0,12,0" />
+                        <TextBlock Text="{Binding Name}" />
+                      </StackPanel>
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+              </materialDesign:Card>
+              <DataGrid Grid.Column="2" x:Name="Grid" AutoGenerateColumns="False" CanUserAddRows="False"
+                        materialDesign:DataGridAssist.CellPadding="13 8 8 8" materialDesign:DataGridAssist.ColumnHeaderPadding="8">
+                <DataGrid.Columns>
+                  <DataGridCheckBoxColumn Header="Active" Binding="{Binding Active}"
+                                          ElementStyle="{StaticResource MaterialDesignDataGridCheckBoxColumnStyle}"
+                                          EditingElementStyle="{StaticResource MaterialDesignDataGridCheckBoxColumnEditingStyle}" />
+                  <DataGridTextColumn Header="Name" Binding="{Binding Name}" />
+                  <DataGridTextColumn Header="Role" Binding="{Binding Role}" />
+                  <DataGridTextColumn Header="Age" Binding="{Binding Age}" />
+                </DataGrid.Columns>
+              </DataGrid>
+            </Grid>
+          </TabItem>
+        </TabControl>
+      </DockPanel>
+      <materialDesign:Snackbar x:Name="Snack" MessageQueue="{materialDesign:MessageQueue}" HorizontalAlignment="Center" VerticalAlignment="Bottom" />
+    </Grid>
+  </materialDesign:DialogHost>
+</Window>

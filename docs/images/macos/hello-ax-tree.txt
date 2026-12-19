@@ -1,0 +1,89 @@
+AXApplication title="dotnet" label="" value="" enabled= focused= frame=0,0,0x0
+  AXWindow/AXStandardWindow title="WPF NT platform probe" label="" value="" enabled= focused=0 frame=120,52,560x548
+    AXMenu title="" label="" value="" enabled=1 focused=0 frame=120,80,560x17
+      AXMenuItem title="" label="File" value="" enabled=1 focused=0 frame=120,80,34x17
+        AXStaticText title="" label="" value="_File" enabled=1 focused=0 frame=127,81,20x15
+      AXMenuItem title="" label="Edit" value="" enabled=1 focused=0 frame=154,80,36x17
+        AXStaticText title="" label="" value="_Edit" enabled=1 focused=0 frame=161,81,22x15
+    AXStaticText title="" label="" value="WPF NT platform probe" enabled=1 focused=0 frame=136,109,528x26
+    AXButton title="" label="Click me" value="" enabled=1 focused=0 frame=136,163,84x25
+      AXStaticText title="" label="" value="Click me" enabled=1 focused=0 frame=153,168,50x15
+    AXStaticText title="" label="" value="Clicked 2 times" enabled=1 focused=0 frame=232,168,89x15
+    AXButton title="" label="Open dialog" value="" enabled=1 focused=0 frame=346,163,104x25
+      AXStaticText title="" label="" value="Open dialog" enabled=1 focused=0 frame=363,168,70x15
+    AXCheckBox title="" label="Check me" value="1" enabled=1 focused=0 frame=136,201,528x15
+      AXStaticText title="" label="" value="Check me" enabled=1 focused=0 frame=155,200,59x15
+    AXTextField title="" label="" value="pasted from pbcopy" enabled=1 focused=0 frame=136,228,528x17
+      AXGroup title="" label="" value="" enabled=1 focused=0 frame=137,229,526x15
+    AXSlider title="" label="" value="40" enabled=1 focused=0 frame=136,257,528x18
+      AXButton title="" label="" value="" enabled=1 focused=0 frame=136,257,206x18
+      AXButton title="" label="" value="" enabled=1 focused=0 frame=353,257,310x18
+      AXGroup title="" label="" value="" enabled=1 focused=0 frame=342,257,11x18
+    AXProgressIndicator title="" label="" value="40" enabled=1 focused=0 frame=136,287,528x16
+    AXRadioButton title="" label="One" value="1" enabled=1 focused=0 frame=136,315,43x21
+      AXStaticText title="" label="" value="One" enabled=1 focused=0 frame=155,314,24x15
+    AXRadioButton title="" label="Two" value="0" enabled=1 focused=0 frame=195,315,43x21
+      AXStaticText title="" label="" value="Two" enabled=1 focused=0 frame=214,314,24x15
+    AXPopUpButton title="" label="Beta" value="" enabled=1 focused=0 frame=254,315,120x21
+    AXList title="" label="" value="" enabled=1 focused=0 frame=136,349,528x90
+      AXStaticText title="" label="" value="Item 7" enabled=1 focused=0 frame=138,351,507x19
+        AXStaticText title="" label="" value="Item 7" enabled=1 focused=0 frame=143,353,36x15
+      AXStaticText title="" label="" value="Item 8" enabled=1 focused=0 frame=138,370,507x19
+        AXStaticText title="" label="" value="Item 8" enabled=1 focused=0 frame=143,372,36x15
+      AXStaticText title="" label="" value="Item 9" enabled=1 focused=0 frame=138,390,507x19
+        AXStaticText title="" label="" value="Item 9" enabled=1 focused=0 frame=143,392,36x15
+      AXStaticText title="" label="" value="Item 10" enabled=1 focused=0 frame=138,409,507x19
+        AXStaticText title="" label="" value="Item 10" enabled=1 focused=0 frame=143,411,43x15
+    AXButton/AXCloseButton title="" label="" value="" enabled=1 focused=0 frame=128,59,12x14
+    AXButton/AXFullScreenButton title="" label="" value="" enabled=1 focused=0 frame=168,59,12x14
+      AXGroup title="" label="" value="" enabled= focused=0 frame=167,58,14x16
+    AXButton/AXMinimizeButton title="" label="" value="" enabled=1 focused=0 frame=148,59,12x14
+    AXStaticText title="" label="" value="WPF NT platform probe" enabled=1 focused=0 frame=322,57,156x16
+  AXMenuBar title="" label="" value="" enabled=1 focused=0 frame=0,0,1024x30
+    AXMenuBarItem title="Apple" label="" value="" enabled=1 focused=0 frame=10,0,34x30
+      AXMenu title="" label="" value="" enabled=1 focused=0 frame=0,768,0x0
+        AXMenuItem title="About This Mac" label="" value="" enabled=1 focused=0 frame=0,768,0x0
+        AXMenuItem title="System Information" label="" value="" enabled=1 focused=0 frame=0,768,0x0
+        AXMenuItem title="" label="" value="" enabled=0 focused=0 frame=0,768,0x0
+        AXMenuItem title="System Settings…, 1 update" label="" value="" enabled=1 focused=0 frame=0,768,0x0
+        AXMenuItem title="App Store" label="" value="" enabled=1 focused=0 frame=0,768,0x0
+        AXMenuItem title="" label="" value="" enabled=0 focused=0 frame=0,768,0x0
+        AXMenuItem title="Recent Items" label="" value="" enabled=1 focused=0 frame=0,768,0x0
+          AXMenu title="" label="" value="" enabled=1 focused=0 frame=0,768,0x0
+            AXMenuItem title="Applications" label="" value="" enabled=0 focused=0 frame=0,768,0x0
+            AXMenuItem title="Installer" label="" value="" enabled=1 focused=0 frame=0,768,0x0
+            AXMenuItem title="Show “Installer” in Finder" label="" value="" enabled=1 focused=0 frame=0,768,0x0
+            AXMenuItem title="System Settings" label="" value="" enabled=1 focused=0 frame=0,768,0x0
+            AXMenuItem title="Show “System Settings” in Finder" label="" value="" enabled=1 focused=0 frame=0,768,0x0
+            AXMenuItem title="" label="" value="" enabled=0 focused=0 frame=0,768,0x0
+            AXMenuItem title="Documents" label="" value="" enabled=0 focused=0 frame=0,768,0x0
+            AXMenuItem title="AnkaGuestAddons.pkg" label="" value="" enabled=1 focused=0 frame=0,768,0x0
+            AXMenuItem title="Show “AnkaGuestAddons.pkg” in Finder" label="" value="" enabled=1 focused=0 frame=0,768,0x0
+            AXMenuItem title="" label="" value="" enabled=0 focused=0 frame=0,768,0x0
+            AXMenuItem title="Servers" label="" value="" enabled=0 focused=0 frame=0,768,0x0
+            AXMenuItem title="Macintosh HD" label="" value="" enabled=1 focused=0 frame=0,768,0x0
+            AXMenuItem title="" label="" value="" enabled=0 focused=0 frame=0,768,0x0
+            AXMenuItem title="Clear Menu" label="" value="" enabled=1 focused=0 frame=0,768,0x0
+        AXMenuItem title="" label="" value="" enabled=0 focused=0 frame=0,768,0x0
+        AXMenuItem title="Force Quit…" label="" value="" enabled=1 focused=0 frame=0,768,0x0
+        AXMenuItem title="Force Quit dotnet" label="" value="" enabled=1 focused=0 frame=0,768,0x0
+        AXMenuItem title="" label="" value="" enabled=0 focused=0 frame=0,768,0x0
+        AXMenuItem title="Sleep" label="" value="" enabled=1 focused=0 frame=0,768,0x0
+        AXMenuItem title="Restart…" label="" value="" enabled=1 focused=0 frame=0,768,0x0
+        AXMenuItem title="Restart" label="" value="" enabled=1 focused=0 frame=0,768,0x0
+        AXMenuItem title="Shut Down…" label="" value="" enabled=1 focused=0 frame=0,768,0x0
+        AXMenuItem title="Shut Down" label="" value="" enabled=1 focused=0 frame=0,768,0x0
+        AXMenuItem title="" label="" value="" enabled=0 focused=0 frame=0,768,0x0
+        AXMenuItem title="Lock Screen" label="" value="" enabled=1 focused=0 frame=0,768,0x0
+        AXMenuItem title="Log Out Anka…" label="" value="" enabled=1 focused=0 frame=0,768,0x0
+        AXMenuItem title="Log Out Anka" label="" value="" enabled=1 focused=0 frame=0,768,0x0
+        AXMenuItem title="" label="" value="" enabled=0 focused=0 frame=0,768,0x0
+    AXMenuBarItem title="dotnet" label="" value="" enabled=1 focused=0 frame=44,0,63x30
+      AXMenu title="" label="" value="" enabled=1 focused=0 frame=0,768,0x0
+        AXMenuItem title="About HelloWindow" label="" value="" enabled=0 focused=0 frame=0,768,0x0
+        AXMenuItem title="" label="" value="" enabled=0 focused=0 frame=0,768,0x0
+        AXMenuItem title="Hide HelloWindow" label="" value="" enabled=1 focused=0 frame=0,768,0x0
+        AXMenuItem title="Hide Others" label="" value="" enabled=1 focused=0 frame=0,768,0x0
+        AXMenuItem title="Show All" label="" value="" enabled=0 focused=0 frame=0,768,0x0
+        AXMenuItem title="" label="" value="" enabled=0 focused=0 frame=0,768,0x0
+        AXMenuItem title="Quit HelloWindow" label="" value="" enabled=0 focused=0 frame=0,768,0x0

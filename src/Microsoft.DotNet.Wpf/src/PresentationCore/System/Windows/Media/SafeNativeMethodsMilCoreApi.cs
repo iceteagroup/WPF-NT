@@ -1,5 +1,7 @@
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 using System.Runtime.InteropServices;
 
@@ -33,14 +35,14 @@ namespace MS.Win32.PresentationCore
 
        private static partial class SafeNativeMethodsPrivate
        {
-            [DllImport(DllImport.MilCore)]
-            internal static extern int MilCompositionEngine_InitializePartitionManager(int nPriority);
+            // WPF NT: managed replacement of a native entry point.
+            internal static int MilCompositionEngine_InitializePartitionManager(int nPriority) => global::MS.Internal.WpfNt.Interop.MilCore.MilCompositionEngine_InitializePartitionManager(nPriority);
 
-            [DllImport(DllImport.MilCore)]
-            internal static extern int MilCompositionEngine_DeinitializePartitionManager();
+            // WPF NT: managed replacement of a native entry point.
+            internal static int MilCompositionEngine_DeinitializePartitionManager() => global::MS.Internal.WpfNt.Interop.MilCore.MilCompositionEngine_DeinitializePartitionManager();
 
-            [DllImport(DllImport.MilCore)]
-            internal static extern long GetNextPerfElementId();
+            // WPF NT: managed replacement of a native entry point.
+            internal static long GetNextPerfElementId() => global::MS.Internal.WpfNt.Interop.MilCore.GetNextPerfElementId();
        }
     }
 }

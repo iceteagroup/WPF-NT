@@ -1,62 +1,35 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<!-- Copyright (c) Ice Tea Group LLC. Licensed under the MIT license. -->
+<Project>
+  <!--
+    WPF/WinForms interop for WPF NT (docs/INTEROP.md): WindowsFormsHost shows winforms-nt controls in WPF NT windows,
+    ElementHost shows WPF NT content in winforms-nt forms. The bridge is a winforms-nt platform backend
+    (System.Windows.Forms.Platform.IPlatform) whose surfaces are WPF elements, popups and windows.
+
+    It compiles against the WinForms-NT package from nuget.org (eng/WPF-NT/WinFormsNt.targets), which it does not pass on:
+    applications reference that package themselves (the WPF-NT SDK does for UseWindowsForms).
+  -->
+  <Import Project="Sdk.props" Sdk="Microsoft.NET.Sdk" />
   <PropertyGroup>
-    <Platforms>x86;x64;arm64</Platforms>
-    <DefineConstants>$(DefineConstants);WINDOWSFORMSINTEGRATION</DefineConstants>
-    <NoWarn>$(NoWarn);0618</NoWarn>
-    <ResolveAssemblyWarnOrErrorOnTargetArchitectureMismatch>None</ResolveAssemblyWarnOrErrorOnTargetArchitectureMismatch>
-  </PropertyGroup>
-  <PropertyGroup>
+    <AssemblyName>WindowsFormsIntegration</AssemblyName>
+    <RootNamespace>System.Windows.Forms.Integration</RootNamespace>
+    <IsShipping>true</IsShipping>
+    <Platforms>x64;x86;arm64</Platforms>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <CLSCompliant>false</CLSCompliant>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <EnableDefaultItems>false</EnableDefaultItems>
-    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <NoWarn>$(NoWarn);CA1416;CS1591;WFNT0001</NoWarn>
+    <RunAnalyzersDuringBuild>false</RunAnalyzersDuringBuild>
+    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
   </PropertyGroup>
+  <Import Project="$(WpfNtRoot)eng/WPF-NT/WpfNtApp.targets" />
   <ItemGroup>
-    <EmbeddedResource Include="$(WpfSourceDir)WindowsFormsIntegration\Resources\Strings.resx" />
+    <!-- A library: it does not need the modern controls that WpfNtApp.targets gives every application. -->
+    <ProjectReference Remove="$(WpfNtSourceDir)WpfNt.Modern/WpfNt.Modern.csproj" />
+    <Compile Include="**/*.cs" Exclude="obj/**;bin/**" />
+    <InternalsVisibleTo Include="WpfNt.Interop.Tests" />
   </ItemGroup>
-  <ItemGroup>
-    <Compile Include="$(WpfSharedDir)RefAssemblyAttrs.cs" />
-    <Compile Include="$(WpfSharedDir)MS\Win32\NativeMethodsSetLastError.cs" />
-    <Compile Include="OtherAssemblyAttrs.cs" />
-    <Compile Include="$(WpfCommonDir)src\System\SR.cs">
-      <Link>Common\System\SR.cs</Link>
-    </Compile>
-    <Compile Include="MS\Win32\DCSafeHandle.cs" />
-    <Compile Include="MS\Win32\ExternDll.cs" />
-    <Compile Include="MS\Win32\NativeMethods.cs" />
-    <Compile Include="MS\Win32\SafeNativeMethods.cs" />
-    <Compile Include="MS\Win32\UnsafeNativeMethods.cs" />
-    <Compile Include="System\Windows\Automation\Peers\WindowsFormsHostAutomationPeer.cs" />
-    <Compile Include="System\Windows\Integration\ApplicationInterop.cs" />
-    <Compile Include="System\Windows\Integration\ChildChangedEventArgs.cs" />
-    <Compile Include="System\Windows\Integration\Convert.cs" />
-    <Compile Include="System\Windows\Integration\ElementHost.cs" />
-    <Compile Include="System\Windows\Integration\ElementHostAutomationPeer.cs" />
-    <Compile Include="System\Windows\Integration\ElementHostPropertyMap.cs" />
-    <Compile Include="System\Windows\Integration\HostUtils.cs" />
-    <Compile Include="System\Windows\Integration\IntegrationExceptionEventArgs.cs" />
-    <Compile Include="System\Windows\Integration\LayoutExceptionEventArgs.cs" />
-    <Compile Include="System\Windows\Integration\PropertyMap.cs" />
-    <Compile Include="System\Windows\Integration\PropertyMappingExceptionEventArgs.cs" />
-    <Compile Include="System\Windows\Integration\WindowsFormsHost.cs" />
-    <Compile Include="System\Windows\Integration\WindowsFormsHostPropertyMap.cs" />
-  </ItemGroup>
-  <ItemGroup>
-    <ProjectReference Include="$(WpfSourceDir)System.Xaml\System.Xaml.csproj" />
-    <ProjectReference Include="$(WpfSourceDir)WindowsBase\WindowsBase.csproj" />
-    <ProjectReference Include="$(WpfSourceDir)PresentationCore\PresentationCore.csproj" />
-    <ProjectReference Include="$(WpfSourceDir)PresentationFramework\PresentationFramework.csproj" />
-
-    <ProjectReference Include="$(WpfSourceDir)UIAutomation\UIAutomationProvider\UIAutomationProvider.csproj" />
-    <ProjectReference Include="$(WpfSourceDir)UIAutomation\UIAutomationTypes\UIAutomationTypes.csproj" />
-
-    <ProjectReference Include="$(WpfSourceDir)WindowsFormsIntegration\ref\WindowsFormsIntegration-ref.csproj" >
-      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
-    </ProjectReference>
-  </ItemGroup>
-  <ItemGroup>
-    <MicrosoftPrivateWinFormsReference Include="System.Windows.Forms" />
-    <MicrosoftPrivateWinFormsReference Include="System.Windows.Forms.Primitives" />
-  </ItemGroup>
-  <ItemGroup>
-    <PackageReference Include="$(SystemDrawingCommonPackage)" Version="$(SystemDrawingCommonVersion)" />
-  </ItemGroup>
+  <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
+  <Import Project="$(WpfNtRoot)eng/WPF-NT/WinFormsNt.targets" />
 </Project>

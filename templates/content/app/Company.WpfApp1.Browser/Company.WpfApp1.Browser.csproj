@@ -1,0 +1,38 @@
+<Project Sdk="IceTeaGroup.WPF-NT/NT_SDK_VERSION">
+
+  <!--
+    Company.WpfApp1 in a web page (WebAssembly): the sources of ../Company.WpfApp1 built with the WPF-NT project SDK for the
+    RuntimeIdentifier browser-wasm. The SDK supplies the page (index.html, main.js, wpf-nt.js), two fonts and the entry
+    point.
+      dotnet publish -c Release            then serve bin/Release/net10.0/browser-wasm/publish/wwwroot (any static server)
+    The wasm-tools workload is optional: with it, -p:RunAOTCompilation=true compiles ahead of time.
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <RuntimeIdentifier>browser-wasm</RuntimeIdentifier>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>Company.WpfApp1</RootNamespace>
+    <AssemblyName>Company.WpfApp1</AssemblyName>
+    <EnableDefaultPageItems>false</EnableDefaultPageItems>
+    <EnableDefaultApplicationDefinition>false</EnableDefaultApplicationDefinition>
+  </PropertyGroup>
+
+  <!-- The app: every source file and XAML page of ../Company.WpfApp1 but its own project files. -->
+  <ItemGroup>
+    <Compile Include="../Company.WpfApp1/**/*.cs" Exclude="../Company.WpfApp1/obj/**;../Company.WpfApp1/bin/**" Link="App/%(RecursiveDir)%(Filename)%(Extension)" />
+    <ApplicationDefinition Include="../Company.WpfApp1/App.xaml" Link="App.xaml" Generator="MSBuild:Compile" />
+    <Page Include="../Company.WpfApp1/**/*.xaml" Exclude="../Company.WpfApp1/App.xaml;../Company.WpfApp1/obj/**;../Company.WpfApp1/bin/**" Link="App/%(RecursiveDir)%(Filename)%(Extension)" Generator="MSBuild:Compile" />
+  </ItemGroup>
+<!--#if (markup) -->
+
+  <ItemGroup>
+    <Using Include="System.Windows" />
+    <Using Include="System.Windows.Controls" />
+    <Using Include="System.Windows.Controls.Markup" />
+    <Using Include="System.Windows.Controls.Markup.GridSize" Static="true" />
+  </ItemGroup>
+<!--#endif -->
+
+</Project>

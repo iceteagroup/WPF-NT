@@ -162,10 +162,16 @@ namespace System.Windows.Media.Effects
         private void PixelShaderPropertyChangedHook(DependencyPropertyChangedEventArgs e)
         {
             PixelShader oldShader = (PixelShader)e.OldValue;
-            oldShader?._shaderBytecodeChanged -= OnPixelShaderBytecodeChanged;
+            if (oldShader != null)
+            {
+                oldShader._shaderBytecodeChanged -= OnPixelShaderBytecodeChanged;
+            }
 
             PixelShader newShader = (PixelShader)e.NewValue;
-            newShader?._shaderBytecodeChanged += OnPixelShaderBytecodeChanged;
+            if (newShader != null)
+            {
+                newShader._shaderBytecodeChanged += OnPixelShaderBytecodeChanged;
+            }
 
             OnPixelShaderBytecodeChanged(PixelShader, null);
         }

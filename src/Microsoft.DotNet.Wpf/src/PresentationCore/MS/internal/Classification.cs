@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 //
 //
@@ -196,8 +198,8 @@ namespace MS.Internal
             internal CombiningMarksClassificationData CombiningMarksClassification;
         };
 
-        [DllImport(DllImport.PresentationNative, EntryPoint="MILGetClassificationTables")]
-        internal static extern void MILGetClassificationTables(out RawClassificationTables ct);
+        // WPF NT: managed replacement of a native entry point.
+        internal static void MILGetClassificationTables(out RawClassificationTables ct) => global::MS.Internal.WpfNt.Interop.PresentationNative.MILGetClassificationTables(out ct);
         static Classification()
         {
             unsafe 
@@ -237,7 +239,14 @@ namespace MS.Internal
             unsafe
             {
                 Invariant.Assert(unicodeScalar >= 0 && unicodeScalar <= 0x10FFFF);
-                short **ppcc = UnicodeClassTable[((unicodeScalar >> 16) & 0xFF) % 17];
+                // WPF NT: the tables of the supplementary planes are built when first read.
+                int plane = ((unicodeScalar >> 16) & 0xFF) % 17;
+                if (plane != 0 && !global::MS.Internal.WpfNt.Text.ClassificationTables.IsPlaneBuilt(plane))
+                {
+                    global::MS.Internal.WpfNt.Text.ClassificationTables.EnsurePlane(plane);
+                }
+
+                short **ppcc = UnicodeClassTable[plane];
 
                 if ((long)ppcc < (long)UnicodeClass.Max)
                     return (short)ppcc;

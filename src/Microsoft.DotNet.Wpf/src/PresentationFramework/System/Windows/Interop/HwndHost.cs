@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 using System.Windows.Automation.Peers;
 using System.Windows.Automation.Provider;
@@ -65,6 +67,12 @@ namespace System.Windows.Interop
         {
             get
             {
+                // WPF NT: a hosted source (below) has no Win32 window to ask.
+                if (_hostedSource != null)
+                {
+                    return _hostedSource.IsDisposed ? IntPtr.Zero : _hwnd.Handle;
+                }
+
                 if (_hwnd.Handle != IntPtr.Zero)
                 {
                     if (!UnsafeNativeMethods.IsWindow(_hwnd))
@@ -327,6 +335,13 @@ namespace System.Windows.Interop
 
             if (_isDisposed)
             {
+                return;
+            }
+
+            // WPF NT: a hosted source is laid out as this element's child; there is no window to move.
+            if (_hostedSource != null)
+            {
+                SyncHostedRoot();
                 return;
             }
 
@@ -687,6 +702,19 @@ namespace System.Windows.Interop
 
             Size desiredSize = new Size(0,0);
 
+            // WPF NT: a hosted source's root is measured as this element's child.
+            if (_hostedSource != null)
+            {
+                SyncHostedRoot();
+                if (_hostedRoot is UIElement hosted)
+                {
+                    hosted.Measure(constraint);
+                    return hosted.DesiredSize;
+                }
+
+                return desiredSize;
+            }
+
             // Measure to our desired size.  If we have a 0-length dimension,
             // the system will assume we don't care about that dimension.
             if(Handle != IntPtr.Zero)
@@ -923,10 +951,24 @@ namespace System.Windows.Interop
             PresentationSource source = PresentationSource.CriticalFromVisual(this, false /* enable2DTo3DTransition */);
             if(source != null)
             {
-                HwndSource hwndSource = source as HwndSource ;
+                HwndSource hwndSource = System.Windows.Interop.HwndSource.Win32Only(source); // WPF NT: Win32 HwndSources only
                 if(hwndSource != null)
                 {
                     hwndParent = hwndSource.Handle;
+                }
+                else if (source is HwndSource platformSource)
+                {
+                    // WPF NT: no child windows outside Windows; a host that builds an HwndSource shows its root itself.
+                    try
+                    {
+                        BuildHostedSource(platformSource);
+                    }
+                    finally
+                    {
+                        _isBuildingWindow = false;
+                    }
+
+                    return;
                 }
             }
             else
@@ -962,6 +1004,11 @@ namespace System.Windows.Interop
                         // child window under the new parent window.
                         UnsafeNativeMethods.SetParent(_hwnd, new HandleRef(null,hwndParent));
                     }
+                }
+                else if (_hostedSource != null)
+                {
+                    // WPF NT: a hosted source has no window to park while this element has no source; its root
+                    // stays this element's child and is shown again with it.
                 }
                 else if (Handle != IntPtr.Zero)
                 {
@@ -1090,7 +1137,100 @@ namespace System.Windows.Interop
             HandleRef hwnd = _hwnd;
             _hwnd = new HandleRef(null, IntPtr.Zero);
 
+            // WPF NT: the hosted source's root leaves this element before the derived class disposes the source.
+            if (_hostedSource != null)
+            {
+                _hostedSource = null;
+                SyncHostedRoot();
+            }
+
             DestroyWindowCore(hwnd);
+        }
+
+        // ---- WPF NT: hosted sources -------------------------------------------------------------------------------
+        //
+        // Outside Windows there are no child HWNDs, so a native child window cannot be hosted. One kind of host needs
+        // none: a host whose BuildWindowCore creates an HwndSource for WPF content (to put that content above other
+        // HWNDs: AvalonDock's floating windows and auto-hide panes, and other docking libraries). Such a source is a
+        // message window of the Win32 compatibility layer (HwndSource.Initialize), which shows nothing; its root
+        // visual is shown here instead, as this element's visual child, measured and arranged with it. Input, focus,
+        // resources through the logical tree the library sets up, and popups work as for any other element.
+
+        private HwndSource _hostedSource;
+        private Visual _hostedRoot;
+
+        private void BuildHostedSource(HwndSource parent)
+        {
+            if (_hostedSource == null && _hwnd.Handle == IntPtr.Zero)
+            {
+                HandleRef built = BuildWindowCore(new HandleRef(null, parent.Handle));
+                HwndSource hosted = built.Handle != IntPtr.Zero ? HwndSource.FromHwnd(built.Handle) : null;
+                if (hosted == null || !hosted.IsApplicationMessageWindow)
+                {
+                    // A native child window: there is none to show (docs/COMPATIBILITY.md).
+                    return;
+                }
+
+                _hwnd = built;
+                _hostedSource = hosted;
+            }
+
+            SyncHostedRoot();
+        }
+
+        /// <summary>Makes the hosted source's current root visual this element's visual child.</summary>
+        private void SyncHostedRoot()
+        {
+            Visual root = _hostedSource != null && !_hostedSource.IsDisposed ? _hostedSource.RootVisual : null;
+            if (root == _hostedRoot)
+            {
+                return;
+            }
+
+            if (_hostedRoot != null)
+            {
+                RemoveVisualChild(_hostedRoot);
+                _hostedRoot = null;
+            }
+
+            if (root != null && VisualTreeHelper.GetParent(root) == null)
+            {
+                AddVisualChild(root);
+                _hostedRoot = root;
+            }
+
+            InvalidateMeasure();
+        }
+
+        /// <summary>WPF NT: the hosted source's root visual, when there is one.</summary>
+        protected override int VisualChildrenCount => _hostedRoot != null ? 1 : 0;
+
+        /// <summary>WPF NT: the hosted source's root visual.</summary>
+        protected override Visual GetVisualChild(int index)
+        {
+            if (_hostedRoot == null || index != 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(index));
+            }
+
+            return _hostedRoot;
+        }
+
+        /// <summary>WPF NT: arranges the hosted source's root visual over this element (a child window fills its host).</summary>
+        protected override Size ArrangeOverride(Size finalSize)
+        {
+            if (_hostedSource != null)
+            {
+                SyncHostedRoot();
+                if (_hostedRoot is UIElement hosted)
+                {
+                    // A derived class may have measured the content rather than the root (AvalonDock's hosts do).
+                    hosted.Measure(finalSize);
+                    hosted.Arrange(new Rect(finalSize));
+                }
+            }
+
+            return finalSize;
         }
 
         private object AsyncDestroyWindow(object arg)
@@ -1171,7 +1311,10 @@ namespace System.Windows.Interop
 
             public void Dispose()
             {
-                _that?.ShutdownFinished -= new EventHandler(this.OnShutdownFinished);
+                if(null != _that)
+                {
+                    _that.ShutdownFinished-= new EventHandler(this.OnShutdownFinished);
+                }
             }
 
             private Dispatcher _that;

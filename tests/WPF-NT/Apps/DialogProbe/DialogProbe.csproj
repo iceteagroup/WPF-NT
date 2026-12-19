@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Shows WPF's MessageBox and file dialogs from a window on a WPF NT platform and prints their answers, for scripts
+    driving the dialogs with real input (the XDG desktop portal and WPF NT's own dialogs under Xvfb; docs/FEATURES.md):
+    `DialogProbe messagebox|open|save|folder [folder] [file name]`. A timer keeps ticking and the window keeps
+    rendering while a dialog is open; TICKS= tells how often it ticked.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsShipping>false</IsShipping>
+    <Platforms>x64;x86;arm64</Platforms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+  <Import Project="$(WpfNtRoot)eng/WPF-NT/WpfNtApp.targets" />
+  <ItemGroup>
+    <!-- SDL3 built by eng/WPF-NT/build-sdl3.sh, when present. -->
+    <None Include="$(WpfNtRoot)artifacts/native/sdl3/*" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+  </ItemGroup>
+</Project>

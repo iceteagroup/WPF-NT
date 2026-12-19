@@ -1,0 +1,22 @@
+<!-- Copyright (c) Ice Tea Group LLC. Licensed under the MIT license. -->
+<Page x:Class="WpfUiSample.Pages.StatusPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+      Title="Status">
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+  <StackPanel Margin="24,16,24,24">
+    <ui:TextBlock FontTypography="Title" Text="Status" Margin="0,0,0,16" />
+    <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+      <ui:ProgressRing IsIndeterminate="True" Margin="0,0,24,0" />
+      <ui:ProgressRing Progress="70" Margin="0,0,24,0" />
+    </StackPanel>
+    <ProgressBar Width="400" HorizontalAlignment="Left" Value="60" Margin="0,0,0,8" />
+    <ProgressBar Width="400" HorizontalAlignment="Left" IsIndeterminate="True" Margin="0,0,0,16" />
+    <ui:InfoBar Title="Informational" Message="This is an informational message." IsOpen="True" Severity="Informational" Margin="0,0,0,8" />
+    <ui:InfoBar Title="Success" Message="The operation completed successfully." IsOpen="True" Severity="Success" Margin="0,0,0,8" />
+    <ui:InfoBar Title="Warning" Message="Your disk is almost full." IsOpen="True" Severity="Warning" Margin="0,0,0,8" />
+    <ui:InfoBar Title="Error" Message="Something went wrong." IsOpen="True" Severity="Error" />
+  </StackPanel>
+  </ScrollViewer>
+</Page>

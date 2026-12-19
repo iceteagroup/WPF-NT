@@ -1,0 +1,61 @@
+<!-- Copyright (c) Ice Tea Group LLC. Licensed under the MIT license. -->
+<Project>
+  <!--
+    The WPF-NT package as a PackageReference on Microsoft.NET.Sdk (docs/PACKAGING.md):
+
+      <Project Sdk="Microsoft.NET.Sdk">
+        <PropertyGroup>
+          <OutputType>WinExe</OutputType>
+          <TargetFramework>net10.0</TargetFramework>     (net10.0-android, net10.0-ios on mobile)
+        </PropertyGroup>
+        <ItemGroup>
+          <PackageReference Include="IceTeaGroup.WPF-NT" Version="*-*" />
+        </ItemGroup>
+      </Project>
+
+    An application (OutputType Exe or WinExe, or an Android application), or a library with WpfNtXaml=true, gets what the
+    project SDK gives: App.xaml and *.xaml compiled by WPF's markup compiler, the WPF NT assemblies of the architecture
+    and the platform backends from this package's folder, SDL3 and the native libraries of the RuntimeIdentifier (or,
+    without one, of the machine that builds), Microsoft's WPF framework replaced (WpfNt.Common.targets,
+    WpfNt.App.targets: the same files as the project SDK). WpfNtXaml=false keeps an application on the plain package.
+
+    Other projects (class libraries, and projects that get the package through another one) compile against the WPF NT
+    assemblies of lib/net10.0 (the x64 build; reference assemblies are the same for every architecture), without XAML.
+    With the project SDK (<Project Sdk="IceTeaGroup.WPF-NT">) nothing here applies (UsingWpfNtSdk): the SDK references the
+    assemblies itself and drops this package's assets.
+
+    What only the project SDK does: projects made for Microsoft's WPF (net8.0-windows and other target frameworks mapped
+    to net10.0), RuntimeIdentifier defaulted to the machine's (restore must know it: a PackageReference application
+    without one is a portable build), the fallback of restore to third-party packages' Windows assets
+    (AssetTargetFallback, also set here, takes effect from the second restore on), and browser applications.
+  -->
+  <PropertyGroup Condition="'$(UsingWpfNtSdk)' != 'true'">
+    <_WpfNtPackageApp Condition="'$(WpfNtXaml)' == 'true'">true</_WpfNtPackageApp>
+    <_WpfNtPackageApp Condition="'$(WpfNtXaml)' != 'false' And ('$(OutputType)' == 'Exe' Or '$(OutputType)' == 'WinExe' Or '$(AndroidApplication)' == 'true')">true</_WpfNtPackageApp>
+    <_WpfNtPackageApp Condition="!Exists('$(MSBuildThisFileDirectory)../Sdk/WpfNt.App.targets')"></_WpfNtPackageApp>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(_WpfNtPackageApp)' == 'true'">
+    <_WpfNtActive>true</_WpfNtActive>
+    <_WpfNtSdkDir>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)../Sdk/'))</_WpfNtSdkDir>
+  </PropertyGroup>
+  <Import Project="$(_WpfNtSdkDir)WpfNt.Version.props" Condition="'$(_WpfNtPackageApp)' == 'true' And '$(WpfNtVersion)' == ''" />
+  <!-- An Android application is a Library to MSBuild (OutputType Exe becomes AndroidApplication): an application here. -->
+  <PropertyGroup Condition="'$(_WpfNtPackageApp)' == 'true' And '$(AndroidApplication)' == 'true'">
+    <_WpfNtIsApp>true</_WpfNtIsApp>
+  </PropertyGroup>
+  <Import Project="$(_WpfNtSdkDir)WpfNt.Common.targets" Condition="'$(_WpfNtPackageApp)' == 'true'" />
+  <Import Project="$(_WpfNtSdkDir)WpfNt.App.targets" Condition="'$(_WpfNtPackageApp)' == 'true'" />
+
+  <!--
+    The .NET reference pack has a WindowsBase facade (System.IO.Packaging forwarders): WPF NT's WindowsBase replaces it
+    (as the project SDK and eng/WpfArcadeSdk do; WpfNt.Build.targets for applications).
+  -->
+  <Target Name="_WpfNtPackageRemoveWindowsBaseFacade" AfterTargets="ResolveTargetingPackAssets"
+          BeforeTargets="_HandlePackageFileConflicts;ResolveAssemblyReferences" Condition="'$(UsingWpfNtSdk)' != 'true' And '$(_WpfNtPackageApp)' != 'true'">
+    <ItemGroup>
+      <_WpfNtPackageFacade Include="@(Reference)" Condition="'%(Reference.ExternallyResolved)' == 'true' And '%(Reference.FrameworkReferenceName)' == 'Microsoft.NETCore.App' And '%(Filename)' == 'WindowsBase'" />
+      <Reference Remove="@(_WpfNtPackageFacade)" />
+    </ItemGroup>
+  </Target>
+</Project>

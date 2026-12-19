@@ -1,0 +1,24 @@
+<!--
+  Copyright (c) Ice Tea Group LLC.
+  Licensed under the MIT license.
+
+  Compiled XAML with a Ribbon (System.Windows.Controls.Ribbon, in the WPF XAML namespace) and a Frame that owns its
+  journal.
+-->
+<Window x:Class="AppAssembliesProbe.RibbonWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="AppAssembliesProbe" Width="800" Height="500">
+  <DockPanel>
+    <Ribbon x:Name="MainRibbon" DockPanel.Dock="Top">
+      <RibbonTab Header="Home">
+        <RibbonGroup Header="Clipboard">
+          <RibbonButton Label="Paste" />
+          <RibbonToggleButton Label="Bold" />
+        </RibbonGroup>
+      </RibbonTab>
+      <RibbonTab Header="View" />
+    </Ribbon>
+    <Frame x:Name="ContentFrame" JournalOwnership="OwnsJournal" NavigationUIVisibility="Hidden" />
+  </DockPanel>
+</Window>

@@ -1,5 +1,7 @@
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 //
 // Description: Implementation of a UniformGrid that evenly distributes
@@ -19,6 +21,7 @@ namespace System.Windows.Controls.Primitives
     /// <summary>
     /// UniformGrid is used to arrange children in a grid with all equal cell sizes.
     /// </summary>
+    [System.ComponentModel.ToolboxItem(true)]
     public class UniformGrid : Panel
     {
         //-------------------------------------------------------------------
@@ -162,7 +165,16 @@ namespace System.Windows.Controls.Primitives
         {
             UpdateComputedValues();
 
-            Size childConstraint = new Size(constraint.Width / _columns, constraint.Height / _rows);
+            // WPF NT: m:Layout.Spacing between cells (both ways) and m:Layout.Padding (WpfNt.Windows.Controls.Layout;
+            // zero when unset, so the layout is unchanged).
+            double wpfNtSpacing = global::WpfNt.Windows.Controls.Layout.GetSpacing(this);
+            Thickness wpfNtPadding = global::WpfNt.Windows.Controls.Layout.GetPadding(this);
+            bool wpfNtPadded = wpfNtPadding != default(Thickness);
+            if (wpfNtPadded) { constraint = global::WpfNt.Windows.Controls.Layout.Deflate(constraint, wpfNtPadding); }
+            double wpfNtGapsU = wpfNtSpacing * (_columns - 1);
+            double wpfNtGapsV = wpfNtSpacing * (_rows - 1);
+
+            Size childConstraint = new Size(Math.Max(0.0, constraint.Width - wpfNtGapsU) / _columns, Math.Max(0.0, constraint.Height - wpfNtGapsV) / _rows);
             double maxChildDesiredWidth = 0.0;
             double maxChildDesiredHeight = 0.0;
 
@@ -186,7 +198,8 @@ namespace System.Windows.Controls.Primitives
                 }
             }
 
-            return new Size((maxChildDesiredWidth * _columns),(maxChildDesiredHeight * _rows));
+            Size wpfNtDesired = new Size((maxChildDesiredWidth * _columns) + wpfNtGapsU, (maxChildDesiredHeight * _rows) + wpfNtGapsV);
+            return wpfNtPadded ? global::WpfNt.Windows.Controls.Layout.Inflate(wpfNtDesired, wpfNtPadding) : wpfNtDesired;
         }
 
         /// <summary>
@@ -198,16 +211,24 @@ namespace System.Windows.Controls.Primitives
         /// <param name="arrangeSize">Arrange size</param>
         protected override Size ArrangeOverride(Size arrangeSize)
         {
-            Rect childBounds = new Rect(0, 0, arrangeSize.Width / _columns, arrangeSize.Height / _rows);
-            double xStep = childBounds.Width;
+            // WPF NT: m:Layout.Spacing and m:Layout.Padding (zero when unset).
+            Size wpfNtArrangeSize = arrangeSize;
+            double wpfNtSpacing = global::WpfNt.Windows.Controls.Layout.GetSpacing(this);
+            Thickness wpfNtPadding = global::WpfNt.Windows.Controls.Layout.GetPadding(this);
+            if (wpfNtPadding != default(Thickness)) { arrangeSize = global::WpfNt.Windows.Controls.Layout.Deflate(arrangeSize, wpfNtPadding); }
+
+            Rect childBounds = new Rect(0, 0,
+                Math.Max(0.0, arrangeSize.Width - (wpfNtSpacing * (_columns - 1))) / _columns,
+                Math.Max(0.0, arrangeSize.Height - (wpfNtSpacing * (_rows - 1))) / _rows);
+            double xStep = childBounds.Width + wpfNtSpacing;
             double xBound = arrangeSize.Width - 1.0;
 
-            childBounds.X += childBounds.Width * FirstColumn;
+            childBounds.X += xStep * FirstColumn;
 
             // Arrange and Position each child to the same cell size
             foreach (UIElement child in InternalChildren)
             {
-                child.Arrange(childBounds);
+                child.Arrange(global::WpfNt.Windows.Controls.Layout.Offset(childBounds, wpfNtPadding));
 
                 // only advance to the next grid cell if the child was not collapsed
                 if (child.Visibility != Visibility.Collapsed)
@@ -215,13 +236,13 @@ namespace System.Windows.Controls.Primitives
                     childBounds.X += xStep;
                     if (childBounds.X >= xBound)
                     {
-                        childBounds.Y += childBounds.Height;
+                        childBounds.Y += childBounds.Height + wpfNtSpacing;
                         childBounds.X = 0;
                     }
                 }
             }
 
-            return arrangeSize;
+            return wpfNtArrangeSize;
         }
 
         #endregion Protected Methods

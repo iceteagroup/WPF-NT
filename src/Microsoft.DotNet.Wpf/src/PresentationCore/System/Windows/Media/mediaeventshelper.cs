@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 //
 //
@@ -274,7 +276,8 @@ namespace System.Windows.Media
 
                 case AVEvent.AVMediaFailed:
 
-                    RaiseMediaFailed(HRESULT.ConvertHRToException(failureHr));
+                    // WPF NT: the managed media player appends the backend's message to the packet.
+                    RaiseMediaFailed(global::MS.Internal.WpfNt.Media.MilMediaPlayer.ExceptionForFailure(failureHr, buffer, cb));
                     break;
 
                 case AVEvent.AVMediaBufferingStarted:

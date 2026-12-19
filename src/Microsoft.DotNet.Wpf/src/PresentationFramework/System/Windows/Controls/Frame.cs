@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 //
 // Description:
@@ -87,6 +89,7 @@ namespace System.Windows.Controls
 #endif
     [ContentProperty]
     [TemplatePart(Name = "PART_FrameCP", Type = typeof(ContentPresenter))]
+    [System.ComponentModel.ToolboxItem(true)]
     public class Frame : ContentControl, INavigator, INavigatorImpl, IJournalNavigationScopeHost, IDownloader, IJournalState, IAddChild, IUriContext
     {
         #region Constructors

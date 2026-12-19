@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 using System.ComponentModel;
 using System.Runtime.InteropServices;
@@ -25,7 +27,8 @@ namespace MS.Win32
             SND_RESOURCE = 0x00040000, /* name is resource name or atom */
         }
 
-        public static bool IsUxThemeActive() { return SafeNativeMethodsPrivate.IsThemeActive() != 0; }
+        // WPF NT: outside Win32, visual styles are always on (WPF NT picks the theme, see UxThemeWrapper).
+        public static bool IsUxThemeActive() { return true; }
 
         public static bool SetCaretPos(int x, int y)
         {
@@ -79,6 +82,17 @@ namespace MS.Win32
 
         public static unsafe bool GetStringTypeEx(uint locale, uint infoType, ReadOnlySpan<char> sourceString, Span<ushort> charTypes)
         {
+            // WPF NT: kernel32's character types from the Unicode categories outside Windows (word selection, find).
+            if (!OperatingSystem.IsWindows())
+            {
+                for (int i = 0; i < sourceString.Length; i++)
+                {
+                    charTypes[i] = ManagedStringType(infoType, sourceString[i]);
+                }
+
+                return true;
+            }
+
             // Since we do not use [LibraryImport], Span<T> marshallers are not available by default
             fixed (char* ptrSourceString = sourceString)
             fixed (ushort* ptrCharTypes = charTypes)
@@ -90,24 +104,63 @@ namespace MS.Win32
             return true;
         }
 
+        // WPF NT: CT_CTYPE1 and CT_CTYPE3 classes of a character (the subset WPF reads) from its Unicode category.
+        private static ushort ManagedStringType(uint infoType, char c)
+        {
+            System.Globalization.UnicodeCategory category = char.GetUnicodeCategory(c);
+            ushort type = 0;
+            if (infoType == CT_CTYPE1)
+            {
+                if (char.IsUpper(c)) type |= 0x0001;
+                if (char.IsLower(c)) type |= 0x0002;
+                if (char.IsDigit(c)) type |= 0x0004;
+                if (char.IsWhiteSpace(c)) type |= C1_SPACE;
+                if (char.IsPunctuation(c) || char.IsSymbol(c)) type |= C1_PUNCT;
+                if (char.IsControl(c)) type |= 0x0020;
+                if (c == ' ' || c == '\t' || category == System.Globalization.UnicodeCategory.SpaceSeparator) type |= C1_BLANK;
+                if (char.IsAsciiHexDigit(c)) type |= 0x0080;
+                if (char.IsLetter(c)) type |= 0x0100;
+                return type;
+            }
+
+            if (infoType == CT_CTYPE3)
+            {
+                if (category == System.Globalization.UnicodeCategory.NonSpacingMark) type |= C3_NONSPACING;
+                if (c >= 0x0300 && c <= 0x036F) type |= C3_DIACRITIC;
+                if (category == System.Globalization.UnicodeCategory.SpacingCombiningMark) type |= C3_VOWELMARK;
+                if ((c >= 0x30A0 && c <= 0x30FF) || (c >= 0xFF66 && c <= 0xFF9F)) type |= C3_KATAKANA;
+                if (c >= 0x3040 && c <= 0x309F) type |= C3_HIRAGANA;
+                if ((c >= 0xFF61 && c <= 0xFFDC) || (c >= 0xFFE8 && c <= 0xFFEE)) type |= C3_HALFWIDTH;
+                if ((c >= 0xFF01 && c <= 0xFF60) || (c >= 0xFFE0 && c <= 0xFFE6) || c == 0x3000) type |= C3_FULLWIDTH;
+                if ((c >= 0x4E00 && c <= 0x9FFF) || (c >= 0x3400 && c <= 0x4DBF) || (c >= 0xF900 && c <= 0xFAFF)) type |= C3_IDEOGRAPH;
+                if (c == 0x0640) type |= C3_KASHIDA;
+                if (char.IsLetter(c)) type |= 0x8000; // C3_ALPHA
+                return type;
+            }
+
+            return 0;
+        }
+
         public static int GetSysColor(int nIndex)
         {
             return SafeNativeMethodsPrivate.GetSysColor(nIndex);
         }
 
-        // Preserve the .NET 9 clipboard text availability check without retrieving a data object.
-        public static bool IsClipboardFormatAvailable(int format)
-        {
-            return SafeNativeMethodsPrivate.IsClipboardFormatAvailable(format);
-        }
-
 #if FRAMEWORK_NATIVEMETHODS || BASE_NATIVEMETHODS 
-        public static bool IsDebuggerPresent() { return SafeNativeMethodsPrivate.IsDebuggerPresent(); }
+        // WPF NT: outside Windows, report the managed debugger.
+        public static bool IsDebuggerPresent() { return OperatingSystem.IsWindows() ? SafeNativeMethodsPrivate.IsDebuggerPresent() : System.Diagnostics.Debugger.IsAttached; }
 #endif
 
 #if BASE_NATIVEMETHODS
         public static void QueryPerformanceCounter(out long lpPerformanceCount)
         {
+            // WPF NT: Stopwatch uses the same clock as QueryPerformanceCounter on Windows.
+            if (!OperatingSystem.IsWindows())
+            {
+                lpPerformanceCount = System.Diagnostics.Stopwatch.GetTimestamp();
+                return;
+            }
+
             if (!SafeNativeMethodsPrivate.QueryPerformanceCounter(out lpPerformanceCount))
             {
                 throw new Win32Exception(Marshal.GetLastWin32Error());
@@ -116,6 +169,13 @@ namespace MS.Win32
 
         public static void QueryPerformanceFrequency(out long lpFrequency)
         {
+            // WPF NT: Stopwatch uses the same clock as QueryPerformanceCounter on Windows.
+            if (!OperatingSystem.IsWindows())
+            {
+                lpFrequency = System.Diagnostics.Stopwatch.Frequency;
+                return;
+            }
+
             if (!SafeNativeMethodsPrivate.QueryPerformanceFrequency(out lpFrequency))
             {
                 throw new Win32Exception(Marshal.GetLastWin32Error());
@@ -124,6 +184,12 @@ namespace MS.Win32
 
         internal static int GetMessageTime()
         {
+            // WPF NT: input timestamps are the tick count outside Windows (manipulations).
+            if (!OperatingSystem.IsWindows())
+            {
+                return Environment.TickCount;
+            }
+
             return SafeNativeMethodsPrivate.GetMessageTime();
         }
 #endif // BASE_NATIVEMETHODS
@@ -146,18 +212,14 @@ namespace MS.Win32
             public static extern bool DestroyCaret();
 
             // NOTE:  CLR has this in UnsafeNativeMethodsCLR.cs.  Not sure why it is unsafe - need to follow up.
-            [DllImport(ExternDll.User32, SetLastError = true, CharSet = CharSet.Auto)]
-            public static extern int GetCaretBlinkTime();
+            // WPF NT: managed replacement of a native entry point.
+            public static int GetCaretBlinkTime() => global::MS.Internal.WpfNt.Interop.User32.GetCaretBlinkTime();
 
             [DllImport(ExternDll.Kernel32, SetLastError = true, CharSet = CharSet.Auto)]
             public static extern unsafe bool GetStringTypeEx(uint locale, uint infoType, char* sourceString, int count, ushort* charTypes);
 
-            [DllImport(ExternDll.User32, CharSet = CharSet.Auto)]
-            public static extern int GetSysColor(int nIndex);
-
-            // Reuse the .NET 9 interop signature to query published formats without unwrapping managed data.
-            [DllImport(ExternDll.User32, ExactSpelling = true, CharSet = CharSet.Auto)]
-            public static extern bool IsClipboardFormatAvailable(int format);
+            // WPF NT: managed replacement of a native entry point.
+            public static int GetSysColor(int nIndex) => global::MS.Internal.WpfNt.Interop.User32.GetSysColor(nIndex);
 
 #if FRAMEWORK_NATIVEMETHODS || BASE_NATIVEMETHODS
             [DllImport("kernel32.dll", ExactSpelling = true, CharSet = CharSet.Auto)]
@@ -178,3 +240,4 @@ namespace MS.Win32
         }
     }
 }
+

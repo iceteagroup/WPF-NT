@@ -1,0 +1,8 @@
+<!--
+  Copyright (c) Ice Tea Group LLC.
+  Licensed under the MIT license.
+-->
+<Canvas xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Width="200" Height="150">
+  <Rectangle Canvas.Left="10" Canvas.Top="10" Width="85" Height="130"><Rectangle.Fill><LinearGradientBrush StartPoint="0,0.5" EndPoint="1,0.5"><LinearGradientBrush.RelativeTransform><RotateTransform Angle="45" CenterX="0.5" CenterY="0.5" /></LinearGradientBrush.RelativeTransform><GradientStop Color="Purple" Offset="0" /><GradientStop Color="Pink" Offset="1" /></LinearGradientBrush></Rectangle.Fill></Rectangle>
+  <Rectangle Canvas.Left="105" Canvas.Top="10" Width="85" Height="130"><Rectangle.Fill><RadialGradientBrush><RadialGradientBrush.Transform><ScaleTransform ScaleX="0.5" CenterX="42" CenterY="65" /></RadialGradientBrush.Transform><GradientStop Color="White" Offset="0" /><GradientStop Color="DarkGreen" Offset="1" /></RadialGradientBrush></Rectangle.Fill></Rectangle>
+</Canvas>

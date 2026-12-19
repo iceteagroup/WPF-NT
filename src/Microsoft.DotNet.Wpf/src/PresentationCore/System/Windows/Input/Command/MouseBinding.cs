@@ -92,7 +92,10 @@ namespace System.Windows.Input
                      SynchronizePropertiesFromGesture(mouseGesture);
                      if (oldMouseGesture != mouseGesture)
                      {
-                         oldMouseGesture?.PropertyChanged -= new PropertyChangedEventHandler(OnMouseGesturePropertyChanged);
+                         if (oldMouseGesture != null)
+                         {
+                             oldMouseGesture.PropertyChanged -= new PropertyChangedEventHandler(OnMouseGesturePropertyChanged);
+                         }
                          mouseGesture.PropertyChanged += new PropertyChangedEventHandler(OnMouseGesturePropertyChanged);
                      }
                 }
@@ -227,7 +230,10 @@ namespace System.Windows.Input
         private void CloneGesture()
         {
             MouseGesture mouseGesture = Gesture as MouseGesture;
-            mouseGesture?.PropertyChanged += new PropertyChangedEventHandler(OnMouseGesturePropertyChanged);
+            if (mouseGesture != null)
+            {
+                mouseGesture.PropertyChanged += new PropertyChangedEventHandler(OnMouseGesturePropertyChanged);
+            }
         }
 
         #endregion

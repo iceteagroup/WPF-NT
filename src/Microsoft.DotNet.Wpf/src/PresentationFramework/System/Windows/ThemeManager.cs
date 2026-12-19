@@ -1,7 +1,11 @@
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 using Microsoft.Win32;
+using System.Linq;
+using System.Threading;
 using System.Windows.Appearance;
 using System.Windows.Navigation;
 
@@ -68,8 +72,11 @@ internal static class ThemeManager
         }
     }
 
-    internal static void OnApplicationThemeChanged(ThemeMode oldThemeMode, ThemeMode newThemeMode)
+    // WPF NT: the application whose ThemeMode changed is passed in (its setter's 'this') rather than read from
+    // Application.Current, which can be null while that setter runs (after the application shut down).
+    internal static void OnApplicationThemeChanged(Application application, ThemeMode oldThemeMode, ThemeMode newThemeMode)
     {
+        ArgumentNullException.ThrowIfNull(application);
         SkipAppThemeModeSyncing = true;
 
         try
@@ -78,16 +85,16 @@ internal static class ThemeManager
             {
                 if (oldThemeMode != newThemeMode)
                 {
-                    RemoveFluentFromApplication();
+                    RemoveFluentFromApplication(application);
                     s_currentFluentThemeState = new FluentThemeState("None", false);
                 }
                 return;
             }
 
             bool useLightColors = GetUseLightColors(newThemeMode);
-            AddOrUpdateThemeResources(Application.Current.Resources, GetThemeDictionary(newThemeMode));
+            AddOrUpdateThemeResources(application.Resources, GetThemeDictionary(newThemeMode));
 
-            foreach (Window window in Application.Current.Windows)
+            foreach (Window window in application.Windows)
             {
                 // Replace this with a check for the window theme
                 if (!FluentEnabledWindows.HasItem(window))
@@ -122,7 +129,8 @@ internal static class ThemeManager
     {
         ThemeMode themeMode = GetThemeModeFromResourceDictionary(Application.Current.Resources);
 
-        if (Application.Current.ThemeMode != themeMode)
+        // WPF NT: "Android" (following the system) and "Native" load the same dictionaries as other modes.
+        if (Application.Current.ThemeMode != themeMode && !IsSameThemeDictionary(Application.Current.ThemeMode, themeMode))
         {
             Application.Current.ThemeMode = themeMode;
             return themeMode == ThemeMode.None ? false : true;
@@ -135,7 +143,8 @@ internal static class ThemeManager
     {
         ThemeMode themeMode = GetThemeModeFromResourceDictionary(window.Resources);
 
-        if(window.ThemeMode != themeMode)
+        // WPF NT: "Android" (following the system) and "Native" load the same dictionaries as other modes.
+        if(window.ThemeMode != themeMode && !IsSameThemeDictionary(window.ThemeMode, themeMode))
         {
             window.ThemeMode = themeMode;
         }
@@ -165,7 +174,9 @@ internal static class ThemeManager
         return themeMode == ThemeMode.None
                     || themeMode == ThemeMode.Light
                     || themeMode == ThemeMode.Dark
-                    || themeMode == ThemeMode.System;
+                    || themeMode == ThemeMode.System
+                    // WPF NT: the WPF NT themes, registered theme families and the native theme.
+                    || Array.IndexOf(WpfNtThemeModes, themeMode.Value) >= 0;
     }
 
     internal static ResourceDictionary GetThemeDictionary(ThemeMode themeMode)
@@ -173,15 +184,35 @@ internal static class ThemeManager
         if (themeMode == ThemeMode.None)
             return null;
 
+        // WPF NT: the Android, iOS, Bootstrap and Breeze themes are one dictionary per variant. Breeze following the
+        // system on KDE Plasma takes the colors of the user's color scheme (kdeglobals).
+        (string family, string variant) = ResolveThemeMode(themeMode);
+        if (family != "Fluent")
+        {
+            // ResolveThemeMode found the family; a null here would be a family list changed in between (it only grows).
+            WpfNtThemeFamily themeFamily = GetThemeFamily(family)
+                ?? throw new InvalidOperationException($"WPF NT: the theme family '{family}' of ThemeMode '{themeMode.Value}' is not registered.");
+            var dictionary = new ResourceDictionary() { Source = new Uri(GetUseLightColors(themeMode) ? themeFamily.LightUri : themeFamily.DarkUri, UriKind.Absolute) };
+            if (GetKdeColorScheme(family, variant) is { } scheme)
+            {
+                MS.Internal.WpfNt.Windows.KdeColorScheme.Apply(dictionary, scheme);
+            }
+
+            return dictionary;
+        }
+
         if ( SystemParameters.HighContrast)
         {
             return new ResourceDictionary() { Source = new Uri(FluentThemeResourceDictionaryUri + "Fluent.HC.xaml", UriKind.Absolute) };
         }
 
+        // WPF NT: the Fluent dictionaries tell the modern controls (WpfNt.Modern) their palette, as the WPF NT themes'
+        // own dictionaries do: the bool resource "ModernTheme.IsDark" (added below).
+
         ResourceDictionary rd = null;
         bool useLightColors = GetUseLightColors(themeMode);
         
-        if (themeMode == ThemeMode.System)
+        if (variant == "System")
         {
             rd = new ResourceDictionary() { Source = new Uri(FluentThemeResourceDictionaryUri + "Fluent.xaml", UriKind.Absolute) };
 
@@ -195,6 +226,7 @@ internal static class ThemeManager
             rd = new ResourceDictionary() { Source = new Uri(FluentThemeResourceDictionaryUri + themeFileName, UriKind.Absolute) };
         }
 
+        rd[ModernThemeIsDarkKey] = !useLightColors;
         return rd;
     }
 
@@ -208,19 +240,19 @@ internal static class ThemeManager
 
     #region Private Methods
 
-    private static void RemoveFluentFromApplication()
+    private static void RemoveFluentFromApplication(Application application)
     {
-        if (Application.Current == null)
+        if (application == null)
             return;
 
-        IEnumerable<int> indices = FindAllFluentThemeResourceDictionaryIndices(Application.Current.Resources);
+        IEnumerable<int> indices = FindAllFluentThemeResourceDictionaryIndices(application.Resources);
 
         foreach (int index in indices)
         {
-            Application.Current.Resources.MergedDictionaries.RemoveAt(index);
+            application.Resources.MergedDictionaries.RemoveAt(index);
         }
 
-        foreach (Window window in Application.Current.Windows)
+        foreach (Window window in application.Windows)
         {
             if (!FluentEnabledWindows.HasItem(window))
             {
@@ -300,7 +332,13 @@ internal static class ThemeManager
 
         window.SetImmersiveDarkMode(!useLightColors);
 
-        if (SystemParameters.HighContrast)
+        // WPF NT: the Android, iOS, Bootstrap and Breeze themes paint an opaque window background (no Mica backdrop).
+        ThemeMode windowThemeMode = window.ThemeMode != ThemeMode.None ? window.ThemeMode : Application.Current?.ThemeMode ?? ThemeMode.None;
+        if (ResolveThemeMode(windowThemeMode).Family != "Fluent")
+        {
+            WindowBackdropManager.SetBackdrop(window, WindowBackdropType.None);
+        }
+        else if (SystemParameters.HighContrast)
         {
             WindowBackdropManager.SetBackdrop(window, WindowBackdropType.None);
         }
@@ -347,7 +385,15 @@ internal static class ThemeManager
         }
 
         // Do we need to add a check for ThemeMode.None theme?
-        return themeMode == ThemeMode.Light || (themeMode == ThemeMode.System && IsSystemThemeLight());
+        // WPF NT: "Android.Light", "iOS.Light"... name their variant; "Android", "iOS" and "Native" follow the system
+        // (Breeze on KDE Plasma: the user's color scheme).
+        (string family, string variant) = ResolveThemeMode(themeMode);
+        if (GetKdeColorScheme(family, variant) is { } scheme)
+        {
+            return MS.Internal.WpfNt.Windows.KdeColorScheme.IsLight(scheme);
+        }
+
+        return variant == "Light" || (variant == "System" && IsSystemThemeLight());
     }
 
     private static ThemeMode GetThemeModeFromResourceDictionary(ResourceDictionary rd)
@@ -373,6 +419,16 @@ internal static class ThemeManager
             return ThemeMode.None;
 
         string sourceString = source.ToString();
+
+        // WPF NT: the dictionaries of the WPF NT themes and of registered theme families.
+        foreach (WpfNtThemeFamily family in Volatile.Read(ref s_themeFamilies))
+        {
+            if (family.Matches(sourceString, out bool dark))
+            {
+                return new ThemeMode(family.Name + (dark ? ".Dark" : ".Light"));
+            }
+        }
+
         if (sourceString.EndsWith(FluentLightDictionary, StringComparison.OrdinalIgnoreCase))
         {
             return ThemeMode.Light;
@@ -420,8 +476,8 @@ internal static class ThemeManager
         {
             if (rd.MergedDictionaries[i].Source != null)
             {
-                if (rd.MergedDictionaries[i].Source.ToString().StartsWith(FluentThemeResourceDictionaryUri,
-                                                                            StringComparison.OrdinalIgnoreCase))
+                // WPF NT: or a WPF NT theme dictionary (Android, iOS, Bootstrap, Breeze).
+                if (IsThemeDictionarySource(rd.MergedDictionaries[i].Source))
                 {
                     return i;
                 }
@@ -440,8 +496,8 @@ internal static class ThemeManager
         {
             if (rd.MergedDictionaries[i].Source != null)
             {
-                if (rd.MergedDictionaries[i].Source.ToString().StartsWith(FluentThemeResourceDictionaryUri,
-                                                                            StringComparison.OrdinalIgnoreCase))
+                // WPF NT: or a WPF NT theme dictionary (Android, iOS, Bootstrap, Breeze).
+                if (IsThemeDictionarySource(rd.MergedDictionaries[i].Source))
                 {
                     indices.Add(i);
                 }
@@ -453,22 +509,242 @@ internal static class ThemeManager
 
     private static bool IsSystemThemeLight()
     {
-        var useLightTheme = Registry.GetValue(RegPersonalizeKeyPath,
-            "AppsUseLightTheme", null) as int?;
+        // WPF NT: the platform's color scheme (on Windows the registry's AppsUseLightTheme, through the Windows
+        // backend). A platform without settings (an IPlatform whose SystemSettings is not created yet) is light.
+        return global::WpfNt.Platform.PlatformServices.Current?.SystemSettings?.PrefersDarkTheme != true;
+    }
 
-        if (useLightTheme == null)
+    // WPF NT: the theme families ThemeMode selects.
+
+    /// <summary>
+    /// The theme family ("Fluent", or a WPF NT theme: "Android", "iOS", "Bootstrap", "Breeze") and variant ("System",
+    /// "Light" or "Dark") of a theme mode. "Native" is Android on Android, iOS on iOS, iPadOS and Mac Catalyst, Breeze
+    /// on KDE Plasma (Linux and the BSDs), and Fluent following the system elsewhere.
+    /// </summary>
+    internal static (string Family, string Variant) ResolveThemeMode(ThemeMode themeMode)
+    {
+        string value = themeMode.Value;
+        if (value == "Native")
         {
-            useLightTheme = Registry.GetValue(RegPersonalizeKeyPath,
-                "SystemUsesLightTheme", null) as int?;
+            value = OperatingSystem.IsAndroid() ? "Android"
+                : OperatingSystem.IsIOS() || OperatingSystem.IsMacCatalyst() ? "iOS"
+                : MS.Internal.WpfNt.Windows.KdeColorScheme.IsKdeDesktop() ? "Breeze"
+                : "System";
         }
 
-        return useLightTheme != null && useLightTheme != 0;
+        int dot = value.IndexOf('.');
+        string family = dot < 0 ? value : value.Substring(0, dot);
+        if (GetThemeFamily(family) is not null)
+        {
+            return (family, dot < 0 ? "System" : value.Substring(dot + 1));
+        }
+
+        return ("Fluent", value);
+    }
+
+    // The KDE color scheme that replaces the Breeze palette: Breeze following the system on KDE Plasma, where the
+    // user's kdeglobals has a color scheme.
+    private static Dictionary<string, Media.Color> GetKdeColorScheme(string family, string variant)
+    {
+        return family == "Breeze" && variant == "System" && MS.Internal.WpfNt.Windows.KdeColorScheme.IsKdeDesktop()
+            ? MS.Internal.WpfNt.Windows.KdeColorScheme.Load()
+            : null;
+    }
+
+    // The theme family of a name, in its spelling (theme mode values are case-sensitive; ThemeModeConverter maps any case).
+    private static WpfNtThemeFamily GetThemeFamily(string family)
+    {
+        foreach (WpfNtThemeFamily f in Volatile.Read(ref s_themeFamilies))
+        {
+            if (f.Name == family)
+            {
+                return f;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>The theme family of a name in any case, or null.</summary>
+    internal static WpfNtThemeFamily FindThemeFamily(string family)
+    {
+        foreach (WpfNtThemeFamily f in Volatile.Read(ref s_themeFamilies))
+        {
+            if (string.Equals(f.Name, family, StringComparison.OrdinalIgnoreCase))
+            {
+                return f;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// Adds a theme family (WpfNt.Theming.ThemeFamilies.Register): its modes become valid and its dictionaries are
+    /// found, replaced and removed like those of the WPF NT themes. Registering a family again with the same
+    /// dictionaries does nothing.
+    /// </summary>
+    internal static void RegisterThemeFamily(string name, Uri lightDictionary, Uri darkDictionary)
+    {
+        ArgumentNullException.ThrowIfNull(name);
+        if (name.Length == 0 || !char.IsAsciiLetter(name[0]) || !name.All(c => char.IsAsciiLetterOrDigit(c) || c == '_'))
+        {
+            throw new ArgumentException($"'{name}' is not a theme family name: a letter followed by letters, digits or underscores.", nameof(name));
+        }
+
+        foreach (string reserved in ReservedThemeNames)
+        {
+            if (string.Equals(name, reserved, StringComparison.OrdinalIgnoreCase))
+            {
+                throw new ArgumentException($"'{name}' is a theme mode of WPF or WPF NT.", nameof(name));
+            }
+        }
+
+        var family = new WpfNtThemeFamily(name, lightDictionary.ToString(), darkDictionary.ToString(), folderUri: null);
+        lock (s_themeFamiliesLock)
+        {
+            WpfNtThemeFamily existing = FindThemeFamily(name);
+            if (existing is not null)
+            {
+                if (existing.FolderUri is null && existing.Name == family.Name
+                    && string.Equals(existing.LightUri, family.LightUri, StringComparison.OrdinalIgnoreCase)
+                    && string.Equals(existing.DarkUri, family.DarkUri, StringComparison.OrdinalIgnoreCase))
+                {
+                    return;
+                }
+
+                throw new InvalidOperationException(existing.FolderUri is null
+                    ? $"The theme family '{existing.Name}' is registered with other dictionaries."
+                    : $"'{existing.Name}' is a theme family of WPF NT.");
+            }
+
+            var families = new List<WpfNtThemeFamily>(s_themeFamilies) { family };
+            WpfNtThemeFamily[] array = families.ToArray();
+            Volatile.Write(ref s_themeModes, CreateWpfNtThemeModes(array));
+            Volatile.Write(ref s_themeFamilies, array);
+        }
+    }
+
+    /// <summary>The names of the theme families: WPF NT's, then the registered ones.</summary>
+    internal static IReadOnlyList<string> ThemeFamilyNames => Array.ConvertAll(Volatile.Read(ref s_themeFamilies), f => f.Name);
+
+    private static bool IsThemeDictionarySource(Uri source)
+    {
+        string sourceString = source.ToString();
+        if (sourceString.StartsWith(FluentThemeResourceDictionaryUri, StringComparison.OrdinalIgnoreCase))
+        {
+            return true;
+        }
+
+        foreach (WpfNtThemeFamily family in Volatile.Read(ref s_themeFamilies))
+        {
+            if (family.Matches(sourceString, out _))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    // Whether two modes load the same theme dictionary now ("Android" and "Android.Light" with a light system).
+    private static bool IsSameThemeDictionary(ThemeMode current, ThemeMode found)
+    {
+        if (current == ThemeMode.None || found == ThemeMode.None || !IsValidThemeMode(current))
+        {
+            return false;
+        }
+
+        (string currentFamily, string currentVariant) = ResolveThemeMode(current);
+        (string foundFamily, string foundVariant) = ResolveThemeMode(found);
+        if (currentFamily != foundFamily)
+        {
+            return false;
+        }
+
+        return currentFamily == "Fluent"
+            ? currentVariant == foundVariant
+            : GetUseLightColors(current) == GetUseLightColors(found);
     }
 
     #endregion
 
 
     #region Private Fields
+    // WPF NT: the theme families of WPF NT and their assemblies. Each has the modes "<Family>" (following the system),
+    // "<Family>.Light" and "<Family>.Dark", and the dictionaries Themes/<Family>.Light.xaml and Themes/<Family>.Dark.xaml.
+    internal static readonly (string Family, string Assembly)[] WpfNtThemeFamilies =
+    {
+        ("Android", "PresentationFramework.Android"),
+        ("iOS", "PresentationFramework.iOS"),
+        ("Bootstrap", "PresentationFramework.Bootstrap"),
+        ("Breeze", "PresentationFramework.Breeze"),
+    };
+
+    // WPF NT: names a registered theme family cannot have (WPF's theme modes, Native, and the key prefix of the shared
+    // desktop styles).
+    private static readonly string[] ReservedThemeNames = { "None", "Light", "Dark", "System", "Native", "Fluent", "Theme" };
+
+    // WPF NT: the theme families: WPF NT's, then those registered (WpfNt.Theming.ThemeFamilies), copied on write.
+    private static readonly object s_themeFamiliesLock = new object();
+    private static WpfNtThemeFamily[] s_themeFamilies = Array.ConvertAll(WpfNtThemeFamilies,
+        f => new WpfNtThemeFamily(f.Family, null, null, "pack://application:,,,/" + f.Assembly + ";component/Themes/"));
+
+    // WPF NT: the theme modes of the theme families and the native theme.
+    private static string[] s_themeModes = CreateWpfNtThemeModes(s_themeFamilies);
+
+    internal static string[] WpfNtThemeModes => Volatile.Read(ref s_themeModes);
+
+    private static string[] CreateWpfNtThemeModes(WpfNtThemeFamily[] families)
+    {
+        var modes = new List<string>();
+        foreach (WpfNtThemeFamily family in families)
+        {
+            modes.Add(family.Name);
+            modes.Add(family.Name + ".Light");
+            modes.Add(family.Name + ".Dark");
+        }
+
+        modes.Add("Native");
+        return modes.ToArray();
+    }
+
+    // WPF NT: a theme family and its dictionaries. WPF NT's own are known by their assembly's Themes folder (every
+    // dictionary there), a registered one by its two dictionaries.
+    internal sealed class WpfNtThemeFamily
+    {
+        internal WpfNtThemeFamily(string name, string lightUri, string darkUri, string folderUri)
+        {
+            Name = name;
+            FolderUri = folderUri;
+            LightUri = lightUri ?? folderUri + name + ".Light.xaml";
+            DarkUri = darkUri ?? folderUri + name + ".Dark.xaml";
+        }
+
+        internal string Name { get; }
+
+        internal string LightUri { get; }
+
+        internal string DarkUri { get; }
+
+        // The Themes folder of a WPF NT theme's assembly; null for a registered family.
+        internal string FolderUri { get; }
+
+        internal bool Matches(string source, out bool dark)
+        {
+            if (FolderUri is not null)
+            {
+                dark = source.EndsWith(".Dark.xaml", StringComparison.OrdinalIgnoreCase);
+                return source.StartsWith(FolderUri, StringComparison.OrdinalIgnoreCase);
+            }
+
+            dark = string.Equals(source, DarkUri, StringComparison.OrdinalIgnoreCase);
+            return dark || string.Equals(source, LightUri, StringComparison.OrdinalIgnoreCase);
+        }
+    }
+
+    // WPF NT: the key of WpfNt.Modern's ModernTheme.IsDarkResourceKey (a theme's dark palette for the modern controls).
+    private const string ModernThemeIsDarkKey = "ModernTheme.IsDark";
     private const string FluentColorDictionaryUri = "pack://application:,,,/PresentationFramework.Fluent;component/Resources/Theme/";
     private const string FluentThemeResourceDictionaryUri = "pack://application:,,,/PresentationFramework.Fluent;component/Themes/";
     private const string RegPersonalizeKeyPath = "HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize";

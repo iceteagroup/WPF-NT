@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 
 #region Using declarations
@@ -33,6 +35,8 @@ namespace Microsoft.Windows.Controls.Ribbon
     ///   A ComboBox which can host a RibbonGallery and RibbonMenuItems.
     ///   RibbonComboBox displays selected Text only for first occurrence of a RibbonGallery.
     /// </summary>
+    [System.ComponentModel.ToolboxItem(true)]
+    [System.ComponentModel.ToolboxItemFilter("WpfNt.Ribbon", System.ComponentModel.ToolboxItemFilterType.Require)]
     public class RibbonComboBox : RibbonMenuButton
     {
         #region Constructors
@@ -521,8 +525,11 @@ namespace Microsoft.Windows.Controls.Ribbon
                 stringFormat = contentControl.ContentStringFormat;
             }
 
-            _clonedElement?.LayoutUpdated -= CloneLayoutUpdated;
-            _clonedElement = null;
+            if (_clonedElement != null)
+            {
+                _clonedElement.LayoutUpdated -= CloneLayoutUpdated;
+                _clonedElement = null;
+            }
 
             if (itemTemplate == null && itemTemplateSelector == null && stringFormat == null)
             {

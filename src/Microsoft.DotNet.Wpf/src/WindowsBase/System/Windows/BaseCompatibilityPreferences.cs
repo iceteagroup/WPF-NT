@@ -1,5 +1,7 @@
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 using Microsoft.Win32;
 using System.Collections.Specialized;
@@ -17,7 +19,9 @@ namespace System.Windows
             NameValueCollection appSettings = null;
             try
             {
-                appSettings = ConfigurationManager.AppSettings;
+                // WPF NT: without a configuration file the settings are empty; finding that out through the
+                // configuration system took 0.1 s of the startup (WpfNt.Platform.ApplicationConfiguration).
+                appSettings = global::WpfNt.Platform.ApplicationConfiguration.MayHaveSettings ? ConfigurationManager.AppSettings : new NameValueCollection();
             }
             catch (ConfigurationErrorsException)
             {
@@ -256,6 +260,12 @@ namespace System.Windows
         /// </summary>
         private static void SetMatchPackageSignatureMethodToPackagePartDigestMethodFromRegistry()
         {
+            // WPF NT: there is no registry outside Windows (Registry.CurrentUser is null there).
+            if (!OperatingSystem.IsWindows())
+            {
+                return;
+            }
+
             try
             {
                 // Query registry for system override

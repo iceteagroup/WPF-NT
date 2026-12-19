@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 
 using System.Collections.ObjectModel;
@@ -22,6 +24,7 @@ namespace System.Windows.Controls
     ///     The data item for the row is added n times to the row's Items collection,
     ///     where n is the number of columns in the DataGrid.
     /// </summary>
+    [System.ComponentModel.ToolboxItem(false)]
     public class DataGridRow : Control
     {
         #region Constants

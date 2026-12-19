@@ -1,5 +1,7 @@
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 using System.Collections.Specialized;   // NameValueCollection
 using System.Configuration;             // ConfigurationManager
@@ -251,50 +253,10 @@ namespace MS.Win32
 
         private static void GetThemeNameAndColor(out string themeName, out string themeColor)
         {
-            StringBuilder themeNameSB = new StringBuilder(Win32.NativeMethods.MAX_PATH);
-            StringBuilder themeColorSB = new StringBuilder(Win32.NativeMethods.MAX_PATH);
-
-            if (UnsafeNativeMethods.GetCurrentThemeName(themeNameSB, themeNameSB.Capacity,
-                                                        themeColorSB, themeColorSB.Capacity,
-                                                        null, 0) == 0)
-            {
-                // Success
-                themeName = themeNameSB.ToString();
-                themeName = Path.GetFileNameWithoutExtension(themeName);
-
-                if(string.Equals(themeName, "aero", StringComparison.OrdinalIgnoreCase) && Utilities.IsOSWindows8OrNewer)
-                {
-                    themeName = "Aero2";
-                }
-
-#if DEBUG
-                // for debugging, config file can override the theme name
-                NameValueCollection appSettings = null;
-                try
-                {
-                    appSettings = ConfigurationManager.AppSettings;
-                }
-                catch (ConfigurationErrorsException)
-                {
-                }
-
-                if (appSettings != null)
-                {
-                    string s = appSettings["ThemeNameOverride"];
-                    if (!String.IsNullOrEmpty(s))
-                    {
-                        themeName = s;
-                    }
-                }
-#endif
-
-                themeColor = themeColorSB.ToString();
-            }
-            else
-            {
-                // Failed to retrieve the name
-                themeName = themeColor = String.Empty;
-            }
+            // WPF NT: outside Win32, the Aero2 theme (Windows 8 and later) is the default.
+            themeName = "Aero2";
+            themeColor = "NormalColor";
+            return;
         }
 
         internal static void OnThemeChanged()

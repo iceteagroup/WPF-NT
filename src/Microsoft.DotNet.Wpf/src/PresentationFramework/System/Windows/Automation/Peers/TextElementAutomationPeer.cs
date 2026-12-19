@@ -1,5 +1,7 @@
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 //
 // Description: AutomationPeer associated with TextElements.
@@ -63,7 +65,7 @@ namespace System.Windows.Automation.Peers
                     return Rect.Empty;
                 }
 
-                HwndSource hwndSource = presentationSource as HwndSource;
+                HwndSource hwndSource = System.Windows.Interop.HwndSource.Win32Only(presentationSource); // WPF NT: Win32 HwndSources only
 
                 // If the source isn't an HwnSource, there's not much we can do, return empty rect
                 if (hwndSource == null)
@@ -105,7 +107,7 @@ namespace System.Windows.Automation.Peers
                 return pt;
             }
 
-            HwndSource hwndSource = presentationSource as HwndSource;
+            HwndSource hwndSource = System.Windows.Interop.HwndSource.Win32Only(presentationSource); // WPF NT: Win32 HwndSources only
 
             // If the source isn't an HwnSource, there's not much we can do, return empty rect
             if (hwndSource == null)

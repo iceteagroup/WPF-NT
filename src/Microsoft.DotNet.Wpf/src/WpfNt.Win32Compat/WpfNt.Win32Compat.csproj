@@ -1,0 +1,51 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    WPF NT's Win32 compatibility layer (docs/COMPATIBILITY.md): lets unmodified Windows WPF applications that P/Invoke
+    user32, kernel32, gdi32, shcore, dwmapi, imm32, uxtheme, shell32, ole32, advapi32 or ntdll run on Linux and macOS.
+    Installed by the WPF NT desktop runtime (eng/WPF-NT/make-desktop-runtime.sh: a startup hook), it resolves those
+    libraries, for application assemblies only, to the native trampoline library libwpfnt_win32compat
+    (native/win32compat.g.c, generated from Exports.tsv by eng/WPF-NT/win32compat/generate.py), whose real functions
+    are implemented here on WPF NT's platform layer and whose other functions return documented defaults. The same
+    library forwards libSystem.Native for System.Diagnostics.Process (SystemNative.txt, ProcessLaunch.cs), so that
+    Windows .NET executables (apphosts) an application starts run with dotnet.
+    The native library for the build machine's RID is compiled into the output directory with the system C compiler
+    (eng/WPF-NT/win32compat/build-native.sh); the desktop runtime builds it for every RID it packs.
+  -->
+  <PropertyGroup>
+    <AssemblyName>WpfNt.Win32Compat</AssemblyName>
+    <RootNamespace>WpfNt.Win32Compat</RootNamespace>
+    <Nullable>enable</Nullable>
+    <Platforms>x86;x64;arm64</Platforms>
+    <IsShipping>true</IsShipping>
+    <CLSCompliant>false</CLSCompliant>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <EnableDefaultCompileItems>true</EnableDefaultCompileItems>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="WpfNt.Modern.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\WpfNt.Platform\WpfNt.Platform.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Exports.tsv" />
+    <None Include="SystemNative.txt" />
+    <None Include="native/win32compat.g.c" />
+    <None Include="native/dacfault.c" />
+  </ItemGroup>
+  <!--
+    The native library for this machine (Linux and macOS; Windows needs no compatibility layer), built into obj/ and
+    copied to the output directory like content (so projects referencing this one get it too).
+  -->
+  <Target Name="WpfNtBuildWin32CompatNative" BeforeTargets="AssignTargetPaths" Condition="!$([MSBuild]::IsOSPlatform('Windows')) And '$(WpfNtSkipWin32CompatNative)' != 'true'">
+    <PropertyGroup>
+      <_WpfNtCompatNativeDir>$(ProjectDir)$(IntermediateOutputPath)native/</_WpfNtCompatNativeDir>
+    </PropertyGroup>
+    <Exec Command="bash &quot;$(WpfNtRoot)eng/WPF-NT/win32compat/build-native.sh&quot; --host &quot;$(_WpfNtCompatNativeDir)&quot;" />
+    <ItemGroup>
+      <_WpfNtCompatNative Include="$(_WpfNtCompatNativeDir)libwpfnt_win32compat.*" />
+      <None Include="@(_WpfNtCompatNative)" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    </ItemGroup>
+  </Target>
+</Project>

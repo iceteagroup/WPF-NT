@@ -1,5 +1,7 @@
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 
 #region Using declarations
@@ -28,6 +30,8 @@ namespace Microsoft.Windows.Controls.Ribbon
     ///   coercion to allow use of Ribbon tooltips.
     /// </summary>
     [TemplatePart(Name = RibbonButton.ImageTemplatePart, Type = typeof(Image))]
+    [System.ComponentModel.ToolboxItem(true)]
+    [System.ComponentModel.ToolboxItemFilter("WpfNt.Ribbon", System.ComponentModel.ToolboxItemFilterType.Require)]
     public class RibbonButton : Button
     {
         #region Constructors

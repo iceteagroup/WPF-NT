@@ -1,5 +1,7 @@
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 using System.Threading;
 using System.ComponentModel;
@@ -196,6 +198,10 @@ namespace System.Windows.Threading
                     
                     // We are the dispatching thread for this operation, so
                     // we can't block.  We will push a frame instead.
+                    // WPF NT: where the thread cannot block, the wait must be awaited.
+                    WpfNt.Platform.PlatformServices.ThrowIfBlockingUnsupported(
+                        "DispatcherOperation.Wait (and Dispatcher.Invoke at a priority below Send) on the dispatcher's own thread",
+                        "await on the operation (await dispatcher.InvokeAsync(...))");
                     DispatcherOperationFrame frame = new DispatcherOperationFrame(this, timeout);
                     Dispatcher.PushFrame(frame);
                 }

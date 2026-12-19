@@ -1,0 +1,11 @@
+<!-- Copyright (c) Ice Tea Group LLC. Licensed under the MIT license. -->
+<Window x:Class="AndroidApp.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="WPF NT on Android">
+  <StackPanel Margin="16">
+    <TextBlock Text="WPF NT from the WPF-NT package" FontSize="20" Foreground="{StaticResource Accent}" />
+    <Button x:Name="CountButton" Content="Click me" Margin="0,12,0,0" Click="OnClick" />
+    <TextBlock x:Name="CountText" Margin="0,8,0,0" Text="Not clicked yet" />
+  </StackPanel>
+</Window>

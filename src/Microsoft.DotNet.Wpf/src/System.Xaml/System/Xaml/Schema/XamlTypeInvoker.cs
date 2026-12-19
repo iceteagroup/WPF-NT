@@ -1,5 +1,7 @@
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 #nullable disable
 
@@ -290,6 +292,13 @@ namespace System.Xaml.Schema
                 }
 
                 if (!type.IsPublic)
+                {
+                    return false;
+                }
+
+                // WPF NT: the function-pointer constructor delegate below relies on CoreCLR internals (and CAS-era
+                // security members Mono does not implement); outside Windows, Activator.CreateInstance is used instead.
+                if (!OperatingSystem.IsWindows())
                 {
                     return false;
                 }

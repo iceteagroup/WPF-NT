@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Copyright (c) Ice Tea Group LLC.
+    Licensed under the MIT license.
+
+    Performance benchmarks of WPF NT (docs/PERFORMANCE.md): the scenes of ../Shared in a window (headless by default,
+    any platform with - -platform or WPFNT_PLATFORM), startup of applications to their first frame, results as JSON
+    and a markdown report (artifacts/perf), and the regression check against ../baseline.json.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>WpfNt.Perf</AssemblyName>
+    <RootNamespace>WpfNt.Perf</RootNamespace>
+    <IsShipping>false</IsShipping>
+    <Platforms>x64;x86;arm64</Platforms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <NoWarn>$(NoWarn);CS1591;CA1416</NoWarn>
+    <RunAnalyzersDuringBuild>false</RunAnalyzersDuringBuild>
+    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
+    <WpfNtWindowsBackend Condition="'$(WpfNtWindowsBackend)' == ''">true</WpfNtWindowsBackend>
+  </PropertyGroup>
+  <Import Project="$(WpfNtRoot)eng/WPF-NT/WpfNtApp.targets" />
+  <ItemGroup>
+    <Compile Include="../Shared/*.cs" />
+    <None Include="$(WpfNtRoot)artifacts/native/sdl3/*" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+  </ItemGroup>
+</Project>

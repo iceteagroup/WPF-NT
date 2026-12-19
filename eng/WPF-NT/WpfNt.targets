@@ -1,0 +1,238 @@
+<Project>
+  <!-- WPF NT build settings, imported last by the root Directory.Build.targets. -->
+
+  <Import Project="PathCasing.targets" />
+
+  <!--
+    Debug builds of WPF NT's own assemblies (the framework under src/, not tests or applications) are compiled
+    optimized: an application run from Visual Studio in Debug builds every WPF NT assembly in Debug, and unoptimized
+    rasterizers, composition and layout made its frames several times slower than in Release (docs/PERFORMANCE.md,
+    "Debug and Release"). DEBUG stays defined (WPF's assertions run) and the assemblies stay debuggable (their PDBs; the
+    debugger shows optimized code, as for the .NET libraries). WpfNtOptimizeDebug=false compiles them unoptimized, as
+    before (stepping through WPF NT's sources with every local visible).
+  -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Debug' And '$(WpfNtOptimizeDebug)' != 'false' And '$(IsTestProject)' != 'true' And $([System.String]::new('$(MSBuildProjectDirectory)/').Replace('\', '/').ToLowerInvariant().StartsWith($([System.String]::new('$(WpfNtSourceDir)').Replace('\', '/').ToLowerInvariant())))">
+    <Optimize>true</Optimize>
+  </PropertyGroup>
+
+  <!-- Code generation scripts: use the system Perl outside Windows (upstream uses a bundled Strawberry Perl). -->
+  <PropertyGroup Condition="'$(OS)' != 'Windows_NT'">
+    <PerlCommand>perl</PerlCommand>
+    <PerlCommand Condition="Exists('/usr/bin/perl')">/usr/bin/perl</PerlCommand>
+    <PerlCommand Condition="Exists('/opt/homebrew/bin/perl')">/opt/homebrew/bin/perl</PerlCommand>
+  </PropertyGroup>
+
+  <!--
+    On Windows upstream expects the Strawberry Perl its build.cmd bootstrap installs (.tools/native). Without it (a
+    plain clone opened in Visual Studio, or dotnet build), use an installed Perl: Strawberry Perl, or the one Git for
+    Windows ships; without any, eng/WPF-NT/perl-fallback/perl.cmd (committed outputs of the two scripts the build runs).
+  -->
+  <PropertyGroup Condition="'$(OS)' == 'Windows_NT' And !Exists($(PerlCommand.Replace('&quot;','')))">
+    <_WpfNtPerl Condition="Exists('C:\Strawberry\perl\bin\perl.exe')">C:\Strawberry\perl\bin\perl.exe</_WpfNtPerl>
+    <_WpfNtPerl Condition="'$(_WpfNtPerl)' == '' And Exists('$(ProgramW6432)\Git\usr\bin\perl.exe')">$(ProgramW6432)\Git\usr\bin\perl.exe</_WpfNtPerl>
+    <_WpfNtPerl Condition="'$(_WpfNtPerl)' == '' And Exists('$(ProgramFiles)\Git\usr\bin\perl.exe')">$(ProgramFiles)\Git\usr\bin\perl.exe</_WpfNtPerl>
+    <_WpfNtPerl Condition="'$(_WpfNtPerl)' == '' And Exists('$(LocalAppData)\Programs\Git\usr\bin\perl.exe')">$(LocalAppData)\Programs\Git\usr\bin\perl.exe</_WpfNtPerl>
+    <!-- No Perl at all: perl-fallback/perl.cmd stands in with the committed generated outputs. -->
+    <_WpfNtPerl Condition="'$(_WpfNtPerl)' == ''">$(MSBuildThisFileDirectory)perl-fallback\perl.cmd</_WpfNtPerl>
+    <PerlCommand>&quot;$(_WpfNtPerl)&quot;</PerlCommand>
+  </PropertyGroup>
+
+  <!--
+    Markup compilation inside the repo: with the .NET (Core) MSBuild, use the net10.0 build of PresentationBuildTasks
+    (upstream asks for net6.0, which the project no longer targets).
+  -->
+  <PropertyGroup Condition="'$(MSBuildRuntimeType)' == 'Core' And '$(PbtTfm)' == 'net6.0'">
+    <PbtTfm>$(TargetFramework)</PbtTfm>
+    <PbtTfm Condition="'$(PbtTfm)' == '' Or !$(PbtTfm.StartsWith('net1'))">net10.0</PbtTfm>
+    <PbtDir>$(ArtifactsTmpDir)PresentationBuildTasks/$(PbtTfm)/</PbtDir>
+    <_PresentationBuildTasksAssembly Condition="'$(InternalMarkupCompilation)'=='true' And Exists('$(LocalMicrosoftWinFXTargets)')">$(PbtDir)PresentationBuildTasks.dll</_PresentationBuildTasksAssembly>
+  </PropertyGroup>
+
+  <!--
+    Visual Studio: upstream's EnsurePbtPath (eng/WpfArcadeSdk/tools/Pbt.targets) builds PresentationBuildTasks from
+    inside every markup-compiling project. In a design-time build that inner build inherits DesignTimeBuild and
+    SkipCompilerExecution, produces no assembly and fails, so the project system never hands the project to NuGet
+    ("details for project ... could not be loaded") and the IDE restores nothing. Design-time builds skip it; markup
+    compilation for IntelliSense then runs once a real build has produced the task assembly.
+  -->
+  <Target Name="EnsurePbtPath"
+          Condition="'$(InternalMarkupCompilation)'=='true' And Exists('$(LocalMicrosoftWinFXTargets)') And '$(DesignTimeBuild)' != 'true'"
+          DependsOnTargets="$(EnsurePbtPathDependsOn)"
+          BeforeTargets="ResolveProjectReferences">
+    <MakeDir Condition="!Exists('$(PbtDir)')"
+             Directories="$(PbtDir)" />
+
+    <MSBuild Projects="$(WpfSourceDir)PresentationBuildTasks\PresentationBuildTasks.csproj"
+             Condition="!Exists('$(_PresentationBuildTasksAssembly)') And Exists('$(LocalMicrosoftWinFXTargets)')"
+             Properties="CopyTransitiveReferences=true;PublishDir=$(PbtDir);TargetFramework=$(PbtTfm);Platform=AnyCPU"
+             Targets="Clean;Build;Publish" />
+  </Target>
+
+  <!-- Design-time builds before the first real build: no task assembly yet, so no IntelliSense markup compilation. -->
+  <Target Name="DesignTimeMarkupCompilation"
+          Condition="'$(_PresentationBuildTasksAssembly)' == '' Or Exists('$(_PresentationBuildTasksAssembly)')">
+    <CallTarget Condition="'$(BuildingProject)' != 'true' Or '$(DesignTimeBuild)' == 'true'"
+                Targets="MarkupCompilePass1" />
+  </Target>
+
+  <!--
+    Upstream's ResolveWinFormsReferences (eng/WpfArcadeSdk/tools/SdkReferences.targets) with one change: before the
+    first restore $(PkgMicrosoft_Private_Winforms) is empty, and in a design-time build the missing assemblies are not an
+    error (it would fail the design-time build and, with it, Visual Studio's NuGet restore).
+  -->
+  <Target Name="ResolveWinFormsReferences"
+          DependsOnTargets="SplitTargetFramework"
+          Condition="'@(MicrosoftPrivateWinFormsReference)'!=''
+                 And '$(TargetFrameworkIdentifier)' == '.NETCoreApp'
+                 And $([MSBuild]::VersionGreaterThanOrEquals('$(TargetFrameworkVersion)', '3.0')) ">
+    <PropertyGroup>
+      <_WinFormsTargetFrameworkVersion Condition="'$(_WinFormsTargetFrameworkVersion)' == '' and '$(DotNetBuild)' == 'true'">$(NetCurrent)</_WinFormsTargetFrameworkVersion>
+      <_WinFormsTargetFrameworkVersion Condition="'$(_WinFormsTargetFrameworkVersion)' == ''">$(_targetFrameworkRoot)</_WinFormsTargetFrameworkVersion>
+    </PropertyGroup>
+    <ItemGroup>
+      <Reference Include="$(PkgMicrosoft_Private_Winforms)\lib\$(_WinFormsTargetFrameworkVersion)\%(MicrosoftPrivateWinFormsReference.Identity).dll"
+                 Condition="Exists('$(PkgMicrosoft_Private_Winforms)\lib\$(_WinFormsTargetFrameworkVersion)\%(MicrosoftPrivateWinFormsReference.Identity).dll')">
+        <NuGetPackageId>Microsoft.Private.Winforms</NuGetPackageId>
+      </Reference>
+    </ItemGroup>
+    <Error Condition="'$(DesignTimeBuild)' != 'true' And !Exists('$(PkgMicrosoft_Private_Winforms)\lib\$(_WinFormsTargetFrameworkVersion)\%(MicrosoftPrivateWinFormsReference.Identity).dll')"
+           Text="$(PkgMicrosoft_Private_Winforms)\lib\$(_WinFormsTargetFrameworkVersion)\%(MicrosoftPrivateWinFormsReference.Identity).dll could not be found."/>
+  </Target>
+
+  <!-- Prebuilt WPF NT (eng/WPF-NT/WpfNtApp.targets): the markup compiler comes from the prebuilt folder. -->
+  <PropertyGroup Condition="'$(_WpfNtPrebuiltDir)' != '' And '$(InternalMarkupCompilation)' == 'true'">
+    <PbtDir>$(_WpfNtPrebuiltDir)pbt/</PbtDir>
+    <_PresentationBuildTasksAssembly>$(PbtDir)PresentationBuildTasks.dll</_PresentationBuildTasksAssembly>
+  </PropertyGroup>
+
+  <!--
+    API compatibility against the reference sources is temporarily off: the upstream ApiCompat targets assume Windows
+    paths. Re-enabling it is the "API parity gate" of the plan (docs/PLAN.md, section 9.2).
+  -->
+  <PropertyGroup>
+    <RunRefApiCompat>false</RunRefApiCompat>
+    <RunNetFrameworkApiCompat>false</RunNetFrameworkApiCompat>
+  </PropertyGroup>
+
+  <!-- Experimental-API diagnostics raised by newer SDKs on upstream cycle-breaker sources. -->
+  <PropertyGroup>
+    <NoWarn>$(NoWarn);WPF0001</NoWarn>
+  </PropertyGroup>
+
+  <!--
+    Native projects are replaced by managed WPF NT projects with the same assembly names.
+  -->
+  <ItemGroup>
+    <_WpfNtDirectWriteForwarderReference Include="@(ProjectReference->WithMetadataValue('Filename', 'DirectWriteForwarder')->WithMetadataValue('Extension', '.vcxproj'))" />
+    <ProjectReference Remove="@(_WpfNtDirectWriteForwarderReference)" />
+    <ProjectReference Include="$(WpfNtSourceDir)DirectWriteForwarder.Managed/DirectWriteForwarder.csproj" Condition="'@(_WpfNtDirectWriteForwarderReference)' != ''" />
+
+    <_WpfNtSystemPrintingReference Include="@(ProjectReference->WithMetadataValue('Filename', 'System.Printing')->WithMetadataValue('Extension', '.vcxproj'))" />
+    <ProjectReference Remove="@(_WpfNtSystemPrintingReference)" />
+    <ProjectReference Include="$(WpfNtSourceDir)System.Printing.Managed/System.Printing.csproj" Condition="'@(_WpfNtSystemPrintingReference)' != ''" />
+  </ItemGroup>
+
+  <!-- The WPF assemblies that talk to the operating system use the WPF NT platform layer. -->
+  <!-- Projects referencing WindowsBase also get it, since project references are not transitive in this repository. -->
+  <ItemGroup>
+    <_WpfNtWindowsBaseReference Include="@(ProjectReference->WithMetadataValue('Filename', 'WindowsBase'))" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(MSBuildProjectName)' == 'WindowsBase' Or '@(_WpfNtWindowsBaseReference)' != ''">
+    <ProjectReference Include="$(WpfNtSourceDir)WpfNt.Platform/WpfNt.Platform.csproj" />
+  </ItemGroup>
+
+  <!--
+    Managed replacements of user32 system settings (GetSystemMetrics, SystemParametersInfo, GetSysColor), compiled
+    next to the upstream declarations they replace.
+  -->
+  <ItemGroup>
+    <_WpfNtUnsafeNativeMethodsClr Include="@(Compile->WithMetadataValue('Filename', 'UnsafeNativeMethodsCLR'))" />
+    <_WpfNtUnsafeNativeMethodsOther Include="@(Compile->WithMetadataValue('Filename', 'UnsafeNativeMethodsOther'))" />
+  </ItemGroup>
+  <ItemGroup Condition="'@(_WpfNtUnsafeNativeMethodsClr)' != ''">
+    <Compile Include="$(WpfNtSourceDir)Shared/WpfNt/Interop/User32.SystemSettings.cs" Link="WpfNt/Shared/Interop/User32.SystemSettings.cs" />
+  </ItemGroup>
+  <ItemGroup Condition="'@(_WpfNtUnsafeNativeMethodsOther)' != ''">
+    <Compile Include="$(WpfNtSourceDir)Shared/WpfNt/Interop/User32.SystemSettings.Other.cs" Link="WpfNt/Shared/Interop/User32.SystemSettings.Other.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <_WpfNtNativeMethodsSetLastError Include="@(Compile->WithMetadataValue('Filename', 'NativeMethodsSetLastError'))" />
+    <_WpfNtSafeNativeMethodsClr Include="@(Compile->WithMetadataValue('Filename', 'SafeNativeMethodsCLR'))" />
+  </ItemGroup>
+  <!-- Capture, focus and window queries (user32), used by the CLR, SafeCLR and SetLastError declarations. -->
+  <ItemGroup Condition="'@(_WpfNtUnsafeNativeMethodsClr)' != '' Or '@(_WpfNtSafeNativeMethodsClr)' != '' Or '@(_WpfNtNativeMethodsSetLastError)' != ''">
+    <Compile Include="$(WpfNtSourceDir)Shared/WpfNt/Interop/User32.Windowing.cs" Link="WpfNt/Shared/Interop/User32.Windowing.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <_WpfNtOSVersionHelper Include="@(Compile->WithMetadataValue('Filename', 'OSVersionHelper'))" />
+  </ItemGroup>
+  <ItemGroup Condition="'@(_WpfNtOSVersionHelper)' != ''">
+    <Compile Include="$(WpfNtSourceDir)Shared/WpfNt/Interop/OSVersion.cs" Link="WpfNt/Shared/Interop/OSVersion.cs" />
+  </ItemGroup>
+  <ItemGroup Condition="'@(_WpfNtNativeMethodsSetLastError)' != ''">
+    <Compile Include="$(WpfNtSourceDir)Shared/WpfNt/Interop/User32.KeyboardLayouts.cs" Link="WpfNt/Shared/Interop/User32.KeyboardLayouts.cs" />
+  </ItemGroup>
+  <ItemGroup Condition="('@(_WpfNtUnsafeNativeMethodsClr)' != '' Or '@(_WpfNtSafeNativeMethodsClr)' != '' Or '@(_WpfNtNativeMethodsSetLastError)' != '') And '$(MSBuildProjectName)' != 'WindowsBase' And '@(_WpfNtWindowsBaseReference)' == ''">
+    <ProjectReference Include="$(WpfNtSourceDir)WpfNt.Platform/WpfNt.Platform.csproj" />
+  </ItemGroup>
+
+  <!--
+    WPF NT code compiled into an upstream assembly lives in a WpfNt folder of that assembly's project
+    (src/Microsoft.DotNet.Wpf/src/PresentationCore/WpfNt, ...; Shared/WpfNt for files linked into several). The upstream
+    projects list their files (EnableDefaultItems is false), so the WpfNt folders are included here.
+  -->
+
+  <!-- WPF NT code compiled into PresentationCore (managed replacements of native entry points, composition engine): the
+       project's own WpfNt/ folder (relative to the project, not links), as for UIAutomationTypes and PresentationFramework. -->
+  <ItemGroup Condition="'$(MSBuildProjectName)' == 'PresentationCore'">
+    <Compile Include="WpfNt/**/*.cs" />
+    <!-- The DirectWrite-based text interface is replaced by WPF NT's (PresentationCore/WpfNt/Text/TextInterface). -->
+    <Compile Remove="MS\Internal\Interop\DWrite\DWRITE_FONT_FACE_TYPE.cs;MS\Internal\Interop\DWrite\DWRITE_FONT_SIMULATIONS.cs;MS\Internal\Interop\DWrite\IDWriteFactory.cs;MS\Internal\Interop\DWrite\IDWriteFontCollection.cs;MS\Internal\Interop\DWrite\IDWriteFontCollectionLoader.cs;MS\Internal\Interop\DWrite\IDWriteFontFace.cs;MS\Internal\Interop\DWrite\IDWriteFontFile.cs;MS\Internal\Interop\DWrite\IDWriteFontFileLoader.cs;MS\Internal\Interop\DWrite\IDWriteTextAnalyzer.cs;MS\Internal\Text\TextInterface\DWriteInterfaces.cs;MS\Internal\Text\TextInterface\DWriteLoader.cs;MS\Internal\Text\TextInterface\DWriteUtil.cs;MS\Internal\Text\TextInterface\Factory.cs;MS\Internal\Text\TextInterface\FontCollectionLoader.cs" />
+    <!-- SDM (SystemDrawing-NT on nuget.org): its engine (text, codecs, rasterizer) is internal and open to PresentationCore
+         through SDM's InternalsVisibleTo (WPF's key). -->
+    <PackageReference Include="IceTeaGroup.SystemDrawing-NT" Version="$(SystemDrawingNtVersion)" />
+  </ItemGroup>
+
+  <!-- WPF NT code compiled into UIAutomationTypes (managed automation identifiers). -->
+  <ItemGroup Condition="'$(MSBuildProjectName)' == 'UIAutomationTypes'">
+    <Compile Include="WpfNt/**/*.cs" />
+  </ItemGroup>
+
+  <!-- WPF NT code compiled into PresentationFramework (platform window hosting, automation, the MCP agent in WpfNt/Mcp). -->
+  <ItemGroup Condition="'$(MSBuildProjectName)' == 'PresentationFramework'">
+    <Compile Include="WpfNt/**/*.cs" />
+  </ItemGroup>
+
+  <!-- The Fluent theme's stand-in for Segoe Fluent Icons (PresentationFramework.Fluent/WpfNt/FluentIcons), its symbol font's fallback. -->
+  <ItemGroup Condition="'$(MSBuildProjectName)' == 'PresentationFramework.Fluent'">
+    <Resource Include="$(WpfNtSourceDir)Themes/PresentationFramework.Fluent/WpfNt/FluentIcons/WpfNtFluentIcons.ttf" Link="Resources/Fonts/WpfNtFluentIcons.ttf" />
+  </ItemGroup>
+
+  <!-- Projects referencing PresentationCore also get SDM, which it needs at run time (project references are not transitive
+       here). Run time only: SDM's System.Drawing types (Bitmap, Graphics, Font) must not meet System.Drawing.Common's in
+       their compile references (PresentationUI's Windows Forms code is compiled against those). A project that references
+       SDM itself keeps its own reference. -->
+  <ItemGroup>
+    <_WpfNtPresentationCoreReference Include="@(ProjectReference->WithMetadataValue('Filename', 'PresentationCore'))" />
+  </ItemGroup>
+  <ItemGroup Condition="'@(_WpfNtPresentationCoreReference)' != '' And '@(PackageReference->AnyHaveMetadataValue('Identity', 'IceTeaGroup.SystemDrawing-NT'))' != 'true'">
+    <PackageReference Include="IceTeaGroup.SystemDrawing-NT" Version="$(SystemDrawingNtVersion)" ExcludeAssets="compile" />
+  </ItemGroup>
+
+  <!--
+    WPF NT has no native binaries: any other reference to a C++ project (WpfGfx, PenImc, the native redist) is dropped,
+    and native files are not copied next to tests.
+  -->
+  <Target Name="WpfNtRemoveNativeProjectReferences" BeforeTargets="AssignProjectConfiguration;_SplitProjectReferencesByFileExistence;ResolveProjectReferences;_GenerateRestoreProjectSpec;CollectPackageReferences">
+    <ItemGroup>
+      <_WpfNtNativeProjectReference Include="@(ProjectReference->WithMetadataValue('Extension', '.vcxproj'))" />
+      <ProjectReference Remove="@(_WpfNtNativeProjectReference)" />
+    </ItemGroup>
+  </Target>
+
+  <Target Name="WpfNtRemoveNativeDependencies" AfterTargets="IncludeNativeDependencies">
+    <ItemGroup>
+      <None Remove="@(_WpfNativeDependency)" />
+    </ItemGroup>
+  </Target>
+</Project>

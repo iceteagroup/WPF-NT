@@ -1,0 +1,27 @@
+<!-- Copyright (c) Ice Tea Group LLC. Licensed under the MIT license. -->
+<!-- ToolTip: a small rounded card (footnote text, 8 radius, soft shadow), as iPadOS shows pointer tooltips. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <Style TargetType="ToolTip">
+    <Setter Property="FontFamily" Value="{DynamicResource iOS.FontFamily}" />
+    <Setter Property="FontSize" Value="{DynamicResource iOS.FootnoteFontSize}" />
+    <Setter Property="Foreground" Value="{DynamicResource iOS.Label}" />
+    <Setter Property="Background" Value="{DynamicResource iOS.ToolTipBackground}" />
+    <Setter Property="Padding" Value="10,6,10,6" />
+    <Setter Property="HasDropShadow" Value="False" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ToolTip">
+          <Grid Margin="10,4,10,14">
+            <Border Background="{TemplateBinding Background}" CornerRadius="8" Effect="{StaticResource iOS.SegmentShadow}" IsHitTestVisible="False" />
+            <Border Background="{TemplateBinding Background}" BorderBrush="{DynamicResource iOS.Separator}" BorderThickness="0.5"
+                    CornerRadius="8" Padding="{TemplateBinding Padding}" SnapsToDevicePixels="True">
+              <ContentPresenter />
+            </Border>
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+</ResourceDictionary>

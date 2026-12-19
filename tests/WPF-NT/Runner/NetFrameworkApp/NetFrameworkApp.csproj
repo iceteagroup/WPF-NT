@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    A .NET Framework program (net472), for tests/WPF-NT/Runner/test-runner.sh: wpf-nt must say that it does not run
+    .NET Framework applications, not try to start it. It is only built (against the reference assemblies the .NET SDK
+    restores), never run.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net472</TargetFramework>
+    <IsShipping>false</IsShipping>
+    <Platforms>AnyCPU</Platforms>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+</Project>

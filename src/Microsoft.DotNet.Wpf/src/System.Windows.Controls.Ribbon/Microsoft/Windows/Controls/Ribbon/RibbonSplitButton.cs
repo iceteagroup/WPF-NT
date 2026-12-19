@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 #region Using declarations
 
@@ -28,6 +30,8 @@ namespace Microsoft.Windows.Controls.Ribbon
     /// </summary>
     [TemplatePart(Name = RibbonSplitButton.HeaderButtonTemplatePartName, Type = typeof(ButtonBase))]
     [TemplatePart(Name = RibbonMenuButton.ToggleButtonTemplatePartName, Type = typeof(RibbonToggleButton))]
+    [System.ComponentModel.ToolboxItem(true)]
+    [System.ComponentModel.ToolboxItemFilter("WpfNt.Ribbon", System.ComponentModel.ToolboxItemFilterType.Require)]
     public class RibbonSplitButton : RibbonMenuButton , ICommandSource
     {
         #region Constructors
@@ -52,9 +56,16 @@ namespace Microsoft.Windows.Controls.Ribbon
         {
             base.OnApplyTemplate();
 
-            _headerButton?.Click -= new RoutedEventHandler(OnHeaderClicked);
+            if (_headerButton != null)
+            {
+                _headerButton.Click -= new RoutedEventHandler(OnHeaderClicked);
+            }
             _headerButton = GetTemplateChild(RibbonSplitButton.HeaderButtonTemplatePartName) as ButtonBase;
-            _headerButton?.Click += new RoutedEventHandler(OnHeaderClicked);
+
+            if (_headerButton != null)
+            {
+                _headerButton.Click += new RoutedEventHandler(OnHeaderClicked);
+            }
 
             // Set BorderThickess on TemplateParts
             SetBorderThickess();

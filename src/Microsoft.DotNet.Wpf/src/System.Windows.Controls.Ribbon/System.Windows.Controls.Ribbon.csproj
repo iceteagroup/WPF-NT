@@ -1,4 +1,6 @@
-﻿<Project Sdk="Microsoft.Net.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Modifications Copyright (c) Ice Tea Group LLC. Licensed under the MIT license.
+       WPF NT: the SDK name in its canonical case (case-sensitive SDK resolution outside Windows). -->
 
   <PropertyGroup>
     <Platforms>x86;x64;arm64</Platforms>

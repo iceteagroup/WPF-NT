@@ -1,0 +1,107 @@
+<!-- Copyright (c) Ice Tea Group LLC. Licensed under the MIT license. -->
+<!--
+  Window, Page, UserControl, Frame: the grouped system background (cards and lists sit on it in the secondary grouped
+  background), the label color and the body font. GridSplitter: a hairline; ResizeGrip: two diagonal strokes.
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <Style TargetType="ResizeGrip">
+    <Setter Property="MinWidth" Value="16" />
+    <Setter Property="MinHeight" Value="16" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ResizeGrip">
+          <Grid Background="Transparent">
+            <Path Data="{StaticResource iOS.GripGeometry}" Stroke="{DynamicResource iOS.TertiaryLabel}" StrokeThickness="1.5"
+                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="10" Height="10" Margin="0,0,3,3"
+                  HorizontalAlignment="Right" VerticalAlignment="Bottom" />
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style TargetType="Window">
+    <Setter Property="FontFamily" Value="{DynamicResource iOS.FontFamily}" />
+    <Setter Property="FontSize" Value="{DynamicResource iOS.BodyFontSize}" />
+    <Setter Property="Foreground" Value="{DynamicResource iOS.Label}" />
+    <Setter Property="Background" Value="{DynamicResource iOS.SystemGroupedBackground}" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Window">
+          <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
+            <Grid>
+              <AdornerDecorator>
+                <ContentPresenter />
+              </AdornerDecorator>
+              <ResizeGrip x:Name="WindowResizeGrip" HorizontalAlignment="Right" VerticalAlignment="Bottom" IsTabStop="False" Visibility="Collapsed" />
+            </Grid>
+          </Border>
+          <ControlTemplate.Triggers>
+            <MultiTrigger>
+              <MultiTrigger.Conditions>
+                <Condition Property="ResizeMode" Value="CanResizeWithGrip" />
+                <Condition Property="WindowState" Value="Normal" />
+              </MultiTrigger.Conditions>
+              <Setter TargetName="WindowResizeGrip" Property="Visibility" Value="Visible" />
+            </MultiTrigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style TargetType="Page">
+    <Setter Property="FontFamily" Value="{DynamicResource iOS.FontFamily}" />
+    <Setter Property="FontSize" Value="{DynamicResource iOS.BodyFontSize}" />
+    <Setter Property="Foreground" Value="{DynamicResource iOS.Label}" />
+  </Style>
+
+  <Style TargetType="UserControl">
+    <Setter Property="Foreground" Value="{DynamicResource iOS.Label}" />
+  </Style>
+
+  <Style TargetType="Frame">
+    <Setter Property="Foreground" Value="{DynamicResource iOS.Label}" />
+    <Setter Property="NavigationUIVisibility" Value="Hidden" />
+  </Style>
+
+  <Style TargetType="GridSplitter">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Focusable" Value="False" />
+    <Setter Property="PreviewStyle">
+      <Setter.Value>
+        <Style TargetType="Control">
+          <Setter Property="Template">
+            <Setter.Value>
+              <ControlTemplate>
+                <Rectangle Fill="{DynamicResource iOS.Tint}" Opacity="0.4" />
+              </ControlTemplate>
+            </Setter.Value>
+          </Setter>
+        </Style>
+      </Setter.Value>
+    </Setter>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="GridSplitter">
+          <Grid Background="{TemplateBinding Background}" SnapsToDevicePixels="True">
+            <Border x:Name="Line" Background="{DynamicResource iOS.Separator}" Width="1" HorizontalAlignment="Center" />
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="ResizeDirection" Value="Rows">
+              <Setter TargetName="Line" Property="Width" Value="NaN" />
+              <Setter TargetName="Line" Property="Height" Value="1" />
+              <Setter TargetName="Line" Property="HorizontalAlignment" Value="Stretch" />
+              <Setter TargetName="Line" Property="VerticalAlignment" Value="Center" />
+            </Trigger>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Line" Property="Background" Value="{DynamicResource iOS.SystemGray2}" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+</ResourceDictionary>

@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 
 using System.ComponentModel;
@@ -45,6 +47,7 @@ namespace System.Windows.Controls.Primitives
     /// TickBar is an element that use for drawing Slider's Ticks.
     /// </summary>
     [Localizability(LocalizationCategory.None, Readability = Readability.Unreadable)] // cannot be read & localized as string    
+    [System.ComponentModel.ToolboxItem(false)]
     public class TickBar : FrameworkElement
     {
         //-------------------------------------------------------------------

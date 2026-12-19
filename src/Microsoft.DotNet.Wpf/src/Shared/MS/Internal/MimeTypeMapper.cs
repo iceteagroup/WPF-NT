@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 
 using System.Collections;
@@ -75,6 +77,40 @@ namespace MS.Internal
         private static ContentType GetMimeTypeFromUrlMon(Uri uriSource)
         {
             ContentType mimeType = ContentType.Empty;
+
+            // WPF NT: urlmon's FindMimeFromData (a COM call, Windows only) is replaced by its registry of well-known
+            // extensions, so pack URIs to images (.png, .svg, ...), fonts and other files get a content type everywhere.
+            if (uriSource != null)
+            {
+                string wpfNtPath = uriSource.IsAbsoluteUri ? GetDocument(uriSource) : uriSource.OriginalString.Split('?', '#')[0];
+                string wpfNtMime = Path.GetExtension(wpfNtPath).TrimStart('.').ToLowerInvariant() switch
+                {
+                    "png" => "image/png",
+                    "jpe" or "jfif" => "image/jpeg",
+                    "gif" => "image/gif",
+                    "bmp" or "dib" => "image/bmp",
+                    "ico" => "image/x-icon",
+                    "tif" or "tiff" => "image/tiff",
+                    "webp" => "image/webp",
+                    "svg" or "svgz" => "image/svg+xml",
+                    "wdp" or "jxr" => "image/vnd.ms-photo",
+                    "txt" => "text/plain",
+                    "htm" or "html" => "text/html",
+                    "css" => "text/css",
+                    "xml" => "text/xml",
+                    "js" => "application/javascript",
+                    "json" => "application/json",
+                    "ttf" or "otf" or "ttc" => "application/octet-stream",
+                    "wav" => "audio/wav",
+                    "mp3" => "audio/mpeg",
+                    "mp4" => "video/mp4",
+                    "wmv" => "video/x-ms-wmv",
+                    "wma" => "audio/x-ms-wma",
+                    _ => null,
+                };
+
+                return wpfNtMime is null ? mimeType : new ContentType(wpfNtMime);
+            }
 
             if (uriSource != null)
             {

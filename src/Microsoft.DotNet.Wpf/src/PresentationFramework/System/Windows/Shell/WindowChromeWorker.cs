@@ -1,5 +1,7 @@
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 
 
@@ -49,6 +51,9 @@ namespace Microsoft.Windows.Shell
         private WindowState _lastMenuState;
         private bool _isGlassEnabled;
 
+        // WPF NT: the chrome of a platform window (outside Win32), or null.
+        private MS.Internal.WpfNt.Hosting.PlatformWindowChrome _platformChrome;
+
         #endregion
 
         static WindowChromeWorker()
@@ -82,15 +87,35 @@ namespace Microsoft.Windows.Shell
                 return;
             }
 
-            _chromeInfo?.PropertyChangedThatRequiresRepaint -= _OnChromePropertyChangedThatRequiresRepaint;
+            if (_chromeInfo != null)
+            {
+                _chromeInfo.PropertyChangedThatRequiresRepaint -= _OnChromePropertyChangedThatRequiresRepaint;
+            }
+
             _chromeInfo = newChrome;
-            _chromeInfo?.PropertyChangedThatRequiresRepaint += _OnChromePropertyChangedThatRequiresRepaint;
+            if (_chromeInfo != null)
+            {
+                _chromeInfo.PropertyChangedThatRequiresRepaint += _OnChromePropertyChangedThatRequiresRepaint;
+            }
+
+            // WPF NT: a platform window applies the chrome through the platform.
+            if (_platformChrome != null)
+            {
+                _platformChrome.SetChrome(_chromeInfo);
+                return;
+            }
 
             _ApplyNewCustomChrome();
         }
 
         private void _OnChromePropertyChangedThatRequiresRepaint(object sender, EventArgs e)
         {
+            if (_platformChrome != null)
+            {
+                _platformChrome.Update();
+                return;
+            }
+
             _UpdateFrameState(true);
         }
 
@@ -122,37 +147,9 @@ namespace Microsoft.Windows.Shell
 
             _window = window;
 
-            // There are potentially a couple funny states here.
-            // The window may have been shown and closed, in which case it's no longer usable.
-            // We shouldn't add any hooks in that case, just exit early.
-            // If the window hasn't yet been shown, then we need to make sure to remove hooks after it's closed.
-            _hwnd = new WindowInteropHelper(_window).Handle;
-
-            // On older versions of the framework the client size of the window is incorrectly calculated.
-            // We need to modify the template to fix this on behalf of the user.
-            Utility.AddDependencyPropertyChangeListener(_window, Window.TemplateProperty, _OnWindowPropertyChangedThatRequiresTemplateFixup);
-            Utility.AddDependencyPropertyChangeListener(_window, Window.FlowDirectionProperty, _OnWindowPropertyChangedThatRequiresTemplateFixup);
-
-            _window.Closed += _UnsetWindow;
-
-            // Use whether we can get an HWND to determine if the Window has been loaded.
-            if (IntPtr.Zero != _hwnd)
-            {
-                // We've seen that the HwndSource can't always be retrieved from the HWND, so cache it early.
-                // Specifically it seems to sometimes disappear when the OS theme is changing.
-                _hwndSource = HwndSource.FromHwnd(_hwnd);
-                Assert.IsNotNull(_hwndSource);
-                _window.ApplyTemplate();
-
-                if (_chromeInfo != null)
-                {
-                    _ApplyNewCustomChrome();
-                }
-            }
-            else
-            {
-                _window.SourceInitialized += _WindowSourceInitialized;
-            }
+            // WPF NT: outside Win32 there is no HWND to hook; the platform window gets the chrome when it is shown.
+            _platformChrome = new MS.Internal.WpfNt.Hosting.PlatformWindowChrome(window);
+            return;
         }
 
         private void _WindowSourceInitialized(object sender, EventArgs e)
@@ -182,10 +179,16 @@ namespace Microsoft.Windows.Shell
         {
             UnsubscribeWindowEvents();
 
-            _chromeInfo?.PropertyChangedThatRequiresRepaint -= _OnChromePropertyChangedThatRequiresRepaint;
+            if (_chromeInfo != null)
+            {
+                _chromeInfo.PropertyChangedThatRequiresRepaint -= _OnChromePropertyChangedThatRequiresRepaint;
+            }
 
             _RestoreStandardChromeState(true);
         }
+
+        /// <summary>WPF NT: the chrome of a platform window, or null.</summary>
+        internal MS.Internal.WpfNt.Hosting.PlatformWindowChrome PlatformChrome => _platformChrome;
 
         [SuppressMessage("Microsoft.Design", "CA1011:ConsiderPassingBaseTypesAsParameters")]
         public static WindowChromeWorker GetWindowChromeWorker(Window window)

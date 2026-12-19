@@ -1,0 +1,38 @@
+<!-- Copyright (c) Ice Tea Group LLC. Licensed under the MIT license. -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    The Breeze theme of WPF NT: KDE Plasma's Breeze look for the standard WPF controls, in the Breeze Light and
+    Breeze Dark colors or, following the system on KDE Plasma, the user's color scheme. Applications select it with
+    ThemeMode "Breeze", "Breeze.Light", "Breeze.Dark" or "Native" on KDE Plasma (docs/themes/BREEZE.md);
+    ThemeManager loads Themes/Breeze.Light.xaml or Themes/Breeze.Dark.xaml by pack URI. Those two dictionaries are generated
+    from the theme's definition (*.theme.json), Styles/ and the shared desktop styles (Themes/DesktopShared/Styles) by
+    eng/WPF-NT/generate-desktop-themes.py.
+  -->
+  <PropertyGroup>
+    <AssemblyName>PresentationFramework.Breeze</AssemblyName>
+    <ResolveAssemblyWarnOrErrorOnTargetArchitectureMismatch>None</ResolveAssemblyWarnOrErrorOnTargetArchitectureMismatch>
+    <Platforms>x86;x64;arm64</Platforms>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <IsShipping>true</IsShipping>
+    <CLSCompliant>false</CLSCompliant>
+    <!-- Markup compilation with the repository's PresentationBuildTasks (as the Fluent theme). -->
+    <InternalMarkupCompilation>true</InternalMarkupCompilation>
+    <NoInternalTypeHelper>true</NoInternalTypeHelper>
+    <RunAnalyzersDuringBuild>false</RunAnalyzersDuringBuild>
+    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
+  </PropertyGroup>
+
+  <!-- Only the generated, self-contained theme dictionaries are compiled. -->
+  <ItemGroup>
+    <Page Include="Themes/*.xaml" Generator="MSBuild:Compile" />
+    <None Include="*.theme.json;Resources/*.xaml;Styles/*.xaml;../DesktopShared/Styles/*.xaml;../DesktopShared/theme.schema.json" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="$(WpfSourceDir)System.Xaml/System.Xaml.csproj" />
+    <ProjectReference Include="$(WpfSourceDir)WindowsBase/WindowsBase.csproj" />
+    <ProjectReference Include="$(WpfSourceDir)PresentationCore/PresentationCore.csproj" />
+    <ProjectReference Include="$(WpfSourceDir)PresentationFramework/PresentationFramework.csproj" />
+  </ItemGroup>
+</Project>

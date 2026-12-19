@@ -12,6 +12,7 @@ theme files, then the generic theme is searched.
 If a style will not change in each theme file, then the default
 style should be placed here.
 ==================================================================-->
+<!-- Modifications Copyright (c) Ice Tea Group LLC. Licensed under the MIT license. -->
 
 <ResourceDictionary x:Uid="ResourceDictionary_1" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:sys="clr-namespace:System;assembly=Mscorlib" xmlns:ui="clr-namespace:System.Windows.Documents" xmlns:system="clr-namespace:System;assembly=Mscorlib" xmlns:input="clr-namespace:System.Windows.Input;assembly=PresentationCore" xmlns:MappingPIGen1="clr-namespace:System;assembly=Mscorlib" xmlns:MappingPIGen2="clr-namespace:System.Windows.Documents" xmlns:MappingPIGen3="clr-namespace:System.Windows.Input;assembly=PresentationCore">
   <!--=================================================================
@@ -8459,14 +8460,12 @@ style should be placed here.
                                     </Viewbox>
                                 </RepeatButton>
                                 <!-- Page Count -->
-                                <TextBlock x:Uid="TextBlock_5" VerticalAlignment="Center" 
-                                           HorizontalAlignment="Center">
-                                    <Run x:Uid="Run_1" xml:space="preserve"> </Run>
-                                    <TextBlock x:Uid="TextBlock_6" Text="{Binding Path=MasterPageNumber, RelativeSource={RelativeSource TemplatedParent}}"/>
-                                    <Run x:Uid="Run_2" xml:space="preserve"> of </Run>
-                                    <TextBlock x:Uid="TextBlock_7" Text="{Binding Path=PageCount, RelativeSource={RelativeSource TemplatedParent}}"/>
-                                    <Run x:Uid="Run_3" xml:space="preserve"> </Run>
-                                </TextBlock>
+                                <!-- WPF NT: a panel of text blocks instead of text blocks inline in a text block (embedded objects need LineServices) -->
+                                <StackPanel x:Uid="TextBlock_5" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Center">
+                                    <TextBlock x:Uid="TextBlock_6" Margin="4,0,0,0" Text="{Binding Path=MasterPageNumber, RelativeSource={RelativeSource TemplatedParent}}"/>
+                                    <TextBlock x:Uid="Run_2" xml:space="preserve" Text=" of "/>
+                                    <TextBlock x:Uid="TextBlock_7" Margin="0,0,4,0" Text="{Binding Path=PageCount, RelativeSource={RelativeSource TemplatedParent}}"/>
+                                </StackPanel>
                                 <!-- Next Page -->
                                 <RepeatButton x:Uid="RepeatButton_4" Style="{StaticResource PUIFlowViewers_GrowShrinkOpacityRepeatButton}"
                                               ToolTip="Next Page" 
@@ -8829,14 +8828,12 @@ style should be placed here.
                                     </Viewbox>
                                 </RepeatButton>
                                 <!-- Page Count -->
-                                <TextBlock x:Uid="TextBlock_8" VerticalAlignment="Center"
-                                           HorizontalAlignment="Center">
-                                    <Run x:Uid="Run_4" xml:space="preserve"> </Run>
-                                    <TextBlock x:Uid="TextBlock_9" Text="{Binding Path=PageNumber, RelativeSource={RelativeSource TemplatedParent}}"/>
-                                    <Run x:Uid="Run_5" xml:space="preserve"> of </Run>
-                                    <TextBlock x:Uid="TextBlock_10" Text="{Binding Path=PageCount, RelativeSource={RelativeSource TemplatedParent}}"/>
-                                    <Run x:Uid="Run_6" xml:space="preserve"> </Run>
-                                </TextBlock>
+                                <!-- WPF NT: a panel of text blocks instead of text blocks inline in a text block (embedded objects need LineServices) -->
+                                <StackPanel x:Uid="TextBlock_8" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Center">
+                                    <TextBlock x:Uid="TextBlock_9" Margin="4,0,0,0" Text="{Binding Path=PageNumber, RelativeSource={RelativeSource TemplatedParent}}"/>
+                                    <TextBlock x:Uid="Run_5" xml:space="preserve" Text=" of "/>
+                                    <TextBlock x:Uid="TextBlock_10" Margin="0,0,4,0" Text="{Binding Path=PageCount, RelativeSource={RelativeSource TemplatedParent}}"/>
+                                </StackPanel>
                                 <RepeatButton x:Uid="RepeatButton_10" Style="{StaticResource PUIFlowViewers_GrowShrinkOpacityRepeatButton}"
                                               ToolTip="Next Page"
                                               Command="NavigationCommands.NextPage"

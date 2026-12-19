@@ -1,0 +1,96 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Tests of the modern controls (behavior, interaction through the headless platform's windows, and light/dark
+    snapshots in artifacts/snapshots/modern/<Group>). Run: dotnet <out>/WpfNt.Modern.Tests.dll [filter...]
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>WpfNt.Modern.Tests</AssemblyName>
+    <StartupObject>WpfNt.Modern.Tests.TestRunner</StartupObject>
+    <GenerateProgramFile>false</GenerateProgramFile>
+    <IsShipping>false</IsShipping>
+    <Platforms>x64;x86;arm64</Platforms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <NoWarn>$(NoWarn);IDE1006;CA1416;CS1591</NoWarn>
+    <RunAnalyzersDuringBuild>false</RunAnalyzersDuringBuild>
+    <!-- Win32CompatTests call the Win32 compatibility layer's exports through function pointers. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
+  </PropertyGroup>
+  <Import Project="$(WpfNtRoot)eng/WPF-NT/WpfNtApp.targets" />
+  <!--
+    Resources reached by pack URIs (pack://application:,,,/WpfNt.Modern.Tests;component/Assets/...), as in an
+    application: the markup compiler puts them in WpfNt.Modern.Tests.g.resources. There are no XAML pages.
+  -->
+  <PropertyGroup>
+    <InternalMarkupCompilation>true</InternalMarkupCompilation>
+    <NoInternalTypeHelper>true</NoInternalTypeHelper>
+    <EnableDefaultPageItems>false</EnableDefaultPageItems>
+    <EnableDefaultApplicationDefinition>false</EnableDefaultApplicationDefinition>
+  </PropertyGroup>
+  <ItemGroup>
+    <Resource Include="Assets/**/*.svg;Assets/**/*.svgz" />
+    <!-- Media clips generated with GStreamer's test sources (MediaTests; docs/MEDIA.md). -->
+    <None Update="Assets/Media/*" CopyToOutputDirectory="PreserveNewest" />
+    <!--
+      Text tests use these fonts (TestFonts), not the machine's, so they shape and draw alike on every operating system:
+      DejaVu Sans (Bitstream Vera license) and Liberation Sans (SIL OFL 1.1); licenses in Assets/Fonts.
+      WpfNtVariableTest.ttf is six letters of DejaVu Sans made variable (a wght axis, gvar deltas, three named instances)
+      and renamed, as the Bitstream Vera license asks of modified fonts.
+    -->
+    <Resource Include="Assets/Fonts/*.ttf" />
+    <!--
+      A custom theme family (DesktopThemeTests.CustomThemeFamily), generated from Themes/Contoso.theme.json by
+      eng/WPF-NT/generate-desktop-themes.py: loaded by pack URI (WpfNt.Modern.Tests;component/Themes/...) and as loose
+      XAML from the output folder.
+    -->
+    <Resource Include="Themes/*.xaml" />
+    <None Include="Themes/*.xaml" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <!--
+      The Android backend's input method text handling (AndroidImeTests): it uses only WPF and the platform layer, so
+      it is compiled into the tests (the backend itself needs the Android workload).
+    -->
+    <Compile Include="$(WpfNtSourceDir)WpfNt.Platform.Android/AndroidIme.cs" Link="Android/AndroidIme.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The browser backend's banded conversion of a present (PresentBands, BrowserBandsTests): pure arithmetic. -->
+    <Compile Include="$(WpfNtSourceDir)WpfNt.Platform.Browser/PresentBands.cs" Link="Browser/PresentBands.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The mobile backends' shared touch code (TouchTargetTests, ScrollChainingTests, MobileScrollBarsTests), WPF level as well. -->
+    <Compile Include="$(WpfNtSourceDir)WpfNt.Platform.Mobile/*.cs" Link="Mobile/%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup>
+    <!--
+      wpf-nt-import (ImportTests): the converters and the analyzers. Its inputs, small WinUI and selector-style XAML
+      projects, are in Assets/Import (not compiled here: ImportTests converts them and compiles the result).
+    -->
+    <ProjectReference Include="$(WpfNtSourceDir)WpfNt.Import/WpfNt.Import.csproj" />
+    <ProjectReference Include="$(WpfNtSourceDir)WpfNt.Hosting/WpfNt.Hosting.csproj" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.14" />
+    <ProjectReference Include="$(WpfNtSourceDir)WpfNt.Import.Analyzers/WpfNt.Import.Analyzers.csproj" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.12.0" />
+    <Compile Remove="Assets/Import/**" />
+    <None Remove="Assets/Import/**" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The native Windows backend's pure logic (WindowsPlatformTests) is tested on every operating system. -->
+    <ProjectReference Include="$(WpfNtSourceDir)WpfNt.Platform.Windows/WpfNt.Platform.Windows.csproj" />
+    <!-- The Win32 compatibility layer (Win32CompatTests), with its native library for this machine. -->
+    <ProjectReference Include="$(WpfNtSourceDir)WpfNt.Win32Compat/WpfNt.Win32Compat.csproj" />
+    <!-- So is the native macOS backend's (MacOSPlatformTests). -->
+    <ProjectReference Include="$(WpfNtSourceDir)WpfNt.Platform.MacOS/WpfNt.Platform.MacOS.csproj" Condition="'$(WpfNtMacOSBackend)' != 'true'" />
+    <!--
+      System.Drawing.Managed (ScreenCoordinatesTests: its ScreenCoordinateConverter), under its own alias: the tests'
+      System.Drawing names stay System.Drawing.Common's. WpfNtApp.targets references the package for run time only: its
+      compile assets come back here, under the alias.
+    -->
+    <PackageReference Update="IceTeaGroup.SystemDrawing-NT" ExcludeAssets="none" Aliases="sdm" />
+    <!-- WPF NT's WebView2 stand-in (WebView2Tests, docs/WEBVIEW.md). -->
+    <ProjectReference Include="$(WpfNtSourceDir)WpfNt.WebView2/Wpf/Microsoft.Web.WebView2.Wpf.csproj" />
+    <ProjectReference Include="$(WpfNtSourceDir)WpfNt.WebView2/Core/Microsoft.Web.WebView2.Core.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,5 +1,7 @@
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 //
 // Description: Contains the WrapPanel class.
@@ -19,6 +21,7 @@ namespace System.Windows.Controls
     /// All children get the layout partition of size ItemWidth x ItemHeight.
     /// 
     /// </summary>
+    [System.ComponentModel.ToolboxItem(true)]
     public class WrapPanel : Panel
     {
         //-------------------------------------------------------------------
@@ -209,6 +212,17 @@ namespace System.Windows.Controls
         /// </summary>
         protected override Size MeasureOverride(Size constraint)
         {
+            // WPF NT: m:Layout.Spacing between the visible items of a line, m:Layout.LineSpacing between lines and
+            // m:Layout.Padding around them (WpfNt.Windows.Controls.Layout; zero when unset, so the layout is unchanged).
+            double wpfNtSpacing = global::WpfNt.Windows.Controls.Layout.GetSpacing(this);
+            double wpfNtLineSpacing = global::WpfNt.Windows.Controls.Layout.GetLineSpacing(this);
+            Thickness wpfNtPadding = global::WpfNt.Windows.Controls.Layout.GetPadding(this);
+            bool wpfNtPadded = wpfNtPadding != default(Thickness);
+            if (wpfNtPadded) { constraint = global::WpfNt.Windows.Controls.Layout.Deflate(constraint, wpfNtPadding); }
+            bool wpfNtLineHasVisible = false;
+            int wpfNtLineItems = 0;
+            int wpfNtLines = 0;
+
             UVSize curLineSize = new UVSize(Orientation);
             UVSize panelSize = new UVSize(Orientation);
             UVSize uvConstraint = new UVSize(Orientation, constraint.Width, constraint.Height);
@@ -237,32 +251,43 @@ namespace System.Windows.Controls
                     (itemWidthSet ?  itemWidth  : child.DesiredSize.Width),
                     (itemHeightSet ? itemHeight : child.DesiredSize.Height));
 
-                if (DoubleUtil.GreaterThan(curLineSize.U + sz.U, uvConstraint.U)) //need to switch to another line
+                // WPF NT: the spacing before a visible item that follows another one in its line.
+                bool wpfNtVisible = child.Visibility != Visibility.Collapsed;
+                double wpfNtGap = (wpfNtVisible && wpfNtLineHasVisible) ? wpfNtSpacing : 0.0;
+
+                if (DoubleUtil.GreaterThan(curLineSize.U + wpfNtGap + sz.U, uvConstraint.U)) //need to switch to another line
                 {
                     panelSize.U = Math.Max(curLineSize.U, panelSize.U);
-                    panelSize.V += curLineSize.V;
+                    panelSize.V += curLineSize.V + WpfNtLineGap(wpfNtLineItems, ref wpfNtLines, wpfNtLineSpacing);
                     curLineSize = sz;
+                    wpfNtLineItems = 1;
+                    wpfNtLineHasVisible = wpfNtVisible;
 
-                    if(DoubleUtil.GreaterThan(sz.U, uvConstraint.U)) //the element is wider then the constrint - give it a separate line                    
+                    if(DoubleUtil.GreaterThan(sz.U, uvConstraint.U)) //the element is wider then the constrint - give it a separate line
                     {
                         panelSize.U = Math.Max(sz.U, panelSize.U);
-                        panelSize.V += sz.V;
+                        panelSize.V += sz.V + WpfNtLineGap(1, ref wpfNtLines, wpfNtLineSpacing);
                         curLineSize = new UVSize(Orientation);
+                        wpfNtLineItems = 0;
+                        wpfNtLineHasVisible = false;
                     }
                 }
                 else //continue to accumulate a line
                 {
-                    curLineSize.U += sz.U;
+                    curLineSize.U += wpfNtGap + sz.U;
                     curLineSize.V = Math.Max(sz.V, curLineSize.V);
+                    wpfNtLineItems++;
+                    wpfNtLineHasVisible |= wpfNtVisible;
                 }
             }
 
             //the last line size, if any should be added
             panelSize.U = Math.Max(curLineSize.U, panelSize.U);
-            panelSize.V += curLineSize.V;
+            panelSize.V += curLineSize.V + WpfNtLineGap(wpfNtLineItems, ref wpfNtLines, wpfNtLineSpacing);
 
             //go from UV space to W/H space
-            return new Size(panelSize.Width, panelSize.Height);
+            Size wpfNtDesired = new Size(panelSize.Width, panelSize.Height);
+            return wpfNtPadded ? global::WpfNt.Windows.Controls.Layout.Inflate(wpfNtDesired, wpfNtPadding) : wpfNtDesired;
         }
 
         /// <summary>
@@ -270,6 +295,17 @@ namespace System.Windows.Controls
         /// </summary>
         protected override Size ArrangeOverride(Size finalSize)
         {
+            // WPF NT: m:Layout.Spacing, m:Layout.LineSpacing and m:Layout.Padding (zero when unset).
+            Size wpfNtFinalSize = finalSize;
+            double wpfNtSpacing = global::WpfNt.Windows.Controls.Layout.GetSpacing(this);
+            double wpfNtLineSpacing = global::WpfNt.Windows.Controls.Layout.GetLineSpacing(this);
+            _wpfNtPadding = global::WpfNt.Windows.Controls.Layout.GetPadding(this);
+            _wpfNtSpacing = wpfNtSpacing;
+            if (_wpfNtPadding != default(Thickness)) { finalSize = global::WpfNt.Windows.Controls.Layout.Deflate(finalSize, _wpfNtPadding); }
+            bool wpfNtLineHasVisible = false;
+            int wpfNtLineItems = 0;
+            int wpfNtLines = 0;
+
             int firstInLine = 0;
             double itemWidth = ItemWidth;
             double itemHeight = ItemHeight;
@@ -293,58 +329,99 @@ namespace System.Windows.Controls
                     (itemWidthSet ?  itemWidth  : child.DesiredSize.Width),
                     (itemHeightSet ? itemHeight : child.DesiredSize.Height));
 
-                if (DoubleUtil.GreaterThan(curLineSize.U + sz.U, uvFinalSize.U)) //need to switch to another line
+                // WPF NT: the spacing before a visible item that follows another one in its line.
+                bool wpfNtVisible = child.Visibility != Visibility.Collapsed;
+                double wpfNtGap = (wpfNtVisible && wpfNtLineHasVisible) ? wpfNtSpacing : 0.0;
+
+                if (DoubleUtil.GreaterThan(curLineSize.U + wpfNtGap + sz.U, uvFinalSize.U)) //need to switch to another line
                 {
+                    // WPF NT: a line starts below the previous non-empty line and the line spacing.
+                    if (wpfNtLineItems > 0 && wpfNtLines > 0) { accumulatedV += wpfNtLineSpacing; }
                     arrangeLine(accumulatedV, curLineSize.V, firstInLine, i, useItemU, itemU);
 
                     accumulatedV += curLineSize.V;
+                    if (wpfNtLineItems > 0) { wpfNtLines++; }
                     curLineSize = sz;
+                    wpfNtLineItems = 1;
+                    wpfNtLineHasVisible = wpfNtVisible;
 
-                    if(DoubleUtil.GreaterThan(sz.U, uvFinalSize.U)) //the element is wider then the constraint - give it a separate line                    
+                    if(DoubleUtil.GreaterThan(sz.U, uvFinalSize.U)) //the element is wider then the constraint - give it a separate line
                     {
                         //switch to next line which only contain one element
+                        if (wpfNtLines > 0) { accumulatedV += wpfNtLineSpacing; }
                         arrangeLine(accumulatedV, sz.V, i, ++i, useItemU, itemU);
 
                         accumulatedV += sz.V;
+                        wpfNtLines++;
                         curLineSize = new UVSize(Orientation);
+                        wpfNtLineItems = 0;
+                        wpfNtLineHasVisible = false;
                     }
                     firstInLine= i;
                 }
                 else //continue to accumulate a line
                 {
-                    curLineSize.U += sz.U;
+                    curLineSize.U += wpfNtGap + sz.U;
                     curLineSize.V = Math.Max(sz.V, curLineSize.V);
+                    wpfNtLineItems++;
+                    wpfNtLineHasVisible |= wpfNtVisible;
                 }
             }
 
             //arrange the last line, if any
             if(firstInLine < children.Count)
             {
+                if (wpfNtLineItems > 0 && wpfNtLines > 0) { accumulatedV += wpfNtLineSpacing; }
                 arrangeLine(accumulatedV, curLineSize.V, firstInLine, children.Count, useItemU, itemU);
             }
 
-            return finalSize;
+            return wpfNtFinalSize;
         }
+
+        // WPF NT: the line spacing above a finished line that has items and follows another one; counts the line.
+        private static double WpfNtLineGap(int lineItems, ref int lines, double lineSpacing)
+        {
+            if (lineItems == 0)
+            {
+                return 0.0;
+            }
+
+            double gap = lines > 0 ? lineSpacing : 0.0;
+            lines++;
+            return gap;
+        }
+
+        // WPF NT: the padding and spacing of the current arrange pass, for arrangeLine.
+        private Thickness _wpfNtPadding;
+        private double _wpfNtSpacing;
 
         private void arrangeLine(double v, double lineV, int start, int end, bool useItemU, double itemU)
         {   
             double u = 0;
             bool isHorizontal = (Orientation == Orientation.Horizontal);
-            
+            bool wpfNtAnyVisible = false;
+
             UIElementCollection children = InternalChildren;
             for(int i = start; i < end; i++)
             {
                 UIElement child = children[i] as UIElement;
                 if(child != null)
                 {
+                    // WPF NT: the spacing before a visible item that follows another one (zero when unset).
+                    if (child.Visibility != Visibility.Collapsed)
+                    {
+                        if (wpfNtAnyVisible) { u += _wpfNtSpacing; }
+                        wpfNtAnyVisible = true;
+                    }
+
                     UVSize childSize = new UVSize(Orientation, child.DesiredSize.Width, child.DesiredSize.Height);
                     double layoutSlotU = (useItemU ? itemU : childSize.U);
                     child.Arrange(new Rect(
-                        (isHorizontal ? u : v), 
-                        (isHorizontal ? v : u), 
-                        (isHorizontal ? layoutSlotU : lineV), 
+                        (isHorizontal ? u : v) + _wpfNtPadding.Left,
+                        (isHorizontal ? v : u) + _wpfNtPadding.Top,
+                        (isHorizontal ? layoutSlotU : lineV),
                         (isHorizontal ? lineV : layoutSlotU)));
-                    u += layoutSlotU;                
+                    u += layoutSlotU;
                 }
             }
         }

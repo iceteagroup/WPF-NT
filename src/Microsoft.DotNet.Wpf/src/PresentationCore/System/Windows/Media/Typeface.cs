@@ -1,5 +1,7 @@
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 //
 //
@@ -395,6 +397,14 @@ namespace System.Windows.Media
                 charFlagsMask = 0;
             }
 
+            // WPF NT: until the managed LineServices exists, all text takes the simple path: complex characters are
+            // drawn unshaped and missing glyphs as the font's .notdef (treated like a symbol font's code points).
+            if (!MS.Internal.WpfNt.Text.LineServicesStatus.IsAvailable)
+            {
+                charFlagsMask = 0;
+                symbolTypeface = true;
+            }
+
             bool ignoreWidths = widthMax == double.MaxValue;
             ushort[] glyphIndices = BufferCache.GetUShorts(charBufferRange.Length);
             MS.Internal.Text.TextInterface.GlyphMetrics[] glyphMetrics = ignoreWidths ? null : BufferCache.GetGlyphMetrics(charBufferRange.Length);
@@ -519,6 +529,14 @@ namespace System.Windows.Media
             }
 
             stringLengthFit = i;
+
+            // WPF NT: until the managed LineServices exists, simple text takes the fast path even when the font has
+            // OpenType features for it (see MS.Internal.WpfNt.Text.LineServicesStatus).
+            if (!MS.Internal.WpfNt.Text.LineServicesStatus.IsAvailable)
+            {
+                return true;
+            }
+
             TypographyAvailabilities typography = glyphTypeface.FontFaceLayoutInfo.TypographyAvailabilities;
 
             if ((charFastTextCheck & (byte) CharacterAttributeFlags.CharacterFastText) != 0)

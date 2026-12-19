@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 using MS.Internal;
 using System.Windows.Controls;
@@ -295,7 +297,7 @@ namespace System.Windows.Documents
 
             // Clip to the window client rect.
             PresentationSource source = PresentationSource.CriticalFromVisual(This.UiScope);
-            IWin32Window window = source as IWin32Window;
+            IWin32Window window = System.Windows.Interop.HwndSource.Win32WindowOnly(source); // WPF NT: Win32 windows only
             if (window != null)
             {
                 IntPtr hwnd = IntPtr.Zero;
@@ -606,33 +608,63 @@ namespace System.Windows.Documents
 
             // Appends clipboard related items.
             // Returns false if no items are added.
+            // WPF NT: the same edit menu as WinForms NT and MAUI NT (the native EDIT control's items): Undo, Cut, Copy,
+            // Paste, Delete, Select All, with their shortcut keys.
             private bool AddClipboardItems(TextEditor textEditor)
             {
-                MenuItem menuItem;
+                this.Items.Add(new EditorMenuItem
+                {
+                    Header = SR.TextBox_ContextMenu_Undo,
+                    CommandTarget = textEditor.UiScope,
+                    Command = ApplicationCommands.Undo
+                });
+                AddSeparator();
 
-                menuItem = new EditorMenuItem
+                this.Items.Add(new EditorMenuItem
                 {
                     Header = SR.TextBox_ContextMenu_Cut,
                     CommandTarget = textEditor.UiScope,
                     Command = ApplicationCommands.Cut
-                };
-                this.Items.Add(menuItem);
+                });
 
-                menuItem = new EditorMenuItem
+                this.Items.Add(new EditorMenuItem
                 {
                     Header = SR.TextBox_ContextMenu_Copy,
                     CommandTarget = textEditor.UiScope,
                     Command = ApplicationCommands.Copy
-                };
-                this.Items.Add(menuItem);
+                });
 
-                menuItem = new EditorMenuItem
+                this.Items.Add(new PasteMenuItem
                 {
                     Header = SR.TextBox_ContextMenu_Paste,
                     CommandTarget = textEditor.UiScope,
                     Command = ApplicationCommands.Paste
-                };
-                this.Items.Add(menuItem);
+                });
+
+                // Delete removes the selection only (WM_CLEAR), not the next character as the Delete key does.
+                this.Items.Add(new ActionMenuItem(() =>
+                {
+                    if (!textEditor.IsReadOnly && !textEditor.Selection.IsEmpty)
+                    {
+                        EditingCommands.Delete.Execute(null, textEditor.UiScope);
+                    }
+                })
+                {
+                    Header = SR.TextBox_ContextMenu_Delete,
+                    InputGestureText = "Del",
+                    IsEnabled = !textEditor.IsReadOnly && !textEditor.Selection.IsEmpty
+                });
+                AddSeparator();
+
+                // Select All: unless everything is selected already.
+                ITextContainer container = textEditor.TextContainer;
+                bool allSelected = textEditor.Selection.Start.CompareTo(container.Start) <= 0 && textEditor.Selection.End.CompareTo(container.End) >= 0;
+                this.Items.Add(new ActionMenuItem(() => ApplicationCommands.SelectAll.Execute(null, textEditor.UiScope))
+                {
+                    Header = SR.TextBox_ContextMenu_SelectAll,
+                    InputGestureText = "Ctrl+A",
+                    IsEnabled = container.SymbolCount > 0 && !allSelected
+                });
 
                 return true;
             }
@@ -679,6 +711,33 @@ namespace System.Windows.Documents
             internal override void OnClickCore(bool userInitiated)
             {
                 OnClickImpl(userInitiated);
+            }
+        }
+
+        // WPF NT: an item that runs an action (no command: its enabled state is set when the menu opens).
+        private sealed class ActionMenuItem : EditorMenuItem
+        {
+            private readonly Action _action;
+
+            internal ActionMenuItem(Action action)
+            {
+                _action = action;
+            }
+
+            internal override void OnClickCore(bool userInitiated)
+            {
+                OnClickImpl(userInitiated);
+                _action();
+            }
+        }
+
+        // WPF NT: the Paste item brings the clipboard up to date first where another application's content is seen
+        // only on the paste key (the browser reads it with the Clipboard API), then pastes; elsewhere it pastes at once.
+        private sealed class PasteMenuItem : EditorMenuItem
+        {
+            internal override void OnClickCore(bool userInitiated)
+            {
+                MS.Internal.WpfNt.Hosting.PlatformClipboard.RefreshThen(() => OnClickImpl(userInitiated));
             }
         }
 

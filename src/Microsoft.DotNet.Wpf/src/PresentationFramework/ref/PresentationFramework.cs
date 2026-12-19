@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 namespace Microsoft.Win32
 {
@@ -128,6 +130,8 @@ namespace System.Windows
     {
         public Application() { }
         public static System.Windows.Application Current { get { throw null; } }
+        public static void EnableMcp(string name = null) { }
+        public static void EnableMcp(System.Windows.McpOptions options) { }
         public System.Windows.Window MainWindow { get { throw null; } set { } }
         public System.Collections.IDictionary Properties { get { throw null; } }
         public static System.Reflection.Assembly ResourceAssembly { get { throw null; } set { } }
@@ -1850,8 +1854,13 @@ namespace System.Windows
     public readonly partial struct ThemeMode : System.IEquatable<System.Windows.ThemeMode>
     {
         public ThemeMode(string value) { throw null; }
+        public static System.Windows.ThemeMode Android { get { throw null; } }
+        public static System.Windows.ThemeMode Bootstrap { get { throw null; } }
+        public static System.Windows.ThemeMode Breeze { get { throw null; } }
         public static System.Windows.ThemeMode Dark { get { throw null; } }
+        public static System.Windows.ThemeMode iOS { get { throw null; } }
         public static System.Windows.ThemeMode Light { get { throw null; } }
+        public static System.Windows.ThemeMode Native { get { throw null; } }
         public static System.Windows.ThemeMode None { get { throw null; } }
         public static System.Windows.ThemeMode System { get { throw null; } }
         public string Value { get { throw null; } }
@@ -3467,8 +3476,11 @@ namespace System.Windows.Controls
     }
     [System.Windows.TemplatePartAttribute(Name="PART_CalendarItem", Type=typeof(System.Windows.Controls.Primitives.CalendarItem))]
     [System.Windows.TemplatePartAttribute(Name="PART_Root", Type=typeof(System.Windows.Controls.Panel))]
-    public partial class Calendar : System.Windows.Controls.Control
+    public partial class Calendar : System.Windows.Controls.Control, System.Windows.Automation.IAutomationActions, System.Windows.Automation.IAutomationData
     {
+        System.Collections.Generic.IEnumerable<System.Windows.Automation.AutomationActionInfo> System.Windows.Automation.IAutomationActions.GetActions() { throw null; }
+        object System.Windows.Automation.IAutomationActions.Invoke(string action, System.Collections.Generic.IReadOnlyDictionary<string, object> arguments) { throw null; }
+        System.Windows.Automation.AutomationDataPage System.Windows.Automation.IAutomationData.GetData(int offset, int limit) { throw null; }
         public static readonly System.Windows.DependencyProperty CalendarButtonStyleProperty;
         public static readonly System.Windows.DependencyProperty CalendarDayButtonStyleProperty;
         public static readonly System.Windows.DependencyProperty CalendarItemStyleProperty;
@@ -4660,8 +4672,11 @@ namespace System.Windows.Controls
     [System.Windows.TemplatePartAttribute(Name="PART_Popup", Type=typeof(System.Windows.Controls.Primitives.Popup))]
     [System.Windows.TemplatePartAttribute(Name="PART_Root", Type=typeof(System.Windows.Controls.Grid))]
     [System.Windows.TemplatePartAttribute(Name="PART_TextBox", Type=typeof(System.Windows.Controls.Primitives.DatePickerTextBox))]
-    public partial class DatePicker : System.Windows.Controls.Control
+    public partial class DatePicker : System.Windows.Controls.Control, System.Windows.Automation.IAutomationActions, System.Windows.Automation.IAutomationData
     {
+        System.Collections.Generic.IEnumerable<System.Windows.Automation.AutomationActionInfo> System.Windows.Automation.IAutomationActions.GetActions() { throw null; }
+        object System.Windows.Automation.IAutomationActions.Invoke(string action, System.Collections.Generic.IReadOnlyDictionary<string, object> arguments) { throw null; }
+        System.Windows.Automation.AutomationDataPage System.Windows.Automation.IAutomationData.GetData(int offset, int limit) { throw null; }
         public static readonly System.Windows.DependencyProperty CalendarStyleProperty;
         public static readonly System.Windows.DependencyProperty DisplayDateEndProperty;
         public static readonly System.Windows.DependencyProperty DisplayDateProperty;
@@ -4853,8 +4868,10 @@ namespace System.Windows.Controls
         Right = 3,
     }
     [System.Windows.LocalizabilityAttribute(System.Windows.LocalizationCategory.None, Readability=System.Windows.Readability.Unreadable)]
-    public partial class Expander : System.Windows.Controls.HeaderedContentControl
+    public partial class Expander : System.Windows.Controls.HeaderedContentControl, System.Windows.Automation.IAutomationActions
     {
+        System.Collections.Generic.IEnumerable<System.Windows.Automation.AutomationActionInfo> System.Windows.Automation.IAutomationActions.GetActions() { throw null; }
+        object System.Windows.Automation.IAutomationActions.Invoke(string action, System.Collections.Generic.IReadOnlyDictionary<string, object> arguments) { throw null; }
         public static readonly System.Windows.RoutedEvent CollapsedEvent;
         public static readonly System.Windows.DependencyProperty ExpandDirectionProperty;
         public static readonly System.Windows.RoutedEvent ExpandedEvent;
@@ -5862,8 +5879,11 @@ namespace System.Windows.Controls
     [System.Windows.LocalizabilityAttribute(System.Windows.LocalizationCategory.None, Readability=System.Windows.Readability.Unreadable)]
     [System.Windows.Markup.ContentPropertyAttribute("Items")]
     [System.Windows.StyleTypedPropertyAttribute(Property="ItemContainerStyle", StyleTargetType=typeof(System.Windows.FrameworkElement))]
-    public partial class ItemsControl : System.Windows.Controls.Control, System.Windows.Controls.Primitives.IContainItemStorage, System.Windows.Markup.IAddChild
+    public partial class ItemsControl : System.Windows.Controls.Control, System.Windows.Controls.Primitives.IContainItemStorage, System.Windows.Markup.IAddChild, System.Windows.Automation.IAutomationActions, System.Windows.Automation.IAutomationData
     {
+        System.Collections.Generic.IEnumerable<System.Windows.Automation.AutomationActionInfo> System.Windows.Automation.IAutomationActions.GetActions() { throw null; }
+        object System.Windows.Automation.IAutomationActions.Invoke(string action, System.Collections.Generic.IReadOnlyDictionary<string, object> arguments) { throw null; }
+        System.Windows.Automation.AutomationDataPage System.Windows.Automation.IAutomationData.GetData(int offset, int limit) { throw null; }
         public static readonly System.Windows.DependencyProperty AlternationCountProperty;
         public static readonly System.Windows.DependencyProperty AlternationIndexProperty;
         public static readonly System.Windows.DependencyProperty DisplayMemberPathProperty;
@@ -6021,8 +6041,10 @@ namespace System.Windows.Controls
         public void UnselectAll() { }
     }
     [System.ComponentModel.DefaultEventAttribute("Selected")]
-    public partial class ListBoxItem : System.Windows.Controls.ContentControl
+    public partial class ListBoxItem : System.Windows.Controls.ContentControl, System.Windows.Automation.IAutomationActions
     {
+        System.Collections.Generic.IEnumerable<System.Windows.Automation.AutomationActionInfo> System.Windows.Automation.IAutomationActions.GetActions() { throw null; }
+        object System.Windows.Automation.IAutomationActions.Invoke(string action, System.Collections.Generic.IReadOnlyDictionary<string, object> arguments) { throw null; }
         public static readonly System.Windows.DependencyProperty IsSelectedProperty;
         public static readonly System.Windows.RoutedEvent SelectedEvent;
         public static readonly System.Windows.RoutedEvent UnselectedEvent;
@@ -6393,8 +6415,10 @@ namespace System.Windows.Controls
         VerticalFirst = 5,
     }
     [System.Windows.TemplatePartAttribute(Name="PART_ContentHost", Type=typeof(System.Windows.FrameworkElement))]
-    public sealed partial class PasswordBox : System.Windows.Controls.Control
+    public sealed partial class PasswordBox : System.Windows.Controls.Control, System.Windows.Automation.IAutomationActions
     {
+        System.Collections.Generic.IEnumerable<System.Windows.Automation.AutomationActionInfo> System.Windows.Automation.IAutomationActions.GetActions() { throw null; }
+        object System.Windows.Automation.IAutomationActions.Invoke(string action, System.Collections.Generic.IReadOnlyDictionary<string, object> arguments) { throw null; }
         public static readonly System.Windows.DependencyProperty CaretBrushProperty;
         public static readonly System.Windows.DependencyProperty IsInactiveSelectionHighlightEnabledProperty;
         public static readonly System.Windows.DependencyProperty IsSelectionActiveProperty;
@@ -6501,8 +6525,11 @@ namespace System.Windows.Controls
     }
     [System.Windows.LocalizabilityAttribute(System.Windows.LocalizationCategory.Inherit)]
     [System.Windows.Markup.ContentPropertyAttribute("Document")]
-    public partial class RichTextBox : System.Windows.Controls.Primitives.TextBoxBase, System.Windows.Markup.IAddChild
+    public partial class RichTextBox : System.Windows.Controls.Primitives.TextBoxBase, System.Windows.Markup.IAddChild, System.Windows.Automation.IAutomationActions, System.Windows.Automation.IAutomationData
     {
+        System.Collections.Generic.IEnumerable<System.Windows.Automation.AutomationActionInfo> System.Windows.Automation.IAutomationActions.GetActions() { throw null; }
+        object System.Windows.Automation.IAutomationActions.Invoke(string action, System.Collections.Generic.IReadOnlyDictionary<string, object> arguments) { throw null; }
+        System.Windows.Automation.AutomationDataPage System.Windows.Automation.IAutomationData.GetData(int offset, int limit) { throw null; }
         public static readonly System.Windows.DependencyProperty IsDocumentEnabledProperty;
         public RichTextBox() { }
         public RichTextBox(System.Windows.Documents.FlowDocument document) { }
@@ -7042,8 +7069,10 @@ namespace System.Windows.Controls
         protected override void OnSelectionChanged(System.Windows.Controls.SelectionChangedEventArgs e) { }
     }
     [System.ComponentModel.DefaultEventAttribute("IsSelectedChanged")]
-    public partial class TabItem : System.Windows.Controls.HeaderedContentControl
+    public partial class TabItem : System.Windows.Controls.HeaderedContentControl, System.Windows.Automation.IAutomationActions
     {
+        System.Collections.Generic.IEnumerable<System.Windows.Automation.AutomationActionInfo> System.Windows.Automation.IAutomationActions.GetActions() { throw null; }
+        object System.Windows.Automation.IAutomationActions.Invoke(string action, System.Collections.Generic.IReadOnlyDictionary<string, object> arguments) { throw null; }
         public static readonly System.Windows.DependencyProperty IsSelectedProperty;
         public static readonly System.Windows.DependencyProperty TabStripPlacementProperty;
         public TabItem() { }
@@ -7167,8 +7196,10 @@ namespace System.Windows.Controls
     }
     [System.Windows.LocalizabilityAttribute(System.Windows.LocalizationCategory.Text)]
     [System.Windows.Markup.ContentPropertyAttribute("Text")]
-    public partial class TextBox : System.Windows.Controls.Primitives.TextBoxBase, System.Windows.Markup.IAddChild
+    public partial class TextBox : System.Windows.Controls.Primitives.TextBoxBase, System.Windows.Markup.IAddChild, System.Windows.Automation.IAutomationActions
     {
+        System.Collections.Generic.IEnumerable<System.Windows.Automation.AutomationActionInfo> System.Windows.Automation.IAutomationActions.GetActions() { throw null; }
+        object System.Windows.Automation.IAutomationActions.Invoke(string action, System.Collections.Generic.IReadOnlyDictionary<string, object> arguments) { throw null; }
         public static readonly System.Windows.DependencyProperty CharacterCasingProperty;
         public static readonly System.Windows.DependencyProperty MaxLengthProperty;
         public static readonly System.Windows.DependencyProperty MaxLinesProperty;
@@ -8418,8 +8449,11 @@ namespace System.Windows.Controls.Primitives
     }
     [System.ComponentModel.DefaultEventAttribute("ValueChanged")]
     [System.ComponentModel.DefaultPropertyAttribute("Value")]
-    public abstract partial class RangeBase : System.Windows.Controls.Control
+    public abstract partial class RangeBase : System.Windows.Controls.Control, System.Windows.Automation.IAutomationActions, System.Windows.Automation.IAutomationData
     {
+        System.Collections.Generic.IEnumerable<System.Windows.Automation.AutomationActionInfo> System.Windows.Automation.IAutomationActions.GetActions() { throw null; }
+        object System.Windows.Automation.IAutomationActions.Invoke(string action, System.Collections.Generic.IReadOnlyDictionary<string, object> arguments) { throw null; }
+        System.Windows.Automation.AutomationDataPage System.Windows.Automation.IAutomationData.GetData(int offset, int limit) { throw null; }
         public static readonly System.Windows.DependencyProperty LargeChangeProperty;
         public static readonly System.Windows.DependencyProperty MaximumProperty;
         public static readonly System.Windows.DependencyProperty MinimumProperty;
@@ -8811,8 +8845,10 @@ namespace System.Windows.Controls.Primitives
         Both = 3,
     }
     [System.ComponentModel.DefaultEventAttribute("Checked")]
-    public partial class ToggleButton : System.Windows.Controls.Primitives.ButtonBase
+    public partial class ToggleButton : System.Windows.Controls.Primitives.ButtonBase, System.Windows.Automation.IAutomationActions
     {
+        System.Collections.Generic.IEnumerable<System.Windows.Automation.AutomationActionInfo> System.Windows.Automation.IAutomationActions.GetActions() { throw null; }
+        object System.Windows.Automation.IAutomationActions.Invoke(string action, System.Collections.Generic.IReadOnlyDictionary<string, object> arguments) { throw null; }
         public static readonly System.Windows.RoutedEvent CheckedEvent;
         public static readonly System.Windows.RoutedEvent IndeterminateEvent;
         public static readonly System.Windows.DependencyProperty IsCheckedProperty;
@@ -12571,5 +12607,109 @@ namespace System.Windows.Shell
         public static void SetIsHitTestVisibleInChrome(System.Windows.IInputElement inputElement, bool hitTestVisible) { }
         public static void SetResizeGripDirection(System.Windows.IInputElement inputElement, System.Windows.Shell.ResizeGripDirection direction) { }
         public static void SetWindowChrome(System.Windows.Window window, System.Windows.Shell.WindowChrome chrome) { }
+    }
+}
+namespace System.Windows.Automation
+{
+    public static partial class AccessibilityAudit
+    {
+        public static double ContrastRatio(System.Windows.Media.Color a, System.Windows.Media.Color b) { throw null; }
+        public static System.Collections.Generic.IReadOnlyList<System.Windows.Automation.AccessibilityIssue> Run(System.Windows.DependencyObject root, System.Windows.Automation.AccessibilityAuditOptions options = null) { throw null; }
+    }
+    public sealed partial class AccessibilityAuditOptions
+    {
+        public AccessibilityAuditOptions() { }
+        public bool IncludeHidden { get { throw null; } init { } }
+        public double MinimumContrast { get { throw null; } init { } }
+        public double MinimumLargeTextContrast { get { throw null; } init { } }
+        public double MinimumTargetSize { get { throw null; } init { } }
+        public System.Collections.Generic.ISet<System.Windows.Automation.AccessibilityRule> Rules { get { throw null; } init { } }
+    }
+    public sealed partial record AccessibilityIssue(System.Windows.Automation.AccessibilityRule Rule, System.Windows.Automation.AccessibilitySeverity Severity, object Element, string Path, string Message);
+    public enum AccessibilityRule
+    {
+        MissingName = 0,
+        LowContrast = 1,
+        SmallTarget = 2,
+        NotKeyboardReachable = 3,
+        ImageWithoutText = 4,
+    }
+    public enum AccessibilitySeverity
+    {
+        Error = 0,
+        Warning = 1,
+    }
+    [System.AttributeUsageAttribute(System.AttributeTargets.Method, AllowMultiple = false, Inherited = true)]
+    public sealed partial class AutomationActionAttribute : System.Attribute
+    {
+        public AutomationActionAttribute(string description) { }
+        public string Description { get { throw null; } }
+        public string Name { get { throw null; } set { } }
+    }
+    [System.AttributeUsageAttribute(System.AttributeTargets.Property, AllowMultiple = false, Inherited = true)]
+    public sealed partial class AutomationDataAttribute : System.Attribute
+    {
+        public AutomationDataAttribute(string description) { }
+        public string Description { get { throw null; } }
+        public string Name { get { throw null; } set { } }
+    }
+    public partial interface IAutomationActions
+    {
+        System.Collections.Generic.IEnumerable<System.Windows.Automation.AutomationActionInfo> GetActions();
+        object Invoke(string action, System.Collections.Generic.IReadOnlyDictionary<string, object> arguments);
+    }
+    public sealed partial record AutomationActionInfo(string Name, string Description, System.Collections.Generic.IReadOnlyList<System.Windows.Automation.AutomationActionParameter> Parameters)
+    {
+        public AutomationActionInfo(string name, string description) : this(default, default, default) { }
+    }
+    public sealed partial record AutomationActionParameter(string Name, System.Type Type, string Description = null, bool Required = true);
+    public partial interface IAutomationData
+    {
+        System.Windows.Automation.AutomationDataPage GetData(int offset, int limit);
+        System.Windows.Automation.AutomationDataPage GetData(int offset, int limit, System.Windows.Automation.AutomationDataOptions options) { throw null; }
+    }
+    public sealed partial record AutomationDataOptions(System.Collections.Generic.IReadOnlyList<string> Columns = null, bool UnderlyingValues = false);
+    public sealed partial record AutomationDataPage(System.Collections.Generic.IReadOnlyList<string> Columns, System.Collections.Generic.IReadOnlyList<System.Collections.Generic.IReadOnlyList<object>> Rows, int Count)
+    {
+        public System.Collections.Generic.IReadOnlyList<System.Collections.Generic.IReadOnlyList<object>> Values { get { throw null; } init { } }
+        public System.Collections.Generic.IReadOnlyDictionary<string, object> Details { get { throw null; } init { } }
+    }
+}
+namespace System.Windows
+{
+    public sealed partial class McpOptions
+    {
+        public McpOptions() { }
+        public System.Action<System.Windows.McpCall> BeforeCall { get { throw null; } init { } }
+        public System.Action<System.Windows.McpCallResult> AfterCall { get { throw null; } init { } }
+        public string Name { get { throw null; } init { } }
+        public bool PublishedActionsOnly { get { throw null; } init { } }
+        public bool ReadOnly { get { throw null; } init { } }
+    }
+    public sealed partial class McpCall
+    {
+        internal McpCall() { }
+        public System.Text.Json.Nodes.JsonObject Arguments { get { throw null; } }
+        public long CallId { get { throw null; } }
+        public string Client { get { throw null; } }
+        public bool Handled { get { throw null; } set { } }
+        public string RefusalReason { get { throw null; } }
+        public System.Text.Json.Nodes.JsonObject Result { get { throw null; } set { } }
+        public System.DateTime Time { get { throw null; } }
+        public string Tool { get { throw null; } }
+        public void Refuse(string reason) { }
+    }
+    public sealed partial class McpCallResult
+    {
+        internal McpCallResult() { }
+        public System.Text.Json.Nodes.JsonObject Arguments { get { throw null; } }
+        public long CallId { get { throw null; } }
+        public string Client { get { throw null; } }
+        public System.TimeSpan Duration { get { throw null; } }
+        public string Error { get { throw null; } set { } }
+        public string Outcome { get { throw null; } }
+        public System.Text.Json.Nodes.JsonObject Result { get { throw null; } set { } }
+        public System.DateTime Time { get { throw null; } }
+        public string Tool { get { throw null; } }
     }
 }

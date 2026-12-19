@@ -1,0 +1,110 @@
+<Project>
+  <!--
+    The Northwind Dashboard on Android: the XAML and C# of samples/NorthwindDashboard (all but its desktop
+    Program.cs), compiled with the WPF markup compiler, on the WPF NT Android platform (WpfNt.Platform.Android). Any
+    orientation: the responsive profile (Phone up to 767, Tablet up to 1199, Default) follows the window width in
+    logical units (dp). See README.md for the build, the emulator and the run commands.
+
+      dotnet build samples/NorthwindDashboard.Android -c Release -p:WpfNtPrebuilt=<prebuilt> -p:AndroidSdkDirectory=/opt/android-sdk
+
+    A plain SDK project (Directory.Build.props next to it keeps the repository's Arcade settings out), with the
+    markup compiler of the prebuilt folder (pbt/) and the repository's Microsoft.WinFX.targets imported after the SDK.
+  -->
+  <Import Project="Sdk.props" Sdk="Microsoft.NET.Sdk" />
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-android</TargetFramework>
+    <SupportedOSPlatformVersion>24</SupportedOSPlatformVersion>
+    <RuntimeIdentifiers>android-x64</RuntimeIdentifiers>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>NorthwindDashboard</AssemblyName>
+    <RootNamespace>NorthwindDashboard</RootNamespace>
+    <ApplicationId>org.wpfnt.northwind</ApplicationId>
+    <ApplicationTitle>Northwind (WPF NT)</ApplicationTitle>
+    <ApplicationVersion>1</ApplicationVersion>
+    <ApplicationDisplayVersion>0.1</ApplicationDisplayVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <RunAnalyzersDuringBuild>false</RunAnalyzersDuringBuild>
+    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
+    <NoWarn>$(NoWarn);CS1591;IDE1006;CA1416;CA1422;CS0618;XA1006;XA4218;CS8632</NoWarn>
+    <!-- A self-contained APK (no fast deployment): a plain `adb install` works. -->
+    <EmbedAssembliesIntoApk>true</EmbedAssembliesIntoApk>
+    <!-- WPF uses reflection everywhere (XAML, bindings, resources): no trimming. -->
+    <PublishTrimmed>false</PublishTrimmed>
+    <AndroidLinkMode>None</AndroidLinkMode>
+    <RunAOTCompilation>false</RunAOTCompilation>
+    <!-- Mono, the production .NET runtime on Android and iOS. -->
+    <UseMonoRuntime>true</UseMonoRuntime>
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
+    <AndroidEnableMarshalMethods>false</AndroidEnableMarshalMethods>
+
+    <!-- WPF NT: the prebuilt folder (eng/WPF-NT/make-prebuilt.sh) and its markup compiler. -->
+    <WpfNtPrebuilt Condition="'$(WpfNtPrebuilt)' == ''">$(WPFNT_PREBUILT)</WpfNtPrebuilt>
+    <_WpfNtPrebuiltDir>$([MSBuild]::EnsureTrailingSlash('$(WpfNtPrebuilt)'))</_WpfNtPrebuiltDir>
+    <InternalMarkupCompilation>true</InternalMarkupCompilation>
+    <NoInternalTypeHelper>true</NoInternalTypeHelper>
+    <PbtDir>$(_WpfNtPrebuiltDir)pbt/</PbtDir>
+    <_PresentationBuildTasksAssembly>$(PbtDir)PresentationBuildTasks.dll</_PresentationBuildTasksAssembly>
+    <EmbedUntrackedSources>false</EmbedUntrackedSources>
+    <WpfNtModernConfiguration Condition="'$(WpfNtModernConfiguration)' == ''">Release</WpfNtModernConfiguration>
+  </PropertyGroup>
+
+  <!-- The dashboard: every source file and XAML page of the desktop sample but its entry point. -->
+  <PropertyGroup>
+    <_Dashboard>../NorthwindDashboard/</_Dashboard>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(_Dashboard)**/*.cs" Exclude="$(_Dashboard)Program.cs;$(_Dashboard)obj/**;$(_Dashboard)bin/**;$(_Dashboard)tools/**" Link="Dashboard/%(RecursiveDir)%(Filename)%(Extension)" />
+    <ApplicationDefinition Include="$(_Dashboard)App.xaml" Link="App.xaml" Generator="MSBuild:Compile" />
+    <Page Include="$(_Dashboard)**/*.xaml" Exclude="$(_Dashboard)App.xaml;$(_Dashboard)obj/**;$(_Dashboard)bin/**" Link="%(RecursiveDir)%(Filename)%(Extension)" Generator="MSBuild:Compile" />
+    <EmbeddedResource Include="$(_Dashboard)Data/northwind.json" LogicalName="NorthwindDashboard.Data.northwind.json" />
+    <EmbeddedResource Include="$(_Dashboard)Data/countries.geojson" LogicalName="NorthwindDashboard.Data.countries.geojson" />
+    <EmbeddedResource Include="$(_Dashboard)Data/responsive-profiles.json" LogicalName="NorthwindDashboard.Data.responsive-profiles.json" />
+    <EmbeddedResource Include="$(_Dashboard)Assets/**/*.svg" LogicalName="NorthwindDashboard.Assets.%(Filename)%(Extension)" />
+    <Compile Include="MainActivity.cs" />
+    <Compile Include="TouchTestWindow.cs" />
+    <Compile Include="InkTestWindow.cs" />
+    <Compile Include="InputTestWindow.cs" />
+    <Compile Include="NestedScrollTestWindow.cs" />
+    <!-- The input test page's media clips (generated, docs/MEDIA.md), as the assets Media/*. -->
+    <AndroidAsset Include="../../tests/WPF-NT/Modern/Assets/Media/*" Link="Assets/Media/%(Filename)%(Extension)" />
+    <!-- The desktop sources use WPF's Application, Window, ... : no Android implicit usings. -->
+    <Using Remove="Android.App" />
+    <Using Remove="Android.Widget" />
+    <Using Remove="Android.OS.Bundle" />
+  </ItemGroup>
+
+  <!-- WPF NT (prebuilt), its modern controls (from source) and the Android platform. -->
+  <ItemGroup>
+    <Reference Include="$(_WpfNtPrebuiltDir)lib/*.dll" Exclude="$(_WpfNtPrebuiltDir)lib/WpfNt.Modern.dll;$(_WpfNtPrebuiltDir)lib/WpfNt.Platform.Sdl.dll" Private="true" />
+    <ProjectReference Include="../../src/Microsoft.DotNet.Wpf/src/WpfNt.Modern/WpfNt.Modern.csproj"
+                      SetConfiguration="Configuration=$(WpfNtModernConfiguration)" SetPlatform="Platform=x64"
+                      SkipGetTargetFrameworkProperties="true" AdditionalProperties="WpfNtPrebuilt=$(WpfNtPrebuilt)"
+                      GlobalPropertiesToRemove="RuntimeIdentifier;SelfContained;AndroidSdkDirectory;JavaSdkDirectory" />
+    <ProjectReference Include="../../src/Microsoft.DotNet.Wpf/src/WpfNt.Platform.Android/WpfNt.Platform.Android.csproj" AdditionalProperties="WpfNtPrebuilt=$(WpfNtPrebuilt)" />
+  </ItemGroup>
+
+  <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
+  <Import Project="../../eng/WPF-NT/WpfNt.Trimming.targets" />
+  <Import Project="../../src/Microsoft.DotNet.Wpf/src/PresentationBuildTasks/Microsoft.WinFX.targets" />
+
+  <!--
+    Android builds the app's code as a library (OutputType becomes Library), and the markup compiler only accepts an
+    ApplicationDefinition in an application: it sees the app as one while it compiles the XAML.
+  -->
+  <Target Name="WpfNtMarkupCompileAsApplication" BeforeTargets="MarkupCompilePass1">
+    <PropertyGroup>
+      <_WpfNtAndroidOutputType>$(OutputType)</_WpfNtAndroidOutputType>
+      <OutputType>WinExe</OutputType>
+    </PropertyGroup>
+  </Target>
+  <Target Name="WpfNtRestoreOutputType" BeforeTargets="CoreCompile" Condition="'$(_WpfNtAndroidOutputType)' != ''">
+    <PropertyGroup>
+      <OutputType>$(_WpfNtAndroidOutputType)</OutputType>
+    </PropertyGroup>
+  </Target>
+</Project>

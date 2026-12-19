@@ -5593,6 +5593,21 @@ Voulez-vous le remplacer ?</target>
         <target state="translated">C_oller</target>
         <note />
       </trans-unit>
+      <trans-unit id="TextBox_ContextMenu_Undo">
+        <source>_Undo</source>
+        <target state="translated">_Annuler</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="TextBox_ContextMenu_Delete">
+        <source>_Delete</source>
+        <target state="translated">_Supprimer</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="TextBox_ContextMenu_SelectAll">
+        <source>Select _All</source>
+        <target state="translated">_Sélectionner tout</target>
+        <note />
+      </trans-unit>
       <trans-unit id="TextContainerChangingReentrancyInvalid">
         <source>Cannot call method while text container is changing.</source>
         <target state="translated">Appel de méthode impossible pendant que le conteneur de texte est en cours de modification.</target>

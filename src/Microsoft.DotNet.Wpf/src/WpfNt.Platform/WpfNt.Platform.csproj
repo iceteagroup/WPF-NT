@@ -1,0 +1,45 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    WPF NT platform abstraction layer (docs/PLAN.md, section 7): the interfaces that WindowsBase, PresentationCore and
+    PresentationFramework use instead of Win32, the platform selection, and the headless platform.
+    Platform backends (X11, Wayland, macOS, Windows, iOS, Android) live in their own assemblies.
+  -->
+  <PropertyGroup>
+    <AssemblyName>WpfNt.Platform</AssemblyName>
+    <RootNamespace>WpfNt.Platform</RootNamespace>
+    <Nullable>enable</Nullable>
+    <Platforms>x86;x64;arm64</Platforms>
+    <IsShipping>true</IsShipping>
+    <CLSCompliant>false</CLSCompliant>
+    <EnableDefaultCompileItems>true</EnableDefaultCompileItems>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- The media backends (Media/) call the system's media frameworks through function pointers. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- The D-Bus client (DBus/): the XDG desktop portal's dialogs here, the AT-SPI2 bridge in WpfNt.Accessibility. -->
+    <InternalsVisibleTo Include="WpfNt.Accessibility" />
+    <InternalsVisibleTo Include="WpfNt.Modern.Tests" />
+    <!--
+      The desktop settings readers (Desktop/): XSETTINGS for the X11 backend, reduced motion for the SDL backend, the
+      portal's settings for the Wayland backend; the keysym translation (Input/Keysyms.cs) of X11 and Wayland.
+    -->
+    <InternalsVisibleTo Include="WpfNt.Platform.X11" />
+    <InternalsVisibleTo Include="WpfNt.Platform.Wayland" />
+    <InternalsVisibleTo Include="WpfNt.Platform.Sdl" />
+    <!-- The PNG decoder (Windowing/PngImage.cs): the Windows clipboard and drag images. -->
+    <InternalsVisibleTo Include="WpfNt.Platform.Windows" />
+    <!-- WpfNt.Devices.Device (PresentationFramework/WpfNt/Devices): the platform's events and helpers of the device features. -->
+    <InternalsVisibleTo Include="PresentationFramework" />
+    <!-- IPlatformScreenCoordinates: the screens System.Drawing's screen coordinates are mapped with. -->
+    <InternalsVisibleTo Include="WpfNt.Platform.MacOS" />
+  </ItemGroup>
+  <ItemGroup>
+    <!--
+      System.Drawing.Managed (SDM, SystemDrawing-NT on nuget.org), for its ScreenCoordinateConverter
+      (PlatformScreenCoordinates.cs): compiled against only. WPF NT does not ship SDM; an application has it with the
+      Windows Forms add-on or its own reference, and the converter is installed when SDM is loaded.
+    -->
+    <PackageReference Include="IceTeaGroup.SystemDrawing-NT" Version="$(SystemDrawingNtVersion)" IncludeAssets="compile" PrivateAssets="all" />
+  </ItemGroup>
+</Project>

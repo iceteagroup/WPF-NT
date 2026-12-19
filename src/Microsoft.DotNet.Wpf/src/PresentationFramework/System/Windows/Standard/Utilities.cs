@@ -1,5 +1,7 @@
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 
 
@@ -94,12 +96,25 @@ namespace Standard
         /// <summary>
         /// Whether the operating system version is greater than or equal to 11.0* (build 22000).
         /// </summary>
+#if WPFNT
+        // WPF NT: what WPF asks Windows 11 for is DWM's (the backdrop, the dark title bar; the Fluent styles' opaque
+        // window background where there is none), and DWM draws only the windows of the native Windows backend: the
+        // other backends' windows (SDL, headless, ...) are WPF NT's own, also on Windows 11.
+        public static bool IsOSWindows11OrNewer => _osVersion.Build >= 22000 && HasDwmWindows;
+
+        private static bool HasDwmWindows => global::WpfNt.Platform.PlatformServices.Current?.Name == "Windows";
+#else
         public static bool IsOSWindows11OrNewer => _osVersion.Build >= 22000;
+#endif
 
         /// <summary>
         /// Whether the operating system version is greater than or equal to 11.0* (build 22621).
         /// </summary>
+#if WPFNT
+        public static bool IsWindows11_22H2OrNewer => _osVersion.Build >= 22621 && HasDwmWindows;
+#else
         public static bool IsWindows11_22H2OrNewer => _osVersion.Build >= 22621;
+#endif
 
         public static BitmapFrame GetBestMatch(IList<BitmapFrame> frames, int width, int height)
         {

@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 using System.Collections;
 using System.ComponentModel;
@@ -17,6 +19,7 @@ namespace System.Windows.Controls
     ///     RadioButton implements option button with two states: true or false
     /// </summary>
     [Localizability(LocalizationCategory.RadioButton)]
+    [System.ComponentModel.ToolboxItem(true)]
     public class RadioButton : ToggleButton
     {
         #region Constructors

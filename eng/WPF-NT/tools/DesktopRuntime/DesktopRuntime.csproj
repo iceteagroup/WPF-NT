@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    WPF NT maintenance tool: writes the host files of the WPF NT desktop runtime (Microsoft.WindowsDesktop.App.deps.json
+    with every assembly's version, Microsoft.WindowsDesktop.App.runtimeconfig.json). Run by
+    eng/WPF-NT/make-desktop-runtime.sh; see docs/COMPATIBILITY.md.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsShipping>false</IsShipping>
+    <Platforms>AnyCPU</Platforms>
+  </PropertyGroup>
+</Project>

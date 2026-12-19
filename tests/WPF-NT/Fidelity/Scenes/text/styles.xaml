@@ -1,0 +1,11 @@
+<!--
+  Copyright (c) Ice Tea Group LLC.
+  Licensed under the MIT license.
+-->
+<StackPanel xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Width="240" Height="150" Margin="0">
+  <TextBlock Margin="6,3" FontSize="14" Text="Regular Liberation Sans" />
+  <TextBlock Margin="6,3" FontSize="14" FontWeight="Bold" Text="Bold Liberation Sans" />
+  <TextBlock Margin="6,3" FontSize="14" FontStyle="Italic" Text="Italic Liberation Sans" />
+  <TextBlock Margin="6,3" FontSize="14" FontFamily="{DynamicResource FidelitySerif}" Text="Liberation Serif text" />
+  <TextBlock Margin="6,3" FontSize="14" FontFamily="{DynamicResource FidelityMono}" Text="Mono: 0123456789 {}" />
+</StackPanel>

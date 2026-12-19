@@ -1,5 +1,7 @@
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 
 using System.Runtime.InteropServices;
@@ -519,61 +521,61 @@ namespace MS.Win32.Pointer
         /// Gets the list of pointer devices currently installed on the system. Analogous to TabletDevice for WPF.
         /// </summary>
         [DllImport(DllImport.User32, EntryPoint = "GetPointerDevices", SetLastError = true)]
-        internal static extern bool GetPointerDevices([In, Out] ref UInt32 deviceCount, [In, Out] POINTER_DEVICE_INFO[] devices);
+        private static extern bool RawGetPointerDevices([In, Out] ref UInt32 deviceCount, [In, Out] POINTER_DEVICE_INFO[] devices);
 
         /// <summary>
         /// Gets the set of cursors (analogous to a StylusDevice for WPF) for a pointer device (TabletDevice).
         /// </summary>
         [DllImport(DllImport.User32, EntryPoint = "GetPointerDeviceCursors", SetLastError = true)]
-        internal static extern bool GetPointerDeviceCursors([In] IntPtr device, [In, Out] ref UInt32 cursorCount, [In, Out] POINTER_DEVICE_CURSOR_INFO[] cursors);
+        private static extern bool RawGetPointerDeviceCursors([In] IntPtr device, [In, Out] ref UInt32 cursorCount, [In, Out] POINTER_DEVICE_CURSOR_INFO[] cursors);
 
         /// <summary>
         /// Gets the data for the current pointer event for the passed pointer id
         /// </summary>
         [DllImport(DllImport.User32, EntryPoint = "GetPointerInfo", SetLastError = true)]
-        internal static extern bool GetPointerInfo([In] UInt32 pointerId, [In, Out] ref POINTER_INFO pointerInfo);
+        private static extern bool RawGetPointerInfo([In] UInt32 pointerId, [In, Out] ref POINTER_INFO pointerInfo);
 
         /// <summary>
         /// Gets the history data for the current pointer event for the passed pointer id
         /// </summary>
         [DllImport(DllImport.User32, EntryPoint = "GetPointerInfoHistory", SetLastError = true)]
-        internal static extern bool GetPointerInfoHistory([In] UInt32 pointerId, [In, Out] ref UInt32 entriesCount, [In, Out] POINTER_INFO[] pointerInfo);
+        private static extern bool RawGetPointerInfoHistory([In] UInt32 pointerId, [In, Out] ref UInt32 entriesCount, [In, Out] POINTER_INFO[] pointerInfo);
 
         /// <summary>
         /// Gets the pointer device properties for the passed device
         /// </summary>
         [DllImport(DllImport.User32, EntryPoint = "GetPointerDeviceProperties", SetLastError = true)]
-        internal static extern bool GetPointerDeviceProperties([In] IntPtr device, [In, Out] ref UInt32 propertyCount, [In, Out] POINTER_DEVICE_PROPERTY[] pointerProperties);
+        private static extern bool RawGetPointerDeviceProperties([In] IntPtr device, [In, Out] ref UInt32 propertyCount, [In, Out] POINTER_DEVICE_PROPERTY[] pointerProperties);
 
         /// <summary>
         /// Gets the pointer device rectangle and associated display rectangle for the particular pointer device
         /// </summary>
         [DllImport(DllImport.User32, EntryPoint = "GetPointerDeviceRects", SetLastError = true)]
-        internal static extern bool GetPointerDeviceRects([In] IntPtr device, [In, Out] ref RECT pointerDeviceRect, [In, Out] ref RECT displayRect);
+        private static extern bool RawGetPointerDeviceRects([In] IntPtr device, [In, Out] ref RECT pointerDeviceRect, [In, Out] ref RECT displayRect);
 
         /// <summary>
         /// Gets the cursor id for the particular pointer input (by pointer id)
         /// </summary>
         [DllImport(DllImport.User32, EntryPoint = "GetPointerCursorId", SetLastError = true)]
-        internal static extern bool GetPointerCursorId([In] UInt32 pointerId, [In, Out] ref UInt32 cursorId);
+        private static extern bool RawGetPointerCursorId([In] UInt32 pointerId, [In, Out] ref UInt32 cursorId);
 
         /// <summary>
         /// Gets the pen information for the given pen pointer
         /// </summary>
         [DllImport(DllImport.User32, EntryPoint = "GetPointerPenInfo", SetLastError = true)]
-        internal static extern bool GetPointerPenInfo([In] UInt32 pointerId, [In, Out] ref POINTER_PEN_INFO penInfo);
+        private static extern bool RawGetPointerPenInfo([In] UInt32 pointerId, [In, Out] ref POINTER_PEN_INFO penInfo);
 
         /// <summary>
         /// Gets the touch information for the given touch pointer
         /// </summary>
         [DllImport(DllImport.User32, EntryPoint = "GetPointerTouchInfo", SetLastError = true)]
-        internal static extern bool GetPointerTouchInfo([In] UInt32 pointerId, [In, Out] ref POINTER_TOUCH_INFO touchInfo);
+        private static extern bool RawGetPointerTouchInfo([In] UInt32 pointerId, [In, Out] ref POINTER_TOUCH_INFO touchInfo);
 
         /// <summary>
         /// Gets the raw data corresponding to the various properties.
         /// </summary>
         [DllImport(DllImport.User32, EntryPoint = "GetRawPointerDeviceData", SetLastError = true)]
-        internal static extern bool GetRawPointerDeviceData([In] UInt32 pointerId, [In] UInt32 historyCount, [In] UInt32 propertiesCount, [In] POINTER_DEVICE_PROPERTY[] pProperties, [In, Out] int[] pValues);
+        private static extern bool RawGetRawPointerDeviceData([In] UInt32 pointerId, [In] UInt32 historyCount, [In] UInt32 propertiesCount, [In] POINTER_DEVICE_PROPERTY[] pProperties, [In, Out] int[] pValues);
 
         #endregion
 
@@ -591,14 +593,14 @@ namespace MS.Win32.Pointer
         /// </summary>
         /// <param name="interactionContext"></param>
         [DllImport(DllImport.NInput, EntryPoint = "CreateInteractionContext", SetLastError = true)]
-        internal static extern void CreateInteractionContext([Out] out IntPtr interactionContext);
+        private static extern void RawCreateInteractionContext([Out] out IntPtr interactionContext);
 
         /// <summary>
         /// Destroys the interaction context
         /// </summary>
         /// <param name="interactionContext"></param>
         [DllImport(DllImport.NInput, EntryPoint = "DestroyInteractionContext", SetLastError = true)]
-        internal static extern void DestroyInteractionContext([In] IntPtr interactionContext);
+        private static extern void RawDestroyInteractionContext([In] IntPtr interactionContext);
 
         /// <summary>
         /// Configures the interaction context to support a certain set of interactions
@@ -607,7 +609,7 @@ namespace MS.Win32.Pointer
         /// <param name="configurationCount"></param>
         /// <param name="configuration"></param>
         [DllImport(DllImport.NInput, EntryPoint = "SetInteractionConfigurationInteractionContext", SetLastError = true)]
-        internal static extern void SetInteractionConfigurationInteractionContext([In] IntPtr interactionContext, [In] UInt32 configurationCount, [In] INTERACTION_CONTEXT_CONFIGURATION[] configuration);
+        private static extern void RawSetInteractionConfigurationInteractionContext([In] IntPtr interactionContext, [In] UInt32 configurationCount, [In] INTERACTION_CONTEXT_CONFIGURATION[] configuration);
 
         /// <summary>
         /// Registers a callback for interaction results
@@ -616,7 +618,7 @@ namespace MS.Win32.Pointer
         /// <param name="outputCallback"></param>
         /// <param name="clientData"></param>
         [DllImport(DllImport.NInput, EntryPoint = "RegisterOutputCallbackInteractionContext", SetLastError = true, PreserveSig = false)]
-        internal static extern void RegisterOutputCallbackInteractionContext([In] IntPtr interactionContext, [In] INTERACTION_CONTEXT_OUTPUT_CALLBACK outputCallback, [In, Optional] IntPtr clientData);
+        private static extern void RawRegisterOutputCallbackInteractionContext([In] IntPtr interactionContext, [In] INTERACTION_CONTEXT_OUTPUT_CALLBACK outputCallback, [In, Optional] IntPtr clientData);
 
         /// <summary>
         /// Sets a particular property of the interaction engine
@@ -625,7 +627,7 @@ namespace MS.Win32.Pointer
         /// <param name="contextProperty"></param>
         /// <param name="value"></param>
         [DllImport(DllImport.NInput, EntryPoint = "SetPropertyInteractionContext", SetLastError = true)]
-        internal static extern void SetPropertyInteractionContext([In] IntPtr interactionContext, [In] INTERACTION_CONTEXT_PROPERTY contextProperty, [In] UInt32 value);
+        private static extern void RawSetPropertyInteractionContext([In] IntPtr interactionContext, [In] INTERACTION_CONTEXT_PROPERTY contextProperty, [In] UInt32 value);
 
         /// <summary>
         /// Adds a WM_POINTER POINTER_INFO structure to the buffer of unprocessed WM_POINTER messages waiting
@@ -634,14 +636,81 @@ namespace MS.Win32.Pointer
         /// <param name="entriesCount"></param>
         /// <param name="pointerInfo"></param>
         [DllImport(DllImport.NInput, EntryPoint = "BufferPointerPacketsInteractionContext", SetLastError = true, PreserveSig = false)]
-        internal static extern void BufferPointerPacketsInteractionContext([In] IntPtr interactionContext, [In] UInt32 entriesCount, [In] POINTER_INFO[] pointerInfo);
+        private static extern void RawBufferPointerPacketsInteractionContext([In] IntPtr interactionContext, [In] UInt32 entriesCount, [In] POINTER_INFO[] pointerInfo);
 
         /// <summary>
         /// Forces processing of the buffered WM_POINTER messages.
         /// </summary>
         /// <param name="interactionContext"></param>
         [DllImport(DllImport.NInput, EntryPoint = "ProcessBufferedPacketsInteractionContext", SetLastError = true, PreserveSig = false)]
-        internal static extern void ProcessBufferedPacketsInteractionContext([In] IntPtr interactionContext);
+        private static extern void RawProcessBufferedPacketsInteractionContext([In] IntPtr interactionContext);
+
+        #endregion
+
+        #region WPF NT
+
+        // WPF NT: outside Win32 the pointer functions read WPF NT's platform pen state (MS.Internal.WpfNt.Interop.
+        // PlatformPointers, filled by the platform's pen input); the interaction context (taps, holds, flicks of
+        // ninput.dll) is not available.
+
+        internal static bool GetPointerDevices(ref UInt32 deviceCount, POINTER_DEVICE_INFO[] devices) =>
+            MS.Internal.WpfNt.Interop.PlatformPointers.GetPointerDevices(ref deviceCount, devices);
+
+        internal static bool GetPointerDeviceCursors(IntPtr device, ref UInt32 cursorCount, POINTER_DEVICE_CURSOR_INFO[] cursors) =>
+            MS.Internal.WpfNt.Interop.PlatformPointers.GetPointerDeviceCursors(device, ref cursorCount, cursors);
+
+        internal static bool GetPointerInfo(UInt32 pointerId, ref POINTER_INFO pointerInfo) =>
+            MS.Internal.WpfNt.Interop.PlatformPointers.GetPointerInfo(pointerId, ref pointerInfo);
+
+        internal static bool GetPointerInfoHistory(UInt32 pointerId, ref UInt32 entriesCount, POINTER_INFO[] pointerInfo) =>
+            MS.Internal.WpfNt.Interop.PlatformPointers.GetPointerInfoHistory(pointerId, ref entriesCount, pointerInfo);
+
+        internal static bool GetPointerDeviceProperties(IntPtr device, ref UInt32 propertyCount, POINTER_DEVICE_PROPERTY[] pointerProperties) =>
+            MS.Internal.WpfNt.Interop.PlatformPointers.GetPointerDeviceProperties(device, ref propertyCount, pointerProperties);
+
+        internal static bool GetPointerDeviceRects(IntPtr device, ref RECT pointerDeviceRect, ref RECT displayRect) =>
+            MS.Internal.WpfNt.Interop.PlatformPointers.GetPointerDeviceRects(device, ref pointerDeviceRect, ref displayRect);
+
+        internal static bool GetPointerCursorId(UInt32 pointerId, ref UInt32 cursorId) =>
+            MS.Internal.WpfNt.Interop.PlatformPointers.GetPointerCursorId(pointerId, ref cursorId);
+
+        internal static bool GetPointerPenInfo(UInt32 pointerId, ref POINTER_PEN_INFO penInfo) =>
+            MS.Internal.WpfNt.Interop.PlatformPointers.GetPointerPenInfo(pointerId, ref penInfo);
+
+        internal static bool GetPointerTouchInfo(UInt32 pointerId, ref POINTER_TOUCH_INFO touchInfo) =>
+            false;
+
+        internal static bool GetRawPointerDeviceData(UInt32 pointerId, UInt32 historyCount, UInt32 propertiesCount, POINTER_DEVICE_PROPERTY[] pProperties, int[] pValues) =>
+            MS.Internal.WpfNt.Interop.PlatformPointers.GetRawPointerDeviceData(pointerId, historyCount, propertiesCount, pProperties, pValues);
+
+        internal static void CreateInteractionContext(out IntPtr interactionContext)
+        {
+            interactionContext = IntPtr.Zero;
+        }
+
+        internal static void DestroyInteractionContext(IntPtr interactionContext)
+        {
+        }
+
+        internal static void SetInteractionConfigurationInteractionContext(IntPtr interactionContext, UInt32 configurationCount, INTERACTION_CONTEXT_CONFIGURATION[] configuration)
+        {
+        }
+
+        internal static void RegisterOutputCallbackInteractionContext(IntPtr interactionContext, INTERACTION_CONTEXT_OUTPUT_CALLBACK outputCallback, IntPtr clientData = default)
+        {
+        }
+
+        internal static void SetPropertyInteractionContext(IntPtr interactionContext, INTERACTION_CONTEXT_PROPERTY contextProperty, UInt32 value)
+        {
+        }
+
+        internal static void BufferPointerPacketsInteractionContext(IntPtr interactionContext, UInt32 entriesCount, POINTER_INFO[] pointerInfo)
+        {
+        }
+
+        internal static void ProcessBufferedPacketsInteractionContext(IntPtr interactionContext)
+        {
+        }
 
         #endregion
 

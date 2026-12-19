@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 //
 //
@@ -667,6 +669,33 @@ namespace MS.Internal.Shaping
             out int                 nextValid
             )
         {
+            // WPF NT: characters none of the families has are drawn with an installed font that has them (system
+            // font fallback, as DirectWrite's; the composite fonts name Windows fonts).
+            int fallbackLength = MS.Internal.WpfNt.Text.FontFallback.MapUnresolved(unicodeString, _canonicalStyle, _canonicalWeight, _canonicalStretch, out FontFamily fallbackFamily);
+            if (fallbackLength > 0 && fallbackFamily?.FirstFontFamily is IFontFamily fallbackFontFamily)
+            {
+                int mapped = MapByFontFaceFamily(
+                    new CharacterBufferRange(unicodeString, 0, fallbackLength),
+                    culture,
+                    digitCulture,
+                    fallbackFontFamily,
+                    _canonicalStyle,
+                    _canonicalWeight,
+                    _canonicalStretch,
+                    ref firstValidFamily,
+                    ref firstValidLength,
+                    null, // device font
+                    false, // nullFont
+                    1.0,
+                    scaledTypefaceSpans,
+                    firstCharIndex,
+                    true, // ignore missing
+                    out nextValid
+                    );
+                nextValid = 0;
+                return mapped;
+            }
+
             // If we have a valid font family use it. We don't set nullFont to true in this case.
             // We may end up displaying missing glyphs, but we don't need to force it.
             IFontFamily fontFamily = firstValidFamily;

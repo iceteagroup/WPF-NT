@@ -1,0 +1,14 @@
+<!--
+  Default styles of the modern controls. Each group owns its dictionary (Themes/<Group>.xaml); this file only merges
+  them.
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <ResourceDictionary.MergedDictionaries>
+    <ResourceDictionary Source="/WpfNt.Modern;component/Themes/Visual.xaml" />
+    <ResourceDictionary Source="/WpfNt.Modern;component/Themes/Workflow.xaml" />
+    <ResourceDictionary Source="/WpfNt.Modern;component/Themes/Planning.xaml" />
+    <ResourceDictionary Source="/WpfNt.Modern;component/Themes/Grid.xaml" />
+    <ResourceDictionary Source="/WpfNt.Modern;component/Themes/Media.xaml" />
+  </ResourceDictionary.MergedDictionaries>
+</ResourceDictionary>

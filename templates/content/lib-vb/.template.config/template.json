@@ -1,0 +1,139 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "Ice Tea Group",
+  "classifications": [
+    "Desktop",
+    "WPF NT",
+    "Library"
+  ],
+  "identity": "IceTeaGroup.WpfNT.ClassLibrary.VisualBasic",
+  "groupIdentity": "IceTeaGroup.WpfNT.ClassLibrary",
+  "name": "WPF NT Class Library",
+  "description": "A class library that references WPF-NT: code shared by WPF NT apps.",
+  "shortName": "wpf-nt-lib",
+  "defaultName": "WpfNTLibrary1",
+  "sourceName": "Company.ClassLibrary1",
+  "preferNameDirectory": true,
+  "tags": {
+    "language": "VB",
+    "type": "project"
+  },
+  "symbols": {
+    "Framework": {
+      "type": "parameter",
+      "description": "The target framework of the project.",
+      "datatype": "choice",
+      "choices": [
+        {
+          "choice": "net10.0",
+          "description": ".NET 10"
+        }
+      ],
+      "defaultValue": "net10.0",
+      "displayName": "Framework"
+    },
+    "reference": {
+      "type": "parameter",
+      "description": "How the project gets WPF-NT.",
+      "datatype": "choice",
+      "choices": [
+        {
+          "choice": "package",
+          "description": "Microsoft.NET.Sdk with a PackageReference (recommended)"
+        },
+        {
+          "choice": "sdk",
+          "description": "The WPF-NT project SDK"
+        }
+      ],
+      "defaultValue": "package",
+      "displayName": "Reference style"
+    },
+    "NtVersion": {
+      "type": "parameter",
+      "description": "The WPF-NT version to reference, or 'float' for the newest (*-*).",
+      "datatype": "text",
+      "defaultValue": "@NT_DEFAULT@",
+      "displayName": "WPF-NT version"
+    },
+    "skipRestore": {
+      "type": "parameter",
+      "datatype": "bool",
+      "description": "If specified, skips the automatic restore of the project on create.",
+      "defaultValue": "false",
+      "displayName": "Skip restore"
+    },
+    "sdk": {
+      "type": "computed",
+      "value": "(reference == \"sdk\")"
+    },
+    "ntPackageVersion": {
+      "type": "generated",
+      "generator": "regex",
+      "replaces": "NT_PACKAGE_VERSION",
+      "parameters": {
+        "source": "NtVersion",
+        "steps": [
+          {
+            "regex": "^float$",
+            "replacement": "*-*"
+          }
+        ]
+      }
+    },
+    "ntSdkVersion": {
+      "type": "generated",
+      "generator": "regex",
+      "replaces": "NT_SDK_VERSION",
+      "parameters": {
+        "source": "NtVersion",
+        "steps": [
+          {
+            "regex": "^float$",
+            "replacement": "@NT_VERSION@"
+          }
+        ]
+      }
+    },
+    "HostIdentifier": {
+      "type": "bind",
+      "binding": "HostIdentifier"
+    }
+  },
+  "primaryOutputs": [
+    {
+      "path": "Company.ClassLibrary1.vbproj"
+    },
+    {
+      "path": "Class1.vb"
+    }
+  ],
+  "postActions": [
+    {
+      "id": "restore",
+      "condition": "(!skipRestore)",
+      "description": "Restore NuGet packages required by this project.",
+      "manualInstructions": [
+        {
+          "text": "Run 'dotnet restore'"
+        }
+      ],
+      "actionId": "210D431B-A78B-4D2F-B762-4ED3E3EA9025",
+      "continueOnError": true,
+      "args": {
+        "files": "Company.ClassLibrary1.vbproj"
+      }
+    },
+    {
+      "id": "editor",
+      "condition": "(HostIdentifier != \"dotnetcli\" && HostIdentifier != \"dotnetcli-preview\")",
+      "description": "Opens the main file in the editor.",
+      "manualInstructions": [],
+      "actionId": "84C0DA21-51C8-4541-9940-6CA19AF04EE6",
+      "args": {
+        "files": "1"
+      },
+      "continueOnError": true
+    }
+  ]
+}

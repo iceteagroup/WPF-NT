@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 using MS.Internal;
 using MS.Win32;
@@ -662,8 +664,8 @@ namespace System.Windows.Media
         }
         #endregion
 
-        [DllImport(DllImport.MilCore)]//CASRemoval:
-        private static extern int /* HRESULT */ MILIStreamWrite(IntPtr pStream, [MarshalAs(UnmanagedType.LPArray, SizeParamIndex = 2)]byte[] buffer, uint cb, out uint cbWritten);
+        // WPF NT: managed replacement of a native entry point.
+        private static int /* HRESULT */ MILIStreamWrite(IntPtr pStream, byte[] buffer, uint cb, out uint cbWritten) => global::MS.Internal.WpfNt.Interop.MilCore.MILIStreamWrite(pStream, buffer, cb, out cbWritten);
     }
     #endregion
 }

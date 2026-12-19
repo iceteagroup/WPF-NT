@@ -1,5 +1,7 @@
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 namespace System.Windows.Threading
 {
@@ -78,12 +80,81 @@ namespace System.Windows.Threading
 
                 _continue = value;
 
+                // WPF NT: a frame awaited with Dispatcher.PushFrameAsync ends here.
+                if(!value)
+                {
+                    CompleteExit();
+                }
+
                 // Post a message so that the message pump will wake up and
                 // check our continue state.
                 Dispatcher.BeginInvoke(DispatcherPriority.Send, (DispatcherOperationCallback) delegate(object unused) {return null;}, null);
             }
         }
 
+        // WPF NT: Dispatcher.PushFrameAsync. The task completes when the frame ends; no message loop runs for it.
+        internal System.Threading.Tasks.Task WhenExited()
+        {
+            System.Threading.Tasks.Task task;
+            lock(_exitLock)
+            {
+                if(_exited != null)
+                {
+                    return _exited.Task;
+                }
+
+                _exited = new System.Threading.Tasks.TaskCompletionSource<object>(System.Threading.Tasks.TaskCreationOptions.RunContinuationsAsynchronously);
+                task = _exited.Task;
+            }
+
+            if(!Continue)
+            {
+                CompleteExit();
+            }
+            else
+            {
+                Dispatcher.AddAsyncFrame(this);
+            }
+
+            return task;
+        }
+
+        // The dispatcher asked its frames to exit (ExitAllFrames, shutdown).
+        internal void ExitIfRequested()
+        {
+            if(_exitWhenRequested)
+            {
+                CompleteExit();
+            }
+        }
+
+        private void CompleteExit()
+        {
+            System.Threading.Tasks.TaskCompletionSource<object> exited;
+            lock(_exitLock)
+            {
+                exited = _exited;
+                _exited = null;
+            }
+
+            if(exited != null)
+            {
+                Dispatcher dispatcher = Dispatcher;
+                if(dispatcher.CheckAccess())
+                {
+                    dispatcher.RemoveAsyncFrame(this);
+                }
+                else
+                {
+                    dispatcher.BeginInvoke(DispatcherPriority.Send, new Action(() => dispatcher.RemoveAsyncFrame(this)));
+                }
+
+                exited.TrySetResult(null);
+            }
+        }
+
+        private readonly object _exitLock = new object();
+        private System.Threading.Tasks.TaskCompletionSource<object> _exited;
         private bool _exitWhenRequested;
         private bool _continue;
     }

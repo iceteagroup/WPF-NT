@@ -1,5 +1,7 @@
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 
 //
@@ -98,6 +100,12 @@ namespace MS.Internal.PtsHost
         {
             System.Windows.Media.TextFormatting.TextLine line;
             bool mirror = (lineProps.FlowDirection == FlowDirection.RightToLeft);
+
+            // WPF NT: without LineServices (which draws markers), the marker is formatted and drawn on its own.
+            if (MS.Internal.WpfNt.Documents.ListMarkers.Draw(ctx, _host.TextFormatter, lineProps.FirstLineProps, TextDpi.FromTextDpi(ur), TextDpi.FromTextDpi(vrBaseline), mirror))
+            {
+                return;
+            }
 
             _host.Context = this;
 

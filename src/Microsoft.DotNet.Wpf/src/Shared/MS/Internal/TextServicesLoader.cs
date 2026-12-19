@@ -1,5 +1,7 @@
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 //
 // 
@@ -92,22 +94,8 @@ namespace MS.Internal
         internal static UnsafeNativeMethods.ITfThreadMgr Load()
         {
             UnsafeNativeMethods.ITfThreadMgr threadManager;
-            
-            Invariant.Assert(Thread.CurrentThread.GetApartmentState() == ApartmentState.STA, "Load called on MTA thread!");
 
-            if (ServicesInstalled)
-            {
-                // NB: a COMException here means something went wrong initialzing Cicero.
-                // Cicero will throw an exception if it doesn't think it should have been
-                // loaded (no TIPs to run), you can check that in msctf.dll's NoTipsInstalled
-                // which lives in nt\windows\advcore\ctf\lib\immxutil.cpp.  If that's the
-                // problem, ServicesInstalled is out of sync with Cicero's thinking.
-                if (UnsafeNativeMethods.TF_CreateThreadMgr(out threadManager) == NativeMethods.S_OK)
-                {
-                    return threadManager;
-                }
-            }
-
+            // WPF NT: TSF (COM, STA) is Windows-only; platform input methods come through the platform layer.
             return null;
         }
 
@@ -130,7 +118,8 @@ namespace MS.Internal
                 {
                     if (s_servicesInstalled == InstallState.Unknown)
                     {
-                        s_servicesInstalled = TIPsWantToRun() ? InstallState.Installed : InstallState.NotInstalled;
+                        // WPF NT: Text Services Framework exists only on Windows (elsewhere the platform's text input is used).
+                        s_servicesInstalled = OperatingSystem.IsWindows() && TIPsWantToRun() ? InstallState.Installed : InstallState.NotInstalled;
                     }
                 }
 

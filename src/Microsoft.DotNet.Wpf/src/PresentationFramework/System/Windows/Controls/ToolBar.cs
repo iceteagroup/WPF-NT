@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 
 using System.Collections.Specialized;
@@ -49,6 +51,7 @@ namespace System.Windows.Controls
     /// </summary>
     [TemplatePart(Name = "PART_ToolBarPanel", Type = typeof(ToolBarPanel))]
     [TemplatePart(Name = "PART_ToolBarOverflowPanel", Type = typeof(ToolBarOverflowPanel))]
+    [System.ComponentModel.ToolboxItem(true)]
     public class ToolBar : HeaderedItemsControl
     {
         #region Constructors

@@ -1,5 +1,7 @@
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 // Description: Imports from unmanaged UiaCore DLL
 
@@ -79,6 +81,12 @@ namespace MS.Internal.Automation
 
         internal static bool UiaClientsAreListening()
         {
+            // WPF NT: no UIAutomationCore outside Windows (platform accessibility bridges read the peers directly); on Windows also for platform windows (SDL), whose WM_GETOBJECT returns WPF providers.
+            if (!OperatingSystem.IsWindows())
+            {
+                return false;
+            }
+
             return RawUiaClientsAreListening();
         }
 

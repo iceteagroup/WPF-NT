@@ -1,0 +1,82 @@
+<!--
+  The companies list (the Wisej CompaniesView): the toolbar, the search, the quick filter chips with counts, the grid
+  (avatar, sparkline and chip columns) with its context menu, and the paging bar (50 per page).
+-->
+<UserControl x:Class="RelayCrm.Views.CompaniesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:RelayCrm.Controls">
+  <Border Style="{DynamicResource Rl.PageCard}" Margin="16">
+    <DockPanel>
+      <Border Style="{DynamicResource Rl.ToolBar}" CornerRadius="12,12,0,0">
+        <DockPanel>
+          <TextBlock DockPanel.Dock="Right" Style="{DynamicResource Rl.ToolText}" Text="{Binding CountText}" />
+          <WrapPanel>
+            <Button Style="{DynamicResource Rl.ToolButton}" c:Ui.Icon="plus-lg" Content="New company..." Command="{Binding NewCommand}" />
+            <Button Style="{DynamicResource Rl.ToolButton}" c:Ui.Icon="pencil" Content="Edit..." Command="{Binding EditCommand}" />
+            <Button Style="{DynamicResource Rl.ToolButton}" c:Ui.Icon="trash" Content="Delete" Command="{Binding DeleteCommand}" />
+            <Border Style="{DynamicResource Rl.ToolSeparator}" />
+            <ToggleButton Style="{DynamicResource Rl.ToolButton}" c:Ui.Icon="funnel" Content="Filter..." ToolTip="Advanced filter"
+                          IsChecked="{Binding HasAdvancedFilter, Mode=OneWay}" Command="{Binding FilterCommand}" />
+            <Button x:Name="columnsButton" Style="{DynamicResource Rl.ToolButton}" c:Ui.Icon="layout-three-columns" Content="Columns" Click="columnsButton_Click" />
+            <Button Style="{DynamicResource Rl.ToolButton}" c:Ui.Icon="download" Content="Export CSV..." Command="{Binding ExportCommand}"
+                    ToolTip="Exports every matching company, not only this page" />
+          </WrapPanel>
+        </DockPanel>
+      </Border>
+
+      <WrapPanel x:Name="filters" DockPanel.Dock="Top" Margin="12,10,12,2">
+        <TextBox x:Name="searchBox" Style="{DynamicResource Rl.SearchBox}" Width="300" Margin="0,0,12,6"
+                 c:Ui.Placeholder="Name, industry, place, owner or tag" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}"
+                 AutomationProperties.Name="Search companies" />
+        <ChipGroup x:Name="quickFilter" Margin="0,0,12,6" ShowCounts="True" SegmentSize="Small" VerticalAlignment="Center"
+                   SelectedIndex="{Binding QuickFilterIndex, Mode=TwoWay}" />
+        <Button Style="{DynamicResource Rl.Button}" c:Ui.Icon="x-circle" Content="Clear filters" Margin="0,0,12,6"
+                Command="{Binding ClearFiltersCommand}" Visibility="{Binding IsFiltered, Converter={StaticResource BoolVisible}}" />
+        <TextBlock Style="{DynamicResource Rl.MutedText}" Margin="0,0,0,6" Text="{Binding AdvancedText}" />
+      </WrapPanel>
+
+      <!-- Paging. -->
+      <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource Rl.RowLine}" BorderThickness="0,1,0,0" Padding="12,8">
+        <DockPanel>
+          <Button DockPanel.Dock="Right" Style="{DynamicResource Rl.Button}" Content="Next ›" Margin="8,0,0,0" Command="{Binding NextCommand}" />
+          <Button DockPanel.Dock="Right" Style="{DynamicResource Rl.Button}" Content="‹ Previous" Command="{Binding PreviousCommand}" />
+          <TextBlock Style="{DynamicResource Rl.MutedText}" Text="{Binding PageText}" />
+        </DockPanel>
+      </Border>
+
+      <Grid>
+        <DataGrid x:Name="grid" ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected, Mode=TwoWay}" RowHeight="48"
+                  Sorting="grid_Sorting" MouseDoubleClick="grid_MouseDoubleClick" PreviewKeyDown="grid_PreviewKeyDown">
+          <DataGrid.ContextMenu>
+            <ContextMenu>
+              <MenuItem Header="_Open" FontWeight="SemiBold" Command="{Binding OpenCommand}" />
+              <Separator />
+              <MenuItem Header="E_dit..." c:Ui.Icon="pencil" Command="{Binding EditCommand}" />
+              <MenuItem Header="De_lete" c:Ui.Icon="trash" Command="{Binding DeleteCommand}" />
+            </ContextMenu>
+          </DataGrid.ContextMenu>
+          <DataGrid.Columns>
+            <DataGridViewAvatarColumn x:Name="colName" Header="Company" DataPropertyName="Name" TextMember="Name" SubTextMember="Industry" Shape="Rounded"
+                                      Width="*" MinWidth="180" SortMemberPath="Name" />
+            <DataGridTextColumn Header="Industry" Binding="{Binding Industry}" Width="110" SortMemberPath="Industry" />
+            <DataGridTextColumn Header="Country" Binding="{Binding Country}" Width="120" SortMemberPath="Country" />
+            <DataGridTextColumn Header="City" Binding="{Binding City}" Width="110" SortMemberPath="City" />
+            <DataGridViewAvatarColumn Header="Owner" DataPropertyName="OwnerName" TextMember="OwnerName" Width="160" SortMemberPath="OwnerName" />
+            <DataGridTextColumn Header="Contacts" Binding="{Binding Contacts}" Width="84" SortMemberPath="Contacts"
+                                HeaderStyle="{StaticResource Rl.GridHeaderRight}" CellStyle="{StaticResource Rl.GridCellRight}" />
+            <DataGridTextColumn Header="Open deals" Binding="{Binding OpenValue, StringFormat=C0}" Width="110" SortMemberPath="OpenValue"
+                                HeaderStyle="{StaticResource Rl.GridHeaderRight}" CellStyle="{StaticResource Rl.GridCellRight}" />
+            <DataGridTextColumn Header="Won revenue" Binding="{Binding WonRevenue, StringFormat=C0}" Width="116" SortMemberPath="WonRevenue"
+                                HeaderStyle="{StaticResource Rl.GridHeaderRight}" CellStyle="{StaticResource Rl.GridCellRight}" />
+            <DataGridViewSparklineColumn Header="Won, 12 months" DataPropertyName="WonTrend" ChartType="Bar" Width="130" CanUserSort="False" />
+            <DataGridViewChipColumn Header="Tag" DataPropertyName="FirstTag" Variant="Soft" ShowDot="False" Width="110" SortMemberPath="FirstTag" />
+            <DataGridTextColumn Header="All tags" Binding="{Binding Tags}" Width="160" Visibility="Collapsed" SortMemberPath="Tags" />
+          </DataGrid.Columns>
+        </DataGrid>
+        <EmptyState Kind="NoResults" Icon="{c:Svg building}" Title="{Binding EmptyTitle}" ActionText="{Binding EmptyAction}" ActionClick="emptyState_ActionClick"
+                    Visibility="{Binding IsEmpty, Converter={StaticResource BoolVisible}}" />
+      </Grid>
+    </DockPanel>
+  </Border>
+</UserControl>

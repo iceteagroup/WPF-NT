@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 
 
@@ -12,6 +14,7 @@ namespace System.Windows.Controls.Primitives
     /// DatePickerTextBox is a specialized form of TextBox which displays custom visuals when its contents are empty
     /// </summary>
     [TemplatePart(Name = DatePickerTextBox.ElementContentName, Type = typeof(ContentControl))]
+    [System.ComponentModel.ToolboxItem(false)]
     public sealed partial class DatePickerTextBox : TextBox
     {
         #region Constants

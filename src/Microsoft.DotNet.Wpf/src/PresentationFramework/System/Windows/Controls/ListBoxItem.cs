@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 
 using MS.Internal.KnownBoxes;
@@ -21,7 +23,8 @@ namespace System.Windows.Controls
     ///     Control that implements a selectable item inside a ListBox.
     /// </summary>
     [DefaultEvent("Selected")]
-    public class ListBoxItem : ContentControl
+    [System.ComponentModel.ToolboxItem(false)]
+    public partial class ListBoxItem : ContentControl
     {
         //-------------------------------------------------------------------
         //

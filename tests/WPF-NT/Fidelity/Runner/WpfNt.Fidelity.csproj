@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Copyright (c) Ice Tea Group LLC.
+    Licensed under the MIT license.
+
+    Fidelity comparison: renders the corpus (../Scenes) with WPF NT, headless, and compares it with the references
+    rendered by Microsoft's WPF (../References/<dpi>); writes artifacts/fidelity/report.md with diff images and checks
+    the per-scene thresholds in ../baseline.json. See docs/FIDELITY.md.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>WpfNt.Fidelity</AssemblyName>
+    <RootNamespace>WpfNt.Fidelity</RootNamespace>
+    <IsShipping>false</IsShipping>
+    <Platforms>x64;x86;arm64</Platforms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <NoWarn>$(NoWarn);CS1591;CA1416</NoWarn>
+    <RunAnalyzersDuringBuild>false</RunAnalyzersDuringBuild>
+    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
+  </PropertyGroup>
+  <Import Project="$(WpfNtRoot)eng/WPF-NT/WpfNtApp.targets" />
+  <ItemGroup>
+    <Compile Include="../Shared/*.cs" />
+  </ItemGroup>
+</Project>

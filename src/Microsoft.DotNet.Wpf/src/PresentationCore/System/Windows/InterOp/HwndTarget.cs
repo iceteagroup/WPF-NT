@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 using System.Windows.Threading;
 using System.ComponentModel;
@@ -205,10 +207,8 @@ namespace System.Windows.Interop
         /// </summary>
         static HwndTarget()
         {
-            s_updateWindowSettings = UnsafeNativeMethods.RegisterWindowMessage("UpdateWindowSettings");
-            s_needsRePresentOnWake = UnsafeNativeMethods.RegisterWindowMessage("NeedsRePresentOnWake");
-            s_DisplayDevicesAvailabilityChanged =
-                UnsafeNativeMethods.RegisterWindowMessage("DisplayDevicesAvailabilityChanged");
+            // WPF NT: these window messages exist only with Win32 (the class itself is used for its DPI helpers).
+            return;
         }
 
         /// <summary>
@@ -221,6 +221,18 @@ namespace System.Windows.Interop
         /// <remarks>
         ///     Callers must have UIPermission(UIPermissionWindow.AllWindows) to call this API.
         /// </remarks>
+        // WPF NT: the composition target of a platform window (MS.Internal.WpfNt.Hosting.PlatformWindowTarget, which derives
+        // from HwndTarget so that HwndSource.CompositionTarget of a platform window is one): no HWND, no render target of
+        // HwndTarget's own; the members below go to the platform target (docs/COMPATIBILITY.md, "HwndSource").
+        internal HwndTarget(bool platformWindow)
+        {
+            Debug.Assert(platformWindow);
+            _platform = (MS.Internal.WpfNt.Hosting.PlatformWindowTarget)this;
+        }
+
+        // WPF NT: the platform target this is (null for a Win32 HwndTarget).
+        private readonly MS.Internal.WpfNt.Hosting.PlatformWindowTarget _platform;
+
         public HwndTarget(IntPtr hwnd)
         {
             bool exceptionThrown = true;
@@ -562,19 +574,25 @@ namespace System.Windows.Interop
             UnsafeNativeMethods.WTSRegisterSessionNotification(hwnd, NativeMethods.NOTIFY_FOR_THIS_SESSION);
         }
 
-        [DllImport(DllImport.MilCore, EntryPoint = "MilVisualTarget_AttachToHwnd")]
-        internal static extern int VisualTarget_AttachToHwnd(
+        // WPF NT: managed replacement of a native entry point.
+        internal static int VisualTarget_AttachToHwnd(
             IntPtr hwnd
-            );
+            ) => global::MS.Internal.WpfNt.Interop.MilCore.MilVisualTarget_AttachToHwnd(hwnd);
 
 
-        [DllImport(DllImport.MilCore, EntryPoint = "MilVisualTarget_DetachFromHwnd")]
-        internal static extern int VisualTarget_DetachFromHwnd(
+        // WPF NT: managed replacement of a native entry point.
+        internal static int VisualTarget_DetachFromHwnd(
             IntPtr hwnd
-            );
+            ) => global::MS.Internal.WpfNt.Interop.MilCore.MilVisualTarget_DetachFromHwnd(hwnd);
 
         internal void InvalidateRenderMode()
         {
+            // WPF NT: a platform window renders with WPF NT's engine; the preference is kept.
+            if (_platform != null)
+            {
+                return;
+            }
+
             RenderingMode mode =
                 RenderMode == RenderMode.SoftwareOnly ? RenderingMode.Software : RenderingMode.Default;
 
@@ -674,6 +692,13 @@ namespace System.Windows.Interop
            // on base class in that case.
            VerifyAccess();
 
+           // WPF NT: a platform window's target releases its own resources (PlatformWindowTarget.Dispose).
+           if (_platform != null)
+           {
+               base.Dispose();
+               return;
+           }
+
            try
            {
                 // According to spec: Dispose should not raise exception if called multiple times.
@@ -717,6 +742,12 @@ namespace System.Windows.Interop
             // this forces the creation of the media context if we don't already have one.
 
             base.CreateUCEResources(channel, outOfBandChannel);
+
+            // WPF NT: a platform window's target creates its window render target itself.
+            if (_platform != null)
+            {
+                return;
+            }
 
             Debug.Assert(!_compositionTarget.IsOnChannel(channel));
             Debug.Assert(!_compositionTarget.IsOnChannel(outOfBandChannel));
@@ -810,6 +841,13 @@ namespace System.Windows.Interop
         /// </summary>
         internal override void ReleaseUCEResources(DUCE.Channel channel, DUCE.Channel outOfBandChannel)
         {
+            // WPF NT: a platform window's target releases its window render target itself.
+            if (_platform != null)
+            {
+                base.ReleaseUCEResources(channel, outOfBandChannel);
+                return;
+            }
+
             if (_compositionTarget.IsOnChannel(channel))
             {
                 //
@@ -2292,6 +2330,12 @@ namespace System.Windows.Interop
             {
                 base.RootVisual = value;
 
+                // WPF NT: a platform window's target gives the tree its DPI itself (PlatformWindowTarget.RootVisual).
+                if (_platform != null)
+                {
+                    return;
+                }
+
                 if (value != null)
                 {
                     // Update the static array that stores the actual DpiScales.
@@ -2355,11 +2399,24 @@ namespace System.Windows.Interop
             {
                 VerifyAPIReadOnly();
 
+                // WPF NT: the color a platform window is cleared with.
+                if (_platform != null)
+                {
+                    return _platform.PlatformBackgroundColor;
+                }
+
                 return _backgroundColor;
             }
             set
             {
                 VerifyAPIReadWrite();
+
+                // WPF NT: the color a platform window is cleared with.
+                if (_platform != null)
+                {
+                    _platform.PlatformBackgroundColor = value;
+                    return;
+                }
 
                 if (_backgroundColor != value)
                 {

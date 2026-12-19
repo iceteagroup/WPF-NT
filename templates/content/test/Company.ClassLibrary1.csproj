@@ -1,0 +1,38 @@
+<!--#if (sdk) -->
+<Project Sdk="IceTeaGroup.WPF-NT/NT_SDK_VERSION">
+<!--#else -->
+<Project Sdk="Microsoft.NET.Sdk">
+<!--#endif -->
+
+  <!--
+    UI tests on the headless platform (System.Windows.Testing.HeadlessApp): no display, the same pixels on every machine.
+    Reference the app under test to test its windows:  dotnet add reference ../MyApp/MyApp.csproj
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <RootNamespace>Company.ClassLibrary1</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" />
+<!--#if (!sdk) -->
+    <PackageReference Include="IceTeaGroup.WPF-NT" Version="NT_PACKAGE_VERSION" />
+<!--#endif -->
+    <Using Include="System.Windows" />
+    <Using Include="System.Windows.Controls" />
+    <Using Include="System.Windows.Testing" />
+    <Using Include="Xunit" />
+  </ItemGroup>
+<!--#if (app != "") -->
+
+  <ItemGroup>
+    <ProjectReference Include="APP_PROJECT_PATH" />
+  </ItemGroup>
+<!--#endif -->
+
+</Project>

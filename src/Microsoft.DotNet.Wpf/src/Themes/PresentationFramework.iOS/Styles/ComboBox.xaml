@@ -1,0 +1,199 @@
+<!-- Copyright (c) Ice Tea Group LLC. Licensed under the MIT license. -->
+<!--
+  ComboBox: an iOS pop-up button (a gray rounded field showing the value, tinted up/down chevrons) opening an iOS
+  menu (13 radius, translucent-looking material, soft shadow, 44-high rows with a leading checkmark on the chosen
+  row, hairline separators). Editable combo boxes are a text field with the chevrons as a button.
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:nt="clr-namespace:WpfNt.Windows.Controls;assembly=PresentationFramework">
+
+  <!-- The menu panel of combo boxes, menus and context menus: material, radius, shadow; rows clipped to the shape. -->
+  <ControlTemplate x:Key="iOS.MenuPanelTemplate" TargetType="ContentControl">
+    <Grid Margin="20,4,20,36">
+      <Border Background="{DynamicResource iOS.MenuBackground}" CornerRadius="{DynamicResource iOS.MenuCornerRadius}" Effect="{StaticResource iOS.PopupShadow}" IsHitTestVisible="False" />
+      <!-- The clip shape: the opacity mask draws it; its invisible parent keeps it off the screen. -->
+      <Border Opacity="0" IsHitTestVisible="False">
+        <Border x:Name="Mask" Background="Black" CornerRadius="{DynamicResource iOS.MenuCornerRadius}" />
+      </Border>
+      <Border Background="{DynamicResource iOS.MenuBackground}" BorderBrush="{DynamicResource iOS.Separator}" BorderThickness="0.5"
+              CornerRadius="{DynamicResource iOS.MenuCornerRadius}" />
+      <ContentPresenter>
+        <ContentPresenter.OpacityMask>
+          <VisualBrush Visual="{Binding ElementName=Mask}" />
+        </ContentPresenter.OpacityMask>
+      </ContentPresenter>
+    </Grid>
+  </ControlTemplate>
+
+  <Style x:Key="iOS.ComboBoxToggle" TargetType="ToggleButton">
+    <Setter Property="OverridesDefaultStyle" Value="True" />
+    <Setter Property="Focusable" Value="False" />
+    <Setter Property="IsTabStop" Value="False" />
+    <Setter Property="ClickMode" Value="Press" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ToggleButton">
+          <Grid SnapsToDevicePixels="True">
+            <Border Background="{TemplateBinding Background}" CornerRadius="{DynamicResource iOS.FieldCornerRadius}" />
+            <Border x:Name="Hover" Background="{DynamicResource iOS.HoverOverlay}" CornerRadius="{DynamicResource iOS.FieldCornerRadius}" Opacity="0" />
+            <Path x:Name="Chevrons" Data="{StaticResource iOS.UpDownChevronGeometry}" Stroke="{DynamicResource iOS.Tint}" StrokeThickness="1.8"
+                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Width="8" Height="13"
+                  HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,14,0" />
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Hover" Property="Opacity" Value="1" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter TargetName="Chevrons" Property="Stroke" Value="{DynamicResource iOS.TertiaryLabel}" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style x:Key="iOS.ComboBoxEditableTextBox" TargetType="TextBox">
+    <!-- The combo box's nt:TextInput.Placeholder, drawn by TextInput, in iOS's placeholder color. -->
+    <Setter Property="nt:TextInput.PlaceholderForeground" Value="{DynamicResource iOS.PlaceholderText}" />
+    <Setter Property="OverridesDefaultStyle" Value="True" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="CaretBrush" Value="{DynamicResource iOS.Tint}" />
+    <Setter Property="SelectionBrush" Value="{DynamicResource iOS.Tint}" />
+    <Setter Property="SelectionOpacity" Value="0.3" />
+    <Setter Property="AllowDrop" Value="True" />
+    <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="TextBox">
+          <ScrollViewer x:Name="PART_ContentHost" Focusable="False" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden" Background="Transparent" />
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style TargetType="ComboBoxItem">
+    <Setter Property="FontFamily" Value="{DynamicResource iOS.FontFamily}" />
+    <Setter Property="FontSize" Value="{DynamicResource iOS.BodyFontSize}" />
+    <Setter Property="Foreground" Value="{DynamicResource iOS.Label}" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Padding" Value="0,11,16,11" />
+    <Setter Property="MinHeight" Value="{DynamicResource iOS.MinTouchSize}" />
+    <Setter Property="HorizontalContentAlignment" Value="Left" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+    <Setter Property="SnapsToDevicePixels" Value="True" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ComboBoxItem">
+          <Grid Background="{TemplateBinding Background}">
+            <Border x:Name="Highlight" Background="{DynamicResource iOS.MenuHighlight}" Opacity="0" />
+            <Grid Margin="{TemplateBinding Padding}">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="40" />
+                <ColumnDefinition Width="*" />
+              </Grid.ColumnDefinitions>
+              <Path x:Name="Check" Data="{StaticResource iOS.CheckmarkGeometry}" Stroke="{DynamicResource iOS.Label}" StrokeThickness="2"
+                    StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Width="14" Height="11"
+                    HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Hidden" />
+              <ContentPresenter Grid.Column="1" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+            </Grid>
+            <Border Height="1" VerticalAlignment="Bottom" Background="{DynamicResource iOS.Separator}" />
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsSelected" Value="True">
+              <Setter TargetName="Check" Property="Visibility" Value="Visible" />
+            </Trigger>
+            <Trigger Property="IsHighlighted" Value="True">
+              <Setter TargetName="Highlight" Property="Opacity" Value="1" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter Property="Foreground" Value="{DynamicResource iOS.TertiaryLabel}" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style TargetType="ComboBox">
+    <Setter Property="FontFamily" Value="{DynamicResource iOS.FontFamily}" />
+    <Setter Property="FontSize" Value="{DynamicResource iOS.BodyFontSize}" />
+    <Setter Property="Foreground" Value="{DynamicResource iOS.Label}" />
+    <Setter Property="Background" Value="{DynamicResource iOS.TertiarySystemFill}" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="12,11,36,11" />
+    <Setter Property="MinHeight" Value="{DynamicResource iOS.MinTouchSize}" />
+    <Setter Property="HorizontalContentAlignment" Value="Left" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="SnapsToDevicePixels" Value="True" />
+    <Setter Property="FocusVisualStyle" Value="{StaticResource iOS.FocusVisual}" />
+    <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+    <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto" />
+    <Setter Property="ScrollViewer.CanContentScroll" Value="True" />
+    <Setter Property="ScrollViewer.PanningMode" Value="VerticalFirst" />
+    <Setter Property="Stylus.IsFlicksEnabled" Value="False" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ComboBox">
+          <Grid x:Name="Root" SnapsToDevicePixels="True">
+            <ToggleButton x:Name="Toggle" Style="{StaticResource iOS.ComboBoxToggle}" Background="{TemplateBinding Background}"
+                          IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}" />
+            <ContentPresenter x:Name="ContentSite" IsHitTestVisible="False" Margin="{TemplateBinding Padding}"
+                              Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                              ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}"
+                              ContentStringFormat="{TemplateBinding SelectionBoxItemStringFormat}"
+                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+            <TextBox x:Name="PART_EditableTextBox" Style="{StaticResource iOS.ComboBoxEditableTextBox}" Visibility="Collapsed"
+                     Margin="{TemplateBinding Padding}" Foreground="{TemplateBinding Foreground}"
+                     HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                     VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                     IsReadOnly="{Binding IsReadOnly, RelativeSource={RelativeSource TemplatedParent}}" />
+            <Popup x:Name="PART_Popup" AllowsTransparency="True" Placement="Bottom" HorizontalOffset="-20" VerticalOffset="2"
+                   PopupAnimation="Fade" Focusable="False"
+                   IsOpen="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}}">
+              <ContentControl Template="{StaticResource iOS.MenuPanelTemplate}" Focusable="False" IsTabStop="False">
+                <ScrollViewer x:Name="DropDownScrollViewer" MinWidth="{Binding ActualWidth, ElementName=Root}"
+                              MaxHeight="{TemplateBinding MaxDropDownHeight}">
+                  <Grid x:Name="DropDown" MinWidth="220" RenderOptions.ClearTypeHint="Enabled">
+                    <ItemsPresenter x:Name="ItemsPresenter" Margin="0,0,0,-1" KeyboardNavigation.DirectionalNavigation="Contained" />
+                  </Grid>
+                </ScrollViewer>
+              </ContentControl>
+            </Popup>
+            <Border x:Name="Focus" BorderBrush="{DynamicResource iOS.Tint}" BorderThickness="1.5" CornerRadius="{DynamicResource iOS.FieldCornerRadius}"
+                    Opacity="0" IsHitTestVisible="False" />
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsEditable" Value="True">
+              <Setter TargetName="PART_EditableTextBox" Property="Visibility" Value="Visible" />
+              <Setter TargetName="ContentSite" Property="Visibility" Value="Hidden" />
+              <Setter Property="IsTabStop" Value="False" />
+            </Trigger>
+            <MultiTrigger>
+              <MultiTrigger.Conditions>
+                <Condition Property="IsEditable" Value="True" />
+                <Condition Property="IsKeyboardFocusWithin" Value="True" />
+              </MultiTrigger.Conditions>
+              <Setter TargetName="Focus" Property="Opacity" Value="1" />
+            </MultiTrigger>
+            <Trigger Property="HasItems" Value="False">
+              <Setter TargetName="DropDown" Property="MinHeight" Value="44" />
+            </Trigger>
+            <Trigger Property="IsGrouping" Value="True">
+              <Setter Property="ScrollViewer.CanContentScroll" Value="False" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter Property="Foreground" Value="{DynamicResource iOS.TertiaryLabel}" />
+              <Setter Property="Background" Value="{DynamicResource iOS.QuaternarySystemFill}" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+</ResourceDictionary>

@@ -1,0 +1,14 @@
+<!--
+  Copyright (c) Ice Tea Group LLC.
+  Licensed under the MIT license.
+-->
+<!-- fidelity: theme=Aero2 -->
+<Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Width="200" Height="150">
+  <ListBox Margin="8" SelectedIndex="1">
+    <ListBoxItem Content="Item one" />
+    <ListBoxItem Content="Item two (selected)" />
+    <ListBoxItem Content="Item three" />
+    <ListBoxItem Content="Item four" />
+    <ListBoxItem Content="Item five" IsEnabled="False" />
+  </ListBox>
+</Grid>

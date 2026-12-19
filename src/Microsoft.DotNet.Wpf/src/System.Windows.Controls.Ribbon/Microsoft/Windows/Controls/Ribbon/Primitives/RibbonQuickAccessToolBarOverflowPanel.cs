@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 using System.Diagnostics;
 
@@ -12,6 +14,7 @@ namespace Microsoft.Windows.Controls.Ribbon.Primitives
     /// <summary>
     ///   Used in the RibbonQuickAccessToolBar template as the items host for overflow items.  Not meant to be used separately from RibbonQuickAccessToolBar.
     /// </summary>
+    [System.ComponentModel.ToolboxItem(false)]
     public class RibbonQuickAccessToolBarOverflowPanel : Panel
     {
         protected override Size MeasureOverride(Size availableSize)

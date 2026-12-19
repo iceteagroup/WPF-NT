@@ -1,0 +1,39 @@
+<!-- Copyright (c) Ice Tea Group LLC. Licensed under the MIT license. -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    WPF NT's Microsoft.Win32.SystemEvents: the assembly of that name in dotnet/runtime throws PlatformNotSupportedException
+    from every member outside Windows ("SystemEvents is not supported on this platform"), and applications written for
+    Windows subscribe to its events from WPF code (UserPreferenceChanged to follow the theme, DisplaySettingsChanged,
+    PowerModeChanged): they failed while their windows were built (microsoft/WPF-Samples' WPF Gallery). This one has the
+    same name, version, public key and public types; subscribing works on every platform, timers (CreateTimer,
+    TimerElapsed) and InvokeOnEventsThread run on its events thread, and the events are raised when WPF NT reports the
+    change (see SystemEvents.cs). The WPF NT prebuilt (eng/WPF-NT/make-prebuilt.sh), and with it the WPF-NT package and
+    the desktop runtime, carry it instead of dotnet/runtime's.
+  -->
+  <PropertyGroup>
+    <AssemblyName>Microsoft.Win32.SystemEvents</AssemblyName>
+    <RootNamespace>Microsoft.Win32</RootNamespace>
+    <Nullable>enable</Nullable>
+    <Platforms>x86;x64;arm64</Platforms>
+    <IsShipping>true</IsShipping>
+    <CLSCompliant>false</CLSCompliant>
+    <EnableDefaultCompileItems>true</EnableDefaultCompileItems>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <!-- dotnet/runtime's identity: Microsoft.Win32.SystemEvents 10.0.0.0, the Open key (cc7b13ffcd2ddd51). -->
+    <AssemblyVersion>10.0.0.0</AssemblyVersion>
+    <!-- Above dotnet/runtime's file versions: where an application also carries that assembly, the host keeps this one. -->
+    <FileVersion>10.0.65000.0</FileVersion>
+    <!-- eng/WPF-NT/Version.targets leaves it: WPF NT's version is the product version only. -->
+    <WpfNtKeepFileVersion>true</WpfNtKeepFileVersion>
+    <StrongNameKeyId>Open</StrongNameKeyId>
+    <!-- The public surface follows dotnet/runtime's assembly (names, event handler delegates), not this repository's style rules. -->
+    <NoWarn>$(NoWarn);CA1003;CA1711;CA1716;CA1720;CA1724;CA1008;CA1027;CA1028;CA1069;IDE0060</NoWarn>
+  </PropertyGroup>
+  <!-- Arcade sets the file version of every build (42.42.42.42424 in local builds, a date in official ones): this one's stays fixed. -->
+  <Target Name="WpfNtFixedFileVersion" AfterTargets="_InitializeAssemblyVersion">
+    <PropertyGroup>
+      <FileVersion>10.0.65000.0</FileVersion>
+    </PropertyGroup>
+  </Target>
+</Project>

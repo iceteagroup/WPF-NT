@@ -1,0 +1,78 @@
+<!-- Copyright (c) Ice Tea Group LLC. Licensed under the MIT license. -->
+<!--
+  iOS system colors, light appearance (UIKit's dynamic system colors resolved for the light trait collection).
+  Same keys as Colors.Dark.xaml; Brushes.xaml wraps every color in a brush.
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+  <sys:Boolean x:Key="iOS.IsDark">False</sys:Boolean>
+  <!-- The modern controls' palette defaults (ModernTheme.UsesDark) follow this. -->
+  <sys:Boolean x:Key="ModernTheme.IsDark">False</sys:Boolean>
+
+  <!-- Tint (the accent: systemBlue). -->
+  <Color x:Key="iOS.TintColor">#007AFF</Color>
+  <Color x:Key="iOS.TintPressedColor">#0062CC</Color>
+  <Color x:Key="iOS.TintedFillColor">#26007AFF</Color>
+  <Color x:Key="iOS.OnTintColor">#FFFFFF</Color>
+
+  <!-- System colors. -->
+  <Color x:Key="iOS.SystemBlueColor">#007AFF</Color>
+  <Color x:Key="iOS.SystemGreenColor">#34C759</Color>
+  <Color x:Key="iOS.SystemRedColor">#FF3B30</Color>
+  <Color x:Key="iOS.SystemOrangeColor">#FF9500</Color>
+  <Color x:Key="iOS.SystemYellowColor">#FFCC00</Color>
+  <Color x:Key="iOS.SystemTealColor">#30B0C7</Color>
+  <Color x:Key="iOS.SystemIndigoColor">#5856D6</Color>
+  <Color x:Key="iOS.SystemPurpleColor">#AF52DE</Color>
+  <Color x:Key="iOS.SystemPinkColor">#FF2D55</Color>
+  <Color x:Key="iOS.SystemGrayColor">#8E8E93</Color>
+  <Color x:Key="iOS.SystemGray2Color">#AEAEB2</Color>
+  <Color x:Key="iOS.SystemGray3Color">#C7C7CC</Color>
+  <Color x:Key="iOS.SystemGray4Color">#D1D1D6</Color>
+  <Color x:Key="iOS.SystemGray5Color">#E5E5EA</Color>
+  <Color x:Key="iOS.SystemGray6Color">#F2F2F7</Color>
+
+  <!-- Labels. -->
+  <Color x:Key="iOS.LabelColor">#000000</Color>
+  <Color x:Key="iOS.SecondaryLabelColor">#993C3C43</Color>
+  <Color x:Key="iOS.TertiaryLabelColor">#4D3C3C43</Color>
+  <Color x:Key="iOS.QuaternaryLabelColor">#2E3C3C43</Color>
+  <Color x:Key="iOS.PlaceholderTextColor">#4D3C3C43</Color>
+  <Color x:Key="iOS.LinkColor">#007AFF</Color>
+
+  <!-- Backgrounds. -->
+  <Color x:Key="iOS.SystemBackgroundColor">#FFFFFF</Color>
+  <Color x:Key="iOS.SecondarySystemBackgroundColor">#F2F2F7</Color>
+  <Color x:Key="iOS.TertiarySystemBackgroundColor">#FFFFFF</Color>
+  <Color x:Key="iOS.SystemGroupedBackgroundColor">#F2F2F7</Color>
+  <Color x:Key="iOS.SecondarySystemGroupedBackgroundColor">#FFFFFF</Color>
+  <Color x:Key="iOS.TertiarySystemGroupedBackgroundColor">#F2F2F7</Color>
+
+  <!-- Separators and fills. -->
+  <Color x:Key="iOS.SeparatorColor">#4A3C3C43</Color>
+  <Color x:Key="iOS.OpaqueSeparatorColor">#C6C6C8</Color>
+  <Color x:Key="iOS.SystemFillColor">#33787880</Color>
+  <Color x:Key="iOS.SecondarySystemFillColor">#29787880</Color>
+  <Color x:Key="iOS.TertiarySystemFillColor">#1F767680</Color>
+  <Color x:Key="iOS.QuaternarySystemFillColor">#14747480</Color>
+
+  <!-- Control parts (the colors UIKit draws switches, segmented controls, menus and bars with). -->
+  <Color x:Key="iOS.SwitchOffColor">#E9E9EB</Color>
+  <Color x:Key="iOS.ThumbColor">#FFFFFF</Color>
+  <Color x:Key="iOS.ThumbBorderColor">#0F000000</Color>
+  <Color x:Key="iOS.ShadowColor">#000000</Color>
+  <Color x:Key="iOS.SegmentTrackColor">#1F767680</Color>
+  <Color x:Key="iOS.SegmentSelectedColor">#FFFFFF</Color>
+  <Color x:Key="iOS.MenuBackgroundColor">#F7F4F4F6</Color>
+  <Color x:Key="iOS.MenuSectionColor">#12000000</Color>
+  <Color x:Key="iOS.MenuHighlightColor">#1A000000</Color>
+  <Color x:Key="iOS.BarBackgroundColor">#F5F9F9F9</Color>
+  <Color x:Key="iOS.CellHighlightColor">#D1D1D6</Color>
+  <Color x:Key="iOS.HoverOverlayColor">#0D000000</Color>
+  <Color x:Key="iOS.ScrollThumbColor">#73000000</Color>
+  <Color x:Key="iOS.ToolTipBackgroundColor">#FFFFFF</Color>
+  <Color x:Key="iOS.CheckRingColor">#C7C7CC</Color>
+  <Color x:Key="iOS.TrackColor">#D1D1D6</Color>
+  <Color x:Key="iOS.FocusRingColor">#80007AFF</Color>
+</ResourceDictionary>

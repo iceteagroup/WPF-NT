@@ -1,0 +1,22 @@
+<!-- Asks to confirm an action with the action as the button text, or shows a message (the Wisej ConfirmDialog, MessageBox). -->
+<c:DialogWindow x:Class="RelayCrm.Dialogs.ConfirmDialog"
+                xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:c="clr-namespace:RelayCrm.Controls"
+                Width="460">
+  <DockPanel>
+    <Border Style="{DynamicResource Rl.DialogButtons}">
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+        <Button Style="{DynamicResource Rl.Button}" Content="Cancel" Width="90" IsCancel="True" Command="{Binding CancelCommand}"
+                Visibility="{Binding CanCancel, Converter={StaticResource BoolVisible}}" />
+        <Button Style="{DynamicResource Rl.PrimaryButton}" Content="{Binding ConfirmText}" MinWidth="90" Margin="10,0,0,0" IsDefault="True" Command="{Binding ConfirmCommand}" />
+      </StackPanel>
+    </Border>
+    <DockPanel Margin="20,22,24,22">
+      <Border DockPanel.Dock="Left" Width="36" Height="36" CornerRadius="18" Background="{DynamicResource Rl.WarningSoft}" VerticalAlignment="Top" Margin="0,0,16,0">
+        <c:Icon Glyph="exclamation-triangle" Size="18" Foreground="{DynamicResource Rl.Warning}" />
+      </Border>
+      <TextBlock Text="{Binding Message}" Style="{DynamicResource Rl.Label}" TextWrapping="Wrap" TextTrimming="None" VerticalAlignment="Top" />
+    </DockPanel>
+  </DockPanel>
+</c:DialogWindow>

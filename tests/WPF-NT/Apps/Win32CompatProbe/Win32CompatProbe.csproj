@@ -1,0 +1,40 @@
+<Project>
+  <!--
+    A Windows WPF application as Visual Studio makes one (net10.0-windows, UseWPF, Microsoft's reference assemblies,
+    no WPF NT reference) that P/Invokes user32, gdi32, shcore, dwmapi, kernel32, shell32 and ntdll the way Windows
+    applications do. On Linux and macOS it runs on the WPF NT desktop runtime through the Win32 compatibility layer
+    (docs/COMPATIBILITY.md):
+
+      dotnet build tests/WPF-NT/Apps/Win32CompatProbe -c Release
+      artifacts/desktop-runtime/linux-x64/wpf-nt artifacts/bin/Win32CompatProbe/Release/net10.0-windows/Win32CompatProbe.dll
+
+    It checks each function's result against WPF's own view of the window and screens and exits with the number of
+    failed checks (WPFNT_PLATFORM=Headless runs it without a display; add keep to leave the window open).
+
+    WPF NT's Directory.Build.props/targets are not imported: they would build it against WPF NT instead of Microsoft's
+    WPF, and the point is a binary built exactly as on Windows.
+  -->
+  <PropertyGroup>
+    <ImportDirectoryBuildProps>false</ImportDirectoryBuildProps>
+    <ImportDirectoryBuildTargets>false</ImportDirectoryBuildTargets>
+    <ImportDirectoryPackagesProps>false</ImportDirectoryPackagesProps>
+    <BaseOutputPath>$(MSBuildThisFileDirectory)../../../../artifacts/bin/Win32CompatProbe/</BaseOutputPath>
+    <BaseIntermediateOutputPath>$(MSBuildThisFileDirectory)../../../../artifacts/obj/Win32CompatProbe/</BaseIntermediateOutputPath>
+  </PropertyGroup>
+  <Import Project="Sdk.props" Sdk="Microsoft.NET.Sdk" />
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <!-- Written as Windows applications are (StringBuilder buffers, DllImport): the repository's analyzers do not apply. -->
+    <RunAnalyzersDuringBuild>false</RunAnalyzersDuringBuild>
+    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
+  </PropertyGroup>
+  <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
+</Project>

@@ -1,0 +1,228 @@
+<!-- Copyright (c) Ice Tea Group LLC. Licensed under the MIT license. -->
+<!--
+  Buttons: 40 dp tall, fully rounded. A state layer of the content color shows hover (8 %) and press (12 %).
+    Button              tonal (secondary container); IsDefault: filled (primary)
+    Material.FilledButton, Material.TonalButton, Material.OutlinedButton, Material.TextButton, Material.ElevatedButton
+    Material.IconButton, Material.FilledIconButton, Material.Fab (floating action button, 56 dp)
+    RepeatButton        as Button; ToggleButton: outlined, checked: secondary container (a segmented button)
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime"
+                    xmlns:material="clr-namespace:WpfNt.Themes.Android">
+
+  <ControlTemplate x:Key="Material.ButtonTemplate" TargetType="{x:Type ButtonBase}">
+    <Grid x:Name="Root" SnapsToDevicePixels="True">
+      <Border x:Name="Container" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" material:MaterialShape.Full="True" />
+      <Border x:Name="StateLayer" Background="{TemplateBinding Foreground}" material:MaterialShape.Full="True" Opacity="0" />
+      <ContentPresenter x:Name="Content" Margin="{TemplateBinding Padding}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" RecognizesAccessKey="True" SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
+    </Grid>
+    <ControlTemplate.Triggers>
+      <Trigger Property="IsMouseOver" Value="True">
+        <Setter TargetName="StateLayer" Property="Opacity" Value="0.08" />
+      </Trigger>
+      <Trigger Property="IsKeyboardFocused" Value="True">
+        <Setter TargetName="StateLayer" Property="Opacity" Value="0.1" />
+      </Trigger>
+      <Trigger Property="IsPressed" Value="True">
+        <Setter TargetName="StateLayer" Property="Opacity" Value="0.12" />
+      </Trigger>
+      <Trigger Property="IsEnabled" Value="False">
+        <Setter TargetName="StateLayer" Property="Opacity" Value="0" />
+      </Trigger>
+    </ControlTemplate.Triggers>
+  </ControlTemplate>
+
+  <!-- Shared by every button: size, font, focus ring, disabled colors. -->
+  <Style x:Key="Material.ButtonBase" TargetType="{x:Type ButtonBase}">
+    <Setter Property="FontFamily" Value="{DynamicResource Material.FontFamily}" />
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="MinHeight" Value="40" />
+    <Setter Property="MinWidth" Value="48" />
+    <Setter Property="Padding" Value="24,0" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <!-- Buttons keep their height (40 dp) in taller rows, as Fluent's. -->
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="FocusVisualStyle" Value="{StaticResource Material.PillFocusVisual}" />
+    <Setter Property="SnapsToDevicePixels" Value="True" />
+    <Setter Property="UseLayoutRounding" Value="True" />
+    <Setter Property="Template" Value="{StaticResource Material.ButtonTemplate}" />
+  </Style>
+
+  <Style x:Key="Material.FilledButton" TargetType="{x:Type ButtonBase}" BasedOn="{StaticResource Material.ButtonBase}">
+    <Setter Property="Background" Value="{DynamicResource Material.PrimaryBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource Material.OnPrimaryBrush}" />
+    <Style.Triggers>
+      <Trigger Property="IsEnabled" Value="False">
+        <Setter Property="Background" Value="{DynamicResource Material.DisabledContainerBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource Material.DisabledContentBrush}" />
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+
+  <Style x:Key="Material.TonalButton" TargetType="{x:Type ButtonBase}" BasedOn="{StaticResource Material.ButtonBase}">
+    <Setter Property="Background" Value="{DynamicResource Material.SecondaryContainerBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource Material.OnSecondaryContainerBrush}" />
+    <Style.Triggers>
+      <Trigger Property="IsEnabled" Value="False">
+        <Setter Property="Background" Value="{DynamicResource Material.DisabledContainerBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource Material.DisabledContentBrush}" />
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+
+  <Style x:Key="Material.OutlinedButton" TargetType="{x:Type ButtonBase}" BasedOn="{StaticResource Material.ButtonBase}">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource Material.PrimaryBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Material.OutlineBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Style.Triggers>
+      <Trigger Property="IsEnabled" Value="False">
+        <Setter Property="BorderBrush" Value="{DynamicResource Material.DisabledOutlineBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource Material.DisabledContentBrush}" />
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+
+  <Style x:Key="Material.TextButton" TargetType="{x:Type ButtonBase}" BasedOn="{StaticResource Material.ButtonBase}">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource Material.PrimaryBrush}" />
+    <Setter Property="Padding" Value="12,0" />
+    <Style.Triggers>
+      <Trigger Property="IsEnabled" Value="False">
+        <Setter Property="Foreground" Value="{DynamicResource Material.DisabledContentBrush}" />
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+
+  <Style x:Key="Material.ElevatedButton" TargetType="{x:Type ButtonBase}" BasedOn="{StaticResource Material.ButtonBase}">
+    <Setter Property="Background" Value="{DynamicResource Material.SurfaceContainerLowBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource Material.PrimaryBrush}" />
+    <Setter Property="Effect">
+      <Setter.Value>
+        <DropShadowEffect BlurRadius="3" ShadowDepth="1" Direction="270" Opacity="0.3" Color="#000000" />
+      </Setter.Value>
+    </Setter>
+    <Style.Triggers>
+      <Trigger Property="IsEnabled" Value="False">
+        <Setter Property="Background" Value="{DynamicResource Material.DisabledContainerBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource Material.DisabledContentBrush}" />
+        <Setter Property="Effect" Value="{x:Null}" />
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+
+  <!-- Icon buttons: a 40 dp circle (content: a 24 dp icon, a Path or a glyph). -->
+  <Style x:Key="Material.IconButton" TargetType="{x:Type ButtonBase}" BasedOn="{StaticResource Material.ButtonBase}">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource Material.OnSurfaceVariantBrush}" />
+    <Setter Property="Width" Value="40" />
+    <Setter Property="Height" Value="40" />
+    <Setter Property="MinWidth" Value="40" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="FontSize" Value="18" />
+    <Style.Triggers>
+      <Trigger Property="IsEnabled" Value="False">
+        <Setter Property="Foreground" Value="{DynamicResource Material.DisabledContentBrush}" />
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+
+  <Style x:Key="Material.FilledIconButton" TargetType="{x:Type ButtonBase}" BasedOn="{StaticResource Material.IconButton}">
+    <Setter Property="Background" Value="{DynamicResource Material.PrimaryBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource Material.OnPrimaryBrush}" />
+    <Style.Triggers>
+      <Trigger Property="IsEnabled" Value="False">
+        <Setter Property="Background" Value="{DynamicResource Material.DisabledContainerBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource Material.DisabledContentBrush}" />
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+
+  <!-- Floating action button: 56 dp, 16 dp corners, primary container, elevated. -->
+  <Style x:Key="Material.Fab" TargetType="{x:Type ButtonBase}" BasedOn="{StaticResource Material.ButtonBase}">
+    <Setter Property="Background" Value="{DynamicResource Material.PrimaryContainerBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource Material.OnPrimaryContainerBrush}" />
+    <Setter Property="MinWidth" Value="56" />
+    <Setter Property="MinHeight" Value="56" />
+    <Setter Property="Padding" Value="16,0" />
+    <Setter Property="FontSize" Value="20" />
+    <Setter Property="Effect">
+      <Setter.Value>
+        <DropShadowEffect BlurRadius="8" ShadowDepth="3" Direction="270" Opacity="0.25" Color="#000000" />
+      </Setter.Value>
+    </Setter>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="{x:Type ButtonBase}">
+          <Grid SnapsToDevicePixels="True">
+            <Border Background="{TemplateBinding Background}" CornerRadius="16" />
+            <Border x:Name="StateLayer" Background="{TemplateBinding Foreground}" CornerRadius="16" Opacity="0" />
+            <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True" />
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="StateLayer" Property="Opacity" Value="0.08" />
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+              <Setter TargetName="StateLayer" Property="Opacity" Value="0.12" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Button: tonal; the default button (IsDefault) is filled. -->
+  <Style TargetType="{x:Type Button}" BasedOn="{StaticResource Material.TonalButton}">
+    <Style.Triggers>
+      <MultiTrigger>
+        <MultiTrigger.Conditions>
+          <Condition Property="IsDefault" Value="True" />
+          <Condition Property="IsEnabled" Value="True" />
+        </MultiTrigger.Conditions>
+        <Setter Property="Background" Value="{DynamicResource Material.PrimaryBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource Material.OnPrimaryBrush}" />
+      </MultiTrigger>
+    </Style.Triggers>
+  </Style>
+
+  <Style TargetType="{x:Type RepeatButton}" BasedOn="{StaticResource Material.TonalButton}">
+    <Setter Property="Delay" Value="400" />
+    <Setter Property="Interval" Value="60" />
+  </Style>
+
+  <!-- Toggle buttons: outlined; checked, filled with the secondary container (as a selected segmented button). -->
+  <Style x:Key="Material.ToggleButton" TargetType="{x:Type ToggleButton}" BasedOn="{StaticResource Material.ButtonBase}">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource Material.OnSurfaceBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Material.OutlineBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Padding" Value="16,0" />
+    <Style.Triggers>
+      <Trigger Property="IsChecked" Value="True">
+        <Setter Property="Background" Value="{DynamicResource Material.SecondaryContainerBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource Material.OnSecondaryContainerBrush}" />
+      </Trigger>
+      <Trigger Property="IsEnabled" Value="False">
+        <Setter Property="BorderBrush" Value="{DynamicResource Material.DisabledOutlineBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource Material.DisabledContentBrush}" />
+      </Trigger>
+      <MultiTrigger>
+        <MultiTrigger.Conditions>
+          <Condition Property="IsChecked" Value="True" />
+          <Condition Property="IsEnabled" Value="False" />
+        </MultiTrigger.Conditions>
+        <Setter Property="Background" Value="{DynamicResource Material.DisabledContainerBrush}" />
+      </MultiTrigger>
+    </Style.Triggers>
+  </Style>
+  <Style TargetType="{x:Type ToggleButton}" BasedOn="{StaticResource Material.ToggleButton}" />
+
+  <!-- Fluent theme key: the accent (filled) button. -->
+  <Style x:Key="AccentButtonStyle" TargetType="{x:Type Button}" BasedOn="{StaticResource Material.FilledButton}" />
+</ResourceDictionary>

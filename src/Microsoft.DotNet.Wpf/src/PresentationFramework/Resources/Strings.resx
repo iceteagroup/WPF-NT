@@ -3444,6 +3444,15 @@ Do you want to replace it?</value>
   <data name="TextBox_ContextMenu_Paste" xml:space="preserve">
     <value>_Paste</value>
   </data>
+  <data name="TextBox_ContextMenu_Undo" xml:space="preserve">
+    <value>_Undo</value>
+  </data>
+  <data name="TextBox_ContextMenu_Delete" xml:space="preserve">
+    <value>_Delete</value>
+  </data>
+  <data name="TextBox_ContextMenu_SelectAll" xml:space="preserve">
+    <value>Select _All</value>
+  </data>
   <data name="TextContainerChangingReentrancyInvalid" xml:space="preserve">
     <value>Cannot call method while text container is changing.</value>
   </data>

@@ -1,0 +1,15 @@
+<!-- Copyright (c) Ice Tea Group LLC. Licensed under the MIT license. -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- A small application of a XAML dialect with selector styles (a made-up framework, Acme): the input of ImportTests. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <RootNamespace>SelectorApp</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Acme" Version="11.2.0" />
+    <PackageReference Include="Acme.Desktop" Version="11.2.0" />
+    <PackageReference Include="Contoso.Data" Version="2.1.0" />
+  </ItemGroup>
+</Project>

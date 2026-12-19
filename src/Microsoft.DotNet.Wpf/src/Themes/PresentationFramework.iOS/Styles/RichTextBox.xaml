@@ -1,0 +1,41 @@
+<!-- Copyright (c) Ice Tea Group LLC. Licensed under the MIT license. -->
+<!-- RichTextBox: the TextBox field look, a text view (top aligned, scrolls with the thin indicator). -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <Style TargetType="RichTextBox" BasedOn="{StaticResource iOS.TextBoxBase}">
+    <Setter Property="CaretBrush" Value="{DynamicResource iOS.Tint}" />
+    <Setter Property="SelectionBrush" Value="{DynamicResource iOS.Tint}" />
+    <Setter Property="SelectionOpacity" Value="0.3" />
+    <Setter Property="VerticalContentAlignment" Value="Stretch" />
+    <Setter Property="MinHeight" Value="88" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="RichTextBox">
+          <Grid SnapsToDevicePixels="True">
+            <Border x:Name="Fill" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{DynamicResource iOS.FieldCornerRadius}" />
+            <ScrollViewer x:Name="PART_ContentHost" Focusable="False" />
+            <Border x:Name="Focus" BorderBrush="{DynamicResource iOS.Tint}" BorderThickness="1.5" CornerRadius="{DynamicResource iOS.FieldCornerRadius}" Opacity="0" />
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+              <Setter TargetName="Focus" Property="Opacity" Value="1" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter Property="Foreground" Value="{DynamicResource iOS.TertiaryLabel}" />
+              <Setter TargetName="Fill" Property="Background" Value="{DynamicResource iOS.QuaternarySystemFill}" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Paragraphs in rich text boxes and flow documents: no extra paragraph spacing, like a UITextView. -->
+  <Style TargetType="FlowDocument">
+    <Setter Property="FontFamily" Value="{DynamicResource iOS.FontFamily}" />
+    <Setter Property="FontSize" Value="{DynamicResource iOS.BodyFontSize}" />
+    <Setter Property="PagePadding" Value="2,0,2,0" />
+  </Style>
+</ResourceDictionary>

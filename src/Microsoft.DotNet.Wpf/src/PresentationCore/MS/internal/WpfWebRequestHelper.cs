@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 // Security note
 //   Mitigation: see DefaultCredentialsZonePolicy / PackageBoundaryGuard
@@ -72,7 +74,7 @@ namespace MS.Internal
         }
 
         #pragma warning disable SYSLIB0014 
-        WebRequest request = WebRequest.Create(uri); // CodeQL [SM03781] No practical exfiltration vector, response is unlikely to be relayed back
+        WebRequest request = WebRequest.Create(uri);
         #pragma warning restore SYSLIB0014 
 
         // It is not clear whether WebRequest.Create() can ever return null, but v1 code make this check in
@@ -192,13 +194,97 @@ namespace MS.Internal
         CookieHandler.HandleWebResponse(response);
     }
 
+    /// <summary>
+    /// WPF NT: whether System.Net.WebRequest exists on this platform. In a web page (docs/WASM.md) its constructor
+    /// throws PlatformNotSupportedException, and with it PackWebRequest and PackWebResponse, which derive from it;
+    /// the <c>WpfNt.NoWebRequests</c> AppContext switch turns the requests off elsewhere (tests).
+    /// </summary>
+    internal static bool WebRequestsSupported { get; } =
+        !OperatingSystem.IsBrowser() && !OperatingSystem.IsWasi()
+        && !(AppContext.TryGetSwitch("WpfNt.NoWebRequests", out bool none) && none);
+
+    /// <summary>
+    /// WPF NT: opens a pack URI (a resource or content of the application, an XPS part) or a file URI without a
+    /// WebRequest, where there are none (<see cref="WebRequestsSupported"/> false); returns false elsewhere, and the
+    /// caller makes its request. Other schemes have no synchronous form in a web page: they throw.
+    /// </summary>
+    internal static bool TryOpenWithoutRequest(Uri uri, out Stream stream, out ContentType contentType)
+    {
+        stream = null;
+        contentType = null;
+        if (WebRequestsSupported)
+        {
+            return false;
+        }
+
+        if (string.Equals(uri.Scheme, System.IO.Packaging.PackUriHelper.UriSchemePack, StringComparison.Ordinal))
+        {
+            // As PackWebRequestFactory and PackWebResponse's cached response: the part of a package WPF knows.
+            Uri packageUri = System.IO.Packaging.PackUriHelper.GetPackageUri(uri);
+            Uri partUri = System.IO.Packaging.PackUriHelper.GetPartUri(uri);
+            System.IO.Packaging.Package package = partUri is null ? null
+                : MS.Internal.IO.Packaging.PreloadedPackages.GetPackage(packageUri, out _) ?? System.IO.Packaging.PackageStore.GetPackage(packageUri);
+            if (package is null)
+            {
+                throw new IOException(SR.Format(SR.GetResponseFailed, uri.ToString()));
+            }
+
+            System.IO.Packaging.PackagePart part;
+            lock (package)
+            {
+                part = package.GetPart(partUri);
+                stream = MS.Internal.IO.Packaging.PackagePartExtensions.GetSeekableStream(part, FileMode.Open, FileAccess.Read);
+            }
+
+            contentType = ContentType.Empty;
+            try
+            {
+                contentType = new ContentType(part.ContentType);
+            }
+            catch (Exception e) when (e is NotImplementedException or NotSupportedException)
+            {
+            }
+
+            if (contentType.TypeComponent == ContentType.Empty.TypeComponent
+                && contentType.OriginalString == ContentType.Empty.OriginalString
+                && contentType.SubTypeComponent == ContentType.Empty.SubTypeComponent)
+            {
+                contentType = MimeTypeMapper.GetMimeTypeFromUri(uri);
+            }
+
+            return true;
+        }
+
+        if (uri.IsFile)
+        {
+            stream = new FileStream(uri.LocalPath, FileMode.Open, FileAccess.Read, FileShare.Read);
+            contentType = MimeTypeMapper.GetMimeTypeFromUri(uri);
+            return true;
+        }
+
+        throw new PlatformNotSupportedException(
+            $"'{uri.Scheme}' URIs cannot be read synchronously on this platform (a web page has no System.Net.WebRequest): download the content with HttpClient and give WPF the stream (BitmapImage.StreamSource, XamlReader.Load).");
+    }
+
     internal static Stream CreateRequestAndGetResponseStream(Uri uri)
     {
+        // WPF NT: without WebRequest (a web page).
+        if (TryOpenWithoutRequest(uri, out Stream direct, out _))
+        {
+            return direct;
+        }
+
         WebRequest request = CreateRequest(uri);
         return GetResponseStream(request);
     }
     internal static Stream CreateRequestAndGetResponseStream(Uri uri, out ContentType contentType)
     {
+        // WPF NT: without WebRequest (a web page).
+        if (TryOpenWithoutRequest(uri, out Stream direct, out contentType))
+        {
+            return direct;
+        }
+
         WebRequest request = CreateRequest(uri);
         return GetResponseStream(request, out contentType);
     }

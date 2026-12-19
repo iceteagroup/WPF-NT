@@ -256,7 +256,10 @@ namespace System.Windows.Annotations
                     // in Scroll mode, we need to unregister for TextViewUpdated events
                     ITextView textView = GetTextView(document);
                     // ITextView may have gone away already
-                    textView?.Updated -= OnContentChanged;
+                    if (textView != null)
+                    {
+                        textView.Updated -= OnContentChanged;
+                    }
                 }
 
                 // Unload annotations
@@ -759,7 +762,10 @@ namespace System.Windows.Annotations
                 // happens synchronously which is not true for the FDPV - we register OnPageConnected
                 // for each page there.
                 ITextView textView = GetTextView(document);
-                textView?.Updated += OnContentChanged;
+                if (textView != null)
+                {
+                    textView.Updated += OnContentChanged;
+                }
             }
 
             //if there are too many visible annotations the application will freeze if we load them
@@ -927,7 +933,8 @@ namespace System.Windows.Annotations
         {
             // Unregister for the event
             UIElement root = _root as UIElement;
-            root?.LayoutUpdated -= OnLayoutUpdated;
+            if (root != null)
+                root.LayoutUpdated -= OnLayoutUpdated;
 
             UpdateAnnotations();
         }
@@ -1690,7 +1697,8 @@ namespace System.Windows.Annotations
         private void OnContentChanged(object sender, EventArgs e)
         {
             UIElement root = _root as UIElement;
-            root?.LayoutUpdated += OnLayoutUpdated;
+            if (root != null)
+                root.LayoutUpdated += OnLayoutUpdated;
         }
 
         #endregion DocumentViewerBase handling

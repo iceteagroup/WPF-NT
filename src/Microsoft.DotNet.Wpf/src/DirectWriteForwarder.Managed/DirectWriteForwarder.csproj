@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    WPF NT replacement for the C++/CLI DirectWriteForwarder (src/Microsoft.DotNet.Wpf/src/DirectWriteForwarder).
+    Same assembly name and internal API (MS.Internal.Text.TextInterface), implemented in managed code.
+    Phase 0: API stubs generated from the shipped assembly; the managed implementation follows (docs/PLAN.md, 5.1).
+  -->
+  <PropertyGroup>
+    <AssemblyName>DirectWriteForwarder</AssemblyName>
+    <RootNamespace>MS.Internal.Text.TextInterface</RootNamespace>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <Nullable>disable</Nullable>
+    <CLSCompliant>false</CLSCompliant>
+    <Platforms>x86;x64;arm64</Platforms>
+    <NoWarn>$(NoWarn);CS0067;CS0169;CS0649;CS0414;CS0108;CS0114;CS0659;CS0660;CS0661;CS1591;CS3001;CS3002;CS3003;CS8981;IDE0005;SA1028</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="AssemblyAttributes.cs" />
+    <Compile Include="DirectWriteForwarder.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="$(WpfSourceDir)WindowsBase\WindowsBase.csproj" />
+  </ItemGroup>
+</Project>

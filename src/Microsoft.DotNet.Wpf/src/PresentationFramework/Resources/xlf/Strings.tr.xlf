@@ -5593,6 +5593,21 @@ Değiştirmek istiyor musunuz?</target>
         <target state="translated">_Yapıştır</target>
         <note />
       </trans-unit>
+      <trans-unit id="TextBox_ContextMenu_Undo">
+        <source>_Undo</source>
+        <target state="translated">_Geri Al</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="TextBox_ContextMenu_Delete">
+        <source>_Delete</source>
+        <target state="translated">_Sil</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="TextBox_ContextMenu_SelectAll">
+        <source>Select _All</source>
+        <target state="translated">_Tümünü Seç</target>
+        <note />
+      </trans-unit>
       <trans-unit id="TextContainerChangingReentrancyInvalid">
         <source>Cannot call method while text container is changing.</source>
         <target state="translated">Metin kapsayıcısı değiştirilirken metot çağırılamaz.</target>

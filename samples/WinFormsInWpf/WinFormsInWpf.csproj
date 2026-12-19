@@ -1,0 +1,38 @@
+<!-- Copyright (c) Ice Tea Group LLC. Licensed under the MIT license. -->
+<Project>
+  <!--
+    WPF/WinForms interop sample (docs/INTEROP.md): a WPF NT window (compiled XAML) that hosts a winforms-nt order entry
+    panel in a WindowsFormsHost (TextBox, ComboBox, NumericUpDown, CheckBox, Button, DataGridView), which itself hosts
+    WPF NT content in an ElementHost. winforms-nt is the WinForms-NT package from nuget.org (eng/WPF-NT/WinFormsNt.targets).
+
+    Build: dotnet build samples/WinFormsInWpf -c Release -p:Platform=x64 -p:WpfNtPrebuilt=<prebuilt>
+    Run:   dotnet <out>/WinFormsInWpf.dll [snapshot FILE.png] (option with two dashes: headless, writes a screenshot)
+  -->
+  <Import Project="Sdk.props" Sdk="Microsoft.NET.Sdk" />
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>WinFormsInWpf</AssemblyName>
+    <RootNamespace>WinFormsInWpf</RootNamespace>
+    <StartupObject>WinFormsInWpf.Program</StartupObject>
+    <IsShipping>false</IsShipping>
+    <Platforms>x64;x86;arm64</Platforms>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <InternalMarkupCompilation>true</InternalMarkupCompilation>
+    <NoInternalTypeHelper>true</NoInternalTypeHelper>
+    <NoWarn>$(NoWarn);CS1591;IDE1006;CA1416;CS0618;WFNT0001</NoWarn>
+    <RunAnalyzersDuringBuild>false</RunAnalyzersDuringBuild>
+    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+  <Import Project="$(WpfNtRoot)eng/WPF-NT/WpfNtApp.targets" />
+  <ItemGroup>
+    <Compile Include="**/*.cs" Exclude="obj/**;bin/**" />
+    <Page Include="MainWindow.xaml" Generator="MSBuild:Compile" />
+    <ProjectReference Include="$(WpfNtSourceDir)WindowsFormsIntegration/WindowsFormsIntegration.csproj" />
+    <None Include="$(WpfNtRoot)artifacts/native/sdl3/*" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+  </ItemGroup>
+  <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
+  <Import Project="$(WpfNtRoot)eng/WPF-NT/WinFormsNt.targets" />
+</Project>

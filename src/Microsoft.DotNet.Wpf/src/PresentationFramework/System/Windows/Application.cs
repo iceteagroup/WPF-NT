@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 //
 //
@@ -98,6 +100,11 @@ namespace System.Windows
 
             EventTrace.EasyTraceEvent(EventTrace.Keyword.KeywordGeneral | EventTrace.Keyword.KeywordPerf, EventTrace.Event.WClientAppCtor);
 
+            // WPF NT: the startup trace's first step (the runtime and the application's Main until here), and the work
+            // done on other cores while the application loads its resources and first window (docs/PERFORMANCE.md).
+            global::WpfNt.Platform.Diagnostics.StartupTrace.Mark("runtime");
+            MS.Internal.WpfNt.StartupWarmup.Start();
+
             lock(_globalLock)
             {
                 // set the default statics
@@ -115,6 +122,16 @@ namespace System.Windows
                     throw new InvalidOperationException(SR.MultiSingleton);
                 }
             }
+
+            // WPF NT: outside Win32 the platform reports the application's activation (WM_ACTIVATEAPP on Win32).
+            global::WpfNt.Platform.PlatformServices.ApplicationActivationChanged += active =>
+                Dispatcher.BeginInvoke(DispatcherPriority.Normal, new Action(() => WmActivateApp(active ? 1 : 0)));
+
+            // winforms-nt in a WPF NT application draws through WPF NT (docs/INTEROP.md).
+            MS.Internal.WpfNt.Hosting.WinFormsInteropHook.EnsureInstalled();
+
+            // WPF_NT_MCP, WPFNT_THEME and the script options of the command line (docs/MCP.md).
+            MS.Internal.WpfNt.Mcp.McpStartup.OnApplicationCreated(this);
 
 
             //
@@ -203,6 +220,42 @@ namespace System.Windows
         {
             VerifyAccess();
             return RunInternal(window);
+        }
+
+        /// <summary>
+        ///     WPF NT: the awaitable form of <see cref="Run()"/>; see <see cref="RunAsync(Window)"/>.
+        /// </summary>
+        public System.Threading.Tasks.Task<int> RunAsync()
+        {
+            return RunAsync(null);
+        }
+
+        /// <summary>
+        ///     WPF NT: the awaitable form of <see cref="Run(Window)"/>: starts the application (Startup is raised,
+        ///     <paramref name="window"/> becomes the main window and is shown) and returns a task that completes
+        ///     with the exit code when the application has shut down.
+        /// </summary>
+        /// <remarks>
+        ///     Where the thread may block (the desktop, mobile, and a browser with JavaScript Promise Integration)
+        ///     the message loop runs inside this call, as in <see cref="Run(Window)"/>, and the task returned is
+        ///     already complete: <c>await app.RunAsync(window)</c> in an <c>async Task Main</c> (with
+        ///     <c>[STAThread]</c> on the desktop, where the code before the first incomplete await runs on the main
+        ///     thread) behaves as <c>app.Run(window)</c>. Where it cannot block (a browser without JavaScript Promise
+        ///     Integration, docs/WASM.md; <see cref="WpfNt.Platform.PlatformServices.BlockingCallsSupported"/>) the
+        ///     method returns at once and the host's events drive the dispatcher. One code base runs everywhere.
+        /// </remarks>
+        public System.Threading.Tasks.Task<int> RunAsync(Window window)
+        {
+            VerifyAccess();
+            if (global::WpfNt.Platform.PlatformServices.BlockingCallsSupported)
+            {
+                return System.Threading.Tasks.Task.FromResult(RunInternal(window));
+            }
+
+            var completion = new System.Threading.Tasks.TaskCompletionSource<int>();
+            Dispatcher.ShutdownFinished += (_, _) => completion.TrySetResult(_exitCode);
+            RunInternal(window, runDispatcher: false);
+            return completion.Task;
         }
 
         /// <summary>
@@ -743,6 +796,32 @@ namespace System.Windows
         ///     The Current property enables the developer to always get to the application in
         ///     AppDomain in which they are running.
         /// </summary>
+        /// <summary>
+        ///     WPF NT: lets an AI agent (or the <c>wpf-nt mcp</c> command line) see and drive this application through
+        ///     the Model Context Protocol: its windows, elements and properties, screenshots, mouse and keyboard input,
+        ///     actions, exceptions (docs/MCP.md). The application registers itself, under <paramref name="name"/>
+        ///     (default: the name of the entry assembly), in a per-user directory and serves the requests on a pipe that
+        ///     only the current user can open. Off unless this is called or the environment variable WPF_NT_MCP is set
+        ///     (<c>1</c>, or a name); WPF_NT_MCP_READONLY=1 allows reading only. Does nothing when the feature switch
+        ///     System.Windows.Mcp.IsSupported is false (MSBuild property WpfNtMcp=false).
+        /// </summary>
+        public static void EnableMcp(string name = null)
+        {
+            MS.Internal.WpfNt.Mcp.McpAgent.Enable(name);
+        }
+
+        /// <summary>
+        ///     WPF NT: enables MCP (as <see cref="EnableMcp(string)"/>) with <paramref name="options"/>: the name, what an
+        ///     agent may do, and the hooks that see every call (<see cref="McpOptions.BeforeCall"/>,
+        ///     <see cref="McpOptions.AfterCall"/>; docs/MCP.md, "Hooks"). They also hold when the application is started
+        ///     with WPF_NT_MCP. The restrictions add to those of the switches and variables.
+        /// </summary>
+        public static void EnableMcp(McpOptions options)
+        {
+            ArgumentNullException.ThrowIfNull(options);
+            MS.Internal.WpfNt.Mcp.McpAgent.Enable(options);
+        }
+
         public static Application Current
         {
             get
@@ -780,6 +859,9 @@ namespace System.Windows
         ///     It is a recommended programming style to refer to MainWindow in code instead of Windows[0].
         ///
         /// </remarks>
+        // WPF NT: the main window without the thread check (the platform window's options).
+        internal Window MainWindowInternal => _mainWindow;
+
         public Window MainWindow
         {
             get
@@ -794,7 +876,11 @@ namespace System.Windows
 
                 if (value != _mainWindow)
                 {
+                    Window oldWindow = _mainWindow;
                     _mainWindow = value;
+
+                    // WPF NT: a platform whose application has one surface (a web page) shows the main window as it.
+                    MS.Internal.WpfNt.Hosting.PlatformWindowHost.MainWindowChanged(oldWindow, value);
                 }
             }
         }
@@ -968,7 +1054,7 @@ namespace System.Windows
                 VerifyAccess();
                 if (!ThemeManager.IsValidThemeMode(value))
                 {
-                    throw new ArgumentException(string.Format("ThemeMode value {0} is invalid. Use None, System, Light or Dark", value));
+                    throw new ArgumentException(string.Format("ThemeMode value {0} is invalid. Use None, System, Light, Dark, Native, or a WPF NT theme: Android, iOS, Bootstrap, Breeze or a theme family registered with WpfNt.Theming.ThemeFamilies, with .Light or .Dark to fix the variant", value));
                 }
                 
                 ThemeMode oldValue = _themeMode;
@@ -977,7 +1063,7 @@ namespace System.Windows
                 if(!_resourcesInitialized)
                 {
 
-                    ThemeManager.OnApplicationThemeChanged(oldValue, value);
+                    ThemeManager.OnApplicationThemeChanged(this, oldValue, value);
 
                     // If the resources are not initializd, fluent dictionary
                     // included in this operation will be reset.
@@ -993,7 +1079,7 @@ namespace System.Windows
                     return;
                 }
 
-                ThemeManager.OnApplicationThemeChanged(oldValue, value);
+                ThemeManager.OnApplicationThemeChanged(this, oldValue, value);
             }
         }
 
@@ -1648,7 +1734,7 @@ namespace System.Windows
         /// <returns></returns>
         /// <exception cref="InvalidOperationException"></exception>
         /// <exception cref="ArgumentException"></exception>
-        internal int RunInternal(Window window)
+        internal int RunInternal(Window window, bool runDispatcher = true)
         {
             VerifyAccess();
 
@@ -1718,6 +1804,19 @@ namespace System.Windows
             //Shutdown DispatcherOperationCallback
 
             // Invoke the Dispatcher synchronously if we are not in the browser
+            // WPF NT: RunAsync where the thread cannot block: the host drives the dispatcher (no frame runs).
+            if (!runDispatcher)
+            {
+                if (_ownDispatcherStarted)
+                {
+                    throw new InvalidOperationException(SR.ApplicationAlreadyRunning);
+                }
+
+                _ownDispatcherStarted = true;
+                return _exitCode;
+            }
+
+            global::WpfNt.Platform.PlatformServices.ThrowIfBlockingUnsupported("Application.Run", "await application.RunAsync(window)");
             RunDispatcher(null);
 
             return _exitCode;
@@ -2050,27 +2149,8 @@ namespace System.Windows
         /// </summary>
         private void EnsureHwndSource()
         {
-            if (_parkingHwnd == null)
-            {
-                // _appFilterHook needs to be member variable otherwise
-                // it is GC'ed and we don't get messages from HwndWrapper
-                // (HwndWrapper keeps a WeakReference to the hook)
-
-                _appFilterHook = new HwndWrapperHook(AppFilterMessage);
-                HwndWrapperHook[] wrapperHooks = {_appFilterHook};
-
-                _parkingHwnd = new HwndWrapper(
-                                0,
-                                0,
-                                0,
-                                0,
-                                0,
-                                0,
-                                0,
-                                "",
-                                IntPtr.Zero,
-                                wrapperHooks);
-            }
+            // WPF NT: the parking window only receives Win32 session messages (activate-app, end-session).
+            return;
         }
 
         private IntPtr AppFilterMessage(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
@@ -2277,6 +2357,14 @@ namespace System.Windows
         /// <returns>true if a sound was successfully played</returns>
         private void PlaySound(string soundName)
         {
+            // WPF NT: the navigation sounds are Windows' (the sound scheme in the registry, played by winmm). Elsewhere
+            // there is neither: the registry is dotnet/runtime's stub (Registry.CurrentUser is null) unless the
+            // application carries WPF NT's emulated one, which has no sound scheme. Navigation makes no sound there.
+            if (!OperatingSystem.IsWindows())
+            {
+                return;
+            }
+
             string soundFile = GetSystemSound(soundName);
 
             if (!string.IsNullOrEmpty(soundFile))

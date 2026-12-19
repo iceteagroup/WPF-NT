@@ -1,0 +1,38 @@
+<Project>
+  <!--
+    Shared by the browser samples (docs/WASM.md), imported after the WebAssembly SDK's props: WPF NT from a prebuilt
+    folder (eng/WPF-NT/make-prebuilt.sh) with its markup compiler, the interpreter by default (AOT with
+    -p:RunAOTCompilation=true and the wasm-tools workload), one thread.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <RunAnalyzersDuringBuild>false</RunAnalyzersDuringBuild>
+    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
+    <NoWarn>$(NoWarn);CS1591;IDE1006;CA1416;CS0618;CS8632;IL2026;IL2104;IL2072;IL2075;IL2067;IL2070;IL3000;NU1701</NoWarn>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <OverrideHtmlAssetPlaceholders>true</OverrideHtmlAssetPlaceholders>
+    <!--
+      WPF finds what it runs by reflection (XAML, bindings, type converters): the WPF NT assemblies and the application
+      are kept whole (eng/WPF-NT/WpfNt.Trimming.targets); only the framework is trimmed.
+    -->
+    <PublishTrimmed Condition="'$(PublishTrimmed)' == ''">true</PublishTrimmed>
+    <TrimMode>partial</TrimMode>
+    <SuppressTrimAnalysisWarnings>true</SuppressTrimAnalysisWarnings>
+    <!-- Fonts are served as files: precompress them too (the SDK's default patterns have *.otf but not *.ttf). -->
+    <CompressionIncludePatterns>$(CompressionIncludePatterns);**/*.ttf</CompressionIncludePatterns>
+    <!-- XAML uses the invariant culture's resources; the ICU data of every locale is not worth its download. -->
+    <InvariantGlobalization Condition="'$(InvariantGlobalization)' == ''">false</InvariantGlobalization>
+
+    <!-- WPF NT: the prebuilt folder and its markup compiler. -->
+    <WpfNtPrebuilt Condition="'$(WpfNtPrebuilt)' == ''">$(WPFNT_PREBUILT)</WpfNtPrebuilt>
+    <WpfNtPrebuilt Condition="'$(WpfNtPrebuilt)' == ''">$(WpfNtRoot)artifacts/prebuilt</WpfNtPrebuilt>
+    <_WpfNtPrebuiltDir>$([MSBuild]::EnsureTrailingSlash('$(WpfNtPrebuilt)'))</_WpfNtPrebuiltDir>
+    <InternalMarkupCompilation>true</InternalMarkupCompilation>
+    <NoInternalTypeHelper>true</NoInternalTypeHelper>
+    <PbtDir>$(_WpfNtPrebuiltDir)pbt/</PbtDir>
+    <_PresentationBuildTasksAssembly>$(PbtDir)PresentationBuildTasks.dll</_PresentationBuildTasksAssembly>
+    <EmbedUntrackedSources>false</EmbedUntrackedSources>
+    <WpfNtModernConfiguration Condition="'$(WpfNtModernConfiguration)' == ''">Release</WpfNtModernConfiguration>
+  </PropertyGroup>
+</Project>

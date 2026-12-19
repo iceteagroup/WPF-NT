@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Copies to and pastes from the system clipboard through WPF's Clipboard on the WPF NT SDL3 platform, one process
+    per side, so the content goes through the real system clipboard (X11 selection, Wayland data device, macOS
+    pasteboard): `ClipboardProbe copy <seconds>` places text, HTML, files and an image and serves them;
+    `ClipboardProbe paste` prints what it reads.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsShipping>false</IsShipping>
+    <Platforms>x64;x86;arm64</Platforms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+  <Import Project="$(WpfNtRoot)eng/WPF-NT/WpfNtApp.targets" />
+  <ItemGroup>
+    <!-- SDL3 built by eng/WPF-NT/build-sdl3.sh, when present. -->
+    <None Include="$(WpfNtRoot)artifacts/native/sdl3/*" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+  </ItemGroup>
+</Project>

@@ -1,5 +1,7 @@
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 //
 //
@@ -74,7 +76,7 @@ namespace MS.Internal.TextFormatting
                 // recreate a new marker run properties based on symbol typeface e.g. Wingding
                 _textRunProperties = new GenericTextRunProperties(
                     new Typeface(
-                        new FontFamily("Wingdings"), 
+                        MS.Internal.WpfNt.Documents.ListMarkerSymbols.Family(ref symbolString, defaultTypeface.FontFamily), // WPF NT: Unicode bullets without Wingdings
                         defaultTypeface.Style, 
                         defaultTypeface.Weight, 
                         defaultTypeface.Stretch

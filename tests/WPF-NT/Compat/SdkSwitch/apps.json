@@ -1,0 +1,119 @@
+{
+  "comment": "Copyright (c) Ice Tea Group LLC. Licensed under the MIT license. Open-source WPF applications switched to the WPF-NT project SDK by changing their Sdk attribute only (docs/MIGRATION.md). sdk-switch.sh clones each at its commit, switches the listed projects, builds the build project and, with --run, starts the application. 'environment' lists what this check needs besides the Sdk line and why (none of it is a change to the application's code or project files); 'requires' lists what the application's own build needs that is not everywhere (the application is skipped where it is missing). 'result' is what a local run on Linux x64 (X11, Xvfb and openbox) gave on 2026-11-21 with WPF-NT 0.1.0-dev; 'expect' is what the CI check requires (run: builds, starts and is still running after 20 s; build: builds; fail: known not to build, skipped unless --all).",
+  "apps": [
+    {
+      "name": "WPF-Samples-CalculatorDemo",
+      "url": "https://github.com/microsoft/WPF-Samples",
+      "license": "MIT",
+      "commit": "811d01e95c8c929e68539d698d0a0609e94fd185",
+      "size": "small: one window, explicit Compile/Page items (EnableDefaultItems=false), resx and settings, OutputPath bin\\Debug\\",
+      "switch": [ "Sample Applications/CalculatorDemo/CalculatorDemo.csproj" ],
+      "build": "Sample Applications/CalculatorDemo/CalculatorDemo.csproj",
+      "exe": "Sample Applications/CalculatorDemo/bin/Release/net10.0-windows/*/CalculatorDemo",
+      "environment": {},
+      "expect": "run",
+      "result": "Builds without warnings; runs: the calculator window with its menu, display, memory list and keypad.",
+      "screenshot": "docs/images/sdk-switch/calculatordemo.png"
+    },
+    {
+      "name": "WPF-Samples-WPFGallery",
+      "url": "https://github.com/microsoft/WPF-Samples",
+      "license": "MIT",
+      "commit": "811d01e95c8c929e68539d698d0a0609e94fd185",
+      "size": "medium: Fluent theme, navigation, ~80 pages, CommunityToolkit.Mvvm, Microsoft.Extensions.Hosting and DependencyInjection, Microsoft.Xaml.Behaviors.Wpf, ApplicationIcon, Resource/Content/EmbeddedResource items, RuntimeIdentifiers win-x86;win-x64;win-arm64",
+      "switch": [ "Sample Applications/WPFGallery/WPFGallery.csproj" ],
+      "build": "Sample Applications/WPFGallery/WPFGallery.csproj",
+      "exe": "Sample Applications/WPFGallery/bin/Release/net10.0-windows/*/WPFGallery",
+      "environment": {},
+      "expect": "run",
+      "result": "Builds (the application's own nullable warnings); runs: the home page with the header tiles and the navigation. Fixed on the way: Microsoft.Win32.SystemEvents threw PlatformNotSupportedException in HeaderTile's constructor (WPF NT now has its own SystemEvents). Seen: the navigation items' Segoe Fluent Icons glyphs are not drawn.",
+      "screenshot": "docs/images/sdk-switch/wpfgallery.png"
+    },
+    {
+      "name": "MSBuildStructuredLog",
+      "url": "https://github.com/KirillOsenkov/MSBuildStructuredLog",
+      "license": "MIT",
+      "commit": "66fb1ad72afe11f76114138903c5de8ac29d0463",
+      "size": "large: the MSBuild Structured Log Viewer (TargetFrameworks net472;net10.0-windows, ImportWindowsDesktopTargets, AdonisUI, AvalonEdit, MSAGL graph control, Microsoft.Build, app.manifest, ApplicationIcon, central package management)",
+      "switch": [ "src/StructuredLogViewer/StructuredLogViewer.csproj" ],
+      "build": "src/StructuredLogViewer/StructuredLogViewer.csproj",
+      "exe": "bin/StructuredLogViewer/Release/net10.0-windows/*/StructuredLogViewer",
+      "environment": { "NBGV_GitEngine": "Disabled: Nerdbank.GitVersioning needs the full history, the check clones one commit" },
+      "expect": "run",
+      "result": "Builds; runs: the start page, and a .binlog given on the command line opens (tree, search panel, tabs). The update check fails without internet access, as on Windows.",
+      "screenshot": "docs/images/sdk-switch/structuredlogviewer.png"
+    },
+    {
+      "name": "IconPacks.Browser",
+      "url": "https://github.com/MahApps/IconPacks.Browser",
+      "license": "MIT",
+      "commit": "11db2e9317fe7bbac159477f5433c13381dc7ed6",
+      "size": "medium: MahApps.Metro 3.0 (ControlzEx), MahApps.Metro.IconPacks (69 000 icons), MaterialDesignThemes, VirtualizingWrapPanel, AsyncAwaitBestPractices, Microsoft-WindowsAPICodePack-Shell (needs Windows Forms), TargetFrameworks net8.0-windows;net6.0-windows;net47",
+      "switch": [ "src/IconPacks.Browser/IconPacks.Browser.csproj" ],
+      "build": "src/IconPacks.Browser/IconPacks.Browser.csproj",
+      "exe": "src/IconPacks.Browser/bin/Release/net8.0-windows/*/IconPacks.Browser",
+      "environment": { "global.json": "rollForward latestMajor: the repository pins the .NET 8 SDK (8.0.300, rollForward feature), WPF NT needs the .NET 10 SDK" },
+      "expect": "run",
+      "result": "Builds (winforms-nt is added for Microsoft-WindowsAPICodePack-Shell's Windows Forms framework reference); runs: the icon grid, the pack list, the preview and its options, under MahApps' own title bar (no window manager frame: ControlzEx's WindowChromeBehavior through WM_NCCALCSIZE and WM_NCHITTEST); the title bar moves the window, its buttons minimize, maximize and close it, a double click maximizes it, the edges resize it. Fixed on the way: the compatibility layer's RtlGetVersion wrote past ControlzEx's 152-byte RTL_OSVERSIONINFOEX (a crash in a static constructor); user32's LoadStringW was missing (MahApps' caption button texts); once Window.SourceInitialized was raised (it was not when this application was first tried, so ControlzEx attached neither its chrome nor its glow behavior), the application stopped at start with EntryPointNotFoundException for BeginDeferWindowPos (ControlzEx's GlowWindowBehavior calls the DeferWindowPos functions whenever the glow color changes): the layer now has them and what glow windows call after them (layered windows that are never shown, docs/COMPATIBILITY.md); the title bar did not move the window (ReleaseCapture was missing, and MahApps 3.0.0-rc0516 reads the handle for its WM_NCLBUTTONDOWN from Window's internal CriticalHandle, which .NET 10's WPF no longer has: WPF NT has it again). No glow around the window (ControlzEx 7 asks DWM for a border color and creates no glow windows; with PreferDWMBorderColor=False it creates them and they are not shown).",
+      "screenshot": "docs/images/sdk-switch/iconpacks-browser.png"
+    },
+    {
+      "name": "ILSpy",
+      "url": "https://github.com/icsharpcode/ILSpy",
+      "license": "MIT",
+      "commit": "1377eb6e7351b21112858c8c1df39848f40181ec",
+      "size": "large: ILSpy 10.1.1 (tag v10.1.1, the newest release with the WPF application; 11.0 moved to another UI framework): the .NET decompiler with AvalonDock (docking, VS2013 theme), AvalonEdit, TomsToolbox (composition over Microsoft.Extensions.DependencyInjection, styles, behaviors), DataGridExtensions, Microsoft.Xaml.Behaviors, its own light and dark themes, two plug-ins built into its output folder (ReadyToRun, BAML), Windows Forms types without UseWindowsForms (through AvalonEdit's framework reference), TargetFramework net10.0-windows, central package management, package source mapping",
+      "switch": [
+        "ILSpy/ILSpy.csproj",
+        "ILSpy.ReadyToRun/ILSpy.ReadyToRun.csproj",
+        "ILSpy.BamlDecompiler/ILSpy.BamlDecompiler.csproj"
+      ],
+      "build": "ILSpy/ILSpy.csproj|ILSpy.ReadyToRun/ILSpy.ReadyToRun.csproj|ILSpy.BamlDecompiler/ILSpy.BamlDecompiler.csproj",
+      "exe": "ILSpy/bin/Release/net10.0-windows/ILSpy",
+      "environment": {
+        "global.json": "version 10.0.100, rollForward latestMajor: the repository pins the .NET 11 SDK (11.0.0, rollForward major), WPF NT needs the .NET 10 SDK, which builds this tag",
+        "AppendRuntimeIdentifierToOutputPath": "false: the plug-ins build into the application's output folder (OutputPath ..\\ILSpy\\bin\\$(Configuration)\\, where ILSpy looks for *.Plugin.dll); WPF NT gives the application a RuntimeIdentifier, which would move its output to a <rid> subfolder"
+      },
+      "requires": [
+        "pwsh: ILSpy's own build runs BuildTools/update-assemblyinfo.ps1 with PowerShell 7 on every operating system (locally: dotnet tool install PowerShell)",
+        "winforms: ILSpy uses System.Windows.Forms (Screen, a dialog, ImageList resources), so the WPF-NT package must be packed with winforms-nt (the workflow's \"Include Windows Forms\")"
+      ],
+      "expect": "run",
+      "result": "Builds; runs: the main window with its AvalonDock layout, the assembly tree, decompilation to C# in AvalonEdit with syntax colouring and folding, tooltips and hyperlink navigation between types, the search pane, the language and version combo boxes, menus, toolbar, context menus, tabs, the analyzer, the metadata tables (DataGridExtensions filters), the Options dialog, Open (WPF NT's file dialog), the About page, the six themes (dark and light in the screenshots); panes float (by the pane menu or by dragging them out), move by their own title bar, dock again by the pane menu, and auto-hide. Fixed on the way (docs/MIGRATION.md, \"ILSpy\"): Windows Forms from a package's framework reference that NuGet does not report (AvalonEdit), WpfNt.Modern's types in System.Windows.Controls clashing with the decompiler's Stepper, Window.SourceInitialized was never raised (ILSpy restores its window there), Window.Owner set after the window was created, HwndHost with an HwndSource of its own (floating windows, auto-hide panes), chrome drawn by the shell integration library (WM_NCCALCSIZE/WM_NCHITTEST hooks), RegisterClassEx/CreateWindowEx message windows, SetWindowsHookEx and other user32 defaults, GetCurrentThemeName, the application data folder in a new account. Not working: docking a floating window by dragging it onto the drop targets (AvalonDock follows WM_MOVING and WM_EXITSIZEMOVE, which are not synthesized), shell integration (\"Add shell integration\", \"Open containing folder\").",
+      "screenshot": "docs/images/sdk-switch/ilspy-dark.png"
+    },
+    {
+      "name": "WPF-UI-Demo-Mvvm",
+      "url": "https://github.com/lepoco/wpfui",
+      "license": "MIT",
+      "commit": "35eae0e6975625ac3ff4b3426e89dcae66c8da06",
+      "size": "large library, small application: WPF UI (Fluent controls, DWM and user32 P/Invokes), its tray and toast libraries, CommunityToolkit.Mvvm, Microsoft.Extensions.Hosting, TargetFramework net10.0-windows10.0.26100.0, libraries with TargetFrameworks net10.0-windows;...;net462",
+      "switch": [ "samples/Wpf.Ui.Demo.Mvvm/Wpf.Ui.Demo.Mvvm.csproj", "src/Wpf.Ui/Wpf.Ui.csproj", "src/Wpf.Ui.Tray/Wpf.Ui.Tray.csproj", "src/Wpf.Ui.ToastNotifications/Wpf.Ui.ToastNotifications.csproj" ],
+      "build": "samples/Wpf.Ui.Demo.Mvvm/Wpf.Ui.Demo.Mvvm.csproj",
+      "exe": "samples/Wpf.Ui.Demo.Mvvm/bin/Release/net10.0-windows10.0.26100.0/*/Wpf.Ui.Demo.Mvvm",
+      "environment": {},
+      "expect": "build",
+      "result": "Builds; does not run yet. Fixed on the way: CommunityToolkit.Mvvm's Windows SDK check (MVVMTKCFG0003), the registry (WPF NT's Microsoft.Win32.Registry), Frame's journal (kernel32 GetTickCount), the tray icon's message window (new HwndSource outside Windows). Stops at: System.Drawing.Managed's Bitmap.GetHicon throws PlatformNotSupportedException (WPF UI's NotifyIcon makes its icon so; a gap of winforms-nt's SDM).",
+      "screenshot": null
+    },
+    {
+      "name": "MahApps.Metro-Demo",
+      "url": "https://github.com/MahApps/MahApps.Metro",
+      "license": "MIT",
+      "commit": "9466e8acd96591e1f552841bc5357f376552bb57",
+      "size": "large: MahApps.Metro from its sources (CsWin32), its demo (MaterialDesign, IconPacks, NHotkey, WebView2, ShowMeTheXAML), Sdk Microsoft.NET.Sdk.WindowsDesktop, TargetFrameworks with net472, TreatWarningsAsErrors",
+      "switch": [ "src/MahApps.Metro/MahApps.Metro.csproj", "src/MahApps.Metro.Samples/MahApps.Metro.Demo/MahApps.Metro.Demo.csproj" ],
+      "build": "src/MahApps.Metro.Samples/MahApps.Metro.Demo/MahApps.Metro.Demo.csproj",
+      "exe": null,
+      "environment": {
+        "global.json": "rollForward latestMajor (pins the .NET 9 SDK)",
+        "_DirectoryBuildPropsFile": "Directory.Build.Props: the file's case differs from Directory.Build.props (found on Windows and macOS, not on Linux)",
+        "_DirectoryBuildTargetsFile": "Directory.Build.Targets: as above",
+        "DirectoryPackagesPropsPath": "src/Directory.packages.props: as above"
+      },
+      "expect": "fail",
+      "result": "Does not build for .NET 10, with Microsoft's WPF either (net10.0-windows, Microsoft.NET.Sdk.WindowsDesktop): CsWin32 0.3.162 generates the namespace Windows.Win32.System, and Native/PInvokeExtensions.cs's using System.Runtime.CompilerServices inside namespace Windows.Win32 finds it (CS0234). Fixed on the way: NU1510 (System.Memory is part of .NET 10) with TreatWarningsAsErrors. MahApps.Metro from NuGet is covered by IconPacks.Browser.",
+      "screenshot": null
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    The application of tests/remote/touch.js (docs/TOUCH.md): a page with a button, an element that zooms with
+    Ctrl+wheel, an element with IsManipulationEnabled and rows that scroll; what the fingers did is written in a text box
+    read through the application's MCP. Built against WPF NT, like the samples.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsShipping>false</IsShipping>
+    <Platforms>x64;x86;arm64</Platforms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+  <Import Project="$(WpfNtRoot)eng/WPF-NT/WpfNtApp.targets" />
+</Project>

@@ -1,0 +1,33 @@
+<!-- Copyright (c) Ice Tea Group LLC. Licensed under the MIT license. -->
+<Page x:Class="WpfUiSample.Pages.CardsPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+      Title="Cards">
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+  <StackPanel Margin="24,16,24,24">
+    <ui:TextBlock FontTypography="Title" Text="Cards" Margin="0,0,0,16" />
+    <ui:Card Margin="0,0,0,8">
+      <StackPanel>
+        <ui:TextBlock FontTypography="BodyStrong" Text="A simple card" />
+        <ui:TextBlock Text="Cards group related content." />
+      </StackPanel>
+    </ui:Card>
+    <ui:CardExpander Header="Expandable card" Icon="{ui:SymbolIcon ChevronDown24}" IsExpanded="True" Margin="0,0,0,8">
+      <StackPanel>
+        <ui:TextBlock Text="This content is shown when the card expander is open." />
+        <ui:ToggleSwitch Content="An option inside" Margin="0,8,0,0" />
+      </StackPanel>
+    </ui:CardExpander>
+    <ui:CardExpander Header="Collapsed card" Icon="{ui:SymbolIcon Folder24}" Margin="0,0,0,8">
+      <ui:TextBlock Text="Hidden content" />
+    </ui:CardExpander>
+    <ui:CardAction Icon="{ui:SymbolIcon Open24}" Margin="0,0,0,8">
+      <StackPanel>
+        <ui:TextBlock FontTypography="BodyStrong" Text="Card action" />
+        <ui:TextBlock Text="A clickable card that leads somewhere." />
+      </StackPanel>
+    </ui:CardAction>
+  </StackPanel>
+  </ScrollViewer>
+</Page>

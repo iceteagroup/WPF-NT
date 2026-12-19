@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 //
 // Description: AutomationPeer associated with flow and fixed documents.
@@ -135,7 +137,7 @@ namespace System.Windows.Automation.Peers
             Rect boundingRect = CalculateBoundingRect(false, out uiScope);
             if (boundingRect != Rect.Empty && uiScope != null)
             {
-                HwndSource hwndSource = PresentationSource.CriticalFromVisual(uiScope) as HwndSource;
+                HwndSource hwndSource = System.Windows.Interop.HwndSource.Win32Only(PresentationSource.CriticalFromVisual(uiScope)); // WPF NT: Win32 HwndSources only
                 if (hwndSource != null)
                 {
                     boundingRect = PointUtil.ElementToRoot(boundingRect, uiScope, hwndSource);
@@ -156,7 +158,7 @@ namespace System.Windows.Automation.Peers
             Rect boundingRect = CalculateBoundingRect(true, out uiScope);
             if (boundingRect != Rect.Empty && uiScope != null)
             {
-                HwndSource hwndSource = PresentationSource.CriticalFromVisual(uiScope) as HwndSource;
+                HwndSource hwndSource = System.Windows.Interop.HwndSource.Win32Only(PresentationSource.CriticalFromVisual(uiScope)); // WPF NT: Win32 HwndSources only
                 if (hwndSource != null)
                 {
                     boundingRect = PointUtil.ElementToRoot(boundingRect, uiScope, hwndSource);

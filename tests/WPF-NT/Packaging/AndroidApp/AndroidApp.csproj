@@ -1,0 +1,22 @@
+<!-- Copyright (c) Ice Tea Group LLC. Licensed under the MIT license. -->
+<Project Sdk="IceTeaGroup.WPF-NT">
+  <!--
+    Build check of an Android application on the WPF-NT project SDK (docs/PACKAGING.md): net10.0-android, App.xaml and
+    MainWindow.xaml compiled by the markup compiler, the Android backend from the package, hosted by MainActivity.
+
+      dotnet build tests/WPF-NT/Packaging/AndroidApp -p:AndroidSdkDirectory=<sdk>   (the android workload installed)
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-android</TargetFramework>
+    <SupportedOSPlatformVersion>24</SupportedOSPlatformVersion>
+    <OutputType>Exe</OutputType>
+    <ApplicationId>org.wpfnt.packagingcheck</ApplicationId>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- WPF's Application and Window, not Android's. -->
+    <Using Remove="Android.App" />
+    <Using Remove="Android.Widget" />
+  </ItemGroup>
+</Project>

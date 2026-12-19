@@ -1,0 +1,8 @@
+<!--
+  Copyright (c) Ice Tea Group LLC.
+  Licensed under the MIT license.
+-->
+<Canvas xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Width="200" Height="150">
+  <Polygon Points="50,10 62,48 98,48 69,70 80,108 50,85 20,108 31,70 2,48 38,48" Fill="#3399FF" Stroke="Black" StrokeThickness="1" FillRule="EvenOdd" Canvas.Top="20" />
+  <Polygon Points="50,10 62,48 98,48 69,70 80,108 50,85 20,108 31,70 2,48 38,48" Fill="#FF9933" Stroke="Black" StrokeThickness="1" FillRule="Nonzero" Canvas.Left="100" Canvas.Top="20" />
+</Canvas>

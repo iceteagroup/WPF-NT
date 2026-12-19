@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 
 #region Using declarations
@@ -47,6 +49,8 @@ namespace Microsoft.Windows.Controls.Ribbon
     [TemplatePart(Name = Ribbon.QatHostTemplateName, Type = typeof(Grid))]
     [TemplatePart(Name = Ribbon.HelpPaneTemplateName, Type = typeof(ContentPresenter))]
     [TemplatePart(Name = Ribbon.ItemsPresenterPopupTemplateName, Type = typeof(Popup))]
+    [System.ComponentModel.ToolboxItem(true)]
+    [System.ComponentModel.ToolboxItemFilter("WpfNt.Ribbon", System.ComponentModel.ToolboxItemFilterType.Allow)]
     public class Ribbon : Selector
     {
         #region Fields
@@ -68,6 +72,7 @@ namespace Microsoft.Windows.Controls.Ribbon
         private UIElement _helpPaneHost = null; // ContentPresenter hosting the HelpPaneContent
         private ItemsPresenter _itemsPresenter = null;
         private bool _inContextMenu = false;
+        private bool _recoerceIsDropDownOpenWhenLoaded; // WPF NT: IsDropDownOpen is coerced again when the ribbon loads
         private bool _retainFocusOnEscape = false;
         private KeyTipService.KeyTipFocusEventHandler _keyTipEnterFocusHandler = null;
         private KeyTipService.KeyTipFocusEventHandler _keyTipExitRestoreFocusHandler = null;
@@ -901,8 +906,14 @@ namespace Microsoft.Windows.Controls.Ribbon
 
         internal void NotifyTabHeadersScrollOwnerChanged(ScrollViewer oldScrollViewer, ScrollViewer newScrollViewer)
         {
-            oldScrollViewer?.ScrollChanged -= new ScrollChangedEventHandler(OnTabHeadersScrollChanged);
-            newScrollViewer?.ScrollChanged += new ScrollChangedEventHandler(OnTabHeadersScrollChanged);
+            if (oldScrollViewer != null )
+            {
+                oldScrollViewer.ScrollChanged -= new ScrollChangedEventHandler(OnTabHeadersScrollChanged);
+            }
+            if (newScrollViewer != null)
+            {
+                newScrollViewer.ScrollChanged += new ScrollChangedEventHandler(OnTabHeadersScrollChanged);
+            }
         }
 
         private void OnTabHeadersScrollChanged(object d, ScrollChangedEventArgs e)
@@ -1279,9 +1290,22 @@ namespace Microsoft.Windows.Controls.Ribbon
                 return false;
             }
 
-            if (!ribbon.IsLoaded ||
-                (ribbon._itemsPresenterPopup != null &&
-                 !((UIElement)(ribbon._itemsPresenterPopup.Parent)).IsArrangeValid))
+            if (!ribbon.IsLoaded)
+            {
+                // WPF NT: coerced again when it loads. Re-posting the coercion until then kept the dispatcher busy at
+                // Loaded priority, forever for a ribbon that is never loaded (a designer's tree), so lower-priority
+                // work never ran.
+                if (!ribbon._recoerceIsDropDownOpenWhenLoaded)
+                {
+                    ribbon._recoerceIsDropDownOpenWhenLoaded = true;
+                    ribbon.Loaded += ribbon.RecoerceIsDropDownOpenOnLoaded;
+                }
+
+                return false;
+            }
+
+            if (ribbon._itemsPresenterPopup != null &&
+                !((UIElement)(ribbon._itemsPresenterPopup.Parent)).IsArrangeValid)
             {
                 ribbon.Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new DispatcherOperationCallback(ribbon.RecoerceIsDropDownOpen), ribbon);
                 return false;
@@ -1293,6 +1317,13 @@ namespace Microsoft.Windows.Controls.Ribbon
         {
             CoerceValue(IsDropDownOpenProperty);
             return null;
+        }
+
+        private void RecoerceIsDropDownOpenOnLoaded(object sender, RoutedEventArgs e)
+        {
+            Loaded -= RecoerceIsDropDownOpenOnLoaded;
+            _recoerceIsDropDownOpenWhenLoaded = false;
+            CoerceValue(IsDropDownOpenProperty);
         }
 
         /// <summary>

@@ -1,5 +1,7 @@
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 using System.ComponentModel;
 using MS.Win32;
@@ -93,6 +95,12 @@ namespace System.Windows.Input
             if (! cursorHandle.IsInvalid )
             {
                 this._cursorHandle = cursorHandle ;
+
+                // WPF NT: a cursor the Win32 compatibility layer made (CreateIconIndirect) has its image registered.
+                if (global::WpfNt.Platform.Interop.Win32Handles.CursorImageOf(cursorHandle.DangerousGetHandle()) is { } file)
+                {
+                    LoadPlatformCursor(file, SR.Cursor_InvalidStream);
+                }
             }
         }
 
@@ -159,42 +167,19 @@ namespace System.Windows.Input
 
         private void LoadFromFile(string fileName)
         {
-            // Load a Custom Cursor
-            _cursorHandle = UnsafeNativeMethods.LoadImageCursor(IntPtr.Zero,
-                                                                fileName,
-                                                                NativeMethods.IMAGE_CURSOR,
-                                                                0, 0,
-                                                                NativeMethods.LR_DEFAULTCOLOR |
-                                                                NativeMethods.LR_LOADFROMFILE |
-                                                                (_scaleWithDpi? NativeMethods.LR_DEFAULTSIZE : 0x0000));
-
-            int errorCode = Marshal.GetLastWin32Error();
-            if (_cursorHandle == null || _cursorHandle.IsInvalid)
+            // WPF NT: outside Win32 the platform makes the cursor from the file's bytes.
+            byte[] data;
+            try
             {
-                // LoadImage returns a null handle but does not set
-                // the error condition when icon file is of an incorrect type (e.g., .bmp)
-                //
-                // LoadImage has a bug where it doesn't set the correct error code
-                // when a file is given that is not an ico file.  Icon load fails
-                // but win32 error code is still zero (success).  Thus, we need to
-                // special case this scenario.
-                //
-                if (errorCode != 0)
-                {
-                    if ((errorCode == NativeMethods.ERROR_FILE_NOT_FOUND) || (errorCode == NativeMethods.ERROR_PATH_NOT_FOUND))
-                    {
-                        throw new Win32Exception(errorCode, SR.Format(SR.Cursor_LoadImageFailure, fileName));
-                    }
-                    else
-                    {
-                        throw new Win32Exception(errorCode);
-                    }
-                }
-                else
-                {
-                    throw new ArgumentException(SR.Format(SR.Cursor_LoadImageFailure, fileName));
-                }
+                data = File.ReadAllBytes(fileName);
             }
+            catch (Exception e) when (e is FileNotFoundException or DirectoryNotFoundException)
+            {
+                throw new Win32Exception(NativeMethods.ERROR_FILE_NOT_FOUND, SR.Format(SR.Cursor_LoadImageFailure, fileName));
+            }
+
+            LoadPlatformCursor(data, SR.Format(SR.Cursor_LoadImageFailure, fileName));
+            return;
         }
 
         //**** DEAD CODE - retained only for compat, if user sets quirk flag  ****
@@ -266,40 +251,30 @@ namespace System.Windows.Input
 
         private void LoadFromStream(Stream cursorStream)
         {
-            if (MS.Internal.CoreAppContextSwitches.AllowExternalProcessToBlockAccessToTemporaryFiles)
-            {
-                LegacyLoadFromStream(cursorStream);
-                return;
-            }
+            // WPF NT: outside Win32 the platform makes the cursor from the stream's bytes.
+            using var buffer = new MemoryStream();
+            cursorStream.CopyTo(buffer);
+            LoadPlatformCursor(buffer.ToArray(), SR.Cursor_InvalidStream);
+            return;
+        }
 
-            string filePath = null;
-
+        // WPF NT: a cursor file for the platform (checked here, as LoadImage checks it on Win32).
+        private void LoadPlatformCursor(byte[] data, string error)
+        {
             try
             {
-                // Generate a temporary file based on the memory stream.
-                using (FileStream fileStream = FileHelper.CreateAndOpenTemporaryFile(out filePath))
-                {
-                    cursorStream.CopyTo(fileStream);
-                }
-
-                // create a cursor from the temp file
-                _cursorHandle = UnsafeNativeMethods.LoadImageCursor(IntPtr.Zero,
-                                                                    filePath,
-                                                                    NativeMethods.IMAGE_CURSOR,
-                                                                    0, 0,
-                                                                    NativeMethods.LR_DEFAULTCOLOR |
-                                                                    NativeMethods.LR_LOADFROMFILE |
-                                                                    (_scaleWithDpi? NativeMethods.LR_DEFAULTSIZE : 0x0000));
-                if (_cursorHandle == null || _cursorHandle.IsInvalid)
-                {
-                     throw new ArgumentException(SR.Cursor_InvalidStream);
-                }
+                _platformImage = new global::WpfNt.Platform.Windowing.PlatformCursorImage(data, _scaleWithDpi);
             }
-            finally
+            catch (ArgumentException)
             {
-                FileHelper.DeleteTemporaryFile(filePath);
+                throw new ArgumentException(error);
             }
         }
+
+        /// <summary>WPF NT: the cursor file of a custom cursor outside Win32, or null.</summary>
+        internal global::WpfNt.Platform.Windowing.PlatformCursorImage PlatformImage => _platformImage;
+
+        private global::WpfNt.Platform.Windowing.PlatformCursorImage _platformImage;
 
         private void LoadCursorHelper(CursorType cursorType)
         {

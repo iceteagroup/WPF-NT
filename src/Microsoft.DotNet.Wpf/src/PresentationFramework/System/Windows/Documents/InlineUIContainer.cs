@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 // 
 // Description: InlineUIContainer - a wrapper for embedded UIElements in text 
@@ -17,6 +19,7 @@ namespace System.Windows.Documents
     /// </summary>
     [ContentProperty("Child")]
     [TextElementEditingBehaviorAttribute(IsMergeable = false)]
+    [System.ComponentModel.ToolboxItem(true)]
     public class InlineUIContainer : Inline
     {
         //-------------------------------------------------------------------

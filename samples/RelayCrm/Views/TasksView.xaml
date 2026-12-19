@@ -1,0 +1,118 @@
+<!--
+  Tasks (the Wisej TasksView): the toolbar (new, my tasks or everyone, edit, mark done or reopen, delete, the count)
+  and the tasks grouped by Overdue, Today, This week, Later and Done (a ListView with a GridView over a grouped
+  collection view; the Wisej list inserted a bold header row per group). The check box completes or reopens a task.
+-->
+<UserControl x:Class="RelayCrm.Views.TasksView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:RelayCrm.Controls">
+  <Border Style="{DynamicResource Rl.PageCard}" Margin="16">
+    <DockPanel>
+      <Border Style="{DynamicResource Rl.ToolBar}" CornerRadius="12,12,0,0">
+        <DockPanel>
+          <TextBlock DockPanel.Dock="Right" Style="{DynamicResource Rl.ToolText}" Text="{Binding CountText}" />
+          <WrapPanel>
+            <Button Style="{DynamicResource Rl.ToolButton}" c:Ui.Icon="plus-lg" Content="New task..." Command="{Binding NewCommand}" />
+            <Border Style="{DynamicResource Rl.ToolSeparator}" />
+            <ToggleButton Style="{DynamicResource Rl.ToolButton}" c:Ui.Icon="person" Content="My tasks" Command="{Binding MineCommand}" IsChecked="{Binding MineOnly, Mode=OneWay}" />
+            <ToggleButton Style="{DynamicResource Rl.ToolButton}" c:Ui.Icon="people" Content="Everyone" Command="{Binding EveryoneCommand}"
+                          IsChecked="{Binding MineOnly, Mode=OneWay, Converter={StaticResource Equals}, ConverterParameter=False}" />
+            <Border Style="{DynamicResource Rl.ToolSeparator}" />
+            <Button Style="{DynamicResource Rl.ToolButton}" c:Ui.Icon="pencil" Content="Edit..." Command="{Binding EditCommand}" />
+            <Button Style="{DynamicResource Rl.ToolButton}" c:Ui.Icon="check-lg" Content="{Binding ToggleText}" Command="{Binding ToggleCommand}" />
+            <Button Style="{DynamicResource Rl.ToolButton}" c:Ui.Icon="trash" Content="Delete" Command="{Binding DeleteCommand}" />
+          </WrapPanel>
+        </DockPanel>
+      </Border>
+
+      <Grid>
+        <ListView x:Name="list" ItemsSource="{Binding Tasks}" SelectedItem="{Binding Selected, Mode=TwoWay}" BorderThickness="0" Background="Transparent"
+                  MouseDoubleClick="list_MouseDoubleClick" PreviewKeyDown="list_PreviewKeyDown">
+          <ListView.ContextMenu>
+            <ContextMenu>
+              <MenuItem Header="_Edit..." c:Ui.Icon="pencil" Command="{Binding EditCommand}" />
+              <MenuItem Header="_Open related record" Command="{Binding OpenRelatedCommand}" />
+              <MenuItem Header="{Binding ToggleText}" c:Ui.Icon="check-lg" Command="{Binding ToggleCommand}" />
+              <Separator />
+              <MenuItem Header="_Delete" c:Ui.Icon="trash" Command="{Binding DeleteCommand}" />
+            </ContextMenu>
+          </ListView.ContextMenu>
+          <ListView.ItemContainerStyle>
+            <Style TargetType="ListViewItem" BasedOn="{StaticResource {x:Type ListViewItem}}">
+              <Setter Property="Height" Value="40" />
+              <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+              <Setter Property="ToolTip" Value="{Binding RelatedText}" />
+            </Style>
+          </ListView.ItemContainerStyle>
+          <ListView.GroupStyle>
+            <GroupStyle>
+              <GroupStyle.HeaderTemplate>
+                <DataTemplate>
+                  <Border Background="{DynamicResource Rl.HeaderBack}" BorderBrush="{DynamicResource Rl.RowLine}" BorderThickness="0,0,0,1" Padding="14,8">
+                    <TextBlock Style="{DynamicResource Rl.Strong}">
+                      <Run Text="{Binding Name, Mode=OneWay}" /><Run Text=" (" /><Run Text="{Binding ItemCount, Mode=OneWay}" /><Run Text=")" />
+                    </TextBlock>
+                  </Border>
+                </DataTemplate>
+              </GroupStyle.HeaderTemplate>
+            </GroupStyle>
+          </ListView.GroupStyle>
+          <ListView.View>
+            <GridView>
+              <GridViewColumn Header="Task" Width="380">
+                <GridViewColumn.CellTemplate>
+                  <DataTemplate>
+                    <StackPanel Orientation="Horizontal">
+                      <CheckBox IsChecked="{Binding IsDone, Mode=TwoWay}" VerticalAlignment="Center" Margin="0,0,10,0" AutomationProperties.Name="Done" />
+                      <TextBlock x:Name="title" Text="{Binding Title}" Style="{DynamicResource Rl.Label}" />
+                    </StackPanel>
+                    <DataTemplate.Triggers>
+                      <DataTrigger Binding="{Binding IsDone}" Value="True">
+                        <Setter TargetName="title" Property="TextDecorations" Value="Strikethrough" />
+                        <Setter TargetName="title" Property="Foreground" Value="{DynamicResource Rl.Muted}" />
+                      </DataTrigger>
+                    </DataTemplate.Triggers>
+                  </DataTemplate>
+                </GridViewColumn.CellTemplate>
+              </GridViewColumn>
+              <GridViewColumn Header="Priority" Width="90">
+                <GridViewColumn.CellTemplate>
+                  <DataTemplate>
+                    <TextBlock Text="{Binding PriorityText}" Style="{DynamicResource Rl.Label}" Foreground="{Binding PriorityTone, Converter={StaticResource ToneBrush}}" />
+                  </DataTemplate>
+                </GridViewColumn.CellTemplate>
+              </GridViewColumn>
+              <GridViewColumn Header="Due" Width="140">
+                <GridViewColumn.CellTemplate>
+                  <DataTemplate>
+                    <TextBlock Text="{Binding DueText}" Style="{DynamicResource Rl.Label}" Foreground="{Binding DueTone, Converter={StaticResource ToneBrush}}" />
+                  </DataTemplate>
+                </GridViewColumn.CellTemplate>
+              </GridViewColumn>
+              <GridViewColumn Header="Assignee" Width="160">
+                <GridViewColumn.CellTemplate>
+                  <DataTemplate>
+                    <StackPanel Orientation="Horizontal">
+                      <Avatar AvatarSize="24" Width="24" Height="24" AutoColor="True" Text="{Binding AssigneeName}" />
+                      <TextBlock Text="{Binding AssigneeName}" Style="{DynamicResource Rl.Label}" Margin="8,0,0,0" />
+                    </StackPanel>
+                  </DataTemplate>
+                </GridViewColumn.CellTemplate>
+              </GridViewColumn>
+              <GridViewColumn Header="Related to" Width="340">
+                <GridViewColumn.CellTemplate>
+                  <DataTemplate>
+                    <TextBlock Text="{Binding RelatedText}" Style="{DynamicResource Rl.MutedText}" />
+                  </DataTemplate>
+                </GridViewColumn.CellTemplate>
+              </GridViewColumn>
+            </GridView>
+          </ListView.View>
+        </ListView>
+        <EmptyState Icon="{c:Svg check2-square}" Title="No tasks." Description="New tasks appear here, grouped by due date."
+                    Visibility="{Binding IsEmpty, Converter={StaticResource BoolVisible}}" />
+      </Grid>
+    </DockPanel>
+  </Border>
+</UserControl>

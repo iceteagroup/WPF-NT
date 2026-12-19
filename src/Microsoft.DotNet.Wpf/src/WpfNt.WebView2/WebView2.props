@@ -1,0 +1,38 @@
+<!-- Copyright (c) Ice Tea Group LLC. Licensed under the MIT license. -->
+<Project>
+  <!--
+    WPF NT's WebView2 stand-in (docs/WEBVIEW.md): Microsoft.Web.WebView2.Core, .Wpf and .WinForms with the names and
+    public key of Microsoft's WebView2 SDK assemblies, so applications built against the SDK bind to them. They are
+    public-signed with the SDK's public key (WebView2.PublicKey.snk: the public key from the SDK assemblies' metadata,
+    no private key), as dotnet/wpf's assemblies are with Microsoft's.
+
+    The version is above every SDK version (1.0.<build>.<revision>, builds in the low thousands): where an application
+    also carries Microsoft's assemblies, the host picks the higher version, which is this one (docs/WEBVIEW.md,
+    "Assembly identity").
+
+    Imported by the three projects after Sdk.props.
+  -->
+  <PropertyGroup>
+    <WebView2FacadeVersion>1.0.60000.0</WebView2FacadeVersion>
+    <AssemblyVersion>$(WebView2FacadeVersion)</AssemblyVersion>
+    <FileVersion>$(WebView2FacadeVersion)</FileVersion>
+    <InformationalVersion>$(WebView2FacadeVersion) (WPF NT)</InformationalVersion>
+    <GenerateAssemblyInformationalVersionAttribute>true</GenerateAssemblyInformationalVersionAttribute>
+    <SignAssembly>true</SignAssembly>
+    <PublicSign>true</PublicSign>
+    <DelaySign>false</DelaySign>
+    <StrongNameKeyId>WebView2</StrongNameKeyId>
+    <AssemblyOriginatorKeyFile>$(MSBuildThisFileDirectory)WebView2.PublicKey.snk</AssemblyOriginatorKeyFile>
+    <PublicKey>00240000048000009400000006020000002400005253413100040000010001005dba207a79aa19b084a6b574c6f8945bd211921eaefa27a8031dd74b31af8094b3945f00288bc93f0751ecc62d3f5ca42681f09ed4ff1716aefc600bee20b042828dd897db022a07459a20a1042d0fcdd4a19610e838f5cfd992bcad1499861e24a28e5884452ce638803b5fac55a9967d92794723d2f4a0b49cc1148ae03dc7</PublicKey>
+    <PublicKeyToken>2a8ab48044d2601e</PublicKeyToken>
+    <Nullable>enable</Nullable>
+    <Platforms>x64;x86;arm64</Platforms>
+    <IsShipping>true</IsShipping>
+    <CLSCompliant>false</CLSCompliant>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <EnableDefaultCompileItems>true</EnableDefaultCompileItems>
+    <!-- The public surface follows Microsoft's SDK (names, overloads, optional parameters), not this repository's style rules. -->
+    <NoWarn>$(NoWarn);CA1416;CA1711;CA1720;CA1707;CA1002;CA2227;CA1003;CA1033;CA1063;CA1816;CA1068;IDE0060;CS1591</NoWarn>
+  </PropertyGroup>
+</Project>

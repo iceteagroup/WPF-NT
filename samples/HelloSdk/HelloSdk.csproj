@@ -1,0 +1,18 @@
+<!-- Copyright (c) Ice Tea Group LLC. Licensed under the MIT license. -->
+<Project Sdk="IceTeaGroup.WPF-NT">
+  <!--
+    A WPF NT application as a plain project: the WPF-NT project SDK (its version is in global.json) is the one
+    NuGet package of WPF NT (NuGet.config: the local feed eng/WPF-NT/pack-sdk.sh writes, artifacts/packages, and nuget.org).
+    App.xaml and MainWindow.xaml are compiled by the markup compiler; nothing here refers to the WPF NT repository.
+
+    Build, run, snapshot (headless: renders, checks, saves a PNG) and NativeAOT publish: see README.md.
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- Program.Main chooses the platform (headless for snapshot runs) before WPF starts. -->
+    <StartupObject>HelloSdk.Program</StartupObject>
+  </PropertyGroup>
+</Project>

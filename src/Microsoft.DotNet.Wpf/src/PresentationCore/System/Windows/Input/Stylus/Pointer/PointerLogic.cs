@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 using MS.Internal;
 using MS.Internal.Interop;
@@ -172,7 +174,7 @@ namespace System.Windows.Input.StylusPointer
                     PointerStylusDevice stylusDevice = rawStylusInputReport.StylusDevice.As<PointerStylusDevice>();
 
                     // Update the over property
-                    if (!_inDragDrop && stylusDevice.CurrentPointerProvider.IsWindowEnabled)
+                    if (!_inDragDrop && (stylusDevice.CurrentPointerProvider?.IsWindowEnabled ?? true) /* WPF NT: platform windows have no HWND provider */)
                     {
                         Point position = stylusDevice.GetPosition(null);
                         IInputElement target = stylusDevice.FindTarget(stylusDevice.CriticalActiveSource, position);
@@ -359,7 +361,7 @@ namespace System.Windows.Input.StylusPointer
                                 if (!_inDragDrop)
                                 {
                                     // Only promote if the window is enabled!
-                                    if (stylusDevice.CurrentPointerProvider.IsWindowEnabled)
+                                    if ((stylusDevice.CurrentPointerProvider?.IsWindowEnabled ?? true) /* WPF NT: platform windows have no HWND provider */)
                                     {
                                         PromoteRawToPreview(report, e);
                                     }

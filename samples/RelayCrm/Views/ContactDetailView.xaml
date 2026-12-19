@@ -1,0 +1,126 @@
+<!--
+  The page of one contact (the Wisej ContactDetailView): the header (back link, avatar, name, "title at company" with
+  the company link, the stage chip, the owner), the toolbar and the Overview, Activity, Deals and Tasks tabs.
+-->
+<UserControl x:Class="RelayCrm.Views.ContactDetailView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:RelayCrm.Controls">
+  <Border Style="{DynamicResource Rl.PageCard}" Margin="16">
+    <DockPanel>
+      <!-- Header. -->
+      <StackPanel DockPanel.Dock="Top" Margin="20,14,20,10">
+        <Button Style="{DynamicResource Rl.Link}" Content="‹ Back to contacts" HorizontalAlignment="Left" Command="{Binding BackCommand}" />
+        <DockPanel Margin="0,10,0,0">
+          <Avatar DockPanel.Dock="Left" AvatarSize="52" Width="52" Height="52" AutoColor="True" Text="{Binding Name}" VerticalAlignment="Center" />
+          <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
+            <TextBlock Text="{Binding Name}" Style="{DynamicResource Rl.PageTitle}" />
+            <WrapPanel Margin="0,6,0,0" Visibility="{Binding Found, Converter={StaticResource BoolVisible}}">
+              <TextBlock Text="{Binding TitleAt}" Style="{DynamicResource Rl.Label}" />
+              <Button Style="{DynamicResource Rl.Link}" Content="{Binding CompanyName}" Margin="5,0,0,0" Command="{Binding OpenCompanyCommand}"
+                      Visibility="{Binding CompanyName, Converter={StaticResource VisibleWhen}}" />
+              <TextBlock Text="·" Style="{DynamicResource Rl.MutedText}" Margin="10,0" />
+              <ChipLabel ChipSize="Small" Text="{Binding Stage}" Tone="{Binding StageTone}" VerticalAlignment="Center" />
+              <TextBlock Text="·" Style="{DynamicResource Rl.MutedText}" Margin="10,0" />
+              <TextBlock Text="{Binding Owner}" Style="{DynamicResource Rl.MutedText}" />
+            </WrapPanel>
+          </StackPanel>
+        </DockPanel>
+      </StackPanel>
+
+      <Border Style="{DynamicResource Rl.ToolBar}" BorderThickness="0,1,0,1">
+        <WrapPanel>
+          <Button Style="{DynamicResource Rl.ToolButton}" c:Ui.Icon="journal-plus" Content="Log activity..." Command="{Binding LogActivityCommand}" />
+          <Button Style="{DynamicResource Rl.ToolButton}" c:Ui.Icon="pencil" Content="Edit..." Command="{Binding EditCommand}" />
+          <Button Style="{DynamicResource Rl.ToolButton}" c:Ui.Icon="briefcase" Content="New deal..." Command="{Binding NewDealCommand}" />
+          <Button Style="{DynamicResource Rl.ToolButton}" c:Ui.Icon="check2-square" Content="Add task..." Command="{Binding AddTaskCommand}" />
+          <Border Style="{DynamicResource Rl.ToolSeparator}" />
+          <Button Style="{DynamicResource Rl.ToolButton}" c:Ui.Icon="trash" Content="Delete" Command="{Binding DeleteCommand}" />
+        </WrapPanel>
+      </Border>
+
+      <TabControl SelectedIndex="{Binding TabIndex, Mode=TwoWay}" IsEnabled="{Binding Found}" Margin="0,4,0,0">
+        <TabItem Header="Overview">
+          <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <Grid Margin="24,18,24,18" HorizontalAlignment="Left">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="120" /><ColumnDefinition Width="340" /><ColumnDefinition Width="32" /><ColumnDefinition Width="120" /><ColumnDefinition Width="340" />
+              </Grid.ColumnDefinitions>
+              <Grid.RowDefinitions>
+                <RowDefinition Height="42" /><RowDefinition Height="42" /><RowDefinition Height="42" /><RowDefinition Height="42" />
+                <RowDefinition Height="42" /><RowDefinition Height="42" /><RowDefinition Height="Auto" />
+              </Grid.RowDefinitions>
+              <TextBlock Grid.Row="0" Text="Email" Style="{DynamicResource Rl.FieldCaption}" />
+              <TextBox Grid.Row="0" Grid.Column="1" Style="{DynamicResource Rl.ReadOnlyBox}" Text="{Binding Email, Mode=OneWay}" />
+              <TextBlock Grid.Row="1" Text="Phone" Style="{DynamicResource Rl.FieldCaption}" />
+              <TextBox Grid.Row="1" Grid.Column="1" Style="{DynamicResource Rl.ReadOnlyBox}" Text="{Binding Phone, Mode=OneWay}" />
+              <TextBlock Grid.Row="2" Text="Company" Style="{DynamicResource Rl.FieldCaption}" />
+              <TextBox Grid.Row="2" Grid.Column="1" Style="{DynamicResource Rl.ReadOnlyBox}" Text="{Binding Contact.CompanyName, Mode=OneWay}" />
+              <TextBlock Grid.Row="3" Text="Job title" Style="{DynamicResource Rl.FieldCaption}" />
+              <TextBox Grid.Row="3" Grid.Column="1" Style="{DynamicResource Rl.ReadOnlyBox}" Text="{Binding JobTitle, Mode=OneWay}" />
+              <TextBlock Grid.Row="4" Text="Lifecycle stage" Style="{DynamicResource Rl.FieldCaption}" />
+              <TextBox Grid.Row="4" Grid.Column="1" Style="{DynamicResource Rl.ReadOnlyBox}" Text="{Binding Stage, Mode=OneWay}" />
+              <TextBlock Grid.Row="0" Grid.Column="3" Text="Lead source" Style="{DynamicResource Rl.FieldCaption}" />
+              <TextBox Grid.Row="0" Grid.Column="4" Style="{DynamicResource Rl.ReadOnlyBox}" Text="{Binding LeadSource, Mode=OneWay}" />
+              <TextBlock Grid.Row="1" Grid.Column="3" Text="Owner" Style="{DynamicResource Rl.FieldCaption}" />
+              <TextBox Grid.Row="1" Grid.Column="4" Style="{DynamicResource Rl.ReadOnlyBox}" Text="{Binding OwnerName, Mode=OneWay}" />
+              <TextBlock Grid.Row="2" Grid.Column="3" Text="Last contacted" Style="{DynamicResource Rl.FieldCaption}" />
+              <TextBox Grid.Row="2" Grid.Column="4" Style="{DynamicResource Rl.ReadOnlyBox}" Text="{Binding LastContacted, Mode=OneWay}" />
+              <TextBlock Grid.Row="3" Grid.Column="3" Text="Created" Style="{DynamicResource Rl.FieldCaption}" />
+              <TextBox Grid.Row="3" Grid.Column="4" Style="{DynamicResource Rl.ReadOnlyBox}" Text="{Binding Created, Mode=OneWay}" />
+              <TextBlock Grid.Row="5" Text="Tags" Style="{DynamicResource Rl.FieldCaption}" />
+              <TextBox Grid.Row="5" Grid.Column="1" Grid.ColumnSpan="4" Style="{DynamicResource Rl.ReadOnlyBox}" Text="{Binding TagsText, Mode=OneWay}" />
+              <Button Grid.Row="6" Grid.Column="1" Style="{DynamicResource Rl.Button}" Content="Edit details..." HorizontalAlignment="Left" Margin="0,10,0,0"
+                      Command="{Binding EditCommand}" />
+            </Grid>
+          </ScrollViewer>
+        </TabItem>
+        <TabItem Header="{Binding ActivityTab}">
+          <DockPanel>
+            <Border Style="{DynamicResource Rl.ToolBar}">
+              <Button Style="{DynamicResource Rl.ToolButton}" c:Ui.Icon="journal-plus" Content="Log activity..." HorizontalAlignment="Left" Command="{Binding LogActivityCommand}" />
+            </Border>
+            <Grid>
+              <ActivityTimeline TimeFormat="MMM d, yyyy  HH:mm" DataSource="{Binding Activities}" Margin="12,8,12,8" />
+              <EmptyState Compact="True" Icon="{c:Svg calendar-event}" Title="No activity yet. Log a call, an email, a meeting or a note."
+                          Visibility="{Binding Activities.Count, Converter={StaticResource VisibleWhen}, ConverterParameter=!}" />
+            </Grid>
+          </DockPanel>
+        </TabItem>
+        <TabItem Header="{Binding DealsTab}">
+          <DockPanel>
+            <Border Style="{DynamicResource Rl.ToolBar}">
+              <Button Style="{DynamicResource Rl.ToolButton}" c:Ui.Icon="briefcase" Content="New deal..." HorizontalAlignment="Left" Command="{Binding NewDealCommand}" />
+            </Border>
+            <Grid>
+              <ActionCardList x:Name="dealsList" ItemHeight="80" ItemSpacing="8" Margin="12,10,12,10" MaxWidth="900" HorizontalAlignment="Left"
+                              DataSource="{Binding Deals}" ItemClick="dealsList_ItemClick" />
+              <EmptyState Compact="True" Icon="{c:Svg briefcase}" Title="No deals yet."
+                          Visibility="{Binding Deals.Count, Converter={StaticResource VisibleWhen}, ConverterParameter=!}" />
+            </Grid>
+          </DockPanel>
+        </TabItem>
+        <TabItem Header="{Binding TasksTab}">
+          <DockPanel>
+            <Border Style="{DynamicResource Rl.ToolBar}">
+              <Button Style="{DynamicResource Rl.ToolButton}" c:Ui.Icon="check2-square" Content="Add task..." HorizontalAlignment="Left" Command="{Binding AddTaskCommand}" />
+            </Border>
+            <Grid>
+              <DataGrid x:Name="tasksGrid" ItemsSource="{Binding Tasks}" MouseDoubleClick="tasksGrid_MouseDoubleClick">
+                <DataGrid.Columns>
+                  <DataGridTextColumn Header="Task" Binding="{Binding Title}" Width="*" MinWidth="200" />
+                  <DataGridTextColumn Header="Due" Binding="{Binding Due}" Width="200" />
+                  <DataGridTextColumn Header="Priority" Binding="{Binding Priority}" Width="90" />
+                  <DataGridViewAvatarColumn Header="Assignee" DataPropertyName="Assignee" TextMember="Assignee" Width="160" />
+                  <DataGridViewChipColumn x:Name="colTaskStatus" Header="Status" DataPropertyName="Status" Width="100" />
+                </DataGrid.Columns>
+              </DataGrid>
+              <EmptyState Compact="True" Icon="{c:Svg check2-square}" Title="No tasks."
+                          Visibility="{Binding Tasks.Count, Converter={StaticResource VisibleWhen}, ConverterParameter=!}" />
+            </Grid>
+          </DockPanel>
+        </TabItem>
+      </TabControl>
+    </DockPanel>
+  </Border>
+</UserControl>

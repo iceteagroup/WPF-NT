@@ -1,5 +1,7 @@
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 //
 // 
@@ -65,7 +67,8 @@ namespace System.Windows
                 retValue[i - 1] = args[i];
             }
 
-            return retValue;
+            // WPF NT: the script options (--script, --do, --shot...) are the framework's, not the application's (docs/MCP.md).
+            return MS.Internal.WpfNt.Mcp.McpStartup.WithoutScriptOptions(retValue);
         }
         
 

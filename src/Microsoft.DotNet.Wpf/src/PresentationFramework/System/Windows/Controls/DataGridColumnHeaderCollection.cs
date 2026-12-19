@@ -18,7 +18,10 @@ namespace System.Windows.Controls
         {
             _columns = columns;
 
-            _columns?.CollectionChanged += OnColumnsChanged;
+            if (_columns != null)
+            {
+                _columns.CollectionChanged += OnColumnsChanged;
+            }
         }
 
         public DataGridColumn ColumnFromIndex(int index)
@@ -58,7 +61,10 @@ namespace System.Windows.Controls
         public void Dispose()
         {
             GC.SuppressFinalize(this);
-            _columns?.CollectionChanged -= OnColumnsChanged;
+            if (_columns != null)
+            {
+                _columns.CollectionChanged -= OnColumnsChanged;
+            }
         }
 
         #endregion 
@@ -138,7 +144,10 @@ namespace System.Windows.Controls
             public void Dispose()
             {
                 GC.SuppressFinalize(this);
-                _columns?.CollectionChanged -= OnColumnsChanged;
+                if (_columns != null)
+                {
+                    _columns.CollectionChanged -= OnColumnsChanged;
+                }
             }
 
             #endregion 

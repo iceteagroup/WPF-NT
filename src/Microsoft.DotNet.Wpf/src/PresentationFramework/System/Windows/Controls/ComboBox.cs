@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 
 using System.ComponentModel;
@@ -26,6 +28,7 @@ namespace System.Windows.Controls
     [TemplatePart(Name = "PART_EditableTextBox", Type = typeof(TextBox))]
     [TemplatePart(Name = "PART_Popup", Type = typeof(Popup))]
     [StyleTypedProperty(Property = "ItemContainerStyle", StyleTargetType = typeof(ComboBoxItem))]
+    [System.ComponentModel.ToolboxItem(true)]
     public class ComboBox : Selector
     {
         #region Constructors
@@ -863,8 +866,11 @@ namespace System.Windows.Controls
                 stringFormat = contentControl.ContentStringFormat;
             }
 
-            _clonedElement?.LayoutUpdated -= CloneLayoutUpdated;
-            _clonedElement = null;
+            if (_clonedElement != null)
+            {
+                _clonedElement.LayoutUpdated -= CloneLayoutUpdated;
+                _clonedElement = null;
+            }
 
             if (itemTemplate == null && ItemTemplateSelector == null && stringFormat == null)
             {
@@ -1613,7 +1619,10 @@ namespace System.Windows.Controls
         {
             base.OnApplyTemplate();
 
-            _dropDownPopup?.Closed -= OnPopupClosed;
+            if (_dropDownPopup != null)
+            {
+                _dropDownPopup.Closed -= OnPopupClosed;
+            }
 
             EditableTextBoxSite = GetTemplateChild(EditableTextBoxTemplateName) as TextBox;
             _dropDownPopup = GetTemplateChild(PopupTemplateName) as Popup;
@@ -1626,7 +1635,10 @@ namespace System.Windows.Controls
                 EditableTextBoxSite.PreviewTextInput += new TextCompositionEventHandler(OnEditableTextBoxPreviewTextInput);
             }
 
-            _dropDownPopup?.Closed += OnPopupClosed;
+            if (_dropDownPopup != null)
+            {
+                _dropDownPopup.Closed += OnPopupClosed;
+            }
 
             Update();
         }
@@ -1912,7 +1924,7 @@ namespace System.Windows.Controls
                 Panel itemsHost = ItemsHost;
                 if (itemsHost != null)
                 {
-                    HwndSource source = PresentationSource.CriticalFromVisual(itemsHost) as HwndSource;
+                    HwndSource source = System.Windows.Interop.HwndSource.Win32Only(PresentationSource.CriticalFromVisual(itemsHost)); // WPF NT: Win32 HwndSources only
 
                     if (source != null && !source.IsDisposed && source.RootVisual != null)
                     {

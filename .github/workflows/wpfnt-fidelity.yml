@@ -1,0 +1,143 @@
+# Copyright (c) Ice Tea Group LLC.
+# Licensed under the MIT license.
+#
+# WPF NT fidelity (docs/FIDELITY.md): renders the golden corpus (tests/WPF-NT/Fidelity/Scenes) with Microsoft's WPF
+# on a Windows runner (the reference renderer, uploaded as the "fidelity-references-<dpi>" artifact; commit its PNGs to
+# tests/WPF-NT/Fidelity/References/<dpi> to update the references), and compares WPF NT's headless rendering on Linux
+# with the committed references (or with the fresh ones when "use_fresh_references" is set). The comparison also runs
+# in wpfnt-ci.yml on every push. Windows minutes cost twice Linux minutes on private repositories: on demand and weekly.
+name: WPF NT Fidelity
+
+on:
+  workflow_dispatch:
+    inputs:
+      dpi:
+        description: DPI to render at (96, 144, 192)
+        type: string
+        default: '96'
+      use_fresh_references:
+        description: Compare against this run's Windows references instead of the committed ones
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wpfnt-fidelity-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: 1
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: 1
+  FIDELITY_DPI: ${{ inputs.dpi || '96' }}
+
+jobs:
+  references:
+    name: References (Microsoft WPF on Windows)
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Build the reference renderer
+        shell: pwsh
+        run: dotnet build tests/WPF-NT/Fidelity/Reference/WpfNt.Fidelity.Reference.csproj -c Release -nologo
+
+      # The ShaderEffect scenes use pixel shaders compiled from Scenes/Shaders/*.fx (ps_2_0, or the target named by
+      # a "// target: ps_3_0" line) by fxc from the Windows SDK; the .ps files (and .asm listings) are uploaded as
+      # "fidelity-shaders" to be committed next to their sources, since fxc does not run on Linux.
+      - name: Compile the corpus shaders (fxc)
+        shell: pwsh
+        run: |
+          $fxc = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin" -Recurse -Filter fxc.exe -ErrorAction SilentlyContinue |
+            Where-Object { $_.FullName -match '\\x64\\' } | Sort-Object FullName -Descending | Select-Object -First 1
+          if (-not $fxc) { throw "fxc.exe not found" }
+          Write-Host "fxc: $($fxc.FullName)"
+          Get-ChildItem tests/WPF-NT/Fidelity/Scenes/Shaders -Filter *.fx | ForEach-Object {
+            $target = 'ps_2_0'
+            $m = Select-String -Path $_.FullName -Pattern '^// target: (ps_\d_\d)' | Select-Object -First 1
+            if ($m) { $target = $m.Matches[0].Groups[1].Value }
+            $ps = [IO.Path]::ChangeExtension($_.FullName, '.ps')
+            $asm = [IO.Path]::ChangeExtension($_.FullName, '.asm')
+            & $fxc.FullName /nologo /T $target /E main /Fo $ps /Fc $asm $_.FullName
+            if ($LASTEXITCODE -ne 0) { throw "fxc failed on $($_.Name)" }
+          }
+
+      - name: Upload the compiled shaders
+        uses: actions/upload-artifact@v4
+        with:
+          name: fidelity-shaders
+          path: |
+            tests/WPF-NT/Fidelity/Scenes/Shaders/*.ps
+            tests/WPF-NT/Fidelity/Scenes/Shaders/*.asm
+
+      - name: Render the corpus with WPF
+        shell: pwsh
+        run: |
+          $out = "artifacts/fidelity-references/$env:FIDELITY_DPI"
+          tests/WPF-NT/Fidelity/Reference/bin/Release/net10.0-windows/WpfNt.Fidelity.Reference.exe tests/WPF-NT/Fidelity/Scenes $out $env:FIDELITY_DPI
+          if ($LASTEXITCODE -ne 0) { Write-Host "::warning::$LASTEXITCODE scene(s) failed to render" }
+          Get-ChildItem $out | Measure-Object -Property Length -Sum | Format-List Count, Sum
+          dotnet --list-runtimes
+
+      - name: Upload the references
+        uses: actions/upload-artifact@v4
+        with:
+          name: fidelity-references-${{ env.FIDELITY_DPI }}
+          path: artifacts/fidelity-references/${{ env.FIDELITY_DPI }}
+
+  compare:
+    name: Compare (WPF NT on Linux)
+    runs-on: ubuntu-24.04
+    needs: references
+    if: ${{ always() }}
+    timeout-minutes: 60
+    env:
+      WPFNT_PREBUILT: ${{ github.workspace }}/artifacts/prebuilt
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Cache NuGet packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('global.json', 'eng/Versions.props') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      - name: Fresh references
+        if: ${{ inputs.use_fresh_references && needs.references.result == 'success' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: fidelity-references-${{ env.FIDELITY_DPI }}
+          path: tests/WPF-NT/Fidelity/References/${{ env.FIDELITY_DPI }}
+
+      - name: Build WPF NT (prebuilt)
+        run: eng/WPF-NT/make-prebuilt.sh "$WPFNT_PREBUILT"
+
+      - name: Build the fidelity runner
+        run: dotnet build tests/WPF-NT/Fidelity/Runner -c Release -p:Platform=x64 -p:WpfNtPrebuilt="$WPFNT_PREBUILT" -v:q -nologo
+
+      - name: Compare with the references
+        run: dotnet artifacts/bin/WpfNt.Fidelity/x64/Release/net10.0/WpfNt.Fidelity.dll --dpi "$FIDELITY_DPI" ${{ inputs.use_fresh_references && ' ' || '--check' }}
+
+      - name: Report summary
+        if: always()
+        run: test -f artifacts/fidelity/report.md && sed -n '1,/^## Worst scenes/p' artifacts/fidelity/report.md >> "$GITHUB_STEP_SUMMARY" || true
+
+      - name: Upload the report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fidelity-report-${{ env.FIDELITY_DPI }}
+          path: artifacts/fidelity
+          if-no-files-found: ignore

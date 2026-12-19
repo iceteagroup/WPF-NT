@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 using System.Text;
 using System.Globalization;
@@ -710,7 +712,8 @@ namespace MS.Internal.TextFormatting
                 unsafe
                 {
                     runInfo = new TextRunInfo(
-                        new CharacterBufferRange((char*)PwchNbsp, 1),
+                        // WPF NT: a directional control keeps its character (the bidi analysis applies it).
+                        new CharacterBufferRange((char*)global::MS.Internal.WpfNt.Interop.PresentationNative.FormatAnchorString(firstChar, PwchNbsp), 1),
                         1, // run length
                         runInfo.OffsetToFirstCp,
                         runInfo.TextRun,
@@ -943,7 +946,9 @@ namespace MS.Internal.TextFormatting
                     }
                     while (true);
 
-                    const Bidi.Flags BidiFlags = Bidi.Flags.ContinueAnalysis | Bidi.Flags.IgnoreDirectionalControls | Bidi.Flags.OverrideEuropeanNumberResolution;
+                    // WPF NT: directional controls in the text (LRE, RLE, LRO, RLO, PDF) are applied, as Unicode's
+                    // bidi algorithm (and WPF NT's simple text line) do, rather than ignored.
+                    const Bidi.Flags BidiFlags = Bidi.Flags.ContinueAnalysis | Bidi.Flags.OverrideEuropeanNumberResolution;
 
                     // The last runs will be marked as IncompleteText as their resolution
                     // may depend on following runs that haven't been fetched yet.

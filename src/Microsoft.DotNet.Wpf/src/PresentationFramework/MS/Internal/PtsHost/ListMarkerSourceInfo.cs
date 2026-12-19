@@ -1,5 +1,7 @@
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 //
 // Information about list markers for different types of list. 
@@ -77,7 +79,7 @@ namespace MS.Internal.PtsHost
                 }
 
                 // Create new formatted text with typeface using a symbol font, e.g. Wingdings
-                Typeface typeface = DynamicPropertyReader.GetModifiedTypeface(list, new FontFamily("Wingdings"));
+                Typeface typeface = DynamicPropertyReader.GetModifiedTypeface(list, MS.Internal.WpfNt.Documents.ListMarkerSymbols.Family(ref markerString, list.FontFamily)); // WPF NT: Unicode bullets without Wingdings
                 
                 formattedMarker = new FormattedText(markerString, DynamicPropertyReader.GetCultureInfo(list), list.FlowDirection,
                                       typeface, list.FontSize, list.Foreground, pixelsPerDip);
@@ -130,7 +132,7 @@ namespace MS.Internal.PtsHost
                 // Assume a disc
                 markerString = "\x9f";
                 // Create new formatted text with typeface using a symbol font, e.g. Wingdings
-                Typeface typeface = DynamicPropertyReader.GetModifiedTypeface(list, new FontFamily("Wingdings"));
+                Typeface typeface = DynamicPropertyReader.GetModifiedTypeface(list, MS.Internal.WpfNt.Documents.ListMarkerSymbols.Family(ref markerString, list.FontFamily)); // WPF NT: Unicode bullets without Wingdings
 
                 formattedMarker = new FormattedText(markerString, DynamicPropertyReader.GetCultureInfo(list), list.FlowDirection,
                                       typeface, list.FontSize, list.Foreground, pixelsPerDip);

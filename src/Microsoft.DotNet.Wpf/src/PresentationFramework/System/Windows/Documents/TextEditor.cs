@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 using MS.Internal;
 using System.Globalization;
@@ -1271,6 +1273,9 @@ namespace System.Windows.Documents
             TextStore?.CompleteComposition();
 
             ImmComposition?.CompleteComposition();
+
+            // WPF NT: an input method's composition on a platform window.
+            MS.Internal.WpfNt.Hosting.PlatformImeComposition.Complete(this);
         }
 
         #endregion Class Internal Methods
@@ -1692,6 +1697,11 @@ namespace System.Windows.Documents
                 {
                     This._immCompositionForDetach = null;
                 }
+            }
+            else
+            {
+                // WPF NT: input method compositions on platform windows (outside Win32).
+                MS.Internal.WpfNt.Hosting.PlatformImeComposition.OnGotFocus(This);
             }
 
             // Redraw the caret to show the BiDi/normal caret.

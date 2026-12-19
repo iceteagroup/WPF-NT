@@ -1,0 +1,37 @@
+<!-- Copyright (c) Ice Tea Group LLC. Licensed under the MIT license. -->
+<Project DefaultTargets="Build">
+  <!--
+    Assemblies of Microsoft's WindowsDesktop framework that applications do not reference by default but that
+    applications compiled for Windows load: compiled XAML loads every assembly mapped to the WPF XAML namespace
+    (System.Windows.Controls.Ribbon included), themes are loaded by name, and UI Automation's client and the
+    PresentationFramework-System* extensions are referenced by some applications. eng/WPF-NT/make-prebuilt.sh builds
+    them in one build with this project and puts them in the prebuilt's lib/ (and so in the WPF-NT package,
+    docs/PACKAGING.md).
+  -->
+  <PropertyGroup>
+    <Configuration Condition="'$(Configuration)' == ''">Release</Configuration>
+    <Platform Condition="'$(Platform)' == ''">x64</Platform>
+    <_WpfNtSrc>$(MSBuildThisFileDirectory)../../src/Microsoft.DotNet.Wpf/src/</_WpfNtSrc>
+  </PropertyGroup>
+  <ItemGroup>
+    <WpfNtPrebuiltExtra Include="$(_WpfNtSrc)System.Windows.Controls.Ribbon/System.Windows.Controls.Ribbon.csproj" />
+    <WpfNtPrebuiltExtra Include="$(_WpfNtSrc)UIAutomation/UIAutomationClient/UIAutomationClient.csproj" />
+    <WpfNtPrebuiltExtra Include="$(_WpfNtSrc)Themes/PresentationFramework.Aero/PresentationFramework.Aero.csproj" />
+    <WpfNtPrebuiltExtra Include="$(_WpfNtSrc)Themes/PresentationFramework.AeroLite/PresentationFramework.AeroLite.csproj" />
+    <WpfNtPrebuiltExtra Include="$(_WpfNtSrc)Themes/PresentationFramework.Classic/PresentationFramework.Classic.csproj" />
+    <WpfNtPrebuiltExtra Include="$(_WpfNtSrc)Themes/PresentationFramework.Luna/PresentationFramework.Luna.csproj" />
+    <WpfNtPrebuiltExtra Include="$(_WpfNtSrc)Themes/PresentationFramework.Royale/PresentationFramework.Royale.csproj" />
+    <WpfNtPrebuiltExtra Include="$(_WpfNtSrc)Extensions/PresentationFramework-SystemCore/PresentationFramework-SystemCore.csproj" />
+    <WpfNtPrebuiltExtra Include="$(_WpfNtSrc)Extensions/PresentationFramework-SystemData/PresentationFramework-SystemData.csproj" />
+    <WpfNtPrebuiltExtra Include="$(_WpfNtSrc)Extensions/PresentationFramework-SystemDrawing/PresentationFramework-SystemDrawing.csproj" />
+    <WpfNtPrebuiltExtra Include="$(_WpfNtSrc)Extensions/PresentationFramework-SystemXml/PresentationFramework-SystemXml.csproj" />
+    <WpfNtPrebuiltExtra Include="$(_WpfNtSrc)Extensions/PresentationFramework-SystemXmlLinq/PresentationFramework-SystemXmlLinq.csproj" />
+    <WpfNtPrebuiltExtra Include="$(_WpfNtSrc)System.Windows.Presentation/System.Windows.Presentation.csproj" />
+  </ItemGroup>
+  <Target Name="Restore">
+    <MSBuild Projects="@(WpfNtPrebuiltExtra)" Targets="Restore" Properties="Configuration=$(Configuration);Platform=$(Platform);MSBuildRestoreSessionId=$([System.Guid]::NewGuid())" />
+  </Target>
+  <Target Name="Build">
+    <MSBuild Projects="@(WpfNtPrebuiltExtra)" Targets="Build" Properties="Configuration=$(Configuration);Platform=$(Platform)" BuildInParallel="true" />
+  </Target>
+</Project>

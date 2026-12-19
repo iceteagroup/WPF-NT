@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 
 using System.Collections;
@@ -31,7 +33,8 @@ namespace System.Windows.Controls
     [ContentProperty("Items")]
     [StyleTypedProperty(Property = "ItemContainerStyle", StyleTargetType = typeof(FrameworkElement))]
     [Localizability(LocalizationCategory.None, Readability = Readability.Unreadable)] // cannot be read & localized as string
-    public class ItemsControl : Control, IAddChild, IGeneratorHost, IContainItemStorage
+    [System.ComponentModel.ToolboxItem(false)]
+    public partial class ItemsControl : Control, IAddChild, IGeneratorHost, IContainItemStorage
     {
         #region Constructors
 
@@ -86,6 +89,11 @@ namespace System.Windows.Controls
             d.CoerceValue(e.Property);
         }
 
+        // WPF NT: whether flat lists keep the cache length unit's default (a page) instead of an item (scroll layers on,
+        // outside Win32; WPFNT_SCROLL_LAYER=0 or WPFNT_SCROLL_LAYER_CACHE=0 keeps the item).
+        private static readonly bool s_pageCacheByDefault =
+            Environment.GetEnvironmentVariable("WPFNT_SCROLL_LAYER") != "0" && Environment.GetEnvironmentVariable("WPFNT_SCROLL_LAYER_CACHE") != "0";
+
         //default VCLU will be Item for the flat non-grouping case
         private static object CoerceVirtualizationCacheLengthUnit(DependencyObject d, object baseValue)
         {
@@ -93,7 +101,9 @@ namespace System.Windows.Controls
             {
                 ShouldCoerceCacheSizeField.SetValue(d, false);
                 BaseValueSource baseValueSource = DependencyPropertyHelper.GetValueSource(d, VirtualizingStackPanel.CacheLengthUnitProperty).BaseValueSource;
-                if ( !((ItemsControl)d).IsGrouping && !(d is TreeView) && baseValueSource == BaseValueSource.Default )
+                // WPF NT: with pre-painted scroll layers the default stays a page before and after the viewport, so the
+                // rows the layer paints ahead exist (docs/PERFORMANCE.md).
+                if ( !((ItemsControl)d).IsGrouping && !(d is TreeView) && baseValueSource == BaseValueSource.Default && !s_pageCacheByDefault )
                 {
                     return VirtualizationCacheLengthUnit.Item;
                 }

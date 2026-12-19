@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 //
 // Description: Viewport3D element is a UIElement that contains a 3D
@@ -24,6 +26,7 @@ namespace System.Windows.Controls
     /// </summary>
     [ContentProperty("Children")]
     [Localizability(LocalizationCategory.NeverLocalize)]
+    [System.ComponentModel.ToolboxItem(true)]
     public class Viewport3D : FrameworkElement, IAddChild
     {
         //------------------------------------------------------

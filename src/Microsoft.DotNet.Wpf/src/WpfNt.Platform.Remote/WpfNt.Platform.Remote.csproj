@@ -1,0 +1,53 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    WPF NT platform backend for web browsers on the other side of a network (docs/REMOTE.md): the application runs on a
+    server, and a browser shows it over a WebSocket (client/: the page and its scripts, served by the application itself
+    or by wpf-nt serve). Selected by WPFNT_PLATFORM=remote (wpf-nt serve sets it); never chosen by default, so an
+    application that ships it runs on its desktop backend unless asked.
+  -->
+  <PropertyGroup>
+    <AssemblyName>WpfNt.Platform.Remote</AssemblyName>
+    <RootNamespace>WpfNt.Platform.Remote</RootNamespace>
+    <Nullable>enable</Nullable>
+    <Platforms>x86;x64;arm64</Platforms>
+    <IsShipping>true</IsShipping>
+    <CLSCompliant>false</CLSCompliant>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <EnableDefaultCompileItems>true</EnableDefaultCompileItems>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CA1416;CS1591</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="WpfNt.Modern.Tests" />
+  </ItemGroup>
+  <!-- WPF itself (as the browser backend): touch, the soft keyboard (which element takes text), the mobile scroll bars. -->
+  <ItemGroup Condition="'$(WpfNtPrebuilt)' == ''">
+    <ProjectReference Include="..\WpfNt.Platform\WpfNt.Platform.csproj" Private="false" />
+    <ProjectReference Include="..\WindowsBase\WindowsBase.csproj" Private="false" />
+    <ProjectReference Include="..\System.Xaml\System.Xaml.csproj" Private="false" />
+    <ProjectReference Include="..\PresentationCore\PresentationCore.csproj" Private="false" />
+    <ProjectReference Include="..\PresentationFramework\PresentationFramework.csproj" Private="false" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(WpfNtPrebuilt)' != ''">
+    <Reference Include="$([MSBuild]::EnsureTrailingSlash('$(WpfNtPrebuilt)'))lib/WpfNt.Platform.dll" Private="false" />
+    <Reference Include="$([MSBuild]::EnsureTrailingSlash('$(WpfNtPrebuilt)'))lib/WindowsBase.dll" Private="false" />
+    <Reference Include="$([MSBuild]::EnsureTrailingSlash('$(WpfNtPrebuilt)'))lib/System.Xaml.dll" Private="false" />
+    <Reference Include="$([MSBuild]::EnsureTrailingSlash('$(WpfNtPrebuilt)'))lib/PresentationCore.dll" Private="false" />
+    <Reference Include="$([MSBuild]::EnsureTrailingSlash('$(WpfNtPrebuilt)'))lib/PresentationFramework.dll" Private="false" />
+    <Reference Include="$([MSBuild]::EnsureTrailingSlash('$(WpfNtPrebuilt)'))lib/UIAutomationProvider.dll" Private="false" />
+    <Reference Include="$([MSBuild]::EnsureTrailingSlash('$(WpfNtPrebuilt)'))lib/UIAutomationTypes.dll" Private="false" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Touch code shared with the Android, iOS and browser backends (WPF level). -->
+    <Compile Include="../WpfNt.Platform.Mobile/*.cs" Link="Mobile/%(Filename)%(Extension)" />
+  </ItemGroup>
+  <!--
+    The page and the scripts it serves to the browser: index.html, wpf-nt.js (the windows, the input), wpf-nt-remote.js
+    (the connection, the frames), remote-key.js (the key that signs the page's messages). wpf-nt serve (WpfNt.Runner)
+    embeds the same files.
+  -->
+  <ItemGroup>
+    <EmbeddedResource Include="client/index.html" LogicalName="WpfNt.Remote.index.html" />
+    <EmbeddedResource Include="client/*.js" LogicalName="WpfNt.Remote.%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

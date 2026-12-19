@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 //
 //
@@ -41,7 +43,10 @@ namespace MS.Internal.FontCache
                 }
                 else
                 {
-                    if (Uri.TryCreate(locationString, UriKind.Absolute, out absoluteUri))
+                    // WPF NT: on Unix "/Assembly;component/Fonts/" also parses as an absolute file path; with a base URI
+                    // it is the relative reference it is on Windows.
+                    if (!(locationString.StartsWith('/') && !locationString.StartsWith("//", StringComparison.Ordinal) && baseUri != null && Util.IsEnumerableFontUriScheme(baseUri))
+                        && Uri.TryCreate(locationString, UriKind.Absolute, out absoluteUri))
                     {
                         // Location is an absolute URI. Make sure it's a supported scheme.
                         resolved = Util.IsSupportedSchemeForAbsoluteFontFamilyUri(absoluteUri);

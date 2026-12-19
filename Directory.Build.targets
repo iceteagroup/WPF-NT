@@ -1,3 +1,4 @@
+<!-- Modifications Copyright (c) Ice Tea Group LLC. Licensed under the MIT license. -->
 <Project>
 
   <Import Project="$(WpfArcadeSdkTargets)"
@@ -7,4 +8,8 @@
           Project="Sdk.targets"
           Condition="!Exists('$(WpfArcadeSdkProps)') Or !Exists('$(WpfArcadeSdkTargets)')"/>
   <Import Project="eng/Testing.targets"/>
+
+  <!-- WPF NT -->
+  <Import Project="eng/WPF-NT/WpfNt.targets" />
+  <Import Project="eng/WPF-NT/Version.targets" />
 </Project>

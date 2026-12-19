@@ -1,0 +1,31 @@
+<!-- Copyright (c) Ice Tea Group LLC. Licensed under the MIT license. -->
+<!--
+  The common styles every WPF NT theme defines (docs/themes/README.md, "Common styles"), in Material 3: the same keys
+  as WPF's Fluent theme, so an application styles a control once and gets each theme's version of it.
+  AccentButtonStyle (the filled button) and SwitchStyle are in Button.xaml and CheckBox.xaml.
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime"
+                    xmlns:material="clr-namespace:WpfNt.Themes.Android">
+  <!-- Buttons: the text button; a filled button in the error color. -->
+  <Style x:Key="SubtleButtonStyle" TargetType="{x:Type ButtonBase}" BasedOn="{StaticResource Material.TextButton}" />
+  <Style x:Key="DangerButtonStyle" TargetType="{x:Type ButtonBase}" BasedOn="{StaticResource Material.FilledButton}">
+    <Setter Property="Background" Value="{DynamicResource Material.ErrorBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource Material.OnErrorBrush}" />
+    <Style.Triggers>
+      <Trigger Property="IsEnabled" Value="False">
+        <Setter Property="Background" Value="{DynamicResource Material.DisabledContainerBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource Material.DisabledContentBrush}" />
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+  <!-- Fluent's type ramp on the Material type scale. -->
+  <Style x:Key="DisplayTextBlockStyle" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource Material.DisplayMedium}" />
+  <Style x:Key="TitleLargeTextBlockStyle" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource Material.HeadlineLarge}" />
+  <Style x:Key="TitleTextBlockStyle" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource Material.HeadlineSmall}" />
+  <Style x:Key="SubtitleTextBlockStyle" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource Material.TitleLarge}" />
+  <Style x:Key="BodyTextBlockStyle" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource Material.BodyMedium}" />
+  <Style x:Key="BodyStrongTextBlockStyle" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource Material.LabelLarge}" />
+  <Style x:Key="CaptionTextBlockStyle" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource Material.BodySmall}" />
+</ResourceDictionary>

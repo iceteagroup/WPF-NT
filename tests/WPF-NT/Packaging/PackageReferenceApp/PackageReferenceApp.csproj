@@ -1,0 +1,22 @@
+<!-- Copyright (c) Ice Tea Group LLC. Licensed under the MIT license. -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    The recommended form (docs/PACKAGING.md): samples/HelloSdk on Microsoft.NET.Sdk with a PackageReference to WPF-NT,
+    no project SDK. App.xaml and MainWindow.xaml are compiled by the markup compiler from the package; the backends,
+    SDL3 and the native libraries of the machine are next to the application (a portable build). The version floats to
+    the newest one in the feeds; the packages workflow passes the one it packed (WpfNtPackageVersion).
+      dotnet run -p:WpfNtPackageVersion=(version): builds and runs it (Program.cs: the snapshot option)
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>HelloSdk</RootNamespace>
+    <StartupObject>HelloSdk.Program</StartupObject>
+    <WpfNtPackageVersion Condition="'$(WpfNtPackageVersion)' == ''">*-*</WpfNtPackageVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="IceTeaGroup.WPF-NT" Version="$(WpfNtPackageVersion)" />
+  </ItemGroup>
+</Project>

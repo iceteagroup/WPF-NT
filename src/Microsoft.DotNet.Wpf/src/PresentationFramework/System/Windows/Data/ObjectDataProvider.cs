@@ -318,8 +318,11 @@ namespace System.Windows.Data
         // else just return the value.
         private object TryInstanceProvider(object value)
         {
-            // stop listening to old provider
-            _instanceProvider?.DataChanged -= _sourceDataChangedHandler;
+            if (_instanceProvider != null)  // was using provider for source
+            {
+                // stop listening to old provider
+                _instanceProvider.DataChanged -= _sourceDataChangedHandler;
+            }
 
             _instanceProvider = value as DataSourceProvider;
 

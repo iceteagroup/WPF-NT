@@ -1,5 +1,7 @@
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 
 #if RIBBON_IN_FRAMEWORK
@@ -11,6 +13,7 @@ namespace Microsoft.Windows.Controls
     /// <summary>
     ///     The Control used inside the KeyTip
     /// </summary>
+    [System.ComponentModel.ToolboxItem(false)]
     public class KeyTipControl : Control
     {
         static KeyTipControl()

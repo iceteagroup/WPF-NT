@@ -1,0 +1,7 @@
+<!--
+  Copyright (c) Ice Tea Group LLC.
+  Licensed under the MIT license.
+-->
+<StackPanel xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Width="240" Height="150" Margin="0">
+  <TextBlock Margin="6" FontSize="14" TextWrapping="Wrap">Plain <Bold>bold</Bold> <Italic>italic</Italic> <Underline>underlined</Underline> <Run Foreground="Red">red</Run> <Run FontSize="20">big</Run> <Run FontSize="9">small</Run><LineBreak /><Span Background="Yellow">highlighted span</Span> and <Run FontFamily="{DynamicResource FidelityMono}">mono()</Run> <Hyperlink>a link</Hyperlink>.</TextBlock>
+</StackPanel>

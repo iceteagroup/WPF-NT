@@ -1,0 +1,29 @@
+<!-- Copyright (c) Ice Tea Group LLC. Licensed under the MIT license. -->
+<Page x:Class="ModernWpfSample.Pages.CommandsPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:ui="http://schemas.modernwpf.com/2019">
+  <ui:SimpleStackPanel Spacing="16">
+    <TextBlock Text="CommandBar" Style="{StaticResource SubtitleTextBlockStyle}" />
+    <ui:CommandBar HorizontalAlignment="Left" DefaultLabelPosition="Right">
+      <ui:AppBarButton Label="Add" Icon="Add" Click="Command_Click" />
+      <ui:AppBarButton Label="Edit" Icon="Edit" Click="Command_Click" />
+      <ui:AppBarButton Label="Delete" Icon="Delete" Click="Command_Click" />
+      <ui:AppBarSeparator />
+      <ui:AppBarToggleButton Label="Favorite" Icon="Favorite" IsChecked="True" />
+      <ui:CommandBar.SecondaryCommands>
+        <ui:AppBarButton Label="Settings" Icon="Setting" />
+      </ui:CommandBar.SecondaryCommands>
+    </ui:CommandBar>
+    <TextBlock x:Name="LastCommand" Text="No command yet." />
+
+    <TextBlock Text="ContentDialog" Style="{StaticResource SubtitleTextBlockStyle}" />
+    <ui:SimpleStackPanel Orientation="Horizontal" Spacing="8">
+      <Button x:Name="ShowDialogButton" Content="Show dialog" Style="{StaticResource AccentButtonStyle}" Click="ShowDialog_Click" />
+      <TextBlock x:Name="DialogResultText" VerticalAlignment="Center" Text="Dialog not shown yet." />
+    </ui:SimpleStackPanel>
+
+    <TextBlock Text="Theme" Style="{StaticResource SubtitleTextBlockStyle}" />
+    <ui:ToggleSwitch x:Name="DarkSwitch" Header="Dark theme" Toggled="DarkSwitch_Toggled" />
+  </ui:SimpleStackPanel>
+</Page>

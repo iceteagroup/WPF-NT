@@ -1,0 +1,282 @@
+# Copyright (c) Ice Tea Group LLC.
+# Licensed under the MIT license.
+#
+# WPF NT on iOS: builds WPF NT (prebuilt, arm64) on Linux, then the iOS platform backend and the Northwind Dashboard
+# for the iOS Simulator on a macOS runner (Mono, AOT-compiled and trimmed as the SDK does for iossimulator-arm64), boots an iPhone
+# and an iPad simulator, runs the dashboard's scripted tour (--tour: Overview, scrolled, Orders, the modal order
+# dialog, Sales) and screenshots every step, then checks that the device build (ios-arm64: full Mono AOT, no JIT,
+# trimmed) compiles. Before the tour, the input UI tests (tests/WPF-NT/iOSUITests, XCUITest) drive the dashboard's input
+# test page on the iPhone with real touches and the soft keyboard. Screenshots and the app's console output are uploaded
+# as the ios-simulator artifact. macOS minutes cost 10x Linux minutes on private repositories, so this runs only for iOS
+# changes or on demand; a manual run with scope "input" runs the input UI tests only (no iPad, tour or device build),
+# "input-ipad" runs them on the iPad instead (iPadOS's windowed layout, the iPad keyboard).
+name: WPF NT iOS
+
+on:
+  workflow_dispatch:
+    inputs:
+      scope:
+        description: What to run (all; input = the input UI tests on the iPhone only; input-ipad = the input UI tests on the iPad only)
+        type: choice
+        options: [all, input, input-ipad]
+        default: all
+
+permissions:
+  contents: read
+
+concurrency:
+  # A manual input-only run does not cancel (nor get cancelled by) other manual runs.
+  group: wpfnt-ios-${{ github.ref }}-${{ inputs.scope || 'all' }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: 1
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: 1
+  DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE: 1
+
+jobs:
+  # WPF NT itself is managed code: it is built on Linux (minutes there cost a tenth), for arm64, and handed over.
+  prebuilt:
+    name: WPF NT prebuilt (arm64)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Cache NuGet packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('global.json', 'eng/Versions.props') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      - name: Build WPF NT (prebuilt, arm64)
+        run: WPFNT_PLATFORM=arm64 eng/WPF-NT/make-prebuilt.sh "$RUNNER_TEMP/wpfnt-prebuilt"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wpfnt-prebuilt-arm64
+          path: ${{ runner.temp }}/wpfnt-prebuilt
+          retention-days: 1
+
+  simulator:
+    name: iOS Simulator
+    needs: prebuilt
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Xcode
+        run: |
+          # Xcode 26.2: the iOS packs are the 26.2 ones (eng/WPF-NT/ios-workload-rollback.json), and its simulators run iOS 26.2.
+          xcode=/Applications/Xcode_26.2.app
+          [ -d "$xcode" ] || xcode="$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
+          sudo xcode-select -s "$xcode"
+          xcodebuild -version
+          xcrun -f install_name_tool
+
+      # The iOS packs the build restores from nuget.org (nuget.org is slow from the runners at times).
+      - name: NuGet packages (cache)
+        id: nuget
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-ios-${{ runner.os }}-${{ hashFiles('global.json', 'samples/*.iOS/*.csproj', 'src/Microsoft.DotNet.Wpf/src/WpfNt.Platform.iOS/*.csproj') }}
+          restore-keys: nuget-ios-${{ runner.os }}-
+
+      - name: iOS workload
+        # The iOS 26.2 packs, which match the runner's Xcode 26 (the newest packs need the iOS 27 SDK for device builds).
+        run: |
+          dotnet workload config --update-mode manifests
+          dotnet workload install ios --skip-sign-check --from-rollback-file eng/WPF-NT/ios-workload-rollback.json --source https://api.nuget.org/v3/index.json
+          dotnet workload list
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: wpfnt-prebuilt-arm64
+          path: ${{ runner.temp }}/wpfnt-prebuilt
+
+      # Booting takes minutes: the simulators boot while the dashboard builds.
+      - name: Boot simulators
+        run: |
+          set -euo pipefail
+          xcrun simctl list devices available -j > "$RUNNER_TEMP/devices.json"
+          pick() {
+            python3 - "$1" "$RUNNER_TEMP/devices.json" <<'PY'
+          import json, sys
+          kind, path = sys.argv[1], sys.argv[2]
+          devices = [d for runtime, ds in json.load(open(path))['devices'].items() if 'iOS' in runtime for d in ds]
+          prefer = {'iPhone': ['iPhone 17 Pro', 'iPhone 16 Pro', 'Pro'], 'iPad': ['iPad Pro 11', 'iPad Air 11', 'iPad Pro', 'iPad Air']}[kind]
+          candidates = [d for d in devices if d['name'].startswith(kind) and 'Max' not in d['name']]
+          for p in prefer:
+              match = [d for d in candidates if p in d['name']]
+              if match:
+                  print(match[-1]['udid'], match[-1]['name'], sep='\t')
+                  break
+          else:
+              print(candidates[-1]['udid'], candidates[-1]['name'], sep='\t')
+          PY
+          }
+          kinds="iPhone iPad"
+          if [ "${{ inputs.scope }}" = input ]; then kinds=iPhone; elif [ "${{ inputs.scope }}" = input-ipad ]; then kinds=iPad; fi
+          for kind in $kinds; do
+            IFS=$'\t' read -r udid name < <(pick "$kind")
+            echo "$kind: $name ($udid)"
+            echo "UDID_$kind=$udid" >> "$GITHUB_ENV"
+            # A Japanese (romaji) keyboard next to the English one, for the input tests' marked text.
+            prefs="$HOME/Library/Developer/CoreSimulator/Devices/$udid/data/Library/Preferences"
+            mkdir -p "$prefs"
+            defaults write "$prefs/.GlobalPreferences.plist" AppleKeyboards -array "en_US@sw=QWERTY;hw=Automatic" "ja_JP-Romaji@sw=QWERTY-Japanese;hw=Automatic" || true
+            defaults write "$prefs/.GlobalPreferences.plist" AppleKeyboardsExpanded -int 1 || true
+            defaults write "$prefs/com.apple.Preferences.plist" KeyboardsCurrentAndNext -array "en_US@sw=QWERTY;hw=Automatic" "ja_JP-Romaji@sw=QWERTY-Japanese;hw=Automatic" || true
+            # simctl boot waits about a minute: in the background (the boot goes on in CoreSimulator).
+            nohup xcrun simctl boot "$udid" > "$RUNNER_TEMP/boot-$kind.log" 2>&1 &
+          done
+
+      - name: Restore
+        timeout-minutes: 20
+        run: >
+          dotnet restore samples/NorthwindDashboard.iOS -r iossimulator-arm64 -p:UseInterpreter=true
+          -p:WpfNtPrebuilt=$RUNNER_TEMP/wpfnt-prebuilt -v:n | grep -E "OK https|timed out|Failed|Restored|error" || true
+
+      # The simulator build runs WPF NT on Mono's interpreter (UseInterpreter: no AOT compilation, no trimming), which
+      # builds in a minute; the AOT-compiled, trimmed build is the device build below. The console shows nothing until
+      # the build ends (3 to 6 minutes on the runners, run 44687503638 and the four before it): its detailed log, with
+      # timestamps and the targets' times, is written as it goes to artifacts/ios/simulator-build.log, which the upload
+      # step keeps also when the run fails or is cancelled (run 44928419292 was cancelled 8 minutes into this step
+      # with no output to show where the time went).
+      - name: Build the dashboard for the simulator
+        timeout-minutes: 20
+        run: >
+          mkdir -p artifacts/ios &&
+          dotnet build samples/NorthwindDashboard.iOS -c Release -r iossimulator-arm64 -p:UseInterpreter=true
+          -p:WpfNtPrebuilt=$RUNNER_TEMP/wpfnt-prebuilt -nologo --no-restore "-clp:Summary;ShowTimestamp"
+          "-flp:Verbosity=normal;ShowTimestamp;PerformanceSummary;LogFile=artifacts/ios/simulator-build.log"
+
+      # Saved as soon as the packages are restored (a later failure must not lose them).
+      - name: NuGet packages (save)
+        if: always() && steps.nuget.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-ios-${{ runner.os }}-${{ hashFiles('global.json', 'samples/*.iOS/*.csproj', 'src/Microsoft.DotNet.Wpf/src/WpfNt.Platform.iOS/*.csproj') }}
+
+      # XCUITest drives the input test page (--test input) with touches synthesized by the simulator and the soft
+      # keyboard; results.txt and a screenshot per step go to artifacts/ios/input.
+      - name: Input UI tests
+        timeout-minutes: 30
+        run: |
+          set -uo pipefail
+          app="$(find artifacts/bin/NorthwindDashboard.iOS -name '*.app' -type d -path '*iossimulator-arm64*' | head -1)"
+          udid="$UDID_iPhone"; if [ "${{ inputs.scope }}" = input-ipad ]; then udid="$UDID_iPad"; fi
+          mkdir -p artifacts/ios/input
+          xcrun simctl bootstatus "$udid" -b
+          xcrun simctl spawn "$udid" defaults write -g AppleKeyboards -array "en_US@sw=QWERTY;hw=Automatic" "ja_JP-Romaji@sw=QWERTY-Japanese;hw=Automatic" || true
+          xcrun simctl status_bar "$udid" override --time 9:41 --dataNetwork wifi --wifiBars 3 --batteryState charged --batteryLevel 100 || true
+          xcrun simctl install "$udid" "$app"
+          command -v xcodegen > /dev/null || brew install xcodegen
+          (cd tests/WPF-NT/iOSUITests && xcodegen generate)
+          # The app's console output (its WPFNT-TEST lines) while the tests run.
+          xcrun simctl spawn "$udid" log stream --style compact --predicate 'process == "NorthwindDashboard"' > artifacts/ios/input/app.log 2>&1 &
+          logpid=$!
+          TEST_RUNNER_WPFNT_SHOTS="$PWD/artifacts/ios/input" xcodebuild test -project tests/WPF-NT/iOSUITests/WpfNtUITests.xcodeproj \
+            -scheme InputTests -destination "platform=iOS Simulator,id=$udid" -resultBundlePath artifacts/ios/input/InputTests.xcresult \
+            CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO > artifacts/ios/input/xcodebuild.log 2>&1
+          status=$?
+          kill "$logpid" 2>/dev/null || true
+          grep -E "Test Case|error|PASS |FAIL |SKIP |\*\* TEST" artifacts/ios/input/xcodebuild.log | tail -80
+          echo "::group::results"; cat artifacts/ios/input/results.txt 2>/dev/null; echo "::endgroup::"
+          xcrun simctl terminate "$udid" org.wpfnt.northwind || true
+          exit $status
+
+      - name: Run the tour in the simulators
+        if: ${{ !cancelled() && !startsWith(inputs.scope, 'input') }}
+        timeout-minutes: 30
+        run: |
+          set -uo pipefail
+          app="$(find artifacts/bin/NorthwindDashboard.iOS -name '*.app' -type d -path '*iossimulator-arm64*' | head -1)"
+          echo "app: $app"
+          mkdir -p artifacts/ios
+          for kind in iPhone iPad; do
+            udid="$(printenv "UDID_$kind")"
+            xcrun simctl bootstatus "$udid" -b
+            xcrun simctl status_bar "$udid" override --time 9:41 --dataNetwork wifi --wifiBars 3 --batteryState charged --batteryLevel 100 || true
+            xcrun simctl install "$udid" "$app"
+            data="$(xcrun simctl get_app_container "$udid" org.wpfnt.northwind data 2>/dev/null)" || data=""
+            if [ -n "$data" ]; then rm -f "$data"/tmp/wpfnt-shot-*.done; fi
+            extra=""
+            if [ "$kind" = iPad ]; then extra="--landscape"; else extra="--portrait"; fi
+            log="artifacts/ios/$kind.log"
+            xcrun simctl launch --console-pty --terminate-running-process "$udid" org.wpfnt.northwind --args --tour --shot-ack $extra > "$log" 2>&1 &
+            pid=$!
+            taken=" "
+            end=$((SECONDS + 600))
+            relaunched=0
+            while [ $SECONDS -lt $end ]; do
+              # A launch that prints nothing but its process ID within 3 minutes is stuck (seen once on the iPhone
+              # simulator, with the same app that ran on the iPad): launch it once more.
+              if [ $relaunched = 0 ] && [ $SECONDS -gt $((end - 420)) ] && [ "$(grep -c 'WpfNt' "$log")" = 0 ]; then
+                echo "$kind: no output after 3 minutes, launching again"
+                kill "$pid" 2>/dev/null || true
+                xcrun simctl terminate "$udid" org.wpfnt.northwind || true
+                if [ -n "$data" ]; then rm -f "$data"/tmp/wpfnt-shot-*.done; fi
+                xcrun simctl launch --console-pty --terminate-running-process "$udid" org.wpfnt.northwind --args --tour --shot-ack $extra > "$log" 2>&1 &
+                pid=$!
+                relaunched=1
+              fi
+              for shot in $(grep -o 'WPFNT-SHOT [a-z-]*' "$log" | awk '{print $2}'); do
+                case "$taken" in
+                  *" $shot "*) ;;
+                  *) xcrun simctl io "$udid" screenshot "artifacts/ios/$kind-$shot.png"; taken="$taken$shot "
+                     # Tell the tour (--shot-ack) that the screenshot is taken: it holds still until then.
+                     data="$(xcrun simctl get_app_container "$udid" org.wpfnt.northwind data 2>/dev/null)" &&
+                       mkdir -p "$data/tmp" && touch "$data/tmp/wpfnt-shot-$shot.done" ;;
+                esac
+              done
+              if grep -q 'WPFNT-TOUR done' "$log"; then break; fi
+              if ! kill -0 "$pid" 2>/dev/null; then echo "$kind: the app exited"; break; fi
+              if [ "$taken" = " " ] && [ $SECONDS -gt $((end - 300)) ]; then echo "$kind: no screenshot after 5 minutes"; break; fi
+              sleep 1
+            done
+            xcrun simctl io "$udid" screenshot "artifacts/ios/$kind-last.png"
+            xcrun simctl terminate "$udid" org.wpfnt.northwind || true
+            kill "$pid" 2>/dev/null || true
+            # The system log, at most a minute (it once took 22 minutes).
+            xcrun simctl spawn "$udid" log show --last 15m --style compact --predicate 'process == "NorthwindDashboard"' > "artifacts/ios/$kind-system.log" 2>&1 &
+            logpid=$!
+            for _ in $(seq 60); do kill -0 "$logpid" 2>/dev/null || break; sleep 1; done
+            kill "$logpid" 2>/dev/null || true
+            xcrun simctl shutdown "$udid" || true
+            echo "::group::$kind console"
+            cat "$log"
+            echo "::endgroup::"
+          done
+          ls -la artifacts/ios
+
+      # Devices run without JIT: every assembly is AOT-compiled (and trimmed). No signing identity on the runner.
+      - name: Device build (ios-arm64, full AOT)
+        if: ${{ !cancelled() && !startsWith(inputs.scope, 'input') }}
+        continue-on-error: true
+        timeout-minutes: 30
+        run: >
+          dotnet build samples/NorthwindDashboard.iOS -c Release -r ios-arm64 -p:EnableCodeSigning=false
+          -p:WpfNtPrebuilt=$RUNNER_TEMP/wpfnt-prebuilt -nologo -clp:Summary -v:n -bl:artifacts/ios/device-build.binlog
+          > artifacts/ios/device-build.log 2>&1 || status=$?; grep -E "error|AOT|Optimizing|stripping|Time Elapsed" artifacts/ios/device-build.log | tail -60 || true; exit ${status:-0}
+
+      - name: Upload screenshots and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-simulator
+          path: artifacts/ios
+          if-no-files-found: ignore

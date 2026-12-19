@@ -1,0 +1,66 @@
+<!-- Copyright (c) Ice Tea Group LLC. Licensed under the MIT license. -->
+<!--
+  ProgressBar: a UIProgressView (a 4-high rounded gray track, tinted progress). Indeterminate: a tinted segment
+  sweeping along the track.
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <Style TargetType="ProgressBar">
+    <Setter Property="Foreground" Value="{DynamicResource iOS.Tint}" />
+    <Setter Property="Background" Value="{DynamicResource iOS.Track}" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Height" Value="4" />
+    <Setter Property="SnapsToDevicePixels" Value="True" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ProgressBar">
+          <Grid x:Name="TemplateRoot">
+            <VisualStateManager.VisualStateGroups>
+              <VisualStateGroup x:Name="CommonStates">
+                <VisualState x:Name="Determinate" />
+                <VisualState x:Name="Indeterminate">
+                  <Storyboard RepeatBehavior="Forever">
+                    <PointAnimation Storyboard.TargetName="Sweep" Storyboard.TargetProperty="(UIElement.RenderTransformOrigin)"
+                                    From="-0.4,0.5" To="1.4,0.5" Duration="0:0:1.4" />
+                  </Storyboard>
+                </VisualState>
+              </VisualStateGroup>
+            </VisualStateManager.VisualStateGroups>
+            <Border x:Name="PART_Track" Background="{TemplateBinding Background}" CornerRadius="2" />
+            <Grid x:Name="Clip" ClipToBounds="True">
+              <Border x:Name="PART_Indicator" Background="{TemplateBinding Foreground}" CornerRadius="2" HorizontalAlignment="Left" />
+              <Border x:Name="Sweep" Background="{TemplateBinding Foreground}" CornerRadius="2" Visibility="Collapsed" RenderTransformOrigin="-0.4,0.5">
+                <Border.RenderTransform>
+                  <ScaleTransform ScaleX="0.3" />
+                </Border.RenderTransform>
+              </Border>
+            </Grid>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsIndeterminate" Value="True">
+              <Setter TargetName="PART_Indicator" Property="Visibility" Value="Collapsed" />
+              <Setter TargetName="Sweep" Property="Visibility" Value="Visible" />
+            </Trigger>
+            <Trigger Property="Orientation" Value="Vertical">
+              <Setter TargetName="TemplateRoot" Property="LayoutTransform">
+                <Setter.Value>
+                  <RotateTransform Angle="-90" />
+                </Setter.Value>
+              </Setter>
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter TargetName="TemplateRoot" Property="Opacity" Value="0.45" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+    <Style.Triggers>
+      <Trigger Property="Orientation" Value="Vertical">
+        <Setter Property="Height" Value="Auto" />
+        <Setter Property="Width" Value="4" />
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+</ResourceDictionary>

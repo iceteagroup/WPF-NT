@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 using System.Windows.Media.Media3D;
 using System.Runtime.InteropServices;
@@ -190,23 +192,23 @@ namespace System.Windows.Media.Composition
 
     internal static partial class MilCoreApi
     {
-        [DllImport(DllImport.MilCore)]
-        internal static extern int MilComposition_SyncFlush(
+        // WPF NT: managed replacement of a native entry point.
+        internal static int MilComposition_SyncFlush(
             IntPtr pChannel
-            );
+            ) => global::MS.Internal.WpfNt.Interop.MilCore.MilComposition_SyncFlush(pChannel);
 
-        [DllImport(DllImport.MilCore)]
-        internal static extern unsafe int MilUtility_GetPointAtLengthFraction(
+        // WPF NT: managed replacement of a native entry point.
+        internal static unsafe int MilUtility_GetPointAtLengthFraction(
             MilMatrix3x2D *pMatrix,
             FillRule fillRule,
             byte *pPathData,
             UInt32 nSize,
             double rFraction,
             out Point pt,
-            out Point vecTangent);
+            out Point vecTangent) => global::MS.Internal.WpfNt.Interop.MilCore.MilUtility_GetPointAtLengthFraction(pMatrix, fillRule, pPathData, nSize, rFraction, out pt, out vecTangent);
 
-        [DllImport(DllImport.MilCore)]
-        internal static extern unsafe int MilUtility_PolygonBounds(
+        // WPF NT: managed replacement of a native entry point.
+        internal static unsafe int MilUtility_PolygonBounds(
             MilMatrix3x2D *pWorldMatrix,
             MIL_PEN_DATA *pPenData,
             double *pDashArray,
@@ -218,10 +220,10 @@ namespace System.Windows.Media.Composition
             double rTolerance,
             bool fRelative,
             bool fSkipHollows,
-            Rect *pBounds);
+            Rect *pBounds) => global::MS.Internal.WpfNt.Interop.MilCore.MilUtility_PolygonBounds(pWorldMatrix, pPenData, pDashArray, pPoints, pTypes, pointCount, segmentCount, pGeometryMatrix, rTolerance, fRelative, fSkipHollows, pBounds);
 
-        [DllImport(DllImport.MilCore)]
-        internal static extern unsafe int MilUtility_PolygonHitTest(
+        // WPF NT: managed replacement of a native entry point.
+        internal static unsafe int MilUtility_PolygonHitTest(
             MilMatrix3x2D *pGeometryMatrix,
             MIL_PEN_DATA *pPenData,
             double *pDashArray,
@@ -232,10 +234,10 @@ namespace System.Windows.Media.Composition
             double rTolerance,
             bool fRelative,
             Point* pHitPoint,
-            out bool pDoesContain);
+            out bool pDoesContain) => global::MS.Internal.WpfNt.Interop.MilCore.MilUtility_PolygonHitTest(pGeometryMatrix, pPenData, pDashArray, pPoints, pTypes, cPoints, cSegments, rTolerance, fRelative, pHitPoint, out pDoesContain);
 
-        [DllImport(DllImport.MilCore)]
-        internal static extern unsafe int MilUtility_PathGeometryHitTest(
+        // WPF NT: managed replacement of a native entry point.
+        internal static unsafe int MilUtility_PathGeometryHitTest(
             MilMatrix3x2D *pMatrix,
             MIL_PEN_DATA* pPenData,
             double* pDashArray,
@@ -245,10 +247,10 @@ namespace System.Windows.Media.Composition
             double rTolerance,
             bool fRelative,
             Point* pHitPoint,
-            out bool pDoesContain);
+            out bool pDoesContain) => global::MS.Internal.WpfNt.Interop.MilCore.MilUtility_PathGeometryHitTest(pMatrix, pPenData, pDashArray, fillRule, pPathData, nSize, rTolerance, fRelative, pHitPoint, out pDoesContain);
 
-        [DllImport(DllImport.MilCore)]
-        internal static extern unsafe int MilUtility_PathGeometryHitTestPathGeometry(
+        // WPF NT: managed replacement of a native entry point.
+        internal static unsafe int MilUtility_PathGeometryHitTestPathGeometry(
             MilMatrix3x2D *pMatrix1,
             FillRule fillRule1,
             byte *pPathData1,
@@ -259,20 +261,20 @@ namespace System.Windows.Media.Composition
             UInt32 nSize2,
             double rTolerance,
             bool fRelative,
-            IntersectionDetail* pDetail);
+            IntersectionDetail* pDetail) => global::MS.Internal.WpfNt.Interop.MilCore.MilUtility_PathGeometryHitTestPathGeometry(pMatrix1, fillRule1, pPathData1, nSize1, pMatrix2, fillRule2, pPathData2, nSize2, rTolerance, fRelative, pDetail);
 
-        [DllImport(DllImport.MilCore)]
-        internal static extern unsafe int MilUtility_GeometryGetArea(
+        // WPF NT: managed replacement of a native entry point.
+        internal static unsafe int MilUtility_GeometryGetArea(
             FillRule fillRule,
             byte *pPathData,
             UInt32 nSize,
             MilMatrix3x2D *pMatrix,
             double rTolerance,
             bool fRelative,
-            double* pArea);
+            double* pArea) => global::MS.Internal.WpfNt.Interop.MilCore.MilUtility_GeometryGetArea(fillRule, pPathData, nSize, pMatrix, rTolerance, fRelative, pArea);
 
-        [DllImport(DllImport.MilCore)]
-        internal static extern unsafe void MilUtility_ArcToBezier(
+        // WPF NT: managed replacement of a native entry point.
+        internal static unsafe void MilUtility_ArcToBezier(
             Point ptStart,              // The arc's start point
             Size rRadii,                // The ellipse's X and Y radii
             double rRotation,           // Rotation angle of the ellipse's x axis
@@ -281,6 +283,6 @@ namespace System.Windows.Media.Composition
             Point ptEnd,                // The arc's end point
             MilMatrix3x2D* pMatrix,    // Transformation matrix
             Point* pPt,                 // An array receiving the Bezier points
-            out int cPieces);           // The number of output Bezier curves
+            out int cPieces) => global::MS.Internal.WpfNt.Interop.MilCore.MilUtility_ArcToBezier(ptStart, rRadii, rRotation, fLargeArc, fSweepUp, ptEnd, pMatrix, pPt, out cPieces);           // The number of output Bezier curves
     }
 }

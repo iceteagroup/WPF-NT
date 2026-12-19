@@ -1,0 +1,46 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    The Wisej.NET Northwind Dashboard (wisej.net-northwinddashboard) rebuilt as a WPF NT application: compiled XAML
+    views with code-behind and view models over the original Data/ classes, a Northwind theme dictionary, outline SVG
+    icons drawn as WPF geometry, the shell, the order dialog and the Wisej responsive profiles (Phone / Tablet /
+    Default by window width). The dashboard is drawn with the WpfNt.Modern controls.
+
+    Build: dotnet build samples/NorthwindDashboard -c Release -p:Platform=x64 -p:WpfNtPrebuilt=/home/user/wpfnt-prebuilt
+    AOT:   dotnet publish samples/NorthwindDashboard -c Release -p:Platform=x64 -r linux-x64 -p:PublishAot=true -p:WpfNtPrebuilt=...
+    Run:   dotnet <out>/NorthwindDashboard.dll [size WxH] [view NAME] [snapshot DIR] (options with two dashes)
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>NorthwindDashboard</AssemblyName>
+    <RootNamespace>NorthwindDashboard</RootNamespace>
+    <StartupObject>NorthwindDashboard.Program</StartupObject>
+    <IsShipping>false</IsShipping>
+    <Platforms>x64;x86;arm64</Platforms>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <InternalMarkupCompilation>true</InternalMarkupCompilation>
+    <NoInternalTypeHelper>true</NoInternalTypeHelper>
+    <NoWarn>$(NoWarn);CS1591;IDE1006;CA1416;CS0618</NoWarn>
+    <RunAnalyzersDuringBuild>false</RunAnalyzersDuringBuild>
+    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+  <Import Project="$(WpfNtRoot)eng/WPF-NT/WpfNtApp.targets" />
+  <ItemGroup>
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="**/*.cs" Exclude="obj/**;bin/**" />
+    <ApplicationDefinition Include="App.xaml" Generator="MSBuild:Compile" />
+    <Page Include="**/*.xaml" Exclude="App.xaml;obj/**;bin/**" Generator="MSBuild:Compile" />
+  </ItemGroup>
+  <!-- Northwind data, country outlines, the responsive profiles and the icons are embedded resources. -->
+  <ItemGroup>
+    <EmbeddedResource Include="Data/northwind.json" LogicalName="NorthwindDashboard.Data.northwind.json" />
+    <EmbeddedResource Include="Data/countries.geojson" LogicalName="NorthwindDashboard.Data.countries.geojson" />
+    <EmbeddedResource Include="Data/responsive-profiles.json" LogicalName="NorthwindDashboard.Data.responsive-profiles.json" />
+    <EmbeddedResource Include="Assets/**/*.svg" LogicalName="NorthwindDashboard.Assets.%(Filename)%(Extension)" />
+    <None Include="Data/LICENSE-northwind.txt" />
+    <None Include="$(WpfNtRoot)artifacts/native/sdl3/*" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+  </ItemGroup>
+</Project>

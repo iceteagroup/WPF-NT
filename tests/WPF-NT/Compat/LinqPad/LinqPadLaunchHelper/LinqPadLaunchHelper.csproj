@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- LINQPad-specific startup hook for run-linqpad.sh (a workaround until LINQPad has a Linux launch path). -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <IsShipping>false</IsShipping>
+    <Platforms>AnyCPU</Platforms>
+    <ImplicitUsings>disable</ImplicitUsings>
+  </PropertyGroup>
+</Project>

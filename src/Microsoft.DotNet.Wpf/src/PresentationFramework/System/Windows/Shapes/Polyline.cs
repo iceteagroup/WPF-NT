@@ -1,5 +1,7 @@
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 //
 // Description:
@@ -17,6 +19,7 @@ namespace System.Windows.Shapes
     /// This element (like all shapes) belongs under a Canvas,
     /// and will be presented by the parent canvas.
     /// </summary>
+    [System.ComponentModel.ToolboxItem(true)]
     public sealed class Polyline : Shape
     {
         #region Constructors

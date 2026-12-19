@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 using Accessibility;
 using System;
@@ -46,8 +48,8 @@ namespace MS.Win32
         public static extern int GetCurrentThemeName(StringBuilder pszThemeFileName, int dwMaxNameChars, StringBuilder pszColorBuff, int dwMaxColorChars, StringBuilder pszSizeBuff, int cchMaxSizeChars);
 
 #if !DRT && !UIAUTOMATIONTYPES
-        [DllImport(ExternDll.User32, CharSet = CharSet.Auto, BestFitMapping = false)]
-        public static extern WindowMessage RegisterWindowMessage(string msg);
+        // WPF NT: managed replacement of a native entry point.
+        public static WindowMessage RegisterWindowMessage(string msg) => global::MS.Internal.WpfNt.Interop.User32.RegisterWindowMessage(msg);
 #endif
 
         [DllImport(ExternDll.User32, EntryPoint = "SetWindowPos", ExactSpelling = true, CharSet = CharSet.Auto, SetLastError = true)]
@@ -59,8 +61,8 @@ namespace MS.Win32
         [DllImport(ExternDll.Shcore, CharSet = CharSet.Auto, SetLastError = true)]
         public static extern uint GetDpiForMonitor(HandleRef hMonitor, NativeMethods.MONITOR_DPI_TYPE dpiType, out uint dpiX, out uint dpiY);
 
-        [DllImport(ExternDll.User32, EntryPoint = "IsProcessDPIAware", CharSet = CharSet.Auto, SetLastError = true)]
-        internal static extern bool IsProcessDPIAware();
+        // WPF NT: managed replacement of a native entry point.
+        internal static bool IsProcessDPIAware() => global::MS.Internal.WpfNt.Interop.User32.IsProcessDPIAware();
 
         [DllImport(ExternDll.Kernel32, CharSet = CharSet.Auto, SetLastError = true)]
         public static extern IntPtr OpenProcess(int dwDesiredAccess, bool fInherit, int dwProcessId);
@@ -94,8 +96,6 @@ namespace MS.Win32
 
         public static void DeleteObject(HandleRef hObject)
         {
-            HandleCollector.Remove((IntPtr)hObject, NativeMethods.CommonHandles.GDI);
-
             if (!IntDeleteObject(hObject))
             {
                 throw new Win32Exception();
@@ -240,8 +240,6 @@ namespace MS.Win32
 
         public static bool CloseHandleNoThrow(HandleRef handle)
         {
-            HandleCollector.Remove((IntPtr)handle, NativeMethods.CommonHandles.Kernel);
-
             bool result = IntCloseHandle(handle);
             int error = Marshal.GetLastWin32Error();
 
@@ -263,8 +261,6 @@ namespace MS.Win32
 
         public static bool UnmapViewOfFileNoThrow(HandleRef pvBaseAddress)
         {
-            HandleCollector.Remove((IntPtr)pvBaseAddress, NativeMethods.CommonHandles.Kernel);
-
             bool result = IntUnmapViewOfFile(pvBaseAddress);
             int error = Marshal.GetLastWin32Error();
 
@@ -303,20 +299,17 @@ namespace MS.Win32
         [DllImport(ExternDll.Gdi32, SetLastError = true, CharSet = CharSet.Auto)]
         public static extern int GetObject(HandleRef hObject, int nSize, [In, Out] NativeMethods.BITMAP bm);
 
-        [DllImport(ExternDll.User32, ExactSpelling = true, CharSet = CharSet.Auto)]
-        public static extern IntPtr GetFocus();
+        // WPF NT: managed replacement of a native entry point.
+        public static IntPtr GetFocus() => global::MS.Internal.WpfNt.Interop.User32.GetFocus();
 
         [DllImport(ExternDll.User32, EntryPoint = "GetCursorPos", ExactSpelling = true, CharSet = CharSet.Auto, SetLastError = true)]
         private static extern bool IntGetCursorPos(ref NativeMethods.POINT pt);
 
         internal static bool GetCursorPos(ref NativeMethods.POINT pt)
         {
-            bool returnValue = IntGetCursorPos(ref pt);
-            if (!returnValue)
-            {
-                throw new Win32Exception();
-            }
-            return returnValue;
+            // WPF NT: outside Win32, the platform layer tracks the pointer.
+            (pt.x, pt.y) = global::WpfNt.Platform.Input.InputState.CursorPosition;
+            return true;
         }
 
         [DllImport(ExternDll.User32, EntryPoint = "GetCursorPos", ExactSpelling = true, CharSet = CharSet.Auto)]
@@ -324,27 +317,17 @@ namespace MS.Win32
 
         internal static bool TryGetCursorPos(ref NativeMethods.POINT pt)
         {
-            bool returnValue = IntTryGetCursorPos(ref pt);
-
-            // Sometimes Win32 will fail this call, such as if you are
-            // not running in the interactive desktop.  For example,
-            // a secure screen saver may be running.
-            if (!returnValue)
-            {
-                Debug.WriteLine("GetCursorPos failed!");
-
-                pt.x = 0;
-                pt.y = 0;
-            }
-            return returnValue;
+            // WPF NT: outside Win32, the platform layer tracks the pointer.
+            (pt.x, pt.y) = global::WpfNt.Platform.Input.InputState.CursorPosition;
+            return true;
         }
 
 #if BASE_NATIVEMETHODS || CORE_NATIVEMETHODS || FRAMEWORK_NATIVEMETHODS
         [DllImport(ExternDll.User32, ExactSpelling = true, CharSet = CharSet.Auto)]
         public static extern int GetWindowThreadProcessId(HandleRef hWnd, out int lpdwProcessId);
 
-        [DllImport(ExternDll.User32, ExactSpelling = true, CharSet = CharSet.Auto)]
-        public static extern short GetKeyState(int keyCode);
+        // WPF NT: managed replacement of a native entry point.
+        public static short GetKeyState(int keyCode) => global::MS.Internal.WpfNt.Interop.User32.GetKeyState(keyCode);
 
         [DllImport(ExternDll.Ole32, ExactSpelling = true, CharSet = CharSet.Auto, PreserveSig = false)]
         public static extern void DoDragDrop(IComDataObject dataObject, IOleDropSource dropSource, int allowedEffects, int[] finalEffect);
@@ -743,24 +726,24 @@ namespace MS.Win32
         internal static extern bool FreeLibrary([In] IntPtr hModule);
 
 #if !DRT && !UIAUTOMATIONTYPES
-        [DllImport(ExternDll.User32)]
-        public static extern int GetSystemMetrics(SM nIndex);
+        // WPF NT: managed replacement of a native entry point.
+        public static int GetSystemMetrics(SM nIndex) => global::MS.Internal.WpfNt.Interop.User32.GetSystemMetrics(nIndex);
 #endif
 
-        [DllImport(ExternDll.User32, SetLastError = true, CharSet = CharSet.Auto, BestFitMapping = false)]
-        public static extern bool SystemParametersInfo(int nAction, int nParam, ref NativeMethods.RECT rc, int nUpdate);
+        // WPF NT: managed replacement of a native entry point.
+        public static bool SystemParametersInfo(int nAction, int nParam, ref NativeMethods.RECT rc, int nUpdate) => global::MS.Internal.WpfNt.Interop.User32.SystemParametersInfo(nAction, nParam, ref rc, nUpdate);
 
-        [DllImport(ExternDll.User32, SetLastError = true, CharSet = CharSet.Auto, BestFitMapping = false)]
-        public static extern bool SystemParametersInfo(int nAction, int nParam, ref int value, int ignore);
+        // WPF NT: managed replacement of a native entry point.
+        public static bool SystemParametersInfo(int nAction, int nParam, ref int value, int ignore) => global::MS.Internal.WpfNt.Interop.User32.SystemParametersInfo(nAction, nParam, ref value, ignore);
 
-        [DllImport(ExternDll.User32, SetLastError = true, CharSet = CharSet.Auto, BestFitMapping = false)]
-        public static extern bool SystemParametersInfo(int nAction, int nParam, ref bool value, int ignore);
+        // WPF NT: managed replacement of a native entry point.
+        public static bool SystemParametersInfo(int nAction, int nParam, ref bool value, int ignore) => global::MS.Internal.WpfNt.Interop.User32.SystemParametersInfo(nAction, nParam, ref value, ignore);
 
-        [DllImport(ExternDll.User32, SetLastError = true, CharSet = CharSet.Auto, BestFitMapping = false)]
-        public static extern bool SystemParametersInfo(int nAction, int nParam, ref NativeMethods.HIGHCONTRAST_I rc, int nUpdate);
+        // WPF NT: managed replacement of a native entry point.
+        public static bool SystemParametersInfo(int nAction, int nParam, ref NativeMethods.HIGHCONTRAST_I rc, int nUpdate) => global::MS.Internal.WpfNt.Interop.User32.SystemParametersInfo(nAction, nParam, ref rc, nUpdate);
 
-        [DllImport(ExternDll.User32, SetLastError = true, CharSet = CharSet.Auto, BestFitMapping = false)]
-        public static extern bool SystemParametersInfo(int nAction, int nParam, [In, Out] NativeMethods.NONCLIENTMETRICS metrics, int nUpdate);
+        // WPF NT: managed replacement of a native entry point.
+        public static bool SystemParametersInfo(int nAction, int nParam, NativeMethods.NONCLIENTMETRICS metrics, int nUpdate) => global::MS.Internal.WpfNt.Interop.User32.SystemParametersInfo(nAction, nParam, metrics, nUpdate);
 
         [DllImport(ExternDll.Kernel32, CharSet = CharSet.Auto, ExactSpelling = true)]
         public static extern bool GetSystemPowerStatus(ref NativeMethods.SYSTEM_POWER_STATUS systemPowerStatus);
@@ -821,14 +804,13 @@ namespace MS.Win32
 
         public static IntPtr BeginPaint(HandleRef hWnd, [In, Out, MarshalAs(UnmanagedType.LPStruct)] ref NativeMethods.PAINTSTRUCT lpPaint)
         {
-            return HandleCollector.Add(IntBeginPaint(hWnd, ref lpPaint), NativeMethods.CommonHandles.HDC);
+            return IntBeginPaint(hWnd, ref lpPaint);
         }
 
         [DllImport(ExternDll.User32, ExactSpelling = true, EntryPoint = "EndPaint", CharSet = CharSet.Auto)]
         private static extern bool IntEndPaint(HandleRef hWnd, ref NativeMethods.PAINTSTRUCT lpPaint);
         public static bool EndPaint(HandleRef hWnd, [In, MarshalAs(UnmanagedType.LPStruct)] ref NativeMethods.PAINTSTRUCT lpPaint)
         {
-            HandleCollector.Remove(lpPaint.hdc, NativeMethods.CommonHandles.HDC);
             return IntEndPaint(hWnd, ref lpPaint);
         }
 
@@ -842,14 +824,13 @@ namespace MS.Win32
                 throw new Win32Exception();
             }
 
-            return HandleCollector.Add(hDc, NativeMethods.CommonHandles.HDC);
+            return hDc;
         }
 
         [DllImport(ExternDll.User32, ExactSpelling = true, EntryPoint = "ReleaseDC", CharSet = CharSet.Auto)]
         private static extern int IntReleaseDC(HandleRef hWnd, HandleRef hDC);
         public static int ReleaseDC(HandleRef hWnd, HandleRef hDC)
         {
-            HandleCollector.Remove((IntPtr)hDC, NativeMethods.CommonHandles.HDC);
             return IntReleaseDC(hWnd, hDC);
         }
 
@@ -857,8 +838,8 @@ namespace MS.Win32
         [DllImport(ExternDll.Gdi32, SetLastError = true, ExactSpelling = true, CharSet = CharSet.Auto)]
         public static extern int GetDeviceCaps(HandleRef hDC, int nIndex);
 
-        [DllImport(ExternDll.User32, ExactSpelling = true, CharSet = CharSet.Auto)]
-        public static extern IntPtr GetActiveWindow();
+        // WPF NT: managed replacement of a native entry point.
+        public static IntPtr GetActiveWindow() => global::MS.Internal.WpfNt.Interop.User32.GetActiveWindow();
 
         [DllImport(ExternDll.User32, ExactSpelling = true, CharSet = CharSet.Auto)]
         public static extern bool SetForegroundWindow(HandleRef hWnd);
@@ -981,8 +962,8 @@ namespace MS.Win32
             return hIcon;
         }
 
-        [DllImport(ExternDll.User32, ExactSpelling = true, CharSet = CharSet.Auto)]
-        public static extern bool IsWindow(HandleRef hWnd);
+        // WPF NT: managed replacement of a native entry point.
+        public static bool IsWindow(HandleRef hWnd) => global::MS.Internal.WpfNt.Interop.User32.IsWindow(hWnd);
 
 #if BASE_NATIVEMETHODS
         [DllImport(ExternDll.Gdi32, SetLastError = true, ExactSpelling = true, EntryPoint = "DeleteDC", CharSet = CharSet.Auto)]
@@ -990,7 +971,6 @@ namespace MS.Win32
 
         public static void CriticalDeleteDC(HandleRef hDC)
         {
-            HandleCollector.Remove((IntPtr)hDC, NativeMethods.CommonHandles.HDC);
             if (!IntCriticalDeleteDC(hDC))
             {
                 throw new Win32Exception();
@@ -1028,8 +1008,8 @@ namespace MS.Win32
 
 #if BASE_NATIVEMETHODS
 
-        [DllImport(ExternDll.User32, EntryPoint = "WindowFromPoint", ExactSpelling = true, CharSet = CharSet.Auto)]
-        private static extern IntPtr IntWindowFromPoint(POINT pt);
+        // WPF NT: managed replacement of a native entry point.
+        private static IntPtr IntWindowFromPoint(POINT pt) => global::MS.Internal.WpfNt.Interop.User32.WindowFromPoint(pt.x, pt.y);
 
         public static IntPtr WindowFromPoint(int x, int y)
         {

@@ -1,0 +1,32 @@
+<!-- Copyright (c) Ice Tea Group LLC. Licensed under the MIT license. -->
+<Project>
+  <!--
+    WPF-NT: the NuGet package of WPF NT, used as an MSBuild project SDK by applications and libraries
+    (docs/PACKAGING.md).
+
+      <Project Sdk="IceTeaGroup.WPF-NT/<version>">               (or the version in global.json "msbuild-sdks")
+        <PropertyGroup>
+          <OutputType>WinExe</OutputType>
+          <TargetFramework>net10.0</TargetFramework>  (net10.0-android, net10.0-ios on mobile)
+        </PropertyGroup>
+      </Project>
+
+    It is Microsoft.NET.Sdk plus what Microsoft.NET.Sdk.WindowsDesktop with UseWPF does on Windows, without the
+    -windows target framework and without the Microsoft.WindowsDesktop.App framework: the XAML markup compiler
+    (PresentationBuildTasks and Microsoft.WinFX.targets), App.xaml / *.xaml as ApplicationDefinition and Page items, and
+    references to the WPF NT assemblies and the platform backend of the target framework, all from this package's own
+    folder (no other WPF NT package is restored).
+  -->
+  <PropertyGroup>
+    <UsingWpfNtSdk>true</UsingWpfNtSdk>
+    <_WpfNtSdkDir>$(MSBuildThisFileDirectory)</_WpfNtSdkDir>
+  </PropertyGroup>
+
+  <!-- The package version (WpfNtVersion), written by eng/WPF-NT/pack-sdk.sh. -->
+  <Import Project="$(MSBuildThisFileDirectory)WpfNt.Version.props" />
+
+  <Import Project="Sdk.props" Sdk="Microsoft.NET.Sdk" />
+
+  <!-- XAML: App.xaml and *.xaml as ApplicationDefinition and Page items (shared with PackageReference applications). -->
+  <Import Project="$(MSBuildThisFileDirectory)WpfNt.Xaml.props" />
+</Project>

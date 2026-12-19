@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 
 
@@ -18,6 +20,7 @@ namespace System.Windows.Controls.Primitives
     /// something similar to a checkbox or a radiobutton.
     /// Bullet property is used to decorate the content by aligning itself with the first line of the content text.
     /// </summary>
+    [System.ComponentModel.ToolboxItem(false)]
     public class BulletDecorator : Decorator
     {
         //-------------------------------------------------------------------

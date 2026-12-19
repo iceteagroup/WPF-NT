@@ -34,7 +34,11 @@ namespace System.Windows.Media.Animation
         protected AnimationClockResource(AnimationClock animationClock)
         {
             _animationClock = animationClock;
-            _animationClock?.CurrentTimeInvalidated += new EventHandler(OnChanged);
+
+            if (_animationClock != null)
+            {
+                _animationClock.CurrentTimeInvalidated += new EventHandler(OnChanged);
+            }
         }
 
         #region Public Properties

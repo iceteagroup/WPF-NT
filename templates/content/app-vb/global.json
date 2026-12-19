@@ -1,0 +1,5 @@
+{
+  "msbuild-sdks": {
+    "IceTeaGroup.WPF-NT": "NT_SDK_VERSION"
+  }
+}

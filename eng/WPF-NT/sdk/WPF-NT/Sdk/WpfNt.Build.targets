@@ -1,0 +1,362 @@
+<!-- Copyright (c) Ice Tea Group LLC. Licensed under the MIT license. -->
+<Project>
+  <!-- The targets of the WPF-NT project SDK (imported by Sdk.targets after Microsoft.NET.Sdk's targets; docs/PACKAGING.md). -->
+
+  <!--
+    The .NET reference pack has a WindowsBase facade (System.IO.Packaging forwarders): WPF NT's WindowsBase replaces it
+    (as eng/WpfArcadeSdk does for WPF itself).
+  -->
+  <Target Name="_WpfNtRemoveWindowsBaseFacade" AfterTargets="ResolveTargetingPackAssets"
+          BeforeTargets="_HandlePackageFileConflicts;ResolveAssemblyReferences">
+    <ItemGroup>
+      <_WpfNtFacade Include="@(Reference)" Condition="'%(Reference.ExternallyResolved)' == 'true' And '%(Reference.FrameworkReferenceName)' == 'Microsoft.NETCore.App' And '%(Filename)' == 'WindowsBase'" />
+      <!-- The emulated registry (WpfNtRegistry) replaces the reference pack's Microsoft.Win32.Registry (same API). -->
+      <_WpfNtFacade Include="@(Reference)" Condition="'$(WpfNtRegistry)' == 'true' And '%(Reference.ExternallyResolved)' == 'true' And '%(Reference.FrameworkReferenceName)' == 'Microsoft.NETCore.App' And '%(Filename)' == 'Microsoft.Win32.Registry'" />
+      <Reference Remove="@(_WpfNtFacade)" />
+    </ItemGroup>
+  </Target>
+
+  <!--
+    Trimming (PublishTrimmed, PublishAot): compiled XAML creates objects and sets members by name (BAML), which the
+    trimmer cannot see, so WPF NT keeps the application whole (WpfNt.Trimming.targets). A class library with XAML is kept
+    whole the same way: its assembly embeds an ILLink.Descriptors.xml that preserves all of it, which ILLink and the
+    NativeAOT compiler apply when they keep the library for an application. Without it, a type that only the library's
+    XAML names (an internal converter, a control used only in its XAML) is removed and loading the XAML fails.
+    WpfNtPreserveXamlAssembly=false leaves the descriptor out; a project with its own embedded ILLink.Descriptors.xml
+    keeps that one (it then has to keep what its XAML names itself).
+  -->
+  <Target Name="_WpfNtPreserveXamlAssembly" BeforeTargets="PrepareResourceNames"
+          Condition="'$(WpfNtPreserveXamlAssembly)' != 'false' And ('@(Page)' != '' Or '@(ApplicationDefinition)' != '')">
+    <ItemGroup>
+      <_WpfNtOwnTrimmingDescriptor Include="@(EmbeddedResource)" Condition="'%(EmbeddedResource.LogicalName)' == 'ILLink.Descriptors.xml' Or ('%(EmbeddedResource.LogicalName)' == '' And '%(Filename)%(Extension)' == 'ILLink.Descriptors.xml')" />
+    </ItemGroup>
+    <PropertyGroup>
+      <_WpfNtXamlTrimmingDescriptor>$(IntermediateOutputPath)WpfNt.ILLink.Descriptors.xml</_WpfNtXamlTrimmingDescriptor>
+    </PropertyGroup>
+    <WriteLinesToFile Condition="'@(_WpfNtOwnTrimmingDescriptor)' == ''" File="$(_WpfNtXamlTrimmingDescriptor)" Overwrite="true" WriteOnlyWhenDifferent="true"
+                      Lines="&lt;linker&gt;&lt;assembly fullname=&quot;$(AssemblyName)&quot; preserve=&quot;all&quot; /&gt;&lt;/linker&gt;" />
+    <ItemGroup Condition="'@(_WpfNtOwnTrimmingDescriptor)' == ''">
+      <EmbeddedResource Include="$(_WpfNtXamlTrimmingDescriptor)" LogicalName="ILLink.Descriptors.xml" WithCulture="false" Type="Non-Resx" />
+      <FileWrites Include="$(_WpfNtXamlTrimmingDescriptor)" />
+    </ItemGroup>
+  </Target>
+
+  <!--
+    Microsoft.NET.Sdk checks that a project with UseWPF or UseWindowsForms targets Windows (NETSDK1136). WPF NT is WPF
+    (and, with the WinForms-NT package, Windows Forms) for every operating system: the check does not apply.
+  -->
+  <Target Name="_CheckForInvalidWindowsDesktopTargetingConfiguration" />
+
+  <!--
+    The WinForms-NT package stops projects with UseWindowsForms (WFNT0100: its controls replace Microsoft's Windows Forms,
+    which UseWindowsForms brings in on Microsoft's SDK). Here UseWindowsForms is what brings WinForms-NT in (Sdk.targets)
+    and Microsoft's Windows Forms is never referenced: the check does not apply. (Imported after the package's targets,
+    this definition replaces the package's.)
+  -->
+  <Target Name="WinFormsNTCheckUseWindowsForms" />
+
+  <!--
+    Packages with a Windows build (lib/netX.Y-windows): the project's target framework is net10.0 here (Sdk.targets), so
+    NuGet does not resolve the Windows build when the package has anything else that fits net10.0, which on Microsoft's
+    WPF (net8.0-windows) would not have been used:
+    - a .NET build (ModernWpfUI: lib/netcoreapp3.0 next to lib/net5.0-windows7.0), which may need what the Windows
+      build does not (ModernWpfUI's references the Windows Runtime contracts, which .NET 5 and later refuse: NETSDK1149);
+    - build files for any framework (MaterialDesignThemes: build/MaterialDesignThemes.targets), so that NuGet does not
+      use AssetTargetFallback (Sdk.targets) and the package has no assemblies at all.
+    The package's Windows build is used instead, as NuGet does for a -windows target framework: the newest
+    lib/netX.Y-windows folder up to .NET 10 with no Windows SDK version (or 7.0: no Windows Runtime projections), when it
+    is not older than the .NET build NuGet chose. The dependencies only the replaced builds declare (not those of a
+    Windows build, nor packages the project references itself) are dropped with their assets.
+    WpfNtPreferWindowsAssets=false turns this off.
+  -->
+  <Target Name="_WpfNtPreferWindowsPackageAssets" AfterTargets="ResolvePackageAssets"
+          BeforeTargets="_WpfNtReplaceWindowsDesktopFrameworkReferences;_WpfNtKeepWindowsExtensions;_HandlePackageFileConflicts"
+          Condition="'$(WpfNtPreferWindowsAssets)' != 'false' And '$(TargetPlatformIdentifier)' != 'Windows'">
+    <PropertyGroup>
+      <_WpfNtAssetsText Condition="Exists('$(ProjectAssetsFile)')">$([System.IO.File]::ReadAllText('$(ProjectAssetsFile)'))</_WpfNtAssetsText>
+    </PropertyGroup>
+    <ItemGroup>
+      <!-- Packages NuGet resolved to a .NET build (not Windows), with that build's .NET version. -->
+      <_WpfNtPlainLib Include="@(RuntimeCopyLocalItems)" Condition="'%(RuntimeCopyLocalItems.AssetType)' == 'runtime' And '%(RuntimeCopyLocalItems.NuGetPackageId)' != '' And $([System.String]::Copy('%(RuntimeCopyLocalItems.PathInPackage)').StartsWith('lib/')) And !$([System.String]::Copy('%(RuntimeCopyLocalItems.PathInPackage)').Contains('-windows'))">
+        <PackageDir>$([System.String]::Copy('%(RuntimeCopyLocalItems.FullPath)').Substring(0, $([MSBuild]::Subtract($([System.String]::Copy('%(RuntimeCopyLocalItems.FullPath)').Length), $([System.String]::Copy('%(RuntimeCopyLocalItems.PathInPackage)').Length)))))</PackageDir>
+        <PlainTfm>$([System.String]::Copy('%(RuntimeCopyLocalItems.PathInPackage)').Split('/')[1])</PlainTfm>
+      </_WpfNtPlainLib>
+      <_WpfNtPlainLib>
+        <PlainVersion Condition="'$([MSBuild]::GetTargetFrameworkIdentifier(`%(PlainTfm)`))' == '.NETCoreApp'">$([MSBuild]::GetTargetFrameworkVersion('%(PlainTfm)'))</PlainVersion>
+        <PlainVersion Condition="'$([MSBuild]::GetTargetFrameworkIdentifier(`%(PlainTfm)`))' != '.NETCoreApp'">0.0</PlainVersion>
+      </_WpfNtPlainLib>
+      <_WpfNtPlainPackage Include="%(_WpfNtPlainLib.NuGetPackageId)">
+        <PackageDir>%(_WpfNtPlainLib.PackageDir)</PackageDir>
+        <NuGetPackageVersion>%(_WpfNtPlainLib.NuGetPackageVersion)</NuGetPackageVersion>
+        <PlainVersion>%(_WpfNtPlainLib.PlainVersion)</PlainVersion>
+      </_WpfNtPlainPackage>
+      <!-- Packages NuGet resolved to no assemblies at all (their version from the assets file). -->
+      <_WpfNtLibPackageId Include="@(RuntimeCopyLocalItems->'%(NuGetPackageId)')" Condition="'%(RuntimeCopyLocalItems.NuGetPackageId)' != ''" />
+      <_WpfNtLibPackageId Include="@(ResolvedCompileFileDefinitions->'%(NuGetPackageId)')" Condition="'%(ResolvedCompileFileDefinitions.NuGetPackageId)' != ''" />
+      <_WpfNtAssetlessPackage Include="@(PackageDependencies)" Exclude="@(_WpfNtLibPackageId)" Condition="'$(_WpfNtAssetsText)' != '' And '@(AssetsFilePackageFolder)' != ''" />
+      <_WpfNtAssetlessPackage>
+        <NuGetPackageVersion>$([System.Text.RegularExpressions.Regex]::Match($(_WpfNtAssetsText), `(?i)"$([System.Text.RegularExpressions.Regex]::Escape(`%(Identity)`))/([^"/]+)"`).Result(`$1`))</NuGetPackageVersion>
+      </_WpfNtAssetlessPackage>
+      <!-- Their folder: NuGet's package folders are the global one and the fallback folders (Visual Studio adds one),
+           so each package is looked for in every folder, in NuGet's order; the first that has it is kept below. -->
+      <_WpfNtPackageFolder Include="@(AssetsFilePackageFolder)" Root="$([MSBuild]::EnsureTrailingSlash('%(Identity)'))" />
+      <!-- The versioned ones first: a condition on their own metadata in the cross product below would batch the two
+           lists apart and leave Root empty (no package without assemblies was found then). -->
+      <_WpfNtAssetlessVersioned Include="@(_WpfNtAssetlessPackage)" Condition="'%(_WpfNtAssetlessPackage.NuGetPackageVersion)' != ''" />
+      <_WpfNtAssetlessCandidate Include="@(_WpfNtAssetlessVersioned)">
+        <Root>%(_WpfNtPackageFolder.Root)</Root>
+      </_WpfNtAssetlessCandidate>
+      <_WpfNtAssetlessCandidate>
+        <PackageDir>%(Root)$([System.String]::Copy('%(Identity)').ToLowerInvariant())/$([System.String]::Copy('%(NuGetPackageVersion)').ToLowerInvariant())/</PackageDir>
+        <PlainVersion>0.0</PlainVersion>
+      </_WpfNtAssetlessCandidate>
+      <_WpfNtAssetlessFound Include="@(_WpfNtAssetlessCandidate)" Condition="Exists('%(_WpfNtAssetlessCandidate.PackageDir)')" />
+    </ItemGroup>
+    <RemoveDuplicates Inputs="@(_WpfNtAssetlessFound)">
+      <Output TaskParameter="Filtered" ItemName="_WpfNtPlainPackage" />
+    </RemoveDuplicates>
+    <ItemGroup>
+      <_WpfNtWindowsLibFile Include="%(_WpfNtPlainPackage.PackageDir)lib/*-windows*/**/*.dll">
+        <NuGetPackageId>%(_WpfNtPlainPackage.Identity)</NuGetPackageId>
+        <NuGetPackageVersion>%(_WpfNtPlainPackage.NuGetPackageVersion)</NuGetPackageVersion>
+        <PackageDir>%(_WpfNtPlainPackage.PackageDir)</PackageDir>
+        <PlainVersion>%(_WpfNtPlainPackage.PlainVersion)</PlainVersion>
+      </_WpfNtWindowsLibFile>
+      <_WpfNtWindowsLibFile>
+        <Tfm>$([System.String]::Copy('%(RecursiveDir)').Replace('\', '/').Split('/')[0])</Tfm>
+      </_WpfNtWindowsLibFile>
+      <_WpfNtWindowsLibFile>
+        <Sub>$([System.String]::Copy('%(RecursiveDir)').Replace('\', '/').Substring($([MSBuild]::Add($([System.String]::Copy('%(Tfm)').Length), 1))))</Sub>
+        <FrameworkVersion>$([MSBuild]::GetTargetFrameworkVersion('%(Tfm)'))</FrameworkVersion>
+        <PlatformVersion>$([MSBuild]::GetTargetPlatformVersion('%(Tfm)'))</PlatformVersion>
+      </_WpfNtWindowsLibFile>
+      <_WpfNtWindowsLib Include="@(_WpfNtWindowsLibFile)" Condition="'%(_WpfNtWindowsLibFile.PlatformVersion)' == '0.0' Or '%(_WpfNtWindowsLibFile.PlatformVersion)' == '7.0'" />
+      <_WpfNtChosenWindowsLib Include="@(_WpfNtWindowsLib)" Condition="'%(_WpfNtWindowsLib.FrameworkVersion)' == '10.0'" />
+      <_WpfNtWindowsLib Remove="@(_WpfNtChosenWindowsLib)" MatchOnMetadata="NuGetPackageId" />
+      <_WpfNtChosenWindowsLib Include="@(_WpfNtWindowsLib)" Condition="'%(_WpfNtWindowsLib.FrameworkVersion)' == '9.0'" />
+      <_WpfNtWindowsLib Remove="@(_WpfNtChosenWindowsLib)" MatchOnMetadata="NuGetPackageId" />
+      <_WpfNtChosenWindowsLib Include="@(_WpfNtWindowsLib)" Condition="'%(_WpfNtWindowsLib.FrameworkVersion)' == '8.0'" />
+      <_WpfNtWindowsLib Remove="@(_WpfNtChosenWindowsLib)" MatchOnMetadata="NuGetPackageId" />
+      <_WpfNtChosenWindowsLib Include="@(_WpfNtWindowsLib)" Condition="'%(_WpfNtWindowsLib.FrameworkVersion)' == '7.0'" />
+      <_WpfNtWindowsLib Remove="@(_WpfNtChosenWindowsLib)" MatchOnMetadata="NuGetPackageId" />
+      <_WpfNtChosenWindowsLib Include="@(_WpfNtWindowsLib)" Condition="'%(_WpfNtWindowsLib.FrameworkVersion)' == '6.0'" />
+      <_WpfNtWindowsLib Remove="@(_WpfNtChosenWindowsLib)" MatchOnMetadata="NuGetPackageId" />
+      <_WpfNtChosenWindowsLib Include="@(_WpfNtWindowsLib)" Condition="'%(_WpfNtWindowsLib.FrameworkVersion)' == '5.0'" />
+      <_WpfNtWindowsLib Remove="@(_WpfNtChosenWindowsLib)" MatchOnMetadata="NuGetPackageId" />
+      <_WpfNtChosenWindowsLib Remove="@(_WpfNtChosenWindowsLib)" Condition="'%(_WpfNtChosenWindowsLib.FrameworkVersion)' != '' And '%(_WpfNtChosenWindowsLib.PlainVersion)' != '' And $([MSBuild]::VersionLessThan('%(_WpfNtChosenWindowsLib.FrameworkVersion)', '%(_WpfNtChosenWindowsLib.PlainVersion)'))" />
+      <_WpfNtChosenWindowsPackage Include="%(_WpfNtChosenWindowsLib.NuGetPackageId)">
+        <NuGetPackageId>%(_WpfNtChosenWindowsLib.NuGetPackageId)</NuGetPackageId>
+        <Nuspec>%(_WpfNtChosenWindowsLib.PackageDir)$([System.String]::Copy('%(_WpfNtChosenWindowsLib.NuGetPackageId)').ToLowerInvariant()).nuspec</Nuspec>
+      </_WpfNtChosenWindowsPackage>
+    </ItemGroup>
+
+    <!-- The dependencies of the package's other builds that its Windows builds do not declare. -->
+    <XmlPeek Condition="'@(_WpfNtChosenWindowsPackage)' != '' And Exists('%(_WpfNtChosenWindowsPackage.Nuspec)')" XmlInputPath="%(_WpfNtChosenWindowsPackage.Nuspec)"
+             Query="//*[local-name()='group'][not(contains(@targetFramework, '-windows'))]/*[local-name()='dependency']/@id">
+      <Output TaskParameter="Result" ItemName="_WpfNtReplacedDependency" />
+    </XmlPeek>
+    <XmlPeek Condition="'@(_WpfNtChosenWindowsPackage)' != '' And Exists('%(_WpfNtChosenWindowsPackage.Nuspec)')" XmlInputPath="%(_WpfNtChosenWindowsPackage.Nuspec)"
+             Query="//*[local-name()='group'][contains(@targetFramework, '-windows')]/*[local-name()='dependency']/@id">
+      <Output TaskParameter="Result" ItemName="_WpfNtWindowsDependency" />
+    </XmlPeek>
+
+    <ItemGroup Condition="'@(_WpfNtChosenWindowsPackage)' != ''">
+      <ResolvedCompileFileDefinitions Remove="@(_WpfNtChosenWindowsPackage)" MatchOnMetadata="NuGetPackageId" />
+      <RuntimeCopyLocalItems Remove="@(_WpfNtChosenWindowsPackage)" MatchOnMetadata="NuGetPackageId" />
+      <ResourceCopyLocalItems Remove="@(_WpfNtChosenWindowsPackage)" MatchOnMetadata="NuGetPackageId" />
+      <ResolvedCompileFileDefinitions Include="@(_WpfNtChosenWindowsLib)" Condition="'%(_WpfNtChosenWindowsLib.Sub)' == ''">
+        <HintPath>%(_WpfNtChosenWindowsLib.FullPath)</HintPath>
+        <Private>false</Private>
+        <NuGetSourceType>Package</NuGetSourceType>
+        <PathInPackage>lib/%(_WpfNtChosenWindowsLib.Tfm)/%(_WpfNtChosenWindowsLib.Filename)%(_WpfNtChosenWindowsLib.Extension)</PathInPackage>
+      </ResolvedCompileFileDefinitions>
+      <RuntimeCopyLocalItems Include="@(_WpfNtChosenWindowsLib)" Condition="'%(_WpfNtChosenWindowsLib.Sub)' == ''">
+        <AssetType>runtime</AssetType>
+        <CopyLocal>true</CopyLocal>
+        <DestinationSubPath>%(_WpfNtChosenWindowsLib.Filename)%(_WpfNtChosenWindowsLib.Extension)</DestinationSubPath>
+        <PathInPackage>lib/%(_WpfNtChosenWindowsLib.Tfm)/%(_WpfNtChosenWindowsLib.Filename)%(_WpfNtChosenWindowsLib.Extension)</PathInPackage>
+      </RuntimeCopyLocalItems>
+      <ResourceCopyLocalItems Include="@(_WpfNtChosenWindowsLib)" Condition="'%(_WpfNtChosenWindowsLib.Sub)' != '' And $([System.String]::Copy('%(_WpfNtChosenWindowsLib.Filename)').EndsWith('.resources'))">
+        <AssetType>resources</AssetType>
+        <CopyLocal>true</CopyLocal>
+        <Culture>$([System.String]::Copy('%(_WpfNtChosenWindowsLib.Sub)').TrimEnd('/'))</Culture>
+        <DestinationSubDirectory>%(_WpfNtChosenWindowsLib.Sub)</DestinationSubDirectory>
+        <DestinationSubPath>%(_WpfNtChosenWindowsLib.Sub)%(_WpfNtChosenWindowsLib.Filename)%(_WpfNtChosenWindowsLib.Extension)</DestinationSubPath>
+        <PathInPackage>lib/%(_WpfNtChosenWindowsLib.Tfm)/%(_WpfNtChosenWindowsLib.Sub)%(_WpfNtChosenWindowsLib.Filename)%(_WpfNtChosenWindowsLib.Extension)</PathInPackage>
+      </ResourceCopyLocalItems>
+      <_WpfNtDroppedDependency Include="@(_WpfNtReplacedDependency)" Exclude="@(_WpfNtWindowsDependency);@(PackageReference)">
+        <NuGetPackageId>%(Identity)</NuGetPackageId>
+      </_WpfNtDroppedDependency>
+      <ResolvedCompileFileDefinitions Remove="@(_WpfNtDroppedDependency)" MatchOnMetadata="NuGetPackageId" />
+      <RuntimeCopyLocalItems Remove="@(_WpfNtDroppedDependency)" MatchOnMetadata="NuGetPackageId" />
+      <ResourceCopyLocalItems Remove="@(_WpfNtDroppedDependency)" MatchOnMetadata="NuGetPackageId" />
+      <NativeCopyLocalItems Remove="@(_WpfNtDroppedDependency)" MatchOnMetadata="NuGetPackageId" />
+      <RuntimeTargetsCopyLocalItems Remove="@(_WpfNtDroppedDependency)" MatchOnMetadata="NuGetPackageId" />
+    </ItemGroup>
+    <Message Importance="high" Condition="'@(_WpfNtChosenWindowsPackage)' != ''"
+             Text="WPF NT: the Windows build of @(_WpfNtChosenWindowsPackage->'%(Identity)', ', ') is used (as on Microsoft's WPF)@(_WpfNtDroppedDependency->Distinct()->'; without %(Identity)', '')." />
+  </Target>
+
+  <!--
+    Packages built for Microsoft's WPF declare <frameworkReference name="Microsoft.WindowsDesktop.App.WPF" />, which
+    the .NET SDK refuses outside a -windows target framework (NETSDK1136) and would add to runtimeconfig.json. Their
+    WPF references resolve to WPF NT's assemblies (same names, versions and public keys), so the framework reference is
+    dropped. Microsoft.WindowsDesktop.App (WPF and Windows Forms) and Microsoft.WindowsDesktop.App.WindowsForms are
+    dropped too, with a warning unless the application has Windows Forms (UseWindowsForms: the WinForms-NT package).
+  -->
+  <Target Name="_WpfNtReplaceWindowsDesktopFrameworkReferences" AfterTargets="ResolvePackageAssets"
+          BeforeTargets="_CheckForTransitiveWindowsDesktopDependencies;AddTransitiveFrameworkReferences"
+          Condition="'$(WpfNtReplaceWindowsDesktopFramework)' != 'false'">
+    <ItemGroup>
+      <_WpfNtWindowsFormsFrameworkReference Include="@(TransitiveFrameworkReference)" Condition="'%(Identity)' == 'Microsoft.WindowsDesktop.App' Or '%(Identity)' == 'Microsoft.WindowsDesktop.App.WindowsForms'" />
+      <!--
+        NuGet does not report the framework references of a package whose assets were found through
+        AssetTargetFallback in a folder other than the fallback's own (AvalonEdit: lib/net8.0-windows7.0 for the
+        fallback net10.0-windows7.0, with <frameworkReference name="Microsoft.WindowsDesktop.App" />, which on Windows
+        gives the application Windows Forms without UseWindowsForms: ILSpy). Their nuspec says it.
+      -->
+      <_WpfNtWindowsAsset Include="@(ResolvedCompileFileDefinitions)" Condition="$([System.String]::Copy('%(ResolvedCompileFileDefinitions.PathInPackage)').Contains('-windows'))">
+        <Nuspec>%(RootDir)%(Directory)../../$([System.String]::Copy('%(ResolvedCompileFileDefinitions.NuGetPackageId)').ToLowerInvariant()).nuspec</Nuspec>
+      </_WpfNtWindowsAsset>
+      <_WpfNtWindowsFormsPackage Include="@(_WpfNtWindowsAsset->'%(NuGetPackageId)')"
+                                 Condition="Exists('%(_WpfNtWindowsAsset.Nuspec)') And ($([System.IO.File]::ReadAllText('%(_WpfNtWindowsAsset.Nuspec)').Contains('frameworkReference name=&quot;Microsoft.WindowsDesktop.App&quot;')) Or $([System.IO.File]::ReadAllText('%(_WpfNtWindowsAsset.Nuspec)').Contains('frameworkReference name=&quot;Microsoft.WindowsDesktop.App.WindowsForms&quot;')))" />
+      <_WpfNtWindowsFormsFrameworkReference Include="Microsoft.WindowsDesktop.App" Condition="'@(_WpfNtWindowsFormsPackage)' != '' And '@(_WpfNtWindowsFormsFrameworkReference)' == ''" />
+      <TransitiveFrameworkReference Remove="Microsoft.WindowsDesktop.App.WPF;Microsoft.WindowsDesktop.App;Microsoft.WindowsDesktop.App.WindowsForms" />
+    </ItemGroup>
+    <Message Importance="low" Text="WPF NT: framework reference Microsoft.WindowsDesktop.App.WPF of a package resolved to WPF NT." />
+    <Warning Code="WPFNT1001" Condition="'@(_WpfNtWindowsFormsFrameworkReference)' != '' And '$(_WpfNtWindowsForms)' != 'true'"
+             Text="A package references Windows Forms (@(_WpfNtWindowsFormsFrameworkReference->'%(Identity)', ', ')). WPF NT provides WPF; Windows Forms is winforms-nt from the WinForms-NT package, which the project gets with UseWindowsForms=true. Without it, code of the package that uses Windows Forms fails when it runs." />
+  </Target>
+
+  <!--
+    System.Windows.Extensions: WPF needs its XamlAccessLevel, which the non-Windows build of dotnet/runtime throws.
+    The package carries the Windows build; a System.Windows.Extensions package brought in by another package must not
+    replace it. Also the assets of the WPF-NT package itself when a library's PackageReference brings it.
+  -->
+  <Target Name="_WpfNtKeepWindowsExtensions" AfterTargets="ResolvePackageAssets" BeforeTargets="_HandlePackageFileConflicts">
+    <ItemGroup>
+      <!--
+        The WPF-NT package as a package (a class library's PackageReference, reaching the application transitively):
+        this SDK references its assemblies already, for the right architecture.
+      -->
+      <ResolvedCompileFileDefinitions Remove="@(ResolvedCompileFileDefinitions)" Condition="'%(ResolvedCompileFileDefinitions.NuGetPackageId)' == 'IceTeaGroup.WPF-NT'" />
+      <RuntimeCopyLocalItems Remove="@(RuntimeCopyLocalItems)" Condition="'%(RuntimeCopyLocalItems.NuGetPackageId)' == 'IceTeaGroup.WPF-NT'" />
+      <RuntimeCopyLocalItems Remove="@(RuntimeCopyLocalItems)" Condition="'%(RuntimeCopyLocalItems.NuGetPackageId)' == 'System.Windows.Extensions'" />
+      <RuntimeTargetsCopyLocalItems Remove="@(RuntimeTargetsCopyLocalItems)" Condition="'%(RuntimeTargetsCopyLocalItems.NuGetPackageId)' == 'System.Windows.Extensions'" />
+    </ItemGroup>
+  </Target>
+
+  <!--
+    WebView2 (docs/WEBVIEW.md): off Windows, the assemblies of the Microsoft.Web.WebView2 package are replaced by WPF
+    NT's stand-in (webview2/; the same names and public key, version 1.0.60000.0, over the platform's web engine). The
+    application still compiles against Microsoft's assemblies; the copies next to it are WPF NT's, under the same
+    deps.json entries, Microsoft.Web.WebView2.WinForms among them (compiled against the WinForms-NT package).
+  -->
+  <Target Name="_WpfNtWebView2StandIn" AfterTargets="ResolvePackageAssets" BeforeTargets="_HandlePackageFileConflicts"
+          Condition="'$(WpfNtWebView2)' == 'true'">
+    <PropertyGroup>
+      <_WpfNtWebView2Dir>$(_WpfNtPackageDir)webview2/$(_WpfNtArchitecture)/</_WpfNtWebView2Dir>
+    </PropertyGroup>
+    <ItemGroup>
+      <_WpfNtWebView2Asset Include="@(RuntimeCopyLocalItems)"
+                           Condition="'%(RuntimeCopyLocalItems.NuGetPackageId)' == 'Microsoft.Web.WebView2' And '%(Extension)' == '.dll' And Exists('$(_WpfNtWebView2Dir)%(Filename)%(Extension)')" />
+      <RuntimeCopyLocalItems Remove="@(_WpfNtWebView2Asset)" />
+      <RuntimeCopyLocalItems Include="@(_WpfNtWebView2Asset->'$(_WpfNtWebView2Dir)%(Filename)%(Extension)')" />
+    </ItemGroup>
+    <Message Importance="normal" Condition="'@(_WpfNtWebView2Asset)' != ''" Text="WPF NT: Microsoft.Web.WebView2 runs on WPF NT's WebView2 (@(_WpfNtWebView2Asset->'%(Filename)', ', '))." />
+  </Target>
+
+  <!--
+    Windows Forms (the WinForms-NT package) with the Microsoft.Web.WebView2 package: WinForms-NT's own WebView2 control
+    (System.Windows.Forms.WebView2) defines Microsoft.Web.WebView2.Core's types again (CS0433). The project compiles
+    against Microsoft's (WPF NT's stand-in replaces it at run time off Windows); WinForms-NT's stays a run-time asset.
+  -->
+  <Target Name="_WpfNtWinFormsNtWebView2Compile" AfterTargets="ResolvePackageAssets" Condition="'$(_WpfNtWindowsForms)' == 'true'">
+    <ItemGroup>
+      <_WpfNtWebView2Compile Include="@(ResolvedCompileFileDefinitions)" Condition="'%(ResolvedCompileFileDefinitions.NuGetPackageId)' == 'Microsoft.Web.WebView2'" />
+    </ItemGroup>
+    <ItemGroup Condition="'@(_WpfNtWebView2Compile)' != ''">
+      <ResolvedCompileFileDefinitions Remove="@(ResolvedCompileFileDefinitions)"
+                                      Condition="'%(ResolvedCompileFileDefinitions.NuGetPackageId)' == 'IceTeaGroup.WinForms-NT' And '%(Filename)' == 'System.Windows.Forms.WebView2'" />
+    </ItemGroup>
+  </Target>
+
+  <!-- The Win32 compatibility layer needs its native library for the RID; without it the layer stays off. -->
+  <Target Name="_WpfNtCheckWin32CompatNative" BeforeTargets="ResolveAssemblyReferences"
+          Condition="'$(WpfNtWin32Compat)' == 'true' And !Exists('$(_WpfNtCompatNativeDir)')">
+    <Message Importance="high" Text="WPF NT: this package has no Win32 compatibility library for $(RuntimeIdentifier) (compat/native/$(RuntimeIdentifier)): Win32 calls of the application are not answered." />
+  </Target>
+
+  <!--
+    Android builds the application's code as a library (OutputType becomes Library), and the markup compiler accepts an
+    ApplicationDefinition only in an application: it sees one while it compiles the XAML.
+  -->
+  <Target Name="_WpfNtMarkupCompileAsApplication" BeforeTargets="MarkupCompilePass1" Condition="'$(_WpfNtIsAndroid)' == 'true' And '@(ApplicationDefinition)' != ''">
+    <PropertyGroup>
+      <_WpfNtAndroidOutputType>$(OutputType)</_WpfNtAndroidOutputType>
+      <OutputType>WinExe</OutputType>
+    </PropertyGroup>
+  </Target>
+  <Target Name="_WpfNtRestoreOutputType" BeforeTargets="CoreCompile" Condition="'$(_WpfNtAndroidOutputType)' != ''">
+    <PropertyGroup>
+      <OutputType>$(_WpfNtAndroidOutputType)</OutputType>
+    </PropertyGroup>
+  </Target>
+
+  <!--
+    Visual Studio (MSBuild on .NET Framework) runs the markup compiler built for .NET Framework, tools/net472: a
+    package packed without it cannot build in Visual Studio.
+  -->
+  <Target Name="_WpfNtCheckMarkupCompiler" BeforeTargets="MarkupCompilePass1" Condition="'$(MSBuildRuntimeType)' != 'Core' And !Exists('$(_WpfNtPackageDir)tools/net472/PresentationBuildTasks.dll')">
+    <Error Code="WPFNT1003" Text="This WPF-NT package ($(WpfNtVersion)) has no markup compiler for Visual Studio's MSBuild (tools/net472). Build with the dotnet CLI (dotnet build), or use a newer WPF-NT package." />
+  </Target>
+
+  <!--
+    macOS: dotnet publish -r osx-arm64 / osx-x64 of a desktop application also writes <AssemblyName>.app (an
+    application bundle: the published files in Contents/MacOS, an Info.plist; WpfNtMacAppBundle=false leaves it out).
+    The icon is the application's .icns when WpfNtMacIcon names one (Windows .ico files are not used by macOS).
+  -->
+  <PropertyGroup>
+    <WpfNtMacAppBundle Condition="'$(WpfNtMacAppBundle)' == '' And '$(_WpfNtIsDesktopApp)' == 'true' And $(RuntimeIdentifier.StartsWith('osx'))">true</WpfNtMacAppBundle>
+  </PropertyGroup>
+  <Target Name="_WpfNtMacAppBundle" AfterTargets="Publish" Condition="'$(WpfNtMacAppBundle)' == 'true'">
+    <PropertyGroup>
+      <_WpfNtBundleName Condition="'$(_WpfNtBundleName)' == ''">$(AssemblyName)</_WpfNtBundleName>
+      <_WpfNtBundleDir>$([MSBuild]::EnsureTrailingSlash('$([System.IO.Path]::GetFullPath('$(PublishDir)'))'))$(_WpfNtBundleName).app/</_WpfNtBundleDir>
+      <_WpfNtBundleId Condition="'$(WpfNtMacBundleIdentifier)' != ''">$(WpfNtMacBundleIdentifier)</_WpfNtBundleId>
+      <_WpfNtBundleId Condition="'$(_WpfNtBundleId)' == '' And '$(ApplicationId)' != ''">$(ApplicationId)</_WpfNtBundleId>
+      <_WpfNtBundleId Condition="'$(_WpfNtBundleId)' == ''">org.wpfnt.$([System.Text.RegularExpressions.Regex]::Replace('$(AssemblyName)', '[^A-Za-z0-9.-]', '-'))</_WpfNtBundleId>
+      <_WpfNtBundleVersion>$(Version)</_WpfNtBundleVersion>
+      <_WpfNtBundleVersion Condition="'$(_WpfNtBundleVersion)' == ''">1.0.0</_WpfNtBundleVersion>
+      <_WpfNtBundleIcon Condition="'$(WpfNtMacIcon)' != ''">$([System.IO.Path]::GetFileName('$(WpfNtMacIcon)'))</_WpfNtBundleIcon>
+      <_WpfNtInfoPlist><![CDATA[<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleName</key><string>$(_WpfNtBundleName)</string>
+  <key>CFBundleDisplayName</key><string>$(_WpfNtBundleName)</string>
+  <key>CFBundleExecutable</key><string>$(AssemblyName)</string>
+  <key>CFBundleIdentifier</key><string>$(_WpfNtBundleId)</string>
+  <key>CFBundleVersion</key><string>$(_WpfNtBundleVersion)</string>
+  <key>CFBundleShortVersionString</key><string>$(_WpfNtBundleVersion)</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+  <key>CFBundleIconFile</key><string>$(_WpfNtBundleIcon)</string>
+  <key>LSMinimumSystemVersion</key><string>12.0</string>
+  <key>NSHighResolutionCapable</key><true/>
+  <key>NSPrincipalClass</key><string>NSApplication</string>
+</dict>
+</plist>
+]]></_WpfNtInfoPlist>
+    </PropertyGroup>
+    <ItemGroup>
+      <_WpfNtBundleFile Include="$(PublishDir)**/*" Exclude="$(PublishDir)**/*.app/**" />
+    </ItemGroup>
+    <RemoveDir Directories="$(_WpfNtBundleDir)" />
+    <Copy SourceFiles="@(_WpfNtBundleFile)" DestinationFiles="@(_WpfNtBundleFile->'$(_WpfNtBundleDir)Contents/MacOS/%(RecursiveDir)%(Filename)%(Extension)')" />
+    <Copy SourceFiles="$(WpfNtMacIcon)" DestinationFolder="$(_WpfNtBundleDir)Contents/Resources/" Condition="'$(WpfNtMacIcon)' != ''" />
+    <WriteLinesToFile File="$(_WpfNtBundleDir)Contents/Info.plist" Lines="$(_WpfNtInfoPlist)" Overwrite="true" WriteOnlyWhenDifferent="true" />
+    <Exec Command="chmod +x &quot;$(_WpfNtBundleDir)Contents/MacOS/$(AssemblyName)&quot;" Condition="!$([MSBuild]::IsOSPlatform('Windows')) And Exists('$(_WpfNtBundleDir)Contents/MacOS/$(AssemblyName)')" />
+    <Message Importance="high" Text="$(MSBuildProjectName) -> $(_WpfNtBundleDir)" />
+  </Target>
+</Project>

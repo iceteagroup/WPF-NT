@@ -1,0 +1,49 @@
+<Project>
+  <!--
+    The Northwind Dashboard in a web page (docs/WASM.md): the XAML and C# of samples/NorthwindDashboard (all but its
+    desktop Program.cs), compiled with the WPF markup compiler, on .NET's browser-wasm runtime with the WPF NT browser
+    backend (WpfNt.Platform.Browser). The page is the main window; the responsive profile (Phone up to 767, Tablet up
+    to 1199, Default) follows its width.
+
+      eng/WPF-NT/make-prebuilt.sh                                          # once: WPF NT's assemblies and markup compiler
+      dotnet publish samples/NorthwindDashboard.Browser -c Release         # the interpreter; no workload needed
+      node eng/WPF-NT/wasm/serve.js artifacts/bin/NorthwindDashboard.Browser/Release/net10.0/publish/wwwroot 8080
+
+    A plain SDK project (Directory.Build.props next to it keeps the repository's Arcade settings out).
+  -->
+  <Import Project="Sdk.props" Sdk="Microsoft.NET.Sdk.WebAssembly" />
+
+  <PropertyGroup>
+    <AssemblyName>NorthwindDashboard</AssemblyName>
+    <RootNamespace>NorthwindDashboard</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <!-- The markup compiler generates App.Main (a blocking Application.Run): the page starts in BrowserProgram.Main. -->
+    <StartupObject>NorthwindDashboard.BrowserProgram</StartupObject>
+    <!-- The dashboard is drawn with the modern controls (KpiPanel, ChartView, DataGridView, ...). -->
+    <WpfNtModern>true</WpfNtModern>
+  </PropertyGroup>
+
+  <Import Project="../Browser.Common.props" />
+
+  <!-- The dashboard: every source file and XAML page of the desktop sample but its entry point. -->
+  <PropertyGroup>
+    <_Dashboard>../NorthwindDashboard/</_Dashboard>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(_Dashboard)**/*.cs" Exclude="$(_Dashboard)Program.cs;$(_Dashboard)obj/**;$(_Dashboard)bin/**;$(_Dashboard)tools/**" Link="Dashboard/%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="BrowserProgram.cs" />
+    <ApplicationDefinition Include="$(_Dashboard)App.xaml" Link="App.xaml" Generator="MSBuild:Compile" />
+    <Page Include="$(_Dashboard)**/*.xaml" Exclude="$(_Dashboard)App.xaml;$(_Dashboard)obj/**;$(_Dashboard)bin/**" Link="%(RecursiveDir)%(Filename)%(Extension)" Generator="MSBuild:Compile" />
+    <EmbeddedResource Include="$(_Dashboard)Data/northwind.json" LogicalName="NorthwindDashboard.Data.northwind.json" />
+    <EmbeddedResource Include="$(_Dashboard)Data/countries.geojson" LogicalName="NorthwindDashboard.Data.countries.geojson" />
+    <EmbeddedResource Include="$(_Dashboard)Data/responsive-profiles.json" LogicalName="NorthwindDashboard.Data.responsive-profiles.json" />
+    <EmbeddedResource Include="$(_Dashboard)Assets/**/*.svg" LogicalName="NorthwindDashboard.Assets.%(Filename)%(Extension)" />
+    <!-- Inter 4.1, the dashboard's font (SIL Open Font License 1.1, fonts/Inter-LICENSE.txt, served next to the fonts). -->
+    <Content Include="fonts/*" Link="wwwroot/fonts/%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk.WebAssembly" />
+  <Import Project="../Browser.Common.targets" />
+</Project>

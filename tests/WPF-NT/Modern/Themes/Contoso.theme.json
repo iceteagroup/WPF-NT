@@ -1,0 +1,29 @@
+{
+  "$schema": "../../../../src/Microsoft.DotNet.Wpf/src/Themes/DesktopShared/theme.schema.json",
+  "name": "Contoso",
+  "description": "A custom theme for the tests (DesktopThemeTests.CustomThemeFamily): Bootstrap with a purple brand color, rounder corners and its own check mark.",
+  "extends": "Bootstrap",
+  "palette": {
+    "Brand": {"light": "#6B2FBA", "dark": "#B48BFF"},
+    "BrandHover": {"light": "#5A27A0", "dark": "#C4A3FF"},
+    "BrandActive": {"light": "#4E2289", "dark": "#D2B8FF"},
+    "BrandSubtle": {"light": "#EDE3FA", "dark": "#2A1B40"},
+    "OnBrand": {"light": "#FFFFFF", "dark": "#1A1029"}
+  },
+  "tokens": {
+    "Accent": "Brand", "OnAccent": "OnBrand", "AccentSoft": "BrandSubtle",
+    "DefaultBackground": "Brand", "DefaultForeground": "OnBrand", "DefaultBorder": "Brand",
+    "DefaultHoverBackground": "BrandHover", "DefaultPressedBackground": "BrandActive",
+    "SelectionBackground": "Brand", "SelectionForeground": "OnBrand",
+    "InputFocusBorder": "Brand@0.6", "FocusRing": "Brand@0.25",
+    "CheckedBackground": "Brand", "CheckedBorder": "Brand", "CheckMark": "OnBrand",
+    "SwitchCheckedTrack": "Brand", "Link": "Brand", "TabForeground": "Brand"
+  },
+  "metrics": {
+    "CornerRadius": 12, "SmallCornerRadius": 6, "LargeCornerRadius": 16, "TopCornerRadius": "12,12,0,0",
+    "FocusRingCornerRadius": 16
+  },
+  "glyphs": {
+    "Check": "M3,8.5 L6.5,12 L13,4"
+  }
+}

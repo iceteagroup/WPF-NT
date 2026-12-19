@@ -1,3 +1,4 @@
+<!-- Modifications Copyright (c) Ice Tea Group LLC. Licensed under the MIT license. -->
 <Project>
   <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.targets', '$(MSBuildThisFileDirectory)../'))" />
 
@@ -47,9 +48,6 @@
     <ProjectReference Include="$(WpfSourceDir)PenImc\dll\PenImc.vcxproj"
                       ReferenceOutputAssembly="False"
                       Visible="True" />
-    <ProjectReference Include="$(WpfSourceDir)WpfGfx\core\dll\wpfgfx.vcxproj"
-                      ReferenceOutputAssembly="False"
-                      Visible="False" />
   </ItemGroup>
 
   <!--

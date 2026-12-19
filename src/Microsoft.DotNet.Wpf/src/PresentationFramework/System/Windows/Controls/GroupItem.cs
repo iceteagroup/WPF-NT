@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 //
 // Description: GroupItem object - root of the UI subtree generated for a CollectionViewGroup
@@ -17,6 +19,7 @@ namespace System.Windows.Controls
     /// <summary>
     ///     A GroupItem appears as the root of the visual subtree generated for a CollectionViewGroup.
     /// </summary>
+    [System.ComponentModel.ToolboxItem(false)]
     public class GroupItem : ContentControl, IHierarchicalVirtualizationAndScrollInfo, IContainItemStorage
     {
         static GroupItem()
@@ -89,8 +92,11 @@ namespace System.Windows.Controls
         {
             base.OnTemplateChangedInternal(oldTemplate, newTemplate);
 
-            _expander?.Expanded -= new RoutedEventHandler(OnExpanded);
-            _expander = null;
+            if (_expander != null)
+            {
+                _expander.Expanded -= new RoutedEventHandler(OnExpanded);
+                _expander = null;
+            }
 
             _itemsHost = null;
         }

@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 
 using System.ComponentModel;
@@ -314,21 +316,86 @@ namespace Microsoft.Windows.Controls.Ribbon
             DISABLED = 2,
         }
 
-        [DllImport("user32.dll", ExactSpelling = true)]
-        public static extern IntPtr MonitorFromRect(ref RECT rect, int flags);
+        // WPF NT: the user32 and gdi32 calls below are Win32 on Windows; elsewhere they use the platform layer
+        // (WpfNt.Platform: screens, settings) or answer as Windows does without the feature.
+
+        [DllImport("user32.dll", ExactSpelling = true, EntryPoint = "MonitorFromRect")]
+        private static extern IntPtr RawMonitorFromRect(ref RECT rect, int flags);
+
+        /// <summary>Outside Windows the monitor "handle" is 1 + the index of the platform screen nearest the rectangle.</summary>
+        public static IntPtr MonitorFromRect(ref RECT rect, int flags)
+        {
+            if (OperatingSystem.IsWindows())
+            {
+                return RawMonitorFromRect(ref rect, flags);
+            }
+
+            var screens = global::WpfNt.Platform.PlatformServices.Current.Screens?.All;
+            if (screens is null || screens.Count == 0)
+            {
+                return IntPtr.Zero;
+            }
+
+            int best = 0;
+            long bestDistance = long.MaxValue;
+            int cx = (rect.left + rect.right) / 2, cy = (rect.top + rect.bottom) / 2;
+            for (int i = 0; i < screens.Count; i++)
+            {
+                var b = screens[i].Bounds;
+                long dx = cx < b.X ? b.X - cx : cx >= b.Right ? cx - b.Right + 1 : 0;
+                long dy = cy < b.Y ? b.Y - cy : cy >= b.Bottom ? cy - b.Bottom + 1 : 0;
+                long distance = (dx * dx) + (dy * dy);
+                if (distance < bestDistance)
+                {
+                    best = i;
+                    bestDistance = distance;
+                }
+            }
+
+            return new IntPtr(best + 1);
+        }
 
         [DllImport("user32.dll", EntryPoint = "GetMonitorInfo", CharSet = CharSet.Auto, SetLastError = true)]
         [return: MarshalAs(UnmanagedType.Bool)]
-        public static extern bool GetMonitorInfo(HandleRef hmonitor, [In, Out] MONITORINFOEX info);
- 
-        [DllImport("user32.dll", ExactSpelling = true, CharSet = CharSet.Auto)]
-        public static extern int GetDoubleClickTime();
+        private static extern bool RawGetMonitorInfo(HandleRef hmonitor, [In, Out] MONITORINFOEX info);
 
-        [DllImport("user32.dll")]
-        public static extern int MessageBeep(int uType);
+        public static bool GetMonitorInfo(HandleRef hmonitor, [In, Out] MONITORINFOEX info)
+        {
+            if (OperatingSystem.IsWindows())
+            {
+                return RawGetMonitorInfo(hmonitor, info);
+            }
 
-        [DllImport("user32.dll", ExactSpelling = true, CharSet = CharSet.Auto)]
-        public static extern IntPtr GetCapture();
+            var screens = global::WpfNt.Platform.PlatformServices.Current.Screens?.All;
+            int index = (int)hmonitor.Handle - 1;
+            if (screens is null || index < 0 || index >= screens.Count)
+            {
+                return false;
+            }
+
+            var screen = screens[index];
+            info.rcMonitor = new RECT { left = screen.Bounds.X, top = screen.Bounds.Y, right = screen.Bounds.Right, bottom = screen.Bounds.Bottom };
+            info.rcWork = new RECT { left = screen.WorkArea.X, top = screen.WorkArea.Y, right = screen.WorkArea.Right, bottom = screen.WorkArea.Bottom };
+            info.dwFlags = screen.IsPrimary ? 1 : 0; // MONITORINFOF_PRIMARY
+            return true;
+        }
+
+        [DllImport("user32.dll", ExactSpelling = true, CharSet = CharSet.Auto, EntryPoint = "GetDoubleClickTime")]
+        private static extern int RawGetDoubleClickTime();
+
+        public static int GetDoubleClickTime() =>
+            OperatingSystem.IsWindows() ? RawGetDoubleClickTime() : global::WpfNt.Platform.PlatformServices.Current.SystemSettings.DoubleClickTime;
+
+        /// <summary>
+        /// WPF NT: the platform's system sound, user32 on Windows when it has none (WpfNt.Platform.PlatformSounds).
+        /// </summary>
+        public static int MessageBeep(int uType) => global::WpfNt.Platform.PlatformSounds.MessageBeep(unchecked((uint)uType)) ? 1 : 0;
+
+        [DllImport("user32.dll", ExactSpelling = true, CharSet = CharSet.Auto, EntryPoint = "GetCapture")]
+        private static extern IntPtr RawGetCapture();
+
+        /// <summary>No window handles outside Windows: no HWND has the capture.</summary>
+        public static IntPtr GetCapture() => OperatingSystem.IsWindows() ? RawGetCapture() : IntPtr.Zero;
 
         /// <summary>
         /// GetDeviceCaps nIndex values.
@@ -343,42 +410,43 @@ namespace Microsoft.Windows.Controls.Ribbon
             /// </summary>
             PLANES = 14,
         }
-  
-        [DllImport("gdi32.dll", SetLastError = true, ExactSpelling = true, CharSet = CharSet.Auto)]
-        public static extern int GetDeviceCaps(HandleRef hDC, int nIndex);
-      
+
+        [DllImport("gdi32.dll", SetLastError = true, ExactSpelling = true, CharSet = CharSet.Auto, EntryPoint = "GetDeviceCaps")]
+        private static extern int RawGetDeviceCaps(HandleRef hDC, int nIndex);
+
+        /// <summary>Outside Windows (no device contexts) a 32-bit display: 32 bits per pixel, 1 plane.</summary>
+        public static int GetDeviceCaps(HandleRef hDC, int nIndex) =>
+            OperatingSystem.IsWindows() ? RawGetDeviceCaps(hDC, nIndex) : nIndex == (int)DeviceCap.BITSPIXEL ? 32 : 1;
+
         [DllImport("user32.dll", SetLastError = true, ExactSpelling = true, EntryPoint = "GetDC", CharSet = CharSet.Auto)]
         private static extern IntPtr IntGetDC(HandleRef hWnd);
         public static IntPtr GetDC(HandleRef hWnd)
         {
+            // WPF NT: no device contexts outside Windows; GetDeviceCaps answers without one.
+            if (!OperatingSystem.IsWindows())
+            {
+                return IntPtr.Zero;
+            }
+
             IntPtr hDc = IntGetDC(hWnd);
             if (hDc == IntPtr.Zero)
             {
                 throw new Win32Exception();
             }
 
-            return HandleCollector.Add(hDc, NativeMethods.CommonHandles.HDC);
+            return hDc;
         }
-       
+
         [DllImport("user32.dll", ExactSpelling = true, EntryPoint = "ReleaseDC", CharSet = CharSet.Auto)]
         private static extern int IntReleaseDC(HandleRef hWnd, HandleRef hDC);
         public static int ReleaseDC(HandleRef hWnd, HandleRef hDC)
         {
-            HandleCollector.Remove((IntPtr)hDC, NativeMethods.CommonHandles.HDC);
-            return IntReleaseDC(hWnd, hDC);
-        }
-
-        public static class CommonHandles
-        {
-            static CommonHandles()
+            if (!OperatingSystem.IsWindows())
             {
+                return 1;
             }
 
-            /// <devdoc>
-            ///     Handle type for HDC's that count against the Win98 limit of five DC's.  HDC's
-            ///     which are not scarce, such as HDC's for bitmaps, are counted as GDIHANDLE's.
-            /// </devdoc>
-            public static readonly int HDC = HandleCollector.RegisterType("HDC", 100, 2); // wait for 2 dc's before collecting
+            return IntReleaseDC(hWnd, hDC);
         }
 
         #region Helper Functions
@@ -430,172 +498,5 @@ namespace Microsoft.Windows.Controls.Ribbon
         }
         #endregion
     }
-
-    #region HandleCollector
-
-    internal static class HandleCollector
-    {
-        private static HandleType[] handleTypes;
-        private static int handleTypeCount = 0;
-
-        private static readonly Object handleMutex = new Object();
-
-        /// <devdoc>
-        ///     Adds the given handle to the handle collector.  This keeps the
-        ///     handle on a "hot list" of objects that may need to be garbage
-        ///     collected.
-        /// </devdoc>
-        internal static IntPtr Add(IntPtr handle, int type)
-        {
-            handleTypes[type - 1].Add();
-            return handle;
-        }
-
-        /// <devdoc>
-        ///     Registers a new type of handle with the handle collector.
-        /// </devdoc>
-        internal static int RegisterType(string typeName, int expense, int initialThreshold)
-        {
-            lock (handleMutex)
-            {
-                if (handleTypeCount == 0 || handleTypeCount == handleTypes.Length)
-                {
-                    HandleType[] newTypes = new HandleType[handleTypeCount + 10];
-                    if (handleTypes != null)
-                    {
-                        Array.Copy(handleTypes, 0, newTypes, 0, handleTypeCount);
-                    }
-                    handleTypes = newTypes;
-                }
-
-                handleTypes[handleTypeCount++] = new HandleType(typeName, expense, initialThreshold);
-                return handleTypeCount;
-            }
-        }
-
-        /// <devdoc>
-        ///     Removes the given handle from the handle collector.  Removing a
-        ///     handle removes it from our "hot list" of objects that should be
-        ///     frequently garbage collected.
-        /// </devdoc>
-        internal static IntPtr Remove(IntPtr handle, int type)
-        {
-            handleTypes[type - 1].Remove();
-            return handle;
-        }
-
-        /// <devdoc>
-        ///     Represents a specific type of handle.
-        /// </devdoc>
-        private class HandleType
-        {
-            internal readonly string name;
-
-            private int initialThreshHold;
-            private int threshHold;
-            private int handleCount;
-            private readonly int deltaPercent;
-
-            /// <devdoc>
-            ///     Creates a new handle type.
-            /// </devdoc>
-            internal HandleType(string name, int expense, int initialThreshHold)
-            {
-                this.name = name;
-                this.initialThreshHold = initialThreshHold;
-                this.threshHold = initialThreshHold;
-                this.deltaPercent = 100 - expense;
-            }
-
-            /// <devdoc>
-            ///     Adds a handle to this handle type for monitoring.
-            /// </devdoc>
-            internal void Add()
-            {
-                bool performCollect = false;
-
-                lock (this)
-                {
-                    handleCount++;
-                    performCollect = NeedCollection();
-
-                    if (!performCollect)
-                    {
-                        return;
-                    }
-                }
-
-                if (performCollect)
-                {
-#if DEBUG_HANDLECOLLECTOR
-                    Debug.WriteLine("HC> Forcing garbage collect");
-                    Debug.WriteLine("HC>     name        :" + name);
-                    Debug.WriteLine("HC>     threshHold  :" + (threshHold).ToString());
-                    Debug.WriteLine("HC>     handleCount :" + (handleCount).ToString());
-                    Debug.WriteLine("HC>     deltaPercent:" + (deltaPercent).ToString());
-#endif
-                    GC.Collect();
-
-                    // We just performed a GC.  If the main thread is in a tight
-                    // loop there is a this will cause us to increase handles forever and prevent handle collector
-                    // from doing its job.  Yield the thread here.  This won't totally cause
-                    // a finalization pass but it will effectively elevate the priority
-                    // of the finalizer thread just for an instant.  But how long should
-                    // we sleep?  We base it on how expensive the handles are because the
-                    // more expensive the handle, the more critical that it be reclaimed.
-                    int sleep = (100 - deltaPercent) / 4;
-                    System.Threading.Thread.Sleep(sleep);
-                }
-            }
-
-
-            /// <devdoc>
-            ///     Determines if this handle type needs a garbage collection pass.
-            /// </devdoc>
-            internal bool NeedCollection()
-            {
-
-                if (handleCount > threshHold)
-                {
-                    threshHold = handleCount + ((handleCount * deltaPercent) / 100);
-#if DEBUG_HANDLECOLLECTOR
-                    Debug.WriteLine("HC> NeedCollection: increase threshHold to " + threshHold);
-#endif
-                    return true;
-                }
-
-                // If handle count < threshHold, we don't
-                // need to collect, but if it 10% below the next lowest threshhold we
-                // will bump down a rung.  We need to choose a percentage here or else
-                // we will oscillate.
-                //
-                int oldThreshHold = (100 * threshHold) / (100 + deltaPercent);
-                if (oldThreshHold >= initialThreshHold && handleCount < (int)(oldThreshHold * .9F))
-                {
-#if DEBUG_HANDLECOLLECTOR
-                    Debug.WriteLine("HC> NeedCollection: throttle threshhold " + threshHold + " down to " + oldThreshHold);
-#endif
-                    threshHold = oldThreshHold;
-                }
-
-                return false;
-            }
-
-            /// <devdoc>
-            ///     Removes the given handle from our monitor list.
-            /// </devdoc>
-            internal void Remove()
-            {
-                lock (this)
-                {
-                    handleCount--;
-
-                    handleCount = Math.Max(0, handleCount);
-                }
-            }
-        }
-    }
-
-    #endregion
 
 }

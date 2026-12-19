@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "wpf-nt": {
+      "type": "stdio",
+      "command": "wpf-nt",
+      "args": [ "mcp" ]
+    }
+  }
+}

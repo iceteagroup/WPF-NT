@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 //
 // Description: ItemsPresenter object - site of the panel for layout of groups or items.
@@ -17,6 +19,7 @@ namespace System.Windows.Controls
     ///     layout of groups or items.
     /// </summary>
     [Localizability(LocalizationCategory.NeverLocalize)]
+    [System.ComponentModel.ToolboxItem(false)]
     public class ItemsPresenter : FrameworkElement
     {
         //------------------------------------------------------
@@ -258,9 +261,13 @@ namespace System.Windows.Controls
             if (generator == _generator)
                 return;
 
-            _generator?.PanelChanged -= new EventHandler(OnPanelChanged);
+            if (_generator != null)
+                _generator.PanelChanged -= new EventHandler(OnPanelChanged);
+
             _generator = generator;
-            _generator?.PanelChanged += new EventHandler(OnPanelChanged);
+
+            if (_generator != null)
+                _generator.PanelChanged += new EventHandler(OnPanelChanged);
         }
 
         private void OnPanelChanged(object sender, EventArgs e)

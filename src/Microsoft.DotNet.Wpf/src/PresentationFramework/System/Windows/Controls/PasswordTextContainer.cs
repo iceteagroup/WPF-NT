@@ -761,7 +761,11 @@ namespace System.Windows.Controls
             for (; index < _positionList.Count; index++)
             {
                 position = GetPointerAtIndex(index);
-                position?.Offset += delta;
+
+                if (position != null)
+                {
+                    position.Offset += delta;
+                }
             }
 
             DebugAssertPositionList();

@@ -1,0 +1,16 @@
+<!-- Copyright (c) Ice Tea Group LLC. Licensed under the MIT license. -->
+<Page x:Class="ModernWpfSample.Pages.TextPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:ui="http://schemas.modernwpf.com/2019">
+  <ui:SimpleStackPanel Spacing="16" Width="360" HorizontalAlignment="Left">
+    <TextBox x:Name="NameBox" ui:ControlHelper.Header="Name" ui:ControlHelper.PlaceholderText="Type your name" />
+    <PasswordBox ui:ControlHelper.Header="Password" ui:ControlHelper.PlaceholderText="Password" />
+    <ui:AutoSuggestBox x:Name="Suggest" Header="AutoSuggestBox" PlaceholderText="Search fruits"
+                       QueryIcon="Find" TextChanged="Suggest_TextChanged" />
+    <ui:NumberBox Header="NumberBox" Value="42" SpinButtonPlacementMode="Inline" SmallChange="1" />
+    <TextBox ui:ControlHelper.Header="Multi-line" AcceptsReturn="True" TextWrapping="Wrap" Height="90"
+             Text="Lorem ipsum dolor sit amet, consectetur adipiscing elit." />
+    <TextBlock Text="{Binding Text, ElementName=NameBox, StringFormat='Hello, {0}'}" />
+  </ui:SimpleStackPanel>
+</Page>

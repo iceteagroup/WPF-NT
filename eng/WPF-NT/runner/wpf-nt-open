@@ -1,0 +1,24 @@
+#!/bin/sh
+# Copyright (c) Ice Tea Group LLC.
+# Licensed under the MIT license.
+#
+# Starts an application with wpf-nt from a desktop ("Open with WPF NT": share/wpf-nt.desktop, installed by
+# install.sh --desktop). There is no terminal then, so what wpf-nt and the application write goes to
+# ~/.cache/wpf-nt/last-run.log, and when wpf-nt itself cannot run the application (exit codes 2 and 125 to 127: not a
+# .NET application, .NET Framework, no .NET runtime, ...) its message is shown in a dialog (zenity, kdialog or
+# xmessage, whichever exists) or a notification.
+here="$(cd "$(dirname "$0")" && pwd -P)"
+log="${XDG_CACHE_HOME:-$HOME/.cache}/wpf-nt/last-run.log"
+mkdir -p "$(dirname "$log")"
+"$here/../../wpf-nt" run "$@" > "$log" 2>&1
+code=$?
+case "$code" in
+  2|125|126|127)
+    message="$(grep -v '^$' "$log" | head -n 12)"
+    if command -v zenity >/dev/null 2>&1; then zenity --error --title "WPF NT" --no-markup --width 520 --text "$message" 2>/dev/null
+    elif command -v kdialog >/dev/null 2>&1; then kdialog --title "WPF NT" --error "$message" 2>/dev/null
+    elif command -v notify-send >/dev/null 2>&1; then notify-send "WPF NT" "$message" 2>/dev/null
+    elif command -v xmessage >/dev/null 2>&1; then xmessage -center "$message" 2>/dev/null
+    fi ;;
+esac
+exit "$code"

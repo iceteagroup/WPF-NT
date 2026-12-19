@@ -1,4 +1,4 @@
-// Licensed to the .NET Foundation under one or more agreements.
+﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
 
 using MS.Internal;
@@ -69,7 +69,6 @@ namespace System.Windows.Input.StylusWisp
             {
                 if (disposing)
                 {
-                    _stylusLogic.CancelCompletedTouchPromotion(this);
                     _stylusLogic.UnregisterStylusDeviceCore(StylusDevice);
 
                     // DevDiv:1078091
@@ -1399,12 +1398,6 @@ namespace System.Windows.Input.StylusWisp
             Debug.Assert(report.TabletDeviceId == _tabletDevice.Id);
             Debug.Assert((report.Actions & RawStylusActions.None) == 0);
 
-            if ((report.Actions & RawStylusActions.Down) != 0 && _tabletDevice.Type == TabletDeviceType.Touch)
-            {
-                // Advance before input callbacks can resume an older replay on this device.
-                TouchDevice.BeginContact();
-            }
-
             _eventStylusPoints =
                 new StylusPointCollection(report.StylusPointDescription,
                                             report.GetRawPacketData(),
@@ -1662,14 +1655,8 @@ namespace System.Windows.Input.StylusWisp
         /////////////////////////////////////////////////////////////////////
         internal void PlayBackCachedDownInputReport(int timestamp)
         {
-            if (!_stylusLogic.CanPromoteCompletedTouch(this))
-            {
-                return;
-            }
             if (_needToSendMouseDown)
             {
-                _needToSendMouseDown = false;
-
                 // if we have marked this as handled we need to play the down otherwise we can ignore the down
                 // as it will be process anyway and either way we need to clean up the cached down
                 PresentationSource mouseInputSource = GetMousePresentationSource();
@@ -1678,15 +1665,16 @@ namespace System.Windows.Input.StylusWisp
                 {
                     Point pt = PointUtil.ScreenToClient(_lastMouseScreenLocation, mouseInputSource);
 
+                    _needToSendMouseDown = false; // We've sent down, don't send again.
+
+                    // Update the state we report to the mouse (GetButtonState).
+                    _promotedMouseState = MouseButtonState.Pressed;
+
                     RawMouseActions actions = _fLeftButtonDownTrigger ? RawMouseActions.Button1Press : RawMouseActions.Button2Press;
 
                     // StylusLogic manages the mouse state reported to the MouseDevice to deal with multiple stylusdevice input.
-                    if (PromoteMouseButtonPress(actions))
+                    if (_stylusLogic.UpdateMouseButtonState(actions))
                     {
-                        if (!_stylusLogic.RecordCompletedTouchMousePress(this, actions, mouseInputSource))
-                        {
-                            return;
-                        }
                         // See if we need to set the Mouse Activate flag.
                         InputManager inputManager = (InputManager)Dispatcher.InputManager;
 
@@ -1711,6 +1699,7 @@ namespace System.Windows.Input.StylusWisp
                     }
                 }
 
+                _needToSendMouseDown = false; // so we don't try and resend it later.
 }
         }
 
@@ -1821,7 +1810,7 @@ namespace System.Windows.Input.StylusWisp
                                                     RawMouseActions.Button2Release;
                     // Make sure we only promote a mouse up if the mouse is in the down 
                     // state (UpdateMousebuttonState returns true in that case)!
-                    if (_stylusLogic.UpdateMouseButtonState(actions, this))
+                    if (_stylusLogic.UpdateMouseButtonState(actions))
                     {
                         return actions;
                     }
@@ -1846,47 +1835,6 @@ namespace System.Windows.Input.StylusWisp
             {
                 _promotedMouseState = MouseButtonState.Released;
             }
-            _ownsPromotedMouseButton = false;
-        }
-
-        /// <summary>
-        /// Marks the promoted mouse button as pressed and presses it in the shared mouse state.
-        /// Returns true if this device's press changed the shared state (i.e. it owns the press).
-        /// </summary>
-        internal bool PromoteMouseButtonPress(RawMouseActions actions)
-        {
-            // Update the state we report to the mouse (GetButtonState).
-            if (!_stylusLogic.IsReplayingCompletedTouch(this))
-            {
-                _promotedMouseState = MouseButtonState.Pressed;
-            }
-            _ownsPromotedMouseButton = _stylusLogic.UpdateMouseButtonState(actions, this);
-            if (_ownsPromotedMouseButton)
-            {
-                _promotedMouseState = MouseButtonState.Pressed;
-            }
-            return _ownsPromotedMouseButton;
-        }
-
-        /// <summary>
-        /// Drops the mouse button press promoted for this device without promoting a mouse up.
-        /// Used when the up for this device can no longer be delivered as a mouse up because its
-        /// window was disabled (e.g. by a modal dialog).  Disabling the window sends it WM_CANCELMODE,
-        /// which releases mouse capture, so this mirrors a real mouse whose button up is lost to the
-        /// disabled window.  A press this device did not make (the button was already pressed) is
-        /// left alone.
-        /// </summary>
-        internal void AbandonPromotedMouseButton()
-        {
-            if (_promotedMouseState == MouseButtonState.Pressed)
-            {
-                _promotedMouseState = MouseButtonState.Released;
-                if (_ownsPromotedMouseButton)
-                {
-                    _stylusLogic.AbandonPromotedMouseButton(_fLeftButtonDownTrigger ? RawMouseActions.Button1Release : RawMouseActions.Button2Release);
-                }
-            }
-            _ownsPromotedMouseButton = false;
         }
 
         /////////////////////////////////////////////////////////////////////
@@ -1953,14 +1901,6 @@ namespace System.Windows.Input.StylusWisp
 
                 return _touchDevice;
             }
-        }
-
-        /// <summary>
-        /// The touch device for this stylus device if it has been created and is active; otherwise null.
-        /// </summary>
-        internal WispStylusTouchDevice ActiveTouchDevice
-        {
-            get { return (_touchDevice?.IsActive ?? false) ? _touchDevice : null; }
         }
 
         internal void UpdateTouchActiveSource()
@@ -2043,8 +1983,6 @@ namespace System.Windows.Input.StylusWisp
 
         // Used to track the promoted mouse state.
         private MouseButtonState _promotedMouseState;
-        // Whether this device's promoted press changed the shared mouse button state.
-        private bool _ownsPromotedMouseButton;
 
         // real time pen input info that is tracked per stylus device
         private StylusPlugInCollection _nonVerifiedTarget;

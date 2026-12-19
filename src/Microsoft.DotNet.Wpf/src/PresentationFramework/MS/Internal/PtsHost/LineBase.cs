@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 
 //
@@ -94,6 +96,7 @@ namespace MS.Internal.PtsHost
             //      Right now only background is properly retrieved.
             TextProperties textProps = new TextProperties(element, position, false /* inline objects */, true /* get background */,
                 _paraClient.Paragraph.StructuralCache.TextFormatterHost.PixelsPerDip);
+            textProps = MS.Internal.WpfNt.Documents.TextDecorationSpans.Apply(textProps, element, _paraClient.Paragraph.Element); // WPF NT
 
             // Calculate the end of the run by finding either:
             //      a) the next intersection of highlight ranges, or
@@ -214,7 +217,8 @@ namespace MS.Internal.PtsHost
                 }
                 else
                 {
-                    if (inlineTextDecorations == null || inlineTextDecorations.Count == 0)
+                    if (inlineTextDecorations == null || inlineTextDecorations.Count == 0
+                        || MS.Internal.WpfNt.Documents.TextDecorationSpans.Flatten) // WPF NT: decorations on the text runs
                     {
                         run = new TextHidden(_elementEdgeCharacterLength);
                     }
@@ -271,7 +275,8 @@ namespace MS.Internal.PtsHost
                 else
                 {
                     TextDecorationCollection textDecorations = DynamicPropertyReader.GetTextDecorations(inline);
-                    if (textDecorations == null || textDecorations.Count == 0)
+                    if (textDecorations == null || textDecorations.Count == 0
+                        || MS.Internal.WpfNt.Documents.TextDecorationSpans.Flatten) // WPF NT: decorations on the text runs
                     {
                         // (2) End of inline element, hide CloseEdge character and continue
                         run = new TextHidden(_elementEdgeCharacterLength);

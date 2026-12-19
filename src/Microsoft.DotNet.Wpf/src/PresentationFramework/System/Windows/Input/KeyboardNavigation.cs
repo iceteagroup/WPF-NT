@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 
 using System.Collections;
@@ -1207,7 +1209,7 @@ namespace System.Windows.Input
             // When nothing has focus - we should start from the root of the visual tree
             if (sourceElement == null)
             {
-                HwndSource hwndSource = keyEventArgs.UnsafeInputSource as HwndSource;
+                HwndSource hwndSource = System.Windows.Interop.HwndSource.Win32Only(keyEventArgs.UnsafeInputSource); // WPF NT: Win32 HwndSources only
                 if (hwndSource == null)
                     return;
 
@@ -2759,7 +2761,10 @@ namespace System.Windows.Input
         {
             UIElement uiElement = sender as UIElement;
             // Disconnect the layout listener.
-            uiElement?.LayoutUpdated -= new EventHandler(OnLayoutUpdated);
+            if (uiElement != null)
+            {
+                uiElement.LayoutUpdated -= new EventHandler(OnLayoutUpdated);
+            }
 
             _verticalBaseline = BASELINE_DEFAULT;
             _horizontalBaseline = BASELINE_DEFAULT;

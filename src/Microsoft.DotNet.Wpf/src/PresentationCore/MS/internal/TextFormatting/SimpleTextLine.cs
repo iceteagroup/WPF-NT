@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 //
 //
@@ -28,7 +30,7 @@ namespace MS.Internal.TextFormatting
     /// simply stops and leaves this.Valid flag unset. The caller examines
     /// this flag and lets the full path takes over if needed.
     /// </summary>
-    internal class SimpleTextLine : TextLine
+    internal partial class SimpleTextLine : TextLine // WPF NT: partial (SimpleTextLine.Bidi.cs)
     {
         private SimpleRun[]             _runs;                  // contained runs
         private int                     _cpFirst;               // line first cp
@@ -54,12 +56,15 @@ namespace MS.Internal.TextFormatting
         private FormatSettings          _settings;              // formatting settings (only kept in an overflowed line for collapsing purpose only)
 
 
+        private TextCollapsedRange _collapsedRange;    // WPF NT: the characters RelaxedCollapse replaced
+
         [Flags]
         private enum StatusFlags
         {
             None                = 0,
             BoundingBoxComputed = 0x00000001,   // bounding box has been computed
             HasOverflowed       = 0x00000002,   // line width overflows paragraph width
+            HasCollapsed        = 0x00000004,   // WPF NT: a line collapsed without LineServices (RelaxedCollapse)
         }
 
 
@@ -84,7 +89,12 @@ namespace MS.Internal.TextFormatting
         {
             ParaProp pap = settings.Pap;
 
-            if(    pap.RightToLeft
+            // WPF NT: until the managed LineServices exists, every line is formatted here (paragraph features the
+            // simple line does not support are ignored rather than handed to LineServices).
+            bool relaxed = !MS.Internal.WpfNt.Text.LineServicesStatus.IsAvailable;
+
+            if(   !relaxed
+               && (pap.RightToLeft
                 || pap.Justify
                 || (   pap.FirstLineInParagraph
                     && pap.TextMarkerProperties != null)
@@ -93,7 +103,7 @@ namespace MS.Internal.TextFormatting
                 || pap.LineHeight > 0
                 || pap.AlwaysCollapsible
                 || (pap.TextDecorations != null && pap.TextDecorations.Count != 0)
-                )
+                ))
             {
                 // unsupported paragraph properties
                 return null;
@@ -123,6 +133,13 @@ namespace MS.Internal.TextFormatting
             {
                 // fail to create run e.g. complex content encountered
                 return null;
+            }
+
+            // WPF NT: wrap the first run at a break opportunity.
+            if (relaxed && pap.Wrap && !run.EOT && run.IdealWidth > widthLeft
+                && WrapRun(settings, ref run, null, widthLeft, pixelsPerDip))
+            {
+                return FinishRelaxedLine(settings, cpFirst, paragraphWidth, new ArrayList { run }, pixelsPerDip);
             }
             else if(!run.EOT && run.IdealWidth <= widthLeft)
             {
@@ -161,6 +178,17 @@ namespace MS.Internal.TextFormatting
             {
                 if(!run.EOT && run.IdealWidth > widthLeft)
                 {
+                    // WPF NT: without LineServices, wrap at a break opportunity in this run or before it.
+                    if (relaxed && pap.Wrap && WrapRun(settings, ref run, runs, widthLeft, pixelsPerDip))
+                    {
+                        if (run != null)
+                        {
+                            AddRun(runs, run, ref nonHiddenLength);
+                        }
+
+                        return FinishRelaxedLine(settings, cpFirst, paragraphWidth, runs, pixelsPerDip);
+                    }
+
                     // linebreaking required, even simple text requires classification-based linebreaking,
                     // we'll now let LS handle this line.
                     return null;
@@ -200,7 +228,8 @@ namespace MS.Internal.TextFormatting
                     );
 
                 if(    run == null
-                    || (   run.Underline != null
+                    || (   !relaxed
+                        && run.Underline != null
                         && prev != null
                         && prev.Underline != null
                         && !prev.IsUnderlineCompatible(run))
@@ -248,6 +277,120 @@ namespace MS.Internal.TextFormatting
         /// SimpleTextLine is constructed with Ideal width such that the line breaking
         /// behavior is consistent with the FullTextLine
         /// </Remarks>
+        /// <summary>
+        /// WPF NT: shortens an overflowing text run to end at the last break opportunity that fits (after a space,
+        /// keeping the following spaces as trailing whitespace, or after a hyphen). Without one: when earlier runs
+        /// end at a break opportunity the line ends before this run (<paramref name="run"/> becomes null), otherwise
+        /// the run is broken after the last character that fits (at least one). Returns false for non-text runs.
+        /// </summary>
+        private static bool WrapRun(FormatSettings settings, ref SimpleRun run, ArrayList previousRuns, int widthLeft, double pixelsPerDip)
+        {
+            if (run.NominalAdvances == null || !(run.TextRun is TextCharacters))
+            {
+                return false;
+            }
+
+            CharacterBufferRange chars = new CharacterBufferRange(run.CharBufferReference, run.Length);
+            int width = 0;
+            int lastBreak = -1;
+            int fitting = 0;
+            for (int i = 0; i < run.Length; i++)
+            {
+                char ch = chars[i];
+                if (ch == ' ')
+                {
+                    lastBreak = i;
+                    continue;
+                }
+
+                width += run.NominalAdvances[i];
+                if (width > widthLeft)
+                {
+                    break;
+                }
+
+                fitting = i + 1;
+                if (ch == '-' || ch == '\u2010')
+                {
+                    lastBreak = i;
+                }
+            }
+
+            int length;
+            if (lastBreak >= 0)
+            {
+                length = lastBreak + 1;
+                while (length < run.Length && chars[length] == ' ')
+                {
+                    length++;
+                }
+            }
+            else if (previousRuns != null && previousRuns.Count > 0 && EndsWithBreakOpportunity(previousRuns))
+            {
+                length = 0;
+            }
+            else
+            {
+                length = Math.Max(1, fitting);
+            }
+
+            if (length == 0)
+            {
+                run = null;
+                return true;
+            }
+
+            TextDecoration underline = run.Underline;
+            SimpleRun shortened = SimpleRun.CreateSimpleTextRun(
+                new CharacterBufferRange(run.CharBufferReference, length),
+                run.TextRun,
+                settings.Formatter,
+                int.MaxValue,
+                settings.Pap.EmergencyWrap,
+                SimpleRun.CanProcessTabsInSimpleShapingPath(settings.Pap, settings.Formatter.TextFormattingMode),
+                pixelsPerDip);
+            if (shortened == null)
+            {
+                return false;
+            }
+
+            shortened.Underline = underline;
+            run = shortened;
+            return true;
+        }
+
+        private static bool EndsWithBreakOpportunity(ArrayList runs)
+        {
+            for (int r = runs.Count - 1; r >= 0; r--)
+            {
+                SimpleRun previous = (SimpleRun)runs[r];
+                if (previous.Length == 0 || previous.Ghost)
+                {
+                    continue;
+                }
+
+                if (!(previous.TextRun is TextCharacters))
+                {
+                    return true;
+                }
+
+                CharacterBufferRange chars = new CharacterBufferRange(previous.CharBufferReference, previous.Length);
+                char last = chars[previous.Length - 1];
+                return last == ' ' || last == '-';
+            }
+
+            return false;
+        }
+
+        /// <summary>WPF NT: completes a wrapped line (trailing spaces collected as on the normal path).</summary>
+        private static TextLine FinishRelaxedLine(FormatSettings settings, int cpFirst, int paragraphWidth, ArrayList runs, double pixelsPerDip)
+        {
+            int trailing = 0;
+            int trailingSpaceWidth = 0;
+            CollectTrailingSpaces(runs, settings.Formatter, ref trailing, ref trailingSpaceWidth);
+            return new SimpleTextLine(settings, cpFirst, paragraphWidth, runs, ref trailing, ref trailingSpaceWidth, pixelsPerDip);
+        }
+
         public SimpleTextLine(
             FormatSettings          settings,
             int                     cpFirst,
@@ -374,6 +517,12 @@ namespace MS.Internal.TextFormatting
             {
                 _statusFlags |= StatusFlags.HasOverflowed;
             }
+
+            // WPF NT: without LineServices, bidirectional and shaped lines get a visual layout (SimpleTextLine.Bidi.cs).
+            if (!MS.Internal.WpfNt.Text.LineServicesStatus.IsAvailable)
+            {
+                InitializeBidi(pap, paragraphWidth);
+            }
         }
 
 
@@ -479,6 +628,12 @@ namespace MS.Internal.TextFormatting
         {
             ArgumentNullException.ThrowIfNull(drawingContext);
 
+            if (_bidi != null)
+            {
+                DrawBidi(drawingContext, origin, inversion); // WPF NT
+                return;
+            }
+
             MatrixTransform antiInversion = TextFormatterImp.CreateAntiInversionTransform(
                 inversion,
                 _paragraphWidth,
@@ -519,6 +674,12 @@ namespace MS.Internal.TextFormatting
 
             Invariant.Assert(_settings != null);
 
+            // WPF NT: without LineServices, collapse here (trailing character or word ellipsis).
+            if (!MS.Internal.WpfNt.Text.LineServicesStatus.IsAvailable && collapsingPropertiesList is { Length: > 0 })
+            {
+                return RelaxedCollapse(collapsingPropertiesList[0]);
+            }
+
             // instantiate a collapsible full text line, collapse it and return the collapsed line
             TextMetrics.FullTextLine textLine = new TextMetrics.FullTextLine(
                 _settings,
@@ -548,9 +709,123 @@ namespace MS.Internal.TextFormatting
                 return collapsedTextLine;
             }
 
+            // WPF NT: the full line fits where this line overflowed (its widths differ, e.g. kerning): it is the
+            // collapsed line, with nothing hidden, as the callers assert HasCollapsed on the result.
+            textLine.MarkCollapsed();
             return textLine;
         }
 
+
+        /// <summary>
+        /// WPF NT: collapses an overflowed line without LineServices: keeps the runs (and the characters of the last
+        /// one, cut at a word boundary for word ellipsis) that fit before the collapsing symbol, appends the symbol,
+        /// and keeps the cut characters as an invisible run so the line still covers the same characters.
+        /// </summary>
+        private TextLine RelaxedCollapse(TextCollapsingProperties properties)
+        {
+            TextFormatterImp formatter = _settings.Formatter;
+            double pixelsPerDip = PixelsPerDip;
+            bool wordEllipsis = properties is TextTrailingWordEllipsis;
+            SimpleRun symbol = null;
+            if (properties.Symbol is TextCharacters symbolRun && symbolRun.Length > 0)
+            {
+                symbol = SimpleRun.CreateSimpleTextRun(
+                    new CharacterBufferRange(symbolRun.CharacterBufferReference, symbolRun.Length),
+                    symbolRun,
+                    formatter,
+                    int.MaxValue,
+                    false,
+                    false,
+                    pixelsPerDip);
+            }
+
+            int available = TextFormatterImp.RealToIdeal(properties.Width) - (symbol?.IdealWidth ?? 0);
+            var runs = new ArrayList();
+            int used = 0;
+            int kept = 0;
+            SimpleRun template = null;
+            foreach (SimpleRun run in _runs)
+            {
+                if (run.Length <= 0)
+                {
+                    continue;
+                }
+
+                template ??= run;
+                if (!run.EOT && used + run.IdealWidth <= available)
+                {
+                    runs.Add(run);
+                    used += run.IdealWidth;
+                    kept += run.Length;
+                    continue;
+                }
+
+                if (!run.EOT && run.NominalAdvances != null && run.TextRun is TextCharacters)
+                {
+                    int count = 0;
+                    int width = 0;
+                    while (count < run.Length && used + width + run.NominalAdvances[count] <= available)
+                    {
+                        width += run.NominalAdvances[count++];
+                    }
+
+                    if (wordEllipsis && count < run.Length)
+                    {
+                        CharacterBufferRange chars = new CharacterBufferRange(run.CharBufferReference, run.Length);
+                        int space = count;
+                        while (space > 0 && chars[space] != ' ')
+                        {
+                            space--;
+                        }
+
+                        // Without a break in this run, earlier runs end the line (if any).
+                        count = space > 0 ? space : (runs.Count > 0 ? 0 : count);
+                    }
+
+                    if (count > 0)
+                    {
+                        SimpleRun part = SimpleRun.CreateSimpleTextRun(
+                            new CharacterBufferRange(run.CharBufferReference, count),
+                            run.TextRun,
+                            formatter,
+                            int.MaxValue,
+                            _settings.Pap.EmergencyWrap,
+                            SimpleRun.CanProcessTabsInSimpleShapingPath(_settings.Pap, formatter.TextFormattingMode),
+                            pixelsPerDip);
+                        if (part != null)
+                        {
+                            part.Underline = run.Underline;
+                            runs.Add(part);
+                            kept += count;
+                        }
+                    }
+                }
+
+                break;
+            }
+
+            // The symbol takes the place of the first cut character; the rest of them become an invisible run.
+            int cut = _cpLength - kept;
+            if (symbol != null && cut > 0)
+            {
+                symbol.Length = 1;
+                runs.Add(symbol);
+                cut--;
+            }
+
+            if (cut > 0 && template != null)
+            {
+                runs.Add(SimpleRun.CreateHidden(cut, template.TextRun, formatter, pixelsPerDip));
+            }
+
+            int trailing = 0;
+            int trailingSpaceWidth = 0;
+            var collapsed = new SimpleTextLine(_settings, _cpFirst, TextFormatterImp.RealToIdeal(_paragraphWidth), runs, ref trailing, ref trailingSpaceWidth, pixelsPerDip);
+            collapsed._statusFlags |= StatusFlags.HasCollapsed;
+            collapsed._collapsedRange = new TextCollapsedRange(_cpFirst + kept, _cpLength - kept,
+                symbol != null && _cpLength > kept ? _settings.Formatter.IdealToReal(symbol.IdealWidth, pixelsPerDip) : 0);
+            return collapsed;
+        }
 
         /// <summary>
         /// Make sure the bounding box is calculated
@@ -574,6 +849,12 @@ namespace MS.Internal.TextFormatting
             Point          origin
             )
         {
+            if (_bidi != null)
+            {
+                DrawBidiLine(drawingContext, origin, false); // WPF NT
+                return;
+            }
+
             if (_runs.Length <= 0)
             {
                 _boundingBox = Rect.Empty;
@@ -635,6 +916,11 @@ namespace MS.Internal.TextFormatting
             double      distance
             )
         {
+            if (_bidi != null)
+            {
+                return BidiCharacterHitFromDistance(distance); // WPF NT
+            }
+
             int idealAdvance = TextFormatterImp.RealToIdeal(distance) - _idealOffsetUnRounded;
             int first = _cpFirst;
 
@@ -682,6 +968,11 @@ namespace MS.Internal.TextFormatting
             )
         {
             TextFormatterImp.VerifyCaretCharacterHit(characterHit, _cpFirst, _cpLength);
+            if (_bidi != null)
+            {
+                return BidiDistanceFromCharacterHit(characterHit); // WPF NT
+            }
+
             return DistanceFromCp(characterHit.FirstCharacterIndex + (characterHit.TrailingLength != 0 ? 1 : 0));
         }
 
@@ -810,6 +1101,11 @@ namespace MS.Internal.TextFormatting
                 textLength = _cpFirst + _cpLength - firstTextSourceCharacterIndex;
             }
 
+            if (_bidi != null)
+            {
+                return BidiTextBounds(firstTextSourceCharacterIndex, textLength); // WPF NT
+            }
+
 
             double x1 = GetDistanceFromCharacterHit(
                 new CharacterHit(firstTextSourceCharacterIndex, 0)
@@ -895,6 +1191,11 @@ namespace MS.Internal.TextFormatting
         /// </summary>
         public override IEnumerable<IndexedGlyphRun> GetIndexedGlyphRuns()
         {
+            if (_bidi != null)
+            {
+                return BidiIndexedGlyphRuns(); // WPF NT
+            }
+
             List<IndexedGlyphRun> indexedGlyphRuns = new List<IndexedGlyphRun>(_runs.Length);
 
             // create each GlyphRun at Point(0, 0)
@@ -982,9 +1283,8 @@ namespace MS.Internal.TextFormatting
         /// </summary>
         public override IList<TextCollapsedRange> GetTextCollapsedRanges()
         {
-            // A collapsed line is never implemented as simple text line
-            Invariant.Assert(!HasCollapsed);
-            return null;
+            // A collapsed line is never implemented as simple text line (WPF NT: except one collapsed by RelaxedCollapse)
+            return HasCollapsed && _collapsedRange != null ? new[] { _collapsedRange } : null;
         }
 
         /// <summary>
@@ -1177,8 +1477,8 @@ namespace MS.Internal.TextFormatting
         /// </summary>
         public override bool HasCollapsed
         {
-            // A collapsed line is never implemented as simple text line
-            get { return false; }
+            // A collapsed line is never implemented as simple text line (WPF NT: except one collapsed by RelaxedCollapse)
+            get { return (_statusFlags & StatusFlags.HasCollapsed) != 0; }
         }
 
         /// <summary>
@@ -1274,7 +1574,7 @@ namespace MS.Internal.TextFormatting
     /// <summary>
     /// Simple text run
     /// </summary>
-    internal sealed class SimpleRun
+    internal sealed partial class SimpleRun // WPF NT: partial (SimpleTextLine.Bidi.cs)
     {
         public CharacterBufferReference CharBufferReference;    // character buffer reference
         public int                      Length;                 // CP length
@@ -1352,8 +1652,12 @@ namespace MS.Internal.TextFormatting
 
         internal Typeface Typeface
         {
-            get { return TextRun.Properties.Typeface; }
+            // WPF NT: or the font fallback picked for the run's characters (the line metrics stay the run's).
+            get { return _fallbackTypeface ?? TextRun.Properties.Typeface; }
         }
+
+        // WPF NT: the font that draws this run when the run's font has none of its glyphs (see FontFallback).
+        private Typeface _fallbackTypeface;
 
         internal double EmSize
         {
@@ -1445,9 +1749,13 @@ namespace MS.Internal.TextFormatting
 
             if (textRun is TextCharacters)
             {
-                if (    textRun.Properties.BaselineAlignment != BaselineAlignment.Baseline
-                    ||  (textRun.Properties.TextEffects != null && textRun.Properties.TextEffects.Count != 0)
-                    )
+                // WPF NT: without LineServices, unsupported run features (baseline alignment, effects, decorations
+                // other than one underline, number substitution) are dropped instead of leaving the simple path.
+                bool relaxed = !MS.Internal.WpfNt.Text.LineServicesStatus.IsAvailable;
+
+                if (   !relaxed
+                    && (   textRun.Properties.BaselineAlignment != BaselineAlignment.Baseline
+                        || (textRun.Properties.TextEffects != null && textRun.Properties.TextEffects.Count != 0)))
                 {
                     // fast path does not handle the following conditions
                     //  o  non-default baseline alignment
@@ -1462,11 +1770,16 @@ namespace MS.Internal.TextFormatting
                     &&  !textDecorations.ValueEquals(TextDecorations.Underline))
                 {
                     // we only support a single underline
-                    return null;
+                    if (!relaxed)
+                    {
+                        return null;
+                    }
+
+                    textDecorations = null;
                 }
 
                 settings.DigitState.SetTextRunProperties(textRun.Properties);
-                if (settings.DigitState.RequiresNumberSubstitution)
+                if (!relaxed && settings.DigitState.RequiresNumberSubstitution)
                 {
                     // don't support number substitution in fast path
                     return null;
@@ -1632,7 +1945,7 @@ namespace MS.Internal.TextFormatting
         /// Returns whether the conditions are met to make it possible to process tabs
         /// in the simple shaping path.
         /// </summary>
-        private static bool CanProcessTabsInSimpleShapingPath(
+        internal static bool CanProcessTabsInSimpleShapingPath( // WPF NT: internal (line wrapping)
             ParaProp           textParagraphProperties,
             TextFormattingMode textFormattingMode
             )
@@ -1644,6 +1957,10 @@ namespace MS.Internal.TextFormatting
         /// Create simple run of text,
         /// returning null if the specified text run cannot be correctly formatted as simple run
         /// </summary>
+        /// <summary>WPF NT: an invisible run covering <paramref name="length"/> characters (collapsed text).</summary>
+        internal static SimpleRun CreateHidden(int length, TextRun textRun, TextFormatterImp formatter, double pixelsPerDip) =>
+            new SimpleRun(length, textRun, Flags.Ghost, formatter, pixelsPerDip);
+
         internal static SimpleRun CreateSimpleTextRun(
             CharacterBufferRange    charBufferRange,
             TextRun                 textRun,
@@ -1662,7 +1979,18 @@ namespace MS.Internal.TextFormatting
                 TextRun = textRun
             };
 
-            if (!run.TextRun.Properties.Typeface.CheckFastPathNominalGlyphs(
+            // WPF NT: without LineServices, characters the run's font has no glyphs for are drawn in a fallback font
+            // (a run of their own).
+            if (!MS.Internal.WpfNt.Text.LineServicesStatus.IsAvailable)
+            {
+                int length = MS.Internal.WpfNt.Text.FontFallback.Split(textRun.Properties.Typeface, charBufferRange, out run._fallbackTypeface);
+                if (length < charBufferRange.Length)
+                {
+                    charBufferRange = new CharacterBufferRange(charBufferRange.CharacterBufferReference, length);
+                }
+            }
+
+            if (!run.Typeface.CheckFastPathNominalGlyphs(
                 charBufferRange,
                 run.EmSize,
                 (float)pixelsPerDip,
@@ -1683,7 +2011,7 @@ namespace MS.Internal.TextFormatting
                 return null;
             }
 
-            run.TextRun.Properties.Typeface.GetCharacterNominalWidthsAndIdealWidth(
+            run.Typeface.GetCharacterNominalWidthsAndIdealWidth( // WPF NT: run.Typeface (font fallback)
                 new CharacterBufferRange(run.CharBufferReference, run.Length),
                 run.EmSize,
                 (float)pixelsPerDip,
@@ -1693,6 +2021,12 @@ namespace MS.Internal.TextFormatting
                 out run.NominalAdvances,
                 out run.IdealWidth
                 );
+
+            // WPF NT: without LineServices, complex-script text is shaped here (SimpleTextLine.Bidi.cs).
+            if (!MS.Internal.WpfNt.Text.LineServicesStatus.IsAvailable)
+            {
+                run.Shape(formatter, pixelsPerDip);
+            }
 
             return run;
         }

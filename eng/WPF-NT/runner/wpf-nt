@@ -1,0 +1,125 @@
+#!/bin/sh
+# Copyright (c) Ice Tea Group LLC.
+# Licensed under the MIT license.
+#
+# wpf-nt: runs .NET applications built for Windows (WPF, Windows Forms) on the WPF NT desktop runtime next to this
+# script, unmodified (docs/RUNNER.md; "wpf-nt --help").
+#
+# This script only finds a .NET runtime and starts the runner itself, lib/wpf-nt/wpf-nt.dll (a .NET program:
+# src/Microsoft.DotNet.Wpf/src/WpfNt.Runner), with it. The .NET installation is, in order: --dotnet-root <folder>,
+# DOTNET_ROOT, the dotnet on the PATH, ~/.dotnet, the system's folders; the first that has .NET 10 or later.
+set -eu
+
+self="$0"
+while [ -L "$self" ]; do
+  link="$(readlink "$self")"
+  case "$link" in /*) self="$link" ;; *) self="$(dirname "$self")/$link" ;; esac
+done
+here="$(cd "$(dirname "$self")" && pwd -P)"
+program="$here/lib/wpf-nt/wpf-nt.dll"
+if [ ! -f "$program" ]; then
+  echo "wpf-nt: $program is missing: the installation is incomplete (install wpf-nt again)." >&2
+  exit 125
+fi
+
+# --dotnet-root among wpf-nt's own options (those before the application) also chooses the .NET that runs wpf-nt.
+requested=""
+previous=""
+for argument in "$@"; do
+  case "$previous" in
+    --dotnet-root) requested="$argument"; break ;;
+    --backend|--trace-file|--runtimeconfig|--startup-hook|--addon|--runtime) previous=""; continue ;;
+  esac
+  case "$argument" in
+    --) break ;;
+    -*) previous="$argument" ;;
+    check|doctor) previous="" ;;
+    *) break ;;
+  esac
+done
+
+seen=""
+# The major version of the newest Microsoft.NETCore.App of an installation (0: none).
+newest() {
+  major=0
+  for directory in "$1"/shared/Microsoft.NETCore.App/*/; do
+    [ -d "$directory" ] || continue
+    version="$(basename "$directory")"
+    number="${version%%.*}"
+    case "$number" in ''|*[!0-9]*) continue ;; esac
+    [ "$number" -gt "$major" ] && major="$number"
+  done
+  echo "$major"
+}
+
+# Prints the installation to use when the folder is one with .NET 10 or later. A private root made by wpf-nt (an
+# application started by wpf-nt that starts wpf-nt) stands for the installation it was made from.
+usable() {
+  root="$1"
+  [ -n "$root" ] && [ -x "$root/dotnet" ] || return 1
+  if [ -f "$root/.wpf-nt-root" ]; then
+    real="$(sed -n 's/^dotnet=//p' "$root/.wpf-nt-root" | head -n 1)"
+    [ -n "$real" ] && [ -x "$real/dotnet" ] && root="$real"
+  fi
+  found="$(newest "$root")"
+  if [ "$found" -ge 10 ]; then
+    echo "$root"
+    return 0
+  fi
+  return 1
+}
+
+describe() {
+  [ -n "$1" ] && [ -x "$1/dotnet" ] || return 0
+  versions="$(ls "$1/shared/Microsoft.NETCore.App" 2>/dev/null | tr '\n' ' ')"
+  seen="$seen
+  $1: ${versions:-no Microsoft.NETCore.App}"
+}
+
+on_path=""
+if command -v dotnet >/dev/null 2>&1; then
+  on_path="$(command -v dotnet)"
+  while [ -L "$on_path" ]; do
+    link="$(readlink "$on_path")"
+    case "$link" in /*) on_path="$link" ;; *) on_path="$(dirname "$on_path")/$link" ;; esac
+  done
+  on_path="$(dirname "$on_path")"
+fi
+
+dotnet_root=""
+if [ -n "$requested" ]; then
+  dotnet_root="$(usable "$requested")" || { describe "$requested"; dotnet_root=""; }
+else
+  for candidate in "${DOTNET_ROOT:-}" "$on_path" "${HOME:-/nonexistent}/.dotnet" /usr/share/dotnet /usr/lib/dotnet /usr/lib64/dotnet \
+                   /usr/local/share/dotnet /opt/homebrew/opt/dotnet/libexec /usr/local/opt/dotnet/libexec /opt/dotnet /snap/dotnet/current; do
+    [ -n "$candidate" ] || continue
+    if dotnet_root="$(usable "$candidate")"; then break; fi
+    dotnet_root=""
+    describe "$candidate"
+  done
+fi
+
+if [ -z "$dotnet_root" ]; then
+  {
+    if [ -n "$requested" ]; then
+      echo "wpf-nt: --dotnet-root $requested is not a .NET installation with .NET 10 or later.$seen"
+    elif [ -n "$seen" ]; then
+      echo "wpf-nt: no .NET 10 (or later) runtime found. Found:$seen"
+    else
+      echo "wpf-nt: no .NET runtime found (looked at DOTNET_ROOT, the dotnet on the PATH, ~/.dotnet and the system's folders)."
+    fi
+    cat <<'EOF'
+wpf-nt and the WPF NT desktop runtime need the .NET 10 runtime, also for applications built for .NET 6 to 9.
+Install it (the plain ".NET Runtime" is enough: no SDK, no ASP.NET Core):
+  Debian, Ubuntu:   sudo apt install dotnet-runtime-10.0
+  Fedora, RHEL:     sudo dnf install dotnet-runtime-10.0
+  macOS:            brew install dotnet    (or the installer from https://dotnet.microsoft.com/download/dotnet/10.0)
+  any, per user:    curl -sSL https://dot.net/v1/dotnet-install.sh | bash -s -- --channel 10.0 --runtime dotnet
+                    (installs into ~/.dotnet, where wpf-nt looks too)
+or name an installation with --dotnet-root <folder> (or DOTNET_ROOT).
+EOF
+  } >&2
+  exit 125
+fi
+
+exec "$dotnet_root/dotnet" "$program" "$@"

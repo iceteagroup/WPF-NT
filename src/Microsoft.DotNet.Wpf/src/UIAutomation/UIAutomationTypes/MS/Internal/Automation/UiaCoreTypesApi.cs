@@ -1,5 +1,7 @@
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 // Description: Imports from unmanaged UiaCore DLL
 
@@ -50,11 +52,23 @@ namespace MS.Internal.Automation
 
         internal static int UiaLookupId(AutomationIdType type, ref Guid guid)
         {   
+            // WPF NT: UIAutomationCore exists only on Windows (also for platform windows there, which answer WM_GETOBJECT); elsewhere identifiers get process-wide ids per type.
+            if (!OperatingSystem.IsWindows())
+            {
+                return ManagedUiaIds.Lookup(type, guid);
+            }
+
             return RawUiaLookupId( type, ref guid );
         }
 
         internal static object UiaGetReservedNotSupportedValue()
         {
+            // WPF NT: managed sentinel outside Windows.
+            if (!OperatingSystem.IsWindows())
+            {
+                return ManagedUiaIds.NotSupported;
+            }
+
             object notSupportedValue;
             CheckError(RawUiaGetReservedNotSupportedValue(out notSupportedValue));
             return notSupportedValue;
@@ -62,6 +76,12 @@ namespace MS.Internal.Automation
 
         internal static object UiaGetReservedMixedAttributeValue()
         {
+            // WPF NT: managed sentinel outside Windows.
+            if (!OperatingSystem.IsWindows())
+            {
+                return ManagedUiaIds.MixedAttribute;
+            }
+
             object mixedAttributeValue;
             CheckError(RawUiaGetReservedMixedAttributeValue(out mixedAttributeValue));
             return mixedAttributeValue;
@@ -69,6 +89,12 @@ namespace MS.Internal.Automation
 
         internal static bool SupportsWin7Identifiers()
         {
+            // WPF NT: managed identifiers (outside Windows) support every identifier.
+            if (!OperatingSystem.IsWindows())
+            {
+                return true;
+            }
+
             IntPtr automationCoreHandle = LoadLibraryHelper.SecureLoadLibraryEx(DllImport.UIAutomationCore, IntPtr.Zero, UnsafeNativeMethods.LoadLibraryFlags.LOAD_LIBRARY_SEARCH_SYSTEM32);
             if (automationCoreHandle != IntPtr.Zero)
             {

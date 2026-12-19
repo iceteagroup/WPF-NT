@@ -480,9 +480,15 @@ namespace System.Windows
         // set new parameter collection; update collection change notification handler
         private void SetPathParameterCollection(PathParameterCollection parameters)
         {
-            _parameters?.CollectionChanged -= new NotifyCollectionChangedEventHandler(ParameterCollectionChanged);
+            if (_parameters != null)
+            {
+                _parameters.CollectionChanged -= new NotifyCollectionChangedEventHandler(ParameterCollectionChanged);
+            }
             _parameters = parameters;
-            _parameters?.CollectionChanged += new NotifyCollectionChangedEventHandler(ParameterCollectionChanged);
+            if (_parameters != null)
+            {
+                _parameters.CollectionChanged += new NotifyCollectionChangedEventHandler(ParameterCollectionChanged);
+            }
         }
 
         // path parameters were added/removed, update SourceValueInfo

@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 
 using System.Collections;               // IEnumerator
@@ -34,6 +36,7 @@ namespace System.Windows.Controls
     [TemplatePart(Name = "PART_FindToolBarHost", Type = typeof(Decorator))]
     [TemplatePart(Name = "PART_ToolBarHost", Type = typeof(Decorator))]
     [ContentProperty("Document")]
+    [System.ComponentModel.ToolboxItem(true)]
     public class FlowDocumentScrollViewer : Control, IAddChild, IServiceProvider, IJournalState
     {
         //-------------------------------------------------------------------
@@ -707,6 +710,13 @@ namespace System.Windows.Controls
                 }
                 else
                 {
+                    // WPF NT: scroll chaining (WpfNt.Windows.Controls.ScrollChaining, as ScrollViewer.OnMouseWheel): a
+                    // notch the document cannot use goes to the scroll viewer around it.
+                    if (global::WpfNt.Windows.Controls.ScrollChaining.ShouldPassWheel(this, e, global::WpfNt.Windows.Controls.ScrollChaining.CanWheel(_contentHost, e.Delta)))
+                    {
+                        return;
+                    }
+
                     if (e.Delta < 0)
                     {
                         _contentHost.LineDown();
@@ -715,6 +725,8 @@ namespace System.Windows.Controls
                     {
                         _contentHost.LineUp();
                     }
+
+                    global::WpfNt.Windows.Controls.ScrollChaining.OnWheelScrolled(_contentHost, e);
                 }
                 e.Handled = true;
             }

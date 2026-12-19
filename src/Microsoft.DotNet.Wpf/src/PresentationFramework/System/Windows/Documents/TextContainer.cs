@@ -2915,7 +2915,10 @@ namespace System.Windows.Documents
             //
             // Remove char count for logical break, since the element is leaving the tree.
             //
-            element.TextElementNode?.IMECharCount -= imeLeftEdgeCharCount;
+            if (null != element.TextElementNode)
+            {
+                element.TextElementNode.IMECharCount -= imeLeftEdgeCharCount;
+            }
 
             return elementText;
         }

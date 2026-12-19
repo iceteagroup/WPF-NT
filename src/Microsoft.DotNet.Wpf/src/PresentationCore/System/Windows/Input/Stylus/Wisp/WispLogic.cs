@@ -1,4 +1,4 @@
-// Licensed to the .NET Foundation under one or more agreements.
+﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
 
 using MS.Internal;
@@ -463,12 +463,6 @@ namespace System.Windows.Input.StylusWisp
                 if (e.StagingItem.Input.RoutedEvent == InputManager.PreviewInputReportEvent)
                 {
                     InputReportEventArgs input = e.StagingItem.Input as InputReportEventArgs;
-
-                    if (input?.Report is RawMouseInputReport mouseReport &&
-                        !(input.Device is StylusDevice) && !IsPromotedMouseEvent(mouseReport))
-                    {
-                        ReconcileMouseButtonState(mouseReport.Actions);
-                    }
 
                     if (input != null && !input.Handled)
                     {
@@ -1215,10 +1209,6 @@ namespace System.Windows.Input.StylusWisp
                                 // from raw and run the code to reset (Preview to Main promotion).  As such
                                 // we should reset state here similarly to what we do for TouchDevice.  This
                                 // allows for proper mouse state tracking in the StylusDevice in the future.
-                                // If this device promoted a mouse down before the window got disabled (e.g. the
-                                // down opened a modal dialog), also release the mouse button state; otherwise the
-                                // next device's promoted mouse down is dropped and its first tap raises no Click.
-                                stylusDevice.AbandonPromotedMouseButton();
                                 stylusDevice.ResetStateForStylusUp();
 
                                 WispStylusTouchDevice touchDevice = stylusDevice.TouchDevice;
@@ -1466,8 +1456,7 @@ namespace System.Windows.Input.StylusWisp
                 if (stylusEventArgs?.RoutedEvent == Stylus.PreviewStylusUpEvent &&
                     stylusEventArgs.StylusDeviceImpl.As<WispStylusDevice>().TouchDevice.IsActive)
                 {
-                    PromoteMainUpToTouch(stylusEventArgs.StylusDeviceImpl.As<WispStylusDevice>(),
-                        e.StagingItem, promoteTouchUp: false);
+                    stylusEventArgs.StylusDeviceImpl.As<WispStylusDevice>().TouchDevice.OnDeactivate();
                 }
             }
         }
@@ -1495,7 +1484,7 @@ namespace System.Windows.Input.StylusWisp
                     if (stylusEventArgs.RoutedEvent == Stylus.StylusUpEvent &&
                         touchDevice.IsActive)
                     {
-                        PromoteMainUpToTouch(stylusDevice, stagingItem, promoteTouchUp: false);
+                        touchDevice.OnDeactivate();
                     }
                 }
                 else
@@ -1571,20 +1560,14 @@ namespace System.Windows.Input.StylusWisp
         private void PromoteMainDownToTouch(WispStylusDevice stylusDevice, StagingAreaInputItem stagingItem)
         {
             WispStylusTouchDevice touchDevice = stylusDevice.TouchDevice;
-            long generation = touchDevice.ContactGeneration;
             if (touchDevice.IsActive)
             {
                 // Deactivate and end the previous cycle if already active
                 touchDevice.OnDeactivate();
             }
-            if (generation != touchDevice.ContactGeneration)
-            {
-                return;
-            }
             touchDevice.OnActivate();
             bool shouldPromoteToMouse = ShouldPromoteToMouse(stylusDevice);
-            if (generation == touchDevice.ContactGeneration &&
-                !touchDevice.OnDown() && generation == touchDevice.ContactGeneration && shouldPromoteToMouse)
+            if (!touchDevice.OnDown() && shouldPromoteToMouse)
             {
                 if (touchDevice.PromotingToManipulation)
                 {
@@ -1600,11 +1583,10 @@ namespace System.Windows.Input.StylusWisp
         private void PromoteMainMoveToTouch(WispStylusDevice stylusDevice, StagingAreaInputItem stagingItem)
         {
             WispStylusTouchDevice touchDevice = stylusDevice.TouchDevice;
-            long generation = touchDevice.ContactGeneration;
             bool shouldPromoteToMouse = ShouldPromoteToMouse(stylusDevice);
             if (touchDevice.IsActive)
             {
-                if (!touchDevice.OnMove() && generation == touchDevice.ContactGeneration && shouldPromoteToMouse)
+                if (!touchDevice.OnMove() && shouldPromoteToMouse)
                 {
                     if (touchDevice.PromotingToManipulation)
                     {
@@ -1633,69 +1615,22 @@ namespace System.Windows.Input.StylusWisp
             }
         }
 
-        private void PromoteMainUpToTouch(WispStylusDevice stylusDevice, StagingAreaInputItem stagingItem,
-            bool promoteTouchUp = true)
+        private void PromoteMainUpToTouch(WispStylusDevice stylusDevice, StagingAreaInputItem stagingItem)
         {
             WispStylusTouchDevice touchDevice = stylusDevice.TouchDevice;
             bool shouldPromoteToMouse = ShouldPromoteToMouse(stylusDevice);
             if (touchDevice.IsActive)
             {
-                long generation = touchDevice.ContactGeneration;
-                bool deferred;
-                bool promotingToOther;
-                CompletedTouchMousePromotion promotion = null;
-                StagingAreaInputItem[] storedItems = null;
-                touchDevice.BeginTouchUp();
-                try
-                {
-                    if (promoteTouchUp)
-                    {
-                        touchDevice.OnUp();
-                    }
-                    if (generation != touchDevice.ContactGeneration || !stylusDevice.IsValid)
-                    {
-                        return;
-                    }
+                touchDevice.OnUp();
 
-                    promotingToOther = touchDevice.PromotingToOther;
-                    // Orphaned contacts cannot promote an up to reset their stylus state.
-                    if (touchDevice.IsOrphaned)
-                    {
-                        shouldPromoteToMouse = false;
-                        stylusDevice.ResetStateForStylusUp();
-                    }
-                    if (shouldPromoteToMouse &&
-                        (touchDevice.DeferMousePromotion || touchDevice.PromotingToManipulation))
-                    {
-                        // Handling TouchUp can postpone cancellation until deactivation releases capture.
-                        // Snapshot first because deactivation clears the queue and DownHandled.
-                        StagingAreaInputItemList list = touchDevice.StoredStagingAreaItems;
-                        storedItems = list.ToArray();
-                        list.Clear();
-                        promotion = new CompletedTouchMousePromotion(touchDevice, list, touchDevice.DownHandled, _leavingDragDrop);
-                    }
+                bool promotingToOther = touchDevice.PromotingToOther;
 
-                    if (touchDevice.IsActive)
-                    {
-                        touchDevice.OnDeactivate();
-                    }
-                    deferred = touchDevice.DeferMousePromotion;
-                }
-                finally
+                // PromoteMainToMouse is an outbound call that may have a nested message pump.
+                // Hence deactivate the touch device before calling it incase it
+                // turns out to be a blocking call.
+                if (touchDevice.IsActive)   // OnUp may also pump messages and deactivate the touch device
                 {
-                    touchDevice.EndTouchUp(generation);
-                }
-
-                if (generation != touchDevice.ContactGeneration || !stylusDevice.IsValid)
-                {
-                    return;
-                }
-
-                if (deferred && promotion != null)
-                {
-                    _leavingDragDrop = false;
-                    ReplayCompletedTouch(promotion, storedItems, stagingItem);
-                    return;
+                    touchDevice.OnDeactivate();
                 }
 
                 // Promote Up to Mouse if mouse left/right button is
@@ -1723,7 +1658,6 @@ namespace System.Windows.Input.StylusWisp
         {
             if (!ShouldPromoteToMouse(touchDevice.StylusDevice.As<WispStylusDevice>()))
             {
-                touchDevice.StoredStagingAreaItems.Clear();
                 return;
             }
 
@@ -1739,11 +1673,8 @@ namespace System.Windows.Input.StylusWisp
                 // if the list's version changes during the loop, abandon the remaining
                 // items.  This means input arrived re-entrantly.
                 long version = list.IncrementVersion();
-                long generation = touchDevice.ContactGeneration;
-                bool downHandled = touchDevice.DownHandled;
 
-                for (int i = 0; i < count && version == list.Version &&
-                    generation == touchDevice.ContactGeneration; i++)
+                for (int i = 0; i < count && version == list.Version; i++)
                 {
                     // A stored item could be a Stylus input staging item queued to be promoted to mouse
                     // OR a raw mouse input report staging item for Button1Press delayed from
@@ -1760,62 +1691,14 @@ namespace System.Windows.Input.StylusWisp
                     }
                     else
                     {
-                        PromoteMainToMouse(stagingItem, downHandled: downHandled);
+                        PromoteMainToMouse(stagingItem);
                     }
                 }
-            }
-        }
-
-        private void ReplayCompletedTouch(CompletedTouchMousePromotion promotion,
-            StagingAreaInputItem[] storedItems, StagingAreaInputItem terminalUp)
-        {
-            promotion.Previous = _completedTouchMousePromotion;
-            _completedTouchMousePromotion = promotion;
-            try
-            {
-                foreach (StagingAreaInputItem item in storedItems)
-                {
-                    if (!IsCompletedTouchPromotionValid(promotion))
-                    {
-                        return;
-                    }
-
-                    if (item.Input is InputReportEventArgs report &&
-                        report.Report.Type == InputType.Mouse && !(report.Device is StylusDevice))
-                    {
-                        if (!promotion.DownHandled)
-                        {
-                            promotion.StylusDevice.PlayBackCachedDownInputReport(report.Report.Timestamp);
-                        }
-                    }
-                    else if (item.Input.RoutedEvent != Stylus.StylusUpEvent)
-                    {
-                        PromoteMainToMouse(item, promotion);
-                    }
-                }
-
-                if (IsCompletedTouchPromotionValid(promotion) &&
-                    (OwnsCompletedTouchMousePress(promotion) || promotion.LeavingDragDrop))
-                {
-                    // The terminal up must release an owned press even when TouchUp, StylusUp
-                    // or PreviewStylusUp was handled; otherwise the replayed press is never released.
-                    PromoteMainToMouse(terminalUp, promotion, terminalUp: true);
-                }
-            }
-            finally
-            {
-                RetireCompletedTouchMousePress(promotion);
-                _completedTouchMousePromotion = promotion.Previous;
             }
         }
 
         private bool ShouldPromoteToMouse(WispStylusDevice stylusDevice)
         {
-            if (stylusDevice.TouchDevice.IsOrphaned)
-            {
-                return false;
-            }
-
             if (CurrentMousePromotionStylusDevice == null ||
                 CurrentMousePromotionStylusDevice == stylusDevice)
             {
@@ -1838,14 +1721,9 @@ namespace System.Windows.Input.StylusWisp
 
         /////////////////////////////////////////////////////////////////////
 
-        private void PromoteMainToMouse(StagingAreaInputItem stagingItem,
-            CompletedTouchMousePromotion promotion = null, bool? downHandled = null, bool terminalUp = false)
+        private void PromoteMainToMouse(StagingAreaInputItem stagingItem)
         {
-            if (promotion != null && !IsCompletedTouchPromotionValid(promotion))
-            {
-                return;
-            }
-            if (!stagingItem.Input.Handled || terminalUp)
+            if (!stagingItem.Input.Handled)
             {
                 StylusEventArgs stylusArgs = stagingItem.Input as StylusEventArgs;
                 if (stylusArgs != null)
@@ -1855,25 +1733,14 @@ namespace System.Windows.Input.StylusWisp
                     // We only want to promote to mouse when we actually have real stylus input.
                     if (stylusDevice != null)
                     {
-                        // A primary up uses eligibility captured before deactivation installs the secondary-contact sentinel.
-                        Debug.Assert(promotion != null ||
-                            (stylusDevice.TouchDevice.PromotingToOther &&
-                             (ShouldPromoteToMouse(stylusDevice) || stylusArgs.RoutedEvent == Stylus.StylusUpEvent)));
+                        Debug.Assert(ShouldPromoteToMouse(stylusDevice) && stylusDevice.TouchDevice.PromotingToOther);
 
-                        if (IgnoreGestureToMousePromotion(stylusArgs as StylusSystemGestureEventArgs,
-                            promotion?.DownHandled ?? downHandled ?? stylusDevice.TouchDevice.DownHandled))
+                        if (IgnoreGestureToMousePromotion(stylusArgs as StylusSystemGestureEventArgs, stylusDevice.TouchDevice))
                         {
                             return;
                         }
 
-                        // A handled PreviewStylusUp never reaches StylusUp but still ends the replayed press.
-                        RawMouseActions actions = stylusDevice.GetMouseActionsFromStylusEventAndPlaybackCachedDown(
-                            terminalUp ? Stylus.StylusUpEvent : stagingItem.Input.RoutedEvent, stylusArgs);
-
-                        if (promotion != null && !IsCompletedTouchPromotionValid(promotion))
-                        {
-                            return;
-                        }
+                        RawMouseActions actions = stylusDevice.GetMouseActionsFromStylusEventAndPlaybackCachedDown(stagingItem.Input.RoutedEvent, stylusArgs);
 
                         if (actions != RawMouseActions.None)
                         {
@@ -1881,18 +1748,6 @@ namespace System.Windows.Input.StylusWisp
 
                             if (mouseInputSource != null)
                             {
-                                if (promotion != null)
-                                {
-                                    if (!IsMouseInputSourceEnabled(mouseInputSource))
-                                    {
-                                        RetireCompletedTouchMousePress(promotion);
-                                        return;
-                                    }
-                                    if (!promotion.MousePressPending)
-                                    {
-                                        promotion.MouseInputSource = mouseInputSource;
-                                    }
-                                }
                                 Point pt = PointUtil.ScreenToClient(stylusDevice.LastMouseScreenPoint, mouseInputSource);
 
                                 // DevDivVSO:153798
@@ -1924,9 +1779,9 @@ namespace System.Windows.Input.StylusWisp
             }
         }
 
-        private bool IgnoreGestureToMousePromotion(StylusSystemGestureEventArgs gestureArgs, bool downHandled)
+        private bool IgnoreGestureToMousePromotion(StylusSystemGestureEventArgs gestureArgs, WispStylusTouchDevice touchDevice)
         {
-            if (gestureArgs != null && downHandled)
+            if (gestureArgs != null && touchDevice.DownHandled)
             {
                 // If touchDevice's down event is already handled
                 // and if this gesture is a candidate for mouse
@@ -2110,16 +1965,8 @@ namespace System.Windows.Input.StylusWisp
             }
         }
 
-        internal bool UpdateMouseButtonState(RawMouseActions actions, WispStylusDevice stylusDevice)
+        internal bool UpdateMouseButtonState(RawMouseActions actions)
         {
-            CompletedTouchMousePromotion promotion = FindCompletedTouchPromotion(stylusDevice);
-            if (promotion != null && OwnsCompletedTouchMousePress(promotion) &&
-                ((promotion.LeftButton && actions == RawMouseActions.Button1Release) ||
-                 (!promotion.LeftButton && actions == RawMouseActions.Button2Release)))
-            {
-                promotion.MousePressPending = false;
-            }
-            InvalidateMouseButtonOwnership(actions);
             bool updated = false;
 
             switch (actions)
@@ -2157,269 +2004,14 @@ namespace System.Windows.Input.StylusWisp
                     break;
             }
 
-            if (updated)
-            {
-                _mouseButtonsOwnedByMouse &= ~(actions switch
-                {
-                    RawMouseActions.Button1Press or RawMouseActions.Button1Release => RawMouseActions.Button1Press,
-                    RawMouseActions.Button2Press or RawMouseActions.Button2Release => RawMouseActions.Button2Press,
-                    _ => RawMouseActions.None
-                });
-            }
             return updated;
         }
 
-        private void ReconcileMouseButtonState(RawMouseActions actions)
+        private void UpdateMouseState()
         {
-            _mouseButtonsOwnedByMouse |= RetireCompletedTouchMousePresses(actions);
-            InvalidateMouseButtonOwnership(actions);
-
-            // Follow a physical takeover through its release, even after the replay has returned.
-            if ((_mouseButtonsOwnedByMouse & RawMouseActions.Button1Press) != 0)
-            {
-                if ((actions & RawMouseActions.Button1Release) != 0)
-                {
-                    _mouseLeftButtonState = MouseButtonState.Released;
-                    _mouseButtonsOwnedByMouse &= ~RawMouseActions.Button1Press;
-                }
-                else if ((actions & RawMouseActions.Button1Press) != 0)
-                {
-                    _mouseLeftButtonState = MouseButtonState.Pressed;
-                }
-            }
-            if ((_mouseButtonsOwnedByMouse & RawMouseActions.Button2Press) != 0)
-            {
-                if ((actions & RawMouseActions.Button2Release) != 0)
-                {
-                    _mouseRightButtonState = MouseButtonState.Released;
-                    _mouseButtonsOwnedByMouse &= ~RawMouseActions.Button2Press;
-                }
-                else if ((actions & RawMouseActions.Button2Press) != 0)
-                {
-                    _mouseRightButtonState = MouseButtonState.Pressed;
-                }
-            }
-        }
-
-        /// <summary>
-        /// Releases a mouse button press a stylus device promoted but can no longer promote the up for
-        /// (see <see cref="WispStylusDevice.AbandonPromotedMouseButton"/>).  No mouse up is raised.
-        /// </summary>
-        internal void AbandonPromotedMouseButton(RawMouseActions release)
-        {
-            bool left = release == RawMouseActions.Button1Release;
-            RawMouseActions press = left ? RawMouseActions.Button1Press : RawMouseActions.Button2Press;
-            if ((_mouseButtonsOwnedByMouse & press) == 0 &&
-                GetMouseLeftOrRightButtonState(left) == MouseButtonState.Pressed)
-            {
-                UpdateMouseButtonState(release, null);
-            }
-        }
-
-        private void UpdateMouseState(RawMouseActions preservedPresses = RawMouseActions.None)
-        {
-            // Buttons in preservedPresses belong to a completed-touch replay on another source; leave them alone.
-            RawMouseActions releases = RawMouseActions.None;
-            if ((preservedPresses & RawMouseActions.Button1Press) == 0)
-            {
-                releases |= RawMouseActions.Button1Release;
-            }
-            if ((preservedPresses & RawMouseActions.Button2Press) == 0)
-            {
-                releases |= RawMouseActions.Button2Release;
-            }
-            _mouseButtonsOwnedByMouse |= RetireCompletedTouchMousePresses(releases);
-            InvalidateMouseButtonOwnership(releases);
             MouseDevice mouseDevice = _inputManager.PrimaryMouseDevice;
-            if ((releases & RawMouseActions.Button1Release) != 0)
-            {
-                _mouseLeftButtonState = mouseDevice.GetButtonStateFromSystem(MouseButton.Left);
-                if (_mouseLeftButtonState == MouseButtonState.Released)
-                {
-                    _mouseButtonsOwnedByMouse &= ~RawMouseActions.Button1Press;
-                }
-            }
-            if ((releases & RawMouseActions.Button2Release) != 0)
-            {
-                _mouseRightButtonState = mouseDevice.GetButtonStateFromSystem(MouseButton.Right);
-                if (_mouseRightButtonState == MouseButtonState.Released)
-                {
-                    _mouseButtonsOwnedByMouse &= ~RawMouseActions.Button2Press;
-                }
-            }
-        }
-
-        private RawMouseActions RetireCompletedTouchMousePresses(RawMouseActions actions,
-            PresentationSource source = null)
-        {
-            RawMouseActions retired = RawMouseActions.None;
-            for (CompletedTouchMousePromotion promotion = _completedTouchMousePromotion;
-                promotion != null; promotion = promotion.Previous)
-            {
-                RawMouseActions press = promotion.LeftButton ? RawMouseActions.Button1Press : RawMouseActions.Button2Press;
-                RawMouseActions release = promotion.LeftButton ? RawMouseActions.Button1Release : RawMouseActions.Button2Release;
-                if ((actions & (press | release)) != 0 && OwnsCompletedTouchMousePress(promotion) &&
-                    (source == null || promotion.MouseInputSource == source))
-                {
-                    // Retire device state while the receipt still proves ownership of this press.
-                    RetireCompletedTouchMousePress(promotion);
-                    retired |= press;
-                }
-            }
-            return retired;
-        }
-
-        private RawMouseActions GetOwnedCompletedTouchMousePresses()
-        {
-            RawMouseActions owned = RawMouseActions.None;
-            for (CompletedTouchMousePromotion promotion = _completedTouchMousePromotion;
-                promotion != null; promotion = promotion.Previous)
-            {
-                if (OwnsCompletedTouchMousePress(promotion))
-                {
-                    owned |= promotion.LeftButton ? RawMouseActions.Button1Press : RawMouseActions.Button2Press;
-                }
-            }
-            return owned;
-        }
-
-        private void InvalidateMouseButtonOwnership(RawMouseActions actions)
-        {
-            if ((actions & (RawMouseActions.Button1Press | RawMouseActions.Button1Release)) != 0)
-            {
-                _mouseLeftButtonRevision = unchecked(_mouseLeftButtonRevision + 1);
-            }
-            if ((actions & (RawMouseActions.Button2Press | RawMouseActions.Button2Release)) != 0)
-            {
-                _mouseRightButtonRevision = unchecked(_mouseRightButtonRevision + 1);
-            }
-        }
-
-        internal bool IsReplayingCompletedTouch(WispStylusDevice stylusDevice)
-        {
-            return FindCompletedTouchPromotion(stylusDevice) != null;
-        }
-
-        internal bool CanPromoteCompletedTouch(WispStylusDevice stylusDevice)
-        {
-            CompletedTouchMousePromotion promotion = FindCompletedTouchPromotion(stylusDevice);
-            return promotion == null || IsCompletedTouchPromotionValid(promotion);
-        }
-
-        private CompletedTouchMousePromotion FindCompletedTouchPromotion(WispStylusDevice stylusDevice)
-        {
-            for (CompletedTouchMousePromotion promotion = _completedTouchMousePromotion;
-                promotion != null; promotion = promotion.Previous)
-            {
-                if (promotion.StylusDevice == stylusDevice &&
-                    promotion.Generation == promotion.TouchDevice.ContactGeneration)
-                {
-                    return promotion;
-                }
-            }
-            return null;
-        }
-
-        internal bool RecordCompletedTouchMousePress(WispStylusDevice stylusDevice,
-            RawMouseActions actions, PresentationSource source)
-        {
-            CompletedTouchMousePromotion promotion = FindCompletedTouchPromotion(stylusDevice);
-            if (promotion == null)
-            {
-                return true;
-            }
-
-            if (!IsCompletedTouchPromotionValid(promotion))
-            {
-                return false;
-            }
-
-            promotion.LeftButton = actions == RawMouseActions.Button1Press;
-            promotion.MouseInputSource = source;
-            promotion.MouseButtonRevision = promotion.LeftButton ? _mouseLeftButtonRevision : _mouseRightButtonRevision;
-            promotion.MousePressPending = true;
-
-            if (!IsMouseInputSourceEnabled(source))
-            {
-                RetireCompletedTouchMousePress(promotion);
-                return false;
-            }
-            return true;
-        }
-
-        private bool IsMouseInputSourceEnabled(PresentationSource source)
-        {
-            return !(source is HwndSource hwndSource) ||
-                (!hwndSource.IsDisposed && GetPenContextsFromHwnd(source)?.IsWindowDisabled != true);
-        }
-
-        private bool IsCompletedTouchPromotionValid(CompletedTouchMousePromotion promotion)
-        {
-            return !promotion.Cancelled && promotion.StylusDevice.IsValid &&
-                promotion.Generation == promotion.TouchDevice.ContactGeneration &&
-                promotion.QueueVersion == promotion.Queue.Version &&
-                (!promotion.MousePressPending || OwnsCompletedTouchMousePress(promotion));
-        }
-
-        private bool OwnsCompletedTouchMousePress(CompletedTouchMousePromotion promotion)
-        {
-            return promotion.MousePressPending && promotion.StylusDevice.IsValid &&
-                promotion.Generation == promotion.TouchDevice.ContactGeneration &&
-                promotion.MouseButtonRevision ==
-                    (promotion.LeftButton ? _mouseLeftButtonRevision : _mouseRightButtonRevision) &&
-                GetMouseLeftOrRightButtonState(promotion.LeftButton) == MouseButtonState.Pressed;
-        }
-
-        private void RetireCompletedTouchMousePress(CompletedTouchMousePromotion promotion)
-        {
-            // Do not route an up to a disabled/disposed source or release a newer press.
-            if (OwnsCompletedTouchMousePress(promotion))
-            {
-                RawMouseActions release = promotion.LeftButton ? RawMouseActions.Button1Release : RawMouseActions.Button2Release;
-                InvalidateMouseButtonOwnership(release);
-                if (promotion.LeftButton)
-                {
-                    _mouseLeftButtonState = MouseButtonState.Released;
-                }
-                else
-                {
-                    _mouseRightButtonState = MouseButtonState.Released;
-                }
-                promotion.StylusDevice.ResetStateForStylusUp();
-            }
-            else if (promotion.Generation == promotion.TouchDevice.ContactGeneration)
-            {
-                // The completed contact lost its press to another device (handoff); still clear its
-                // stylus state so a stale promoted press can't carry into, or release from, its next contact.
-                promotion.StylusDevice.ResetStateForStylusUp();
-            }
-            promotion.MousePressPending = false;
-            promotion.Cancelled = true;
-            promotion.MouseInputSource = null;
-        }
-
-        internal void CancelCompletedTouchPromotion(WispStylusDevice stylusDevice)
-        {
-            for (CompletedTouchMousePromotion promotion = _completedTouchMousePromotion;
-                promotion != null; promotion = promotion.Previous)
-            {
-                if (promotion.StylusDevice == stylusDevice)
-                {
-                    RetireCompletedTouchMousePress(promotion);
-                }
-            }
-        }
-
-        private void CancelCompletedTouchPromotionsForSource(PresentationSource source)
-        {
-            for (CompletedTouchMousePromotion promotion = _completedTouchMousePromotion;
-                promotion != null; promotion = promotion.Previous)
-            {
-                if (promotion.MouseInputSource == source)
-                {
-                    RetireCompletedTouchMousePress(promotion);
-                }
-            }
+            _mouseLeftButtonState = mouseDevice.GetButtonStateFromSystem(MouseButton.Left);
+            _mouseRightButtonState = mouseDevice.GetButtonStateFromSystem(MouseButton.Right);
         }
 
 
@@ -3599,7 +3191,6 @@ namespace System.Windows.Input.StylusWisp
 
         internal void UnRegisterHwndForInput(HwndSource hwndSource)
         {
-            CancelCompletedTouchPromotionsForSource(hwndSource);
             bool shutdownWorkThread = Dispatcher.HasShutdownStarted;
 
             
@@ -3946,89 +3537,24 @@ namespace System.Windows.Input.StylusWisp
             // client area.
             if (sourceHit != null)
             {
-                if (disabled)
-                {
-                    // Must run before OrphanTouchDevices below. Orphaning abandons the promoted press and
-                    // bumps the button revision, after which a completed replay no longer owns the press
-                    // and retiring it would skip ResetStateForStylusUp.
-                    CancelCompletedTouchPromotionsForSource(sourceHit);
-                }
-
                 // Find the pencontexts for this window and update it's disabled window state
                 PenContexts penContexts = GetPenContextsFromHwnd(sourceHit);
                 penContexts?.IsWindowDisabled = disabled;
-
-                if (disabled)
-                {
-                    // Orphan last: abandoning a promoted press changes the mouse button state, so any
-                    // per-source cleanup on disable that depends on the prior state must run before this.
-                    OrphanTouchDevices(sourceHit);
-                }
             }
 
             // See if we need to update the mouse state when going enabled.
             if (!disabled && _currentStylusDevice != null)
             {
-                // Only retire replays whose press went to the re-enabled window. Presses still owned by
-                // replays on other sources must survive the resync below, so they still get their MouseUp.
-                if (sourceHit != null)
+                // If we are in air or have not fired down the set mouse in up state.
+                if (_currentStylusDevice.InAir || !_currentStylusDevice.GestureWasFired)
                 {
-                    _mouseButtonsOwnedByMouse |= RetireCompletedTouchMousePresses(
-                        RawMouseActions.Button1Release | RawMouseActions.Button2Release, sourceHit);
-                }
-                RawMouseActions replayPresses = GetOwnedCompletedTouchMousePresses();
-                if (_mouseButtonsOwnedByMouse != RawMouseActions.None)
-                {
-                    UpdateMouseState(replayPresses);
+                    _mouseLeftButtonState = MouseButtonState.Released;
+                    _mouseRightButtonState = MouseButtonState.Released;
                 }
                 else
                 {
-                    InvalidateMouseButtonOwnership(
-                        ((replayPresses & RawMouseActions.Button1Press) == 0 ? RawMouseActions.Button1Release : RawMouseActions.None) |
-                        ((replayPresses & RawMouseActions.Button2Press) == 0 ? RawMouseActions.Button2Release : RawMouseActions.None));
-                }
-                // An orphaned contact has abandoned its press. Re-enabling must not restore it
-                // or overwrite a newer contact's mouse state. Only the stylus-derived state below
-                // is skipped; any other mouse state reconciliation on re-enable must stay outside.
-                if (_currentStylusDevice.ActiveTouchDevice?.IsOrphaned != true)
-                {
-                    // If we are in air or have not fired down the set mouse in up state.
-                    bool released = _currentStylusDevice.InAir || !_currentStylusDevice.GestureWasFired;
-                    if (((_mouseButtonsOwnedByMouse | replayPresses) & RawMouseActions.Button1Press) == 0)
-                    {
-                        _mouseLeftButtonState = !released && _currentStylusDevice.LeftIsActiveMouseButton
-                            ? MouseButtonState.Pressed : MouseButtonState.Released;
-                    }
-                    if (((_mouseButtonsOwnedByMouse | replayPresses) & RawMouseActions.Button2Press) == 0)
-                    {
-                        _mouseRightButtonState = !released && !_currentStylusDevice.LeftIsActiveMouseButton
-                            ? MouseButtonState.Pressed : MouseButtonState.Released;
-                    }
-                }
-            }
-        }
-
-        /// <summary>
-        /// Touch devices active in a window that is being disabled (e.g. by Window.ShowDialog called while
-        /// processing their input) cannot deliver further input until their up arrives.  Orphan them so
-        /// they do not prevent touches in other (e.g. dialog) windows from becoming primary.
-        /// </summary>
-        /// <remarks>
-        /// Only contacts on the source that received WM_ENABLE are orphaned.  Child HwndSources (e.g. hosted
-        /// via HwndHost) are not sent WM_ENABLE when their top-level window is disabled, and sources removed
-        /// through UnRegisterHwndForInput are not handled here either; contacts on those stay active until their up.
-        /// </remarks>
-        private void OrphanTouchDevices(PresentationSource source)
-        {
-            foreach (TabletDevice tabletDevice in TabletDevices)
-            {
-                foreach (StylusDevice stylusDevice in tabletDevice.StylusDevices)
-                {
-                    WispStylusTouchDevice touchDevice = stylusDevice.As<WispStylusDevice>()?.ActiveTouchDevice;
-                    if (touchDevice != null && touchDevice.ActiveSource == source)
-                    {
-                        touchDevice.OnOrphaned();
-                    }
+                    _mouseLeftButtonState = _currentStylusDevice.LeftIsActiveMouseButton ? MouseButtonState.Pressed : MouseButtonState.Released;
+                    _mouseRightButtonState = !_currentStylusDevice.LeftIsActiveMouseButton ? MouseButtonState.Pressed : MouseButtonState.Released;
                 }
             }
         }
@@ -4124,15 +3650,6 @@ namespace System.Windows.Input.StylusWisp
 
         internal class StagingAreaInputItemList : List<StagingAreaInputItem>
         {
-            public new void Clear()
-            {
-                if (Count > 0)
-                {
-                    base.Clear();
-                    IncrementVersion();
-                }
-            }
-
             internal void AddItem(StagingAreaInputItem item)
             {
                 Add(item);
@@ -4146,35 +3663,6 @@ namespace System.Windows.Input.StylusWisp
                 return unchecked(++_version);
             }
             private long _version;
-        }
-
-        private sealed class CompletedTouchMousePromotion
-        {
-            internal CompletedTouchMousePromotion(WispStylusTouchDevice touchDevice,
-                StagingAreaInputItemList queue, bool downHandled, bool leavingDragDrop)
-            {
-                TouchDevice = touchDevice;
-                StylusDevice = touchDevice.StylusDevice.As<WispStylusDevice>();
-                Generation = touchDevice.ContactGeneration;
-                Queue = queue;
-                QueueVersion = queue.Version;
-                DownHandled = downHandled;
-                LeavingDragDrop = leavingDragDrop;
-            }
-
-            internal WispStylusTouchDevice TouchDevice { get; }
-            internal WispStylusDevice StylusDevice { get; }
-            internal long Generation { get; }
-            internal StagingAreaInputItemList Queue { get; }
-            internal long QueueVersion { get; }
-            internal bool DownHandled { get; }
-            internal bool LeavingDragDrop { get; }
-            internal CompletedTouchMousePromotion Previous { get; set; }
-            internal PresentationSource MouseInputSource { get; set; }
-            internal long MouseButtonRevision { get; set; }
-            internal bool LeftButton { get; set; }
-            internal bool MousePressPending { get; set; }
-            internal bool Cancelled { get; set; }
         }
 
         /////////////////////////////////////////////////////////////////////
@@ -4192,11 +3680,6 @@ namespace System.Windows.Input.StylusWisp
 
         private MouseButtonState _mouseLeftButtonState = MouseButtonState.Released;
         private MouseButtonState _mouseRightButtonState = MouseButtonState.Released;
-
-        private long _mouseLeftButtonRevision;
-        private long _mouseRightButtonRevision;
-        private RawMouseActions _mouseButtonsOwnedByMouse;
-        private CompletedTouchMousePromotion _completedTouchMousePromotion;
 
         private StylusPlugInCollection _activeMousePlugInCollection;
         private StylusPointDescription _mousePointDescription;

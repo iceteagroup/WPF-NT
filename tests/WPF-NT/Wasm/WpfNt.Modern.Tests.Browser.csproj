@@ -1,0 +1,71 @@
+<Project>
+  <!--
+    The modern test suite in a web page (docs/WASM.md, "Tests"): the sources of tests/WPF-NT/Modern that do not need a
+    desktop backend, an operating system service or the repository's files, compiled for browser-wasm and run by the
+    same TestRunner on the headless platform, whose dispatcher loop waits through JavaScript Promise Integration
+    (the tests pump nested frames). Driven by eng/WPF-NT/wasm/tests.js in headless Chromium.
+
+      dotnet publish tests/WPF-NT/Wasm -c Release
+      node eng/WPF-NT/wasm/tests.js artifacts/bin/WpfNt.Modern.Tests.Browser/Release/net10.0/publish/wwwroot [filter...]
+  -->
+  <Import Project="Sdk.props" Sdk="Microsoft.NET.Sdk.WebAssembly" />
+
+  <PropertyGroup>
+    <!-- The tests' pack URIs name the assembly (pack://application:,,,/WpfNt.Modern.Tests;component/Assets/...). -->
+    <AssemblyName>WpfNt.Modern.Tests</AssemblyName>
+    <RootNamespace>WpfNt.Modern.Tests</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <StartupObject>WpfNt.Modern.Tests.BrowserTestHost</StartupObject>
+    <WpfNtModern>true</WpfNtModern>
+    <EnableDefaultPageItems>false</EnableDefaultPageItems>
+    <EnableDefaultApplicationDefinition>false</EnableDefaultApplicationDefinition>
+    <!-- Reflection finds the tests; the whole suite stays (no trimming of the framework either: tests reach into it). -->
+    <PublishTrimmed>false</PublishTrimmed>
+    <!--
+      WPF NT's assemblies show their internals to "WpfNt.Modern.Tests" signed with the key the repository builds with:
+      public signing with that public key (the Arcade SDK's file) makes this assembly that friend.
+    -->
+    <SignAssembly>true</SignAssembly>
+    <PublicSign>true</PublicSign>
+  </PropertyGroup>
+
+  <Import Project="../../../samples/Browser.Common.props" />
+
+  <PropertyGroup>
+    <_Tests>../Modern/</_Tests>
+    <NoWarn>$(NoWarn);WPF0001;CS0162;CS0219;CS0414;CS0649;CS8981</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="BrowserTestHost.cs" />
+    <Compile Include="$(_Tests)Harness/*.cs;$(_Tests)Grid/*.cs;$(_Tests)Planning/*.cs;$(_Tests)Visual/*.cs;$(_Tests)Workflow/*.cs" Link="Tests/%(RecursiveDir)%(Filename)%(Extension)" />
+    <!--
+      Core: without the tests of the desktop backends (X11, Windows, macOS, AT-SPI), of the Win32 compatibility layer,
+      of processes, media frameworks and web engines, and of what reads the repository's files.
+    -->
+    <Compile Include="$(_Tests)Core/*.cs"
+             Exclude="$(_Tests)Core/X11PlatformTests.cs;$(_Tests)Core/WindowsPlatformTests.cs;$(_Tests)Core/MacOSPlatformTests.cs;$(_Tests)Core/AtSpiBridgeTests.cs;$(_Tests)Core/FakeDBusDaemon.cs;$(_Tests)Core/AutomationTests.cs;$(_Tests)Core/PlatformAutomationEventsTests.cs;$(_Tests)Core/Win32CompatTests.cs;$(_Tests)Core/Win32LayeredWindowTests.cs;$(_Tests)Core/Win32WindowClassTests.cs;$(_Tests)Core/HwndSourceCompatTests.cs;$(_Tests)Core/WindowsApplicationLayoutTests.cs;$(_Tests)Core/NativeWindowFeatureTests.cs;$(_Tests)Core/ProcessLaunchTests.cs;$(_Tests)Core/WebView2Tests.cs;$(_Tests)Core/MediaTests.cs;$(_Tests)Core/OffWindowsCompatibilityTests.cs;$(_Tests)Core/DragSourceTests.cs;$(_Tests)Core/RichClipboardTests.cs;$(_Tests)Core/FontIndexCacheTests.cs;$(_Tests)Core/RendererPerformanceTests.cs;$(_Tests)Core/DockingHostTests.cs;$(_Tests)Core/ScreenCoordinatesTests.cs"
+             Link="Tests/Core/%(Filename)%(Extension)" />
+    <Compile Remove="$(_Tests)Visual/MediaPlayerViewTests.cs" />
+    <!-- As the desktop test project: the Android backend's input method text handling and the mobile touch hit test. -->
+    <Compile Include="$(WpfNtRoot)src/Microsoft.DotNet.Wpf/src/WpfNt.Platform.Android/AndroidIme.cs" Link="Android/AndroidIme.cs" />
+    <Compile Include="$(WpfNtRoot)src/Microsoft.DotNet.Wpf/src/WpfNt.Platform.Mobile/*.cs" Link="Mobile/%(Filename)%(Extension)" />
+    <Resource Include="$(_Tests)Assets/**/*.svg;$(_Tests)Assets/**/*.svgz" Link="Assets/%(RecursiveDir)%(Filename)%(Extension)" />
+    <Resource Include="$(_Tests)Assets/Fonts/*.ttf" Link="Assets/Fonts/%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk.WebAssembly" />
+  <Import Project="../../../samples/Browser.Common.targets" />
+
+  <!-- The public key of the repository's assemblies (35MSSharedLib1024.snk of the Arcade SDK package). -->
+  <Target Name="WpfNtTestsPublicKey" BeforeTargets="ResolveKeySource;CoreCompile">
+    <ItemGroup>
+      <_WpfNtSharedKey Include="$(NuGetPackageRoot)microsoft.dotnet.arcade.sdk/*/tools/snk/35MSSharedLib1024.snk" />
+    </ItemGroup>
+    <PropertyGroup>
+      <AssemblyOriginatorKeyFile>%(_WpfNtSharedKey.FullPath)</AssemblyOriginatorKeyFile>
+    </PropertyGroup>
+    <Error Condition="'$(AssemblyOriginatorKeyFile)' == ''" Text="The Arcade SDK's key file was not found under $(NuGetPackageRoot)microsoft.dotnet.arcade.sdk: restore the repository first (dotnet restore src/Microsoft.DotNet.Wpf/src/WpfNt.Platform)." />
+  </Target>
+</Project>

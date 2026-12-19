@@ -1,0 +1,46 @@
+diff --git a/NET/System/Drawing/Engine/Text/OpenType/FontDirectories.cs b/NET/System/Drawing/Engine/Text/OpenType/FontDirectories.cs
+index 0925a5f..1ff857c 100644
+--- a/NET/System/Drawing/Engine/Text/OpenType/FontDirectories.cs
++++ b/NET/System/Drawing/Engine/Text/OpenType/FontDirectories.cs
+@@ -38,8 +38,10 @@ internal static class FontDirectories
+ 		}
+ 		else if ((OperatingSystem.IsIOS() || OperatingSystem.IsTvOS()) && !OperatingSystem.IsMacCatalyst())
+ 		{
+-			// The system fonts, in subfolders (Core, Cache, ...): the enumeration recurses into them.
+-			Add(result, "/System/Library/Fonts");
++			// The system fonts, in subfolders (Core, Cache, ...): the enumeration recurses into them. In the simulator
++			// the process runs on the Mac, so /System/Library/Fonts is the Mac's: the simulated system's fonts are
++			// below the simulator root.
++			Add(result, SimulatorPath("/System/Library/Fonts"));
+ 		}
+ 		else if (RuntimeInformation.IsOSPlatform(OSPlatform.OSX) || OperatingSystem.IsMacCatalyst())
+ 		{
+@@ -268,6 +270,28 @@ internal static class FontDirectories
+ 		return prefix is "default" or "cwd" && !isInclude ? Path.GetFullPath(value) : Path.Combine(baseDir, value);
+ 	}
+ 
++	/// <summary>
++	/// Returns <paramref name="path"/> below the iOS or tvOS simulator's root (<c>IPHONE_SIMULATOR_ROOT</c>, or
++	/// <c>SIMULATOR_ROOT</c>) when the process runs in the simulator and that directory exists, else
++	/// <paramref name="path"/>.
++	/// </summary>
++	private static string SimulatorPath(string path)
++	{
++		string? root = Environment.GetEnvironmentVariable("IPHONE_SIMULATOR_ROOT");
++		if (root is not { Length: > 0 })
++		{
++			root = Environment.GetEnvironmentVariable("SIMULATOR_ROOT");
++		}
++
++		if (root is not { Length: > 0 })
++		{
++			return path;
++		}
++
++		string simulated = Path.Combine(root, path.TrimStart('/'));
++		return Directory.Exists(simulated) ? simulated : path;
++	}
++
+ 	private static string XdgDataHome(string home)
+ 		=> Environment.GetEnvironmentVariable("XDG_DATA_HOME") is { Length: > 0 } x ? x : Path.Combine(home, ".local", "share");
+ 

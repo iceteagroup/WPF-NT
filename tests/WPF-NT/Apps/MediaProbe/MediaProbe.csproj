@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Plays a clip with WPF's MediaElement on the platform's media backend (docs/MEDIA.md: Media Foundation on Windows,
+    GStreamer on Linux, AVFoundation on macOS), checks that the video's colour bars reach the rendered window, and
+    saves a snapshot (arguments: the clip, then the options out, a directory, and hold, in seconds; see Program.cs). The clips are the test clips of
+    tests/WPF-NT/Modern/Assets/Media (generated with GStreamer's test sources). Exit code 0 when the clip opened, drew
+    its frames and ended.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <WpfNtWindowsBackend Condition="'$(WpfNtWindowsBackend)' == ''">true</WpfNtWindowsBackend>
+    <IsShipping>false</IsShipping>
+    <Platforms>x64;x86;arm64</Platforms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+  <Import Project="$(WpfNtRoot)eng/WPF-NT/WpfNtApp.targets" />
+  <ItemGroup>
+    <None Include="$(WpfNtRoot)tests/WPF-NT/Modern/Assets/Media/*" Link="Media/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <!-- SDL3 built by eng/WPF-NT/build-sdl3.sh, when present. -->
+    <None Include="$(WpfNtRoot)artifacts/native/sdl3/*" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+  </ItemGroup>
+</Project>

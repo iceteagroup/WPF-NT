@@ -1,0 +1,39 @@
+{
+  "$schema": "http://json.schemastore.org/ide.host",
+  "order": 0,
+  "icon": "icon.png",
+  "symbolInfo": [
+    {
+      "id": "theme",
+      "isVisible": true
+    },
+    {
+      "id": "mcp",
+      "isVisible": true
+    },
+    {
+      "id": "ui",
+      "isVisible": true
+    },
+    {
+      "id": "reference",
+      "isVisible": true
+    },
+    {
+      "id": "android",
+      "isVisible": true
+    },
+    {
+      "id": "ios",
+      "isVisible": true
+    },
+    {
+      "id": "browser",
+      "isVisible": true
+    },
+    {
+      "id": "NtVersion",
+      "isVisible": false
+    }
+  ]
+}

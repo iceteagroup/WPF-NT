@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 //
 // Description: Contains the Border Decorator class.
@@ -17,6 +19,7 @@ namespace System.Windows.Controls
     /// <summary>
     /// The Border decorator is used to draw a border and/or background around another element.
     /// </summary>
+    [System.ComponentModel.ToolboxItem(true)]
     public class Border : Decorator
     {
         //-------------------------------------------------------------------
@@ -246,6 +249,22 @@ namespace System.Windows.Controls
             return mySize;
         }
 
+
+        /// <summary>
+        /// WPF NT: with <c>m:Layout.ClipToCornerRadius</c> (WpfNt.Windows.Controls.Layout), the border and its child are
+        /// clipped to the rounded outline; otherwise WPF's layout clip, unchanged.
+        /// </summary>
+        protected override Geometry GetLayoutClip(Size layoutSlotSize)
+        {
+            Geometry clip = base.GetLayoutClip(layoutSlotSize);
+            if (!global::WpfNt.Windows.Controls.Layout.GetClipToCornerRadius(this))
+            {
+                return clip;
+            }
+
+            Geometry corners = global::WpfNt.Windows.Controls.Layout.CornerClip(RenderSize, CornerRadius);
+            return clip == null ? corners : Geometry.Combine(clip, corners, GeometryCombineMode.Intersect, null);
+        }
 
         /// <summary>
         /// Border computes the position of its single child and applies its child's alignments to the child.

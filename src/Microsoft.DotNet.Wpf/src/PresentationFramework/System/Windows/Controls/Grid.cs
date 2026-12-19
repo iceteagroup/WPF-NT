@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 //
 // Description: Grid implementation.
@@ -27,6 +29,7 @@ namespace System.Windows.Controls
     /// <summary>
     /// Grid
     /// </summary>
+    [System.ComponentModel.ToolboxItem(true)]
     public class Grid : Panel, IAddChild
     {
         //------------------------------------------------------
@@ -401,6 +404,14 @@ namespace System.Windows.Controls
             Size gridDesiredSize;
             ExtendedData extData = ExtData;
 
+            // WPF NT: m:Layout.RowSpacing / ColumnSpacing between rows and columns and m:Layout.Padding
+            // (WpfNt.Windows.Controls.Layout; zero when unset, so the layout is unchanged).
+            WpfNtReadSpacing();
+            Thickness wpfNtPadding = global::WpfNt.Windows.Controls.Layout.GetPadding(this);
+            bool wpfNtPadded = wpfNtPadding != default(Thickness);
+            if (wpfNtPadded) { constraint = global::WpfNt.Windows.Controls.Layout.Deflate(constraint, wpfNtPadding); }
+            double wpfNtGapsU = 0.0, wpfNtGapsV = 0.0;
+
             try
             {
                 EnterCounterScope(Counters.MeasureOverride);
@@ -464,6 +475,14 @@ namespace System.Windows.Controls
                     ValidateCells();
 
                     Debug.Assert(DefinitionsU.Length > 0 && DefinitionsV.Length > 0);
+
+                    // WPF NT: the definitions share what the gaps between them leave.
+                    wpfNtGapsU = _wpfNtColumnSpacing * (DefinitionsU.Length - 1);
+                    wpfNtGapsV = _wpfNtRowSpacing * (DefinitionsV.Length - 1);
+                    if (wpfNtGapsU != 0.0 || wpfNtGapsV != 0.0)
+                    {
+                        constraint = new Size(Math.Max(0.0, constraint.Width - wpfNtGapsU), Math.Max(0.0, constraint.Height - wpfNtGapsV));
+                    }
 
                     //  Grid classifies cells into four groups depending on
                     //  the column / row type a cell belongs to (number corresponds to
@@ -681,8 +700,8 @@ namespace System.Windows.Controls
 
                     EnterCounter(Counters._CalculateDesiredSize);
                     gridDesiredSize = new Size(
-                            CalculateDesiredSize(DefinitionsU),
-                            CalculateDesiredSize(DefinitionsV));
+                            CalculateDesiredSize(DefinitionsU) + wpfNtGapsU,
+                            CalculateDesiredSize(DefinitionsV) + wpfNtGapsV);
                     ExitCounter(Counters._CalculateDesiredSize);
                 }
             }
@@ -692,7 +711,26 @@ namespace System.Windows.Controls
                 ExitCounterScope(Counters.MeasureOverride);
             }
 
+            if (wpfNtPadded) { gridDesiredSize = global::WpfNt.Windows.Controls.Layout.Inflate(gridDesiredSize, wpfNtPadding); }
+
             return (gridDesiredSize);
+        }
+
+        // WPF NT: m:Layout.ColumnSpacing and m:Layout.RowSpacing for this layout pass.
+        private double _wpfNtColumnSpacing;
+        private double _wpfNtRowSpacing;
+
+        private void WpfNtReadSpacing()
+        {
+            _wpfNtColumnSpacing = global::WpfNt.Windows.Controls.Layout.GetColumnSpacing(this);
+            _wpfNtRowSpacing = global::WpfNt.Windows.Controls.Layout.GetRowSpacing(this);
+        }
+
+        // WPF NT: the gaps inside a range of definitions (a spanning cell includes them).
+        private double WpfNtGapsInRange(DefinitionBase[] definitions, int count)
+        {
+            double spacing = definitions == DefinitionsU ? _wpfNtColumnSpacing : _wpfNtRowSpacing;
+            return spacing * (count - 1);
         }
 
         /// <summary>
@@ -707,6 +745,11 @@ namespace System.Windows.Controls
 
                 ArrangeOverrideInProgress = true;
 
+                // WPF NT: m:Layout spacing and padding (zero when unset).
+                WpfNtReadSpacing();
+                Thickness wpfNtPadding = global::WpfNt.Windows.Controls.Layout.GetPadding(this);
+                Size wpfNtInner = wpfNtPadding != default(Thickness) ? global::WpfNt.Windows.Controls.Layout.Deflate(arrangeSize, wpfNtPadding) : arrangeSize;
+
                 if (_data == null)
                 {
                     UIElementCollection children = InternalChildren;
@@ -714,7 +757,7 @@ namespace System.Windows.Controls
                     for (int i = 0, count = children.Count; i < count; ++i)
                     {
                         UIElement child = children[i];
-                        child?.Arrange(new Rect(arrangeSize));
+                        child?.Arrange(global::WpfNt.Windows.Controls.Layout.Offset(new Rect(wpfNtInner), wpfNtPadding));
                     }
                 }
                 else
@@ -723,8 +766,10 @@ namespace System.Windows.Controls
 
                     EnterCounter(Counters._SetFinalSize);
 
-                    SetFinalSize(DefinitionsU, arrangeSize.Width, true);
-                    SetFinalSize(DefinitionsV, arrangeSize.Height, false);
+                    double wpfNtGapsU = _wpfNtColumnSpacing * (DefinitionsU.Length - 1);
+                    double wpfNtGapsV = _wpfNtRowSpacing * (DefinitionsV.Length - 1);
+                    SetFinalSize(DefinitionsU, wpfNtGapsU != 0.0 ? Math.Max(0.0, wpfNtInner.Width - wpfNtGapsU) : wpfNtInner.Width, true);
+                    SetFinalSize(DefinitionsV, wpfNtGapsV != 0.0 ? Math.Max(0.0, wpfNtInner.Height - wpfNtGapsV) : wpfNtInner.Height, false);
 
                     ExitCounter(Counters._SetFinalSize);
 
@@ -748,6 +793,19 @@ namespace System.Windows.Controls
                             rowIndex == 0 ? 0.0 : DefinitionsV[rowIndex].FinalOffset,
                             GetFinalSizeForRange(DefinitionsU, columnIndex, columnSpan),
                             GetFinalSizeForRange(DefinitionsV, rowIndex, rowSpan)   );
+
+                        // WPF NT: the gaps before the cell and inside its span, and the padding.
+                        if (_wpfNtColumnSpacing != 0.0 || _wpfNtRowSpacing != 0.0)
+                        {
+                            int lastColumn = Math.Min(columnIndex + columnSpan, DefinitionsU.Length) - 1;
+                            int lastRow = Math.Min(rowIndex + rowSpan, DefinitionsV.Length) - 1;
+                            cellRect.X += _wpfNtColumnSpacing * columnIndex;
+                            cellRect.Y += _wpfNtRowSpacing * rowIndex;
+                            cellRect.Width += _wpfNtColumnSpacing * (lastColumn - columnIndex);
+                            cellRect.Height += _wpfNtRowSpacing * (lastRow - rowIndex);
+                        }
+
+                        cellRect = global::WpfNt.Windows.Controls.Layout.Offset(cellRect, wpfNtPadding);
 
                         EnterCounter(Counters._ArrangeChildHelper2);
                         cell.Arrange(cellRect);
@@ -1304,6 +1362,10 @@ namespace System.Windows.Controls
                     SpanKey key = (SpanKey)e.Key;
                     double requestedSize = (double)e.Value;
 
+                    // WPF NT: the gaps inside the span are not the definitions' (zero when unset).
+                    double wpfNtGaps = WpfNtGapsInRange(key.U ? DefinitionsU : DefinitionsV, key.Count);
+                    if (wpfNtGaps != 0.0) { requestedSize = Math.Max(0.0, requestedSize - wpfNtGaps); }
+
                     EnsureMinSizeInDefinitionRange(
                         key.U ? DefinitionsU : DefinitionsV,
                         key.Start,
@@ -1435,6 +1497,10 @@ namespace System.Windows.Controls
                     ? definitions[i].MinSize
                     : definitions[i].MeasureSize;
             } while (--i >= start);
+
+            // WPF NT: a spanning cell includes the gaps it spans (zero when unset).
+            double wpfNtGaps = WpfNtGapsInRange(definitions, count);
+            if (wpfNtGaps != 0.0) { measureSize += wpfNtGaps; }
 
             return (measureSize);
         }

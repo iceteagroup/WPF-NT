@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 using System.Collections;
 using System.ComponentModel;
@@ -185,6 +187,12 @@ namespace System.Windows
                 return;
             }
 
+            // WPF NT: the application's surface (the main window of a web page) cannot be hidden.
+            if (_platformHost is { IsApplicationSurface: true } && !_isClosing)
+            {
+                return;
+            }
+
             // set Visibility to Hidden even if _isVisible is false since
             // _isVisible can be false b/c of Visibility = Collapsed and Hide()
             // should change Visibility to Hidden.
@@ -232,6 +240,23 @@ namespace System.Windows
             VerifyApiSupported();
             VerifyContextAndObjectState();
             VerifyHwndCreateShowState();
+
+            // WPF NT: a platform window has no HWND to send SC_MOVE to; its host starts the platform's move (or moves the
+            // window with the pointer itself), as the move loop does on Win32.
+            if (_platformHost is not null)
+            {
+                if (Mouse.LeftButton != MouseButtonState.Pressed)
+                {
+                    throw new InvalidOperationException(SR.DragMoveFail);
+                }
+
+                if (WindowState == WindowState.Normal)
+                {
+                    _platformHost.DragMove();
+                }
+
+                return;
+            }
 
             // Adding check for IsCompositionTargetInvalid
             if (IsSourceWindowNull || IsCompositionTargetInvalid)
@@ -284,190 +309,9 @@ namespace System.Windows
                 throw new InvalidOperationException(SR.ShowDialogOnModal);
             }
 
-            _dialogOwnerHandle = _ownerHandle;
-
-            // verify owner handle is window
-            if (!UnsafeNativeMethods.IsWindow( new HandleRef( null, _dialogOwnerHandle ) ))
-            {
-                _dialogOwnerHandle = IntPtr.Zero;
-            }
-
-
-            // remember the current active window;
-            // this is used when dialog creation fails or dialog closes, we set the active window back to this one.
-            _dialogPreviousActiveHandle = UnsafeNativeMethods.GetActiveWindow();
-
-            // if owner window is not specified, we get the current active window on this thread's
-            // message queue as the owner.
-            if (_dialogOwnerHandle == IntPtr.Zero)
-            {
-                _dialogOwnerHandle = _dialogPreviousActiveHandle;
-            }
-
-            // If hwndOwner == HWNDESKTOP, change it to NULL.  This way the desktop
-            // (and all its children) won't be disabled if the dialog is modal.
-            if ((_dialogOwnerHandle != IntPtr.Zero) &&
-                (_dialogOwnerHandle == UnsafeNativeMethods.GetDesktopWindow()))
-            {
-                _dialogOwnerHandle = IntPtr.Zero;
-            }
-
-            // if dialog owner is not null, get the top level window (case where dialog owner is a
-            // child window), and save it's state regarding enabled and active window
-            if (_dialogOwnerHandle != IntPtr.Zero)
-            {
-                // get the top level window from the dialog owner handle
-                int style = 0;
-
-                while (_dialogOwnerHandle != IntPtr.Zero)
-                {
-                    style = UnsafeNativeMethods.GetWindowLong(new HandleRef(this, _dialogOwnerHandle), NativeMethods.GWL_STYLE);
-                    if ((style & NativeMethods.WS_CHILD) == NativeMethods.WS_CHILD)
-                    {
-                        _dialogOwnerHandle = UnsafeNativeMethods.GetParent(new HandleRef(null, _dialogOwnerHandle));
-                    }
-                    else
-                    {
-                        break;
-                    }
-                }
-            }
-
-            Debug.Assert(_threadWindowHandles == null, "_threadWindowHandles must be null before enumerating the thread windows");
-
-            // NOTE:
-            // _threadWindowHandles is created here. This reference is nulled out in EnableThreadWindows
-            // when it is called with a true parameter. Please do not null it out anywhere else.
-            // EnableThreadWindow(true) is called when dialog is going away. Once dialog is closed and
-            // thread windows have been enabled, then there no need to keep the list around.
-            // Please see BUG 929740 before making any changes to how _threadWindowHandles works.
-            _threadWindowHandles = new List<IntPtr>();
-            //Get visible and enabled windows in the thread
-            // If the callback function returns true for all windows in the thread, the return value is true.
-            // If the callback function returns false on any enumerated window, or if there are no windows
-            // found in the thread, the return value is false.
-            // No need for use to actually check the return value.
-            UnsafeNativeMethods.EnumThreadWindows(SafeNativeMethods.GetCurrentThreadId(),
-                                                  new NativeMethods.EnumThreadWindowsCallback(ThreadWindowsCallback),
-                                                  NativeMethods.NullHandleRef);
-
-            // Disable those windows
-            EnableThreadWindows(false);
-
-            IntPtr hWndCapture = SafeNativeMethods.GetCapture();
-            if (hWndCapture != IntPtr.Zero)
-            {
-                //
-                // NOTE:
-                // EnableWindow(false) (called from EnableThreadWindows(false)
-                // sends WM_CANCELMODE to the window, so we don't need
-                // to send it again.  However, if we change our impl
-                // of dialog such that we don't disable all windows on the
-                // thread, then we would need this call. Keeping this code here
-                // until we finish the Dialog task # 18498
-
-                // UnsafeNativeMethods.SendMessage(hWndCapture,
-                //                                WindowMessage.WM_CANCELMODE,
-                //                                IntPtr.Zero,
-                //                                IntPtr.Zero);
-
-                // hWndCapture = UnsafeNativeMethods.GetCapture();
-                // if (hWndCapture != IntPtr.Zero)
-                // {
-                    // PS # 862892
-                    // WCP: Investigate whether ReleaseCapture is needed in ShowDialog
-                    SafeNativeMethods.ReleaseCapture();
-                // }
-            }
-
-            // Ensure Dialog RoutedCommand is registered with CommandManager
-            EnsureDialogCommand();
-
-            try
-            {
-                _showingAsDialog = true;
-                Show();
-            }
-            catch
-            {
-                // NOTE:
-                // See BUG 929740.
-                // _threadWindowHandles is created before calling ShowDialog and is deleted in
-                // EnableThreadWindows (when it's called with true).
-                //
-                // Window dlg = new Window();
-                // Button b = new button();
-                // b.OnClick += new ClickHandler(OnClick);
-                // dlg.ShowDialog();
-                //
-                //
-                // void OnClick(...)
-                // {
-                //      dlg.Close();
-                //      throw new Exception();
-                // }
-                //
-                //
-                // If above code is written, then we get inside this exception handler only after the dialog
-                // is closed.  In that case all the windows that we disabled before showing the dialog have already
-                // been enabled and _threadWindowHandles set to null in EnableThreadWindows.  Thus, we don't
-                // need to do it again.
-                //
-                // In any other exception cases, we get in this handler before Dialog is closed and thus we do
-                // need to enable all the disable windows.
-                if (_threadWindowHandles != null)
-                {
-                    // Some exception case. Re-enable the windows that were disabled
-                    EnableThreadWindows(true);
-                }
-
-                // Activate the previously active window.
-                // This code/logic came from User.
-                if ( (_dialogPreviousActiveHandle != IntPtr.Zero) &&
-                    (UnsafeNativeMethods.IsWindow(new HandleRef(null, _dialogPreviousActiveHandle))))
-                {
-                    // SetFocus fails if the input hwnd is not a Window or if the Window is not on the
-                    // calling thread.
-                    //
-                    // Furthermore, this code path is executed when an exception occurs when we try to
-                    // show the window.  Here we are doing the minimum possible to restore state of
-                    // the avalon window object.  Hence, if for some reason, we are not able to
-                    // SetFocus to the window that previously had focus, we don't care as that failure
-                    // is not important enought to warrant throwing an exception.
-                    UnsafeNativeMethods.TrySetFocus(new HandleRef(null, _dialogPreviousActiveHandle), ref _dialogPreviousActiveHandle);
-                }
-
-                // clears _showingAsDialog and accelerators related fields
-                ClearShowKeyboardCueState();
-                _showingAsDialog = false;
-
-                // using catch and throw instead of catch(Exception e) throw e;  since the former
-                // gives the complete call stack upto the offending method where the exception is thrown
-                throw;
-            }
-            finally
-            {
-                // If the owner window belongs to another thread, the reactivation
-                // of the owner may have failed within DestroyWindow().  Therefore,
-                // if the current thread is in the foreground and the owner is not
-                // in the foreground we can safely set the foreground back
-                // to the owner.
-#if FIGURE_OUT
-
-                // WCP Dialog: Figure out what to do when reactivating the owner window
-                // which is in another thread.
-                if (_dialogOwnerHandle != IntPtr.Zero)
-                {
-                    if (IsCurrentThreadForeground() &&
-                        !IsInForegroundQueue(hwndOwner))
-                    {
-                        NtUserSetForegroundWindow(hwndOwner);
-                    }
-                }
-#endif //FIGURE_OUT
-                _showingAsDialog = false;
-            }
-            return _dialogResult;
+            // WPF NT: a modal platform window.
+            global::WpfNt.Platform.PlatformServices.ThrowIfBlockingUnsupported("Window.ShowDialog", "await window.ShowDialogAsync()");
+            return ShowDialogOnPlatform();
         }
 
 
@@ -487,6 +331,12 @@ namespace System.Windows
             VerifyApiSupported();
             VerifyContextAndObjectState();
             VerifyHwndCreateShowState();
+
+            // WPF NT: a platform window is activated by the platform (it has no source window of HwndSource's).
+            if (_platformHost is not null)
+            {
+                return _platformHost.Activate();
+            }
 
             // Adding check for IsCompositionTargetInvalid
             if (IsSourceWindowNull || IsCompositionTargetInvalid)
@@ -583,7 +433,7 @@ namespace System.Windows
 
                 if(!ThemeManager.IsValidThemeMode(value))
                 {
-                    throw new ArgumentException(string.Format("ThemeMode value {0} is invalid. Use None, System, Light or Dark", value));
+                    throw new ArgumentException(string.Format("ThemeMode value {0} is invalid. Use None, System, Light, Dark, Native, or a WPF NT theme: Android, iOS, Bootstrap, Breeze or a theme family registered with WpfNt.Theming.ThemeFamilies, with .Light or .Dark to fix the variant", value));
                 }
 
                 ThemeMode oldTheme = _themeMode;
@@ -597,14 +447,8 @@ namespace System.Windows
                     _reloadFluentDictionary = true;
                 }
 
-                if(IsSourceWindowNull)
-                {
-                    _deferThemeLoading = true;
-                }
-                else
-                {
-                    ThemeManager.OnWindowThemeChanged(this, oldTheme, value);
-                }
+                // WPF NT: a platform window (outside Win32) has no source window: apply the theme now.
+                ThemeManager.OnWindowThemeChanged(this, oldTheme, value);
             }
         }
 
@@ -655,8 +499,14 @@ namespace System.Windows
 
             if (!e.IsASubPropertyChange)
             {
-                oldBar?.PropertyChanged -= OnTaskbarItemInfoSubPropertyChanged;
-                newBar?.PropertyChanged += OnTaskbarItemInfoSubPropertyChanged;
+                if (oldBar != null)
+                {
+                    oldBar.PropertyChanged -= OnTaskbarItemInfoSubPropertyChanged;
+                }
+                if (newBar != null)
+                {
+                    newBar.PropertyChanged += OnTaskbarItemInfoSubPropertyChanged;
+                }
                 ApplyTaskbarItemInfo();
             }
         }
@@ -1062,6 +912,12 @@ namespace System.Windows
                 // is not allowed
                 VerifyApiSupported();
 
+                // WPF NT: a platform window (outside Win32) has no source window; its host keeps the bounds.
+                if (_platformHost is not null)
+                {
+                    return _platformHost.RestoreBounds;
+                }
+
                 // either before calling show or after closing AND
                 // Adding check for IsCompositionTargetInvalid
                 if (IsSourceWindowNull || IsCompositionTargetInvalid)
@@ -1233,7 +1089,8 @@ namespace System.Windows
                     throw new InvalidOperationException(SR.CantSetOwnerAfterDialogIsShown);
                 }
 
-                if (value != null && value.IsSourceWindowNull)
+                // WPF NT: or a shown platform window.
+                if (value != null && value.IsSourceWindowNull && value._platformHost?.Source is null)
                 {
                     // Try to be specific in the error message.
                     if (value._disposed)
@@ -1283,7 +1140,13 @@ namespace System.Windows
                     return;
                 }
 
-                SetOwnerHandle(_ownerWindow != null ? _ownerWindow.Handle: IntPtr.Zero);
+                // WPF NT: platform windows get their owner when they are created (PlatformWindowHost).
+                if (_platformHost?.Source?.Window is { } platformWindow)
+                {
+                    // WPF NT: a window that has its platform window already (the owner was set after
+                    // SourceInitialized or Loaded, as docking libraries do for floating windows) changes owner there.
+                    platformWindow.SetOwner(_ownerWindow?.PlatformHost?.Source?.Window);
+                }
 
                 // Update OwnerWindows of the new owner
                 // using OwnedWindowsInternl b/c we want to modifying the
@@ -1356,7 +1219,8 @@ namespace System.Windows
                     // This value should be set only after the window is created and shown as dialog.
 
                     // When _showingAsDialog is set, _sourceWindow must be set too.
-                    Debug.Assert(!IsSourceWindowNull, "IsSourceWindowNull cannot be true when _showingAsDialog is true");
+                    // WPF NT: or a platform window (no source window).
+                    Debug.Assert(!IsSourceWindowNull || _platformHost is not null, "IsSourceWindowNull cannot be true when _showingAsDialog is true");
 
 
                     // According to the new design, setting DialogResult to its current value will not have any effect.
@@ -1802,6 +1666,12 @@ namespace System.Windows
 
             Size frameworkAvailableSize = new Size(availableSize.Width, availableSize.Height);
 
+            // WPF NT: a window without a platform window (closed, or not shown) has nothing to lay out.
+            if (IsPlatformWindowNull)
+            {
+                return new Size(0, 0);
+            }
+
             WindowMinMax mm = GetWindowMinMax();
 
             frameworkAvailableSize.Width  = Math.Max(mm.minWidth,  Math.Min(frameworkAvailableSize.Width, mm.maxWidth));
@@ -1832,6 +1702,12 @@ namespace System.Windows
             // Window content should respect Window's Max/Min size
             // setting in a SizeToContent Window.
 
+            // WPF NT: a window without a platform window (closed, or not shown) has nothing to lay out.
+            if (IsPlatformWindowNull)
+            {
+                return arrangeBounds;
+            }
+
             WindowMinMax mm = GetWindowMinMax();
 
             arrangeBounds.Width  = Math.Max(mm.minWidth,  Math.Min(arrangeBounds.Width, mm.maxWidth));
@@ -1844,7 +1720,8 @@ namespace System.Windows
             //      3) No Child visual      -- don't do anything
 
             // Adding check for IsCompositionTargetInvalid
-            if (IsSourceWindowNull || IsCompositionTargetInvalid)
+            // WPF NT: a platform-hosted window is laid out like an HwndSource-hosted one.
+            if ((IsSourceWindowNull || IsCompositionTargetInvalid) && _platformHost is null)
             {
                 return arrangeBounds;
             }
@@ -2111,6 +1988,12 @@ namespace System.Windows
         #region Internal Methods
         internal Point DeviceToLogicalUnits(Point ptDeviceUnits)
         {
+            // WPF NT: platform window.
+            if (_platformHost?.Source?.CompositionTarget is { } platformTarget)
+            {
+                return platformTarget.TransformFromDevice.Transform(ptDeviceUnits);
+            }
+
             Invariant.Assert(!IsCompositionTargetInvalid, "IsCompositionTargetInvalid is supposed to be false here");
             Point ptLogicalUnits = _swh.CompositionTarget.TransformFromDevice.Transform(ptDeviceUnits);
             return ptLogicalUnits;
@@ -2118,6 +2001,12 @@ namespace System.Windows
 
         internal Point LogicalToDeviceUnits(Point ptLogicalUnits)
         {
+            // WPF NT: platform window.
+            if (_platformHost?.Source?.CompositionTarget is { } platformTarget)
+            {
+                return platformTarget.TransformToDevice.Transform(ptLogicalUnits);
+            }
+
             Invariant.Assert(!IsCompositionTargetInvalid, "IsCompositionTargetInvalid is supposed to be false here");
             Point ptDeviceUnits = _swh.CompositionTarget.TransformToDevice.Transform(ptLogicalUnits);
             return ptDeviceUnits;
@@ -2224,6 +2113,13 @@ namespace System.Windows
                 else
                 {
                     _isClosing = false;
+
+                    // WPF NT: as WM_CLOSE for a platform dialog: a cancelled close resets DialogResult.
+                    if (_platformHost is not null)
+                    {
+                        _dialogResult = null;
+                    }
+
                     // Dialog does not close with ESC key after it has been cancelled
                     //
                     // No need to reset DialogResult to null here since source window is null.  That means
@@ -2251,6 +2147,12 @@ namespace System.Windows
         // created yet i.e. window is not shown.
         private void CloseWindowBeforeShow()
         {
+            // WPF NT: a platform window closes here (it has no WM_CLOSE); as CloseWindowFromWmClose.
+            if (_showingAsDialog)
+            {
+                DoDialogHide();
+            }
+
             InternalDispose();
 
             // raise Closed event
@@ -2273,6 +2175,12 @@ namespace System.Windows
         {
             get
             {
+                // WPF NT: a platform window's composition target is valid while the window exists.
+                if (_platformHost is not null)
+                {
+                    return _platformHost.Source is null;
+                }
+
                 if (_swh != null)
                 {
                     return _swh.IsCompositionTargetInvalid;
@@ -2360,6 +2268,10 @@ namespace System.Windows
             try
             {
                 ClearSourceWindow();
+
+                // WPF NT: platform window.
+                _platformHost?.Dispose();
+                _platformHost = null;
 
                 Utilities.SafeDispose(ref _hiddenWindow);
                 Utilities.SafeDispose(ref _defaultLargeIconHandle);
@@ -2994,6 +2906,9 @@ namespace System.Windows
         // called as a result of title property changing to propagate it to the hwnd
         internal virtual void UpdateTitle(string title)
         {
+            // WPF NT: platform window.
+            _platformHost?.SetTitle(title);
+
             // Adding check for IsCompositionTargetInvalid
             if (!IsSourceWindowNull && !IsCompositionTargetInvalid)
             {
@@ -3190,6 +3105,16 @@ namespace System.Windows
         }
 
         /// <summary>
+        ///     WPF NT: the window's handle under the name it had in .NET 8 (dotnet/wpf has since renamed it to
+        ///     <see cref="Handle"/>). Libraries built for that version read it by reflection to send the window
+        ///     messages, as WPF's own DragMove does (MahApps.Metro 3.0.0-rc0516, for its title bar's drag); they get
+        ///     zero where it is missing, and the message goes nowhere. Outside Win32 it is the platform window's handle,
+        ///     as WindowInteropHelper.Handle.
+        /// </summary>
+        internal IntPtr CriticalHandle =>
+            _platformHost?.Source?.Window?.Handle ?? IntPtr.Zero;
+
+        /// <summary>
         ///     Enables to get/set the owner handle for this window. This property is used by
         ///     the WindowInteropHelper class
         /// </summary>
@@ -3375,7 +3300,8 @@ namespace System.Windows
             //                                  as the one passed into MeasureOverride for our framework)
 
             // Adding check for IsCompositionTargetInvalid
-            if (IsSourceWindowNull || IsCompositionTargetInvalid)
+            // WPF NT: a platform-hosted window is laid out like an HwndSource-hosted one.
+            if ((IsSourceWindowNull || IsCompositionTargetInvalid) && _platformHost is null)
             {
                 // No need to use CompositionTarget.TransformFromDevice
                 // since size is 0,0
@@ -3498,6 +3424,14 @@ namespace System.Windows
                 {
                     mm.maxHeight = maxSizeLogicalUnits.Y;
                 }
+            }
+
+            // WPF NT: a window kept on the screen (IWindowingPlatform.KeepsWindowsOnScreen) is no larger than the work
+            // area, as far as its minimum size allows (PlatformWindowHost.KeepOnScreen.cs).
+            if (_platformHost?.ScreenLimit is { } limit)
+            {
+                mm.maxWidth = Math.Max(mm.minWidth, Math.Min(mm.maxWidth, limit.Width));
+                mm.maxHeight = Math.Max(mm.minHeight, Math.Min(mm.maxHeight, limit.Height));
             }
 
             return mm;
@@ -4442,40 +4376,14 @@ namespace System.Windows
             // clears _showingAsDialog
             _showingAsDialog = false;
 
-            // enable previous window stuff goes here...
-            wasActive = _swh.IsActiveWindow;
-
-            // We assert here b/c I think _threadWindowHandles should never be null when we get
-            // called in here.
-            //
-            // However, if inside ShowDialog we hit an exception after showing the dialog and the
-            // exception handler is run, then _threadWindowHandles will be null here.
-            //
-            // Keeping this as assert.  If this turn out to be an over active assert, we'll switch to
-            // an if condition.
-            Debug.Assert(_threadWindowHandles != null, "_threadWindowHandles must not be null at this point");
-            // reenable windows in the thread that were disabled
-            EnableThreadWindows(true);
-
-            // if dialog that is closing was active window and there was a previously active window,
-            // set the active window.  The owner window may not be the previously active window. See DevDiv bug 122467 for details.
-            // Furthermore, verify that _dialogPreviousActiveHandle is still a window b/c it
-            // could have been destroyed by now by some other thread/codepath etc.
-            // (BVT BLOCKER: System.ComponentModel.Win32Exception thrown when
-            // trying to shutdown app inside a Dialog Window)
-            if ((wasActive) &&
-                (_dialogPreviousActiveHandle != IntPtr.Zero) &&
-                (UnsafeNativeMethods.IsWindow(new HandleRef(this, _dialogPreviousActiveHandle))))
+            // WPF NT: enable the windows the platform dialog disabled and activate its owner.
+            EnablePlatformWindows();
+            if (_ownerWindow?._platformHost?.Source is { Window: { } ownerWindow })
             {
-                UnsafeNativeMethods.SetActiveWindow(new HandleRef(this, _dialogPreviousActiveHandle));
+                ownerWindow.Show(activate: true);
             }
-            else
-            {
-                // WCP: Fix code for a rare scenario when dialog is going away
 
-                // rare situation, figure this out later
-                // talk to user team as to what we need to do here
-            }
+            return;
         }
 
         private void UpdateWindowListsOnClose()
@@ -5163,6 +5071,17 @@ namespace System.Windows
 
         private void OnWindowStateChanged(WindowState windowState)
         {
+            // WPF NT: platform windows maximize to their screen's work area and restore.
+            if (_platformHost?.Source is not null)
+            {
+                if (_isVisible)
+                {
+                    _platformHost.SetWindowState(windowState);
+                }
+
+                OnStateChanged(EventArgs.Empty);
+                return;
+            }
 
             //      WCP:  Window.Visible.Set : Make sure that window updates the styles
             //      when set while window is hidden
@@ -5331,6 +5250,14 @@ namespace System.Windows
             Window w = (Window)d;
 
             Visibility newValue = (Visibility)value;
+
+            // WPF NT: the application's surface (the main window of a web page) cannot be hidden: Hide() and
+            // Visibility.Hidden/Collapsed leave it visible, and IsVisible stays true.
+            if (newValue != Visibility.Visible && w._platformHost is { IsApplicationSurface: true } && !w._isClosing && !w._disposed)
+            {
+                return Visibility.Visible;
+            }
+
             if (newValue == Visibility.Visible)
             {
                 w.VerifyCanShow();
@@ -5480,7 +5407,10 @@ namespace System.Windows
 
                 SetShowKeyboardCueState();
 
-                SafeCreateWindowDuringShow();
+                // WPF NT: outside Win32 the window lives in a platform window (see PlatformWindowHost).
+                _platformHost ??= new MS.Internal.WpfNt.Hosting.PlatformWindowHost(this);
+                _platformHost.Show();
+
                 _isVisible = true;
             }
             else
@@ -5492,6 +5422,9 @@ namespace System.Windows
                 {
                     DoDialogHide();
                 }
+
+                // WPF NT: platform window.
+                _platformHost?.Hide();
                 _isVisible = false;
             }
 
@@ -5558,7 +5491,8 @@ namespace System.Windows
 
 
             // dialog functionality; start dispatcher loop to block the call
-            if ((_showingAsDialog) && (_isVisible))
+            // WPF NT: ShowDialogAsync shows the dialog without a nested frame.
+            if ((_showingAsDialog) && (_isVisible) && !_platformDialogAsync)
             {
                 //
                 // Since we exited the Context, we need to make sure
@@ -5653,6 +5587,9 @@ namespace System.Windows
             {
                 HwndSourceSizeToContent = sizeToContent;
             }
+
+            // WPF NT: platform window.
+            _platformHost?.SetSizeToContent(sizeToContent);
         }
 
         /// <summary>
@@ -5712,6 +5649,11 @@ namespace System.Windows
             if (!IsSourceWindowNull && !IsCompositionTargetInvalid && !double.IsNaN(height))
             {
                 UpdateHeight(height);
+            }
+            // WPF NT: platform window.
+            else if (_platformHost is not null && !double.IsNaN(height))
+            {
+                _platformHost.SetSize(double.NaN, height);
             }
         }
 
@@ -5810,6 +5752,11 @@ namespace System.Windows
             if (!IsSourceWindowNull && !IsCompositionTargetInvalid && !double.IsNaN(width))
             {
                 UpdateWidth(width);
+            }
+            // WPF NT: platform window.
+            else if (_platformHost is not null && !double.IsNaN(width))
+            {
+                _platformHost.SetSize(width, double.NaN);
             }
         }
 
@@ -6115,6 +6062,14 @@ namespace System.Windows
                     }
                 }
             }
+            // WPF NT: platform window.
+            else if (_platformHost?.Source is not null)
+            {
+                if (!double.IsNaN(newTop))
+                {
+                    _platformHost.SetPosition(double.NaN, newTop);
+                }
+            }
             else
             {
                 // here the value is stored as measure units as newTop is in measure/logical units
@@ -6208,6 +6163,14 @@ namespace System.Windows
                     {
                         UpdateHwndRestoreBounds(newLeft, BoundsSpecified.Left);
                     }
+                }
+            }
+            // WPF NT: platform window.
+            else if (_platformHost?.Source is not null)
+            {
+                if (!double.IsNaN(newLeft))
+                {
+                    _platformHost.SetPosition(newLeft, double.NaN);
                 }
             }
             else
@@ -6881,7 +6844,8 @@ namespace System.Windows
         {
             // HwndSource expands the client area to cover the entire window when it is in UsesPerPixelOpacity mode,
             // So non client area is (0,0)
-            return AllowsTransparency ? new Size(0, 0) : _swh.GetHwndNonClientAreaSizeInMeasureUnits();
+            // WPF NT: platform windows lay out their client area only (decorations belong to the system).
+            return AllowsTransparency || _platformHost is not null ? new Size(0, 0) : _swh.GetHwndNonClientAreaSizeInMeasureUnits();
         }
 
         private void ClearSourceWindow()
@@ -6897,7 +6861,10 @@ namespace System.Windows
                     HwndSource source = _swh.HwndSourceWindow;
                     _swh = null;
 
-                    source?.SizeToContentChanged -= new EventHandler(OnSourceSizeToContentChanged);
+                    if (source != null)
+                    {
+                        source.SizeToContentChanged -= new EventHandler(OnSourceSizeToContentChanged);
+                    }
                 }
             }
         }
@@ -7209,7 +7176,232 @@ namespace System.Windows
         //----------------------------------------------
         #region Private Fields
 
-        private SourceWindowHelper  _swh;                               // object that will hold the window
+        private SourceWindowHelper  _swh;
+
+        // WPF NT: the platform window hosting this window outside Win32.
+
+        internal MS.Internal.WpfNt.Hosting.PlatformWindowHost PlatformHost => _platformHost;
+
+        /// <summary>
+        /// WPF NT: raises <see cref="Closing"/> without closing the window, for a platform that takes the window away
+        /// itself and can only warn the user first (a web page's beforeunload). False when a handler canceled.
+        /// </summary>
+        // WPF NT: the window is being closed or is closed (the platform window is not told that it lost its role then).
+        internal bool IsClosingOrClosed => _isClosing || _disposed;
+
+        internal bool QueryClosing()
+        {
+            if (_disposed || _isClosing)
+            {
+                return true;
+            }
+
+            var e = new CancelEventArgs(false);
+            OnClosing(e);
+            return !e.Cancel;
+        }
+
+        /// <summary>WPF NT: raises SourceInitialized for a platform window (PlatformWindowHost.Show, the first time).</summary>
+        internal void RaiseSourceInitialized() => OnSourceInitialized(EventArgs.Empty);
+
+        // WPF NT: true outside Win32 while the window has no platform window (not shown yet, or closed).
+        private bool IsPlatformWindowNull => _platformHost?.Source is null;
+
+        // WPF NT: the platform window's client area changed size (what WM_SIZE does).
+        internal void OnPlatformResized(Size clientSize)
+        {
+            try
+            {
+                _updateHwndSize = false;
+                SetValue(FrameworkElement.WidthProperty, clientSize.Width);
+                SetValue(FrameworkElement.HeightProperty, clientSize.Height);
+            }
+            finally
+            {
+                _updateHwndSize = true;
+            }
+        }
+
+        // WPF NT: the platform window was created and placed (what SetupInitialState does after CreateWindowEx): Left
+        // and Top that were not set take its position in every WindowState (WM_MOVE only updates them in Normal), so
+        // they are never NaN once the window is shown, as on Win32.
+        internal void OnPlatformPlaced(Point position)
+        {
+            OnPlatformMoved(position);
+            _actualLeft = position.X;
+            _actualTop = position.Y;
+            if (!double.IsNaN(Left) && !double.IsNaN(Top))
+            {
+                return;
+            }
+
+            try
+            {
+                _updateHwndLocation = false;
+                if (double.IsNaN(Left))
+                {
+                    SetValue(LeftProperty, _actualLeft);
+                }
+
+                if (double.IsNaN(Top))
+                {
+                    SetValue(TopProperty, _actualTop);
+                }
+            }
+            finally
+            {
+                _updateHwndLocation = true;
+            }
+        }
+
+        // WPF NT: the platform window moved (what WM_MOVE does).
+        internal void OnPlatformMoved(Point position)
+        {
+            if (!DoubleUtil.AreClose(_actualLeft, position.X) || !DoubleUtil.AreClose(_actualTop, position.Y)
+                || !DoubleUtil.AreClose(Left, position.X) || !DoubleUtil.AreClose(Top, position.Y))
+            {
+                _actualLeft = position.X;
+                _actualTop = position.Y;
+                WmMoveChangedHelper();
+            }
+        }
+
+        // WPF NT: ShowDialog with a platform window: the other windows of the thread take no input until it closes.
+        private Nullable<bool> ShowDialogOnPlatform()
+        {
+            List<MS.Internal.WpfNt.Hosting.PlatformPresentationSource> disabled = MS.Internal.WpfNt.Hosting.PlatformPresentationSource.GetEnabledTopLevelSources();
+            foreach (MS.Internal.WpfNt.Hosting.PlatformPresentationSource source in disabled)
+            {
+                source.IsInputEnabled = false;
+            }
+
+            _platformDisabledWindows = disabled;
+            Mouse.Capture(null);
+            EnsureDialogCommand();
+            try
+            {
+                _showingAsDialog = true;
+                Show();
+            }
+            catch
+            {
+                ClearShowKeyboardCueState();
+                throw;
+            }
+            finally
+            {
+                EnablePlatformWindows();
+                _showingAsDialog = false;
+            }
+
+            return _dialogResult;
+        }
+
+        /// <summary>
+        /// WPF NT: shows the window as a modal dialog and returns at once; the task completes with the dialog result
+        /// (<see cref="DialogResult"/>, false when the window was closed without one) when the window closes.
+        /// </summary>
+        /// <remarks>
+        /// The dialog is modal as with <see cref="ShowDialog"/> (the thread's other windows take no input, setting
+        /// <see cref="DialogResult"/> closes it, its owner is activated again when it closes), but no nested
+        /// dispatcher frame runs: the code after the <c>await</c> continues from the dispatcher's own loop. It works
+        /// on every platform, also where a thread cannot block (a web page without JavaScript Promise Integration,
+        /// docs/WASM.md), where <see cref="ShowDialog"/> throws <see cref="PlatformNotSupportedException"/>.
+        /// </remarks>
+        public System.Threading.Tasks.Task<Nullable<bool>> ShowDialogAsync()
+        {
+            VerifyAccess();
+            return ShowDialogAsyncOnPlatform();
+        }
+
+        // WPF NT: ShowDialogAsync with a platform window: modal as ShowDialog (the
+        // thread's other windows take no input, DialogResult closes it), without a nested dispatcher frame; the task
+        // completes with the dialog result when the window closes.
+        internal System.Threading.Tasks.Task<Nullable<bool>> ShowDialogAsyncOnPlatform()
+        {
+            VerifyApiSupported();
+            VerifyContextAndObjectState();
+            VerifyCanShow();
+            VerifyNotClosing();
+            VerifyConsistencyWithAllowsTransparency();
+            if (_isVisible)
+            {
+                throw new InvalidOperationException(SR.ShowDialogOnVisible);
+            }
+            else if (_showingAsDialog)
+            {
+                throw new InvalidOperationException(SR.ShowDialogOnModal);
+            }
+
+            var completion = new System.Threading.Tasks.TaskCompletionSource<Nullable<bool>>();
+            EventHandler closed = null;
+            closed = (sender, e) =>
+            {
+                Closed -= closed;
+                completion.TrySetResult(_dialogResult ?? false);
+            };
+            Closed += closed;
+
+            List<MS.Internal.WpfNt.Hosting.PlatformPresentationSource> disabled = MS.Internal.WpfNt.Hosting.PlatformPresentationSource.GetEnabledTopLevelSources();
+            foreach (MS.Internal.WpfNt.Hosting.PlatformPresentationSource source in disabled)
+            {
+                source.IsInputEnabled = false;
+            }
+
+            _platformDisabledWindows = disabled;
+            Mouse.Capture(null);
+            EnsureDialogCommand();
+            try
+            {
+                _showingAsDialog = true;
+                _platformDialogAsync = true;
+                Show();
+            }
+            catch
+            {
+                Closed -= closed;
+                ClearShowKeyboardCueState();
+                EnablePlatformWindows();
+                _showingAsDialog = false;
+                throw;
+            }
+            finally
+            {
+                _platformDialogAsync = false;
+            }
+
+            // Closed while it was shown (DialogResult set in Loaded or Activated).
+            if (!_isVisible && _showingAsDialog)
+            {
+                EnablePlatformWindows();
+                _showingAsDialog = false;
+            }
+
+            return completion.Task;
+        }
+
+        private bool _platformDialogAsync;
+
+        // WPF NT: enables the windows ShowDialogOnPlatform disabled.
+        private void EnablePlatformWindows()
+        {
+            List<MS.Internal.WpfNt.Hosting.PlatformPresentationSource> disabled = _platformDisabledWindows;
+            _platformDisabledWindows = null;
+            if (disabled is not null)
+            {
+                foreach (MS.Internal.WpfNt.Hosting.PlatformPresentationSource source in disabled)
+                {
+                    if (!source.IsDisposed)
+                    {
+                        source.IsInputEnabled = true;
+                    }
+                }
+            }
+        }
+
+        private List<MS.Internal.WpfNt.Hosting.PlatformPresentationSource> _platformDisabledWindows;
+
+        private MS.Internal.WpfNt.Hosting.PlatformWindowHost _platformHost;                               // object that will hold the window
         private Window              _ownerWindow;                       // owner window
         private bool _reloadFluentDictionary = false;
         private bool _resourcesInitialized = false;
@@ -7601,12 +7793,18 @@ namespace System.Windows
 
                 internal void AddDisposedHandler( EventHandler theHandler )
                 {
-                    _sourceWindow?.Disposed += theHandler;
+                    if (_sourceWindow != null)
+                    {
+                        _sourceWindow.Disposed += theHandler;
+                    }
                 }
 
                 internal void RemoveDisposedHandler( EventHandler theHandler )
                 {
-                    _sourceWindow?.Disposed -= theHandler;
+                    if (_sourceWindow != null)
+                    {
+                        _sourceWindow.Disposed -= theHandler;
+                    }
                 }
 
                 /// <summary>

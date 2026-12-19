@@ -1,0 +1,11 @@
+<Project>
+  <!--
+    Browser applications are plain SDK projects (Microsoft.NET.Sdk.WebAssembly): this file replaces the repository's
+    Directory.Build.props (Arcade, WPF build settings), which do not support them.
+  -->
+  <PropertyGroup>
+    <WpfNtRoot>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)../../../'))</WpfNtRoot>
+    <BaseIntermediateOutputPath>$(WpfNtRoot)artifacts/obj/$(MSBuildProjectName)/</BaseIntermediateOutputPath>
+    <BaseOutputPath>$(WpfNtRoot)artifacts/bin/$(MSBuildProjectName)/</BaseOutputPath>
+  </PropertyGroup>
+</Project>

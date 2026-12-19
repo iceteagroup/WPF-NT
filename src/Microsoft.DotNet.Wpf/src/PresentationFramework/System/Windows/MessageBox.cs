@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 
 using System.Runtime.InteropServices;
@@ -17,7 +19,7 @@ namespace System.Windows
     ///       user.
     ///    </para>
     /// </devdoc>
-    public sealed class MessageBox
+    public sealed partial class MessageBox
     {
 #if NEVER
         class WindowWin32Window : IWin32Window
@@ -255,7 +257,7 @@ namespace System.Windows
             MessageBoxImage icon, MessageBoxResult defaultResult,
             MessageBoxOptions options)
         {
-            return ShowCore((new WindowInteropHelper(owner)).Handle, messageBoxText, caption, button, icon, defaultResult, options);
+            return ShowCore(MS.Internal.WpfNt.Dialogs.PlatformDialogHost.OwnerHandle(owner), messageBoxText, caption, button, icon, defaultResult, options);
         }
 
         /// <devdoc>
@@ -271,7 +273,7 @@ namespace System.Windows
             MessageBoxImage icon,
             MessageBoxResult defaultResult)
         {
-            return ShowCore((new WindowInteropHelper (owner)).Handle, messageBoxText, caption, button, icon, defaultResult, 0);
+            return ShowCore(MS.Internal.WpfNt.Dialogs.PlatformDialogHost.OwnerHandle(owner), messageBoxText, caption, button, icon, defaultResult, 0);
         }
 
         /// <devdoc>
@@ -286,7 +288,7 @@ namespace System.Windows
             MessageBoxButton button,
             MessageBoxImage icon)
         {
-            return ShowCore((new WindowInteropHelper (owner)).Handle, messageBoxText, caption, button, icon, 0, 0);
+            return ShowCore(MS.Internal.WpfNt.Dialogs.PlatformDialogHost.OwnerHandle(owner), messageBoxText, caption, button, icon, 0, 0);
         }
 
         /// <devdoc>
@@ -300,7 +302,7 @@ namespace System.Windows
             string caption,
             MessageBoxButton button)
         {
-            return ShowCore((new WindowInteropHelper (owner)).Handle, messageBoxText, caption, button, MessageBoxImage.None, 0, 0);
+            return ShowCore(MS.Internal.WpfNt.Dialogs.PlatformDialogHost.OwnerHandle(owner), messageBoxText, caption, button, MessageBoxImage.None, 0, 0);
         }
 
         /// <devdoc>
@@ -310,7 +312,7 @@ namespace System.Windows
         /// </devdoc>
         public static MessageBoxResult Show(Window owner, string messageBoxText, string caption)
         {
-            return ShowCore((new WindowInteropHelper (owner)).Handle, messageBoxText, caption, MessageBoxButton.OK, MessageBoxImage.None, 0, 0);
+            return ShowCore(MS.Internal.WpfNt.Dialogs.PlatformDialogHost.OwnerHandle(owner), messageBoxText, caption, MessageBoxButton.OK, MessageBoxImage.None, 0, 0);
         }
 
         /// <devdoc>
@@ -320,9 +322,189 @@ namespace System.Windows
         /// </devdoc>
         public static MessageBoxResult Show(Window owner, string messageBoxText)
         {
-            return ShowCore((new WindowInteropHelper (owner)).Handle, messageBoxText, String.Empty, MessageBoxButton.OK, MessageBoxImage.None, 0, 0);
+            return ShowCore(MS.Internal.WpfNt.Dialogs.PlatformDialogHost.OwnerHandle(owner), messageBoxText, String.Empty, MessageBoxButton.OK, MessageBoxImage.None, 0, 0);
         }
         #endregion
+
+        /// <summary>
+        /// WPF NT: the awaitable form of <c>Show</c> with the same arguments. Shows the message box and returns at
+        /// once; the task completes with the button chosen when the box closes. No nested message loop runs, so it
+        /// works on every platform, also where a thread cannot block (docs/WASM.md).
+        /// </summary>
+        public static System.Threading.Tasks.Task<MessageBoxResult> ShowAsync(string messageBoxText, string caption, MessageBoxButton button, MessageBoxImage icon, MessageBoxResult defaultResult, MessageBoxOptions options)
+        {
+            return ShowCoreAsync(IntPtr.Zero, messageBoxText, caption, button, icon, defaultResult, options);
+        }
+
+        /// <summary>
+        /// WPF NT: the awaitable form of <c>Show</c> with the same arguments. Shows the message box and returns at
+        /// once; the task completes with the button chosen when the box closes. No nested message loop runs, so it
+        /// works on every platform, also where a thread cannot block (docs/WASM.md).
+        /// </summary>
+        public static System.Threading.Tasks.Task<MessageBoxResult> ShowAsync(string messageBoxText, string caption, MessageBoxButton button, MessageBoxImage icon, MessageBoxResult defaultResult)
+        {
+            return ShowCoreAsync(IntPtr.Zero, messageBoxText, caption, button, icon, defaultResult, 0);
+        }
+
+        /// <summary>
+        /// WPF NT: the awaitable form of <c>Show</c> with the same arguments. Shows the message box and returns at
+        /// once; the task completes with the button chosen when the box closes. No nested message loop runs, so it
+        /// works on every platform, also where a thread cannot block (docs/WASM.md).
+        /// </summary>
+        public static System.Threading.Tasks.Task<MessageBoxResult> ShowAsync(string messageBoxText, string caption, MessageBoxButton button, MessageBoxImage icon)
+        {
+            return ShowCoreAsync(IntPtr.Zero, messageBoxText, caption, button, icon, 0, 0);
+        }
+
+        /// <summary>
+        /// WPF NT: the awaitable form of <c>Show</c> with the same arguments. Shows the message box and returns at
+        /// once; the task completes with the button chosen when the box closes. No nested message loop runs, so it
+        /// works on every platform, also where a thread cannot block (docs/WASM.md).
+        /// </summary>
+        public static System.Threading.Tasks.Task<MessageBoxResult> ShowAsync(string messageBoxText, string caption, MessageBoxButton button)
+        {
+            return ShowCoreAsync(IntPtr.Zero, messageBoxText, caption, button, MessageBoxImage.None, 0, 0);
+        }
+
+        /// <summary>
+        /// WPF NT: the awaitable form of <c>Show</c> with the same arguments. Shows the message box and returns at
+        /// once; the task completes with the button chosen when the box closes. No nested message loop runs, so it
+        /// works on every platform, also where a thread cannot block (docs/WASM.md).
+        /// </summary>
+        public static System.Threading.Tasks.Task<MessageBoxResult> ShowAsync(string messageBoxText, string caption)
+        {
+            return ShowCoreAsync(IntPtr.Zero, messageBoxText, caption, MessageBoxButton.OK, MessageBoxImage.None, 0, 0);
+        }
+
+        /// <summary>
+        /// WPF NT: the awaitable form of <c>Show</c> with the same arguments. Shows the message box and returns at
+        /// once; the task completes with the button chosen when the box closes. No nested message loop runs, so it
+        /// works on every platform, also where a thread cannot block (docs/WASM.md).
+        /// </summary>
+        public static System.Threading.Tasks.Task<MessageBoxResult> ShowAsync(string messageBoxText)
+        {
+            return ShowCoreAsync(IntPtr.Zero, messageBoxText, String.Empty, MessageBoxButton.OK, MessageBoxImage.None, 0, 0);
+        }
+
+        /// <summary>
+        /// WPF NT: the awaitable form of <c>Show</c> with the same arguments. Shows the message box and returns at
+        /// once; the task completes with the button chosen when the box closes. No nested message loop runs, so it
+        /// works on every platform, also where a thread cannot block (docs/WASM.md).
+        /// </summary>
+        public static System.Threading.Tasks.Task<MessageBoxResult> ShowAsync(IWin32Window owner, string messageBoxText, string caption, MessageBoxButton button, MessageBoxImage icon, MessageBoxResult defaultResult, MessageBoxOptions options)
+        {
+            return ShowCoreAsync(owner, messageBoxText, caption, button, icon, defaultResult, options);
+        }
+
+        /// <summary>
+        /// WPF NT: the awaitable form of <c>Show</c> with the same arguments. Shows the message box and returns at
+        /// once; the task completes with the button chosen when the box closes. No nested message loop runs, so it
+        /// works on every platform, also where a thread cannot block (docs/WASM.md).
+        /// </summary>
+        public static System.Threading.Tasks.Task<MessageBoxResult> ShowAsync(IWin32Window owner, string messageBoxText, string caption, MessageBoxButton button, MessageBoxImage icon, MessageBoxResult defaultResult)
+        {
+            return ShowCoreAsync(owner, messageBoxText, caption, button, icon, defaultResult, 0);
+        }
+
+        /// <summary>
+        /// WPF NT: the awaitable form of <c>Show</c> with the same arguments. Shows the message box and returns at
+        /// once; the task completes with the button chosen when the box closes. No nested message loop runs, so it
+        /// works on every platform, also where a thread cannot block (docs/WASM.md).
+        /// </summary>
+        public static System.Threading.Tasks.Task<MessageBoxResult> ShowAsync(IWin32Window owner, string messageBoxText, string caption, MessageBoxButton button, MessageBoxImage icon)
+        {
+            return ShowCoreAsync(owner, messageBoxText, caption, button, icon, 0, 0);
+        }
+
+        /// <summary>
+        /// WPF NT: the awaitable form of <c>Show</c> with the same arguments. Shows the message box and returns at
+        /// once; the task completes with the button chosen when the box closes. No nested message loop runs, so it
+        /// works on every platform, also where a thread cannot block (docs/WASM.md).
+        /// </summary>
+        public static System.Threading.Tasks.Task<MessageBoxResult> ShowAsync(IWin32Window owner, string messageBoxText, string caption, MessageBoxButton button)
+        {
+            return ShowCoreAsync(owner, messageBoxText, caption, button, MessageBoxImage.None, 0, 0);
+        }
+
+        /// <summary>
+        /// WPF NT: the awaitable form of <c>Show</c> with the same arguments. Shows the message box and returns at
+        /// once; the task completes with the button chosen when the box closes. No nested message loop runs, so it
+        /// works on every platform, also where a thread cannot block (docs/WASM.md).
+        /// </summary>
+        public static System.Threading.Tasks.Task<MessageBoxResult> ShowAsync(IWin32Window owner, string messageBoxText, string caption)
+        {
+            return ShowCoreAsync(owner, messageBoxText, caption, MessageBoxButton.OK, MessageBoxImage.None, 0, 0);
+        }
+
+        /// <summary>
+        /// WPF NT: the awaitable form of <c>Show</c> with the same arguments. Shows the message box and returns at
+        /// once; the task completes with the button chosen when the box closes. No nested message loop runs, so it
+        /// works on every platform, also where a thread cannot block (docs/WASM.md).
+        /// </summary>
+        public static System.Threading.Tasks.Task<MessageBoxResult> ShowAsync(IWin32Window owner, string messageBoxText)
+        {
+            return ShowCoreAsync(owner, messageBoxText, String.Empty, MessageBoxButton.OK, MessageBoxImage.None, 0, 0);
+        }
+
+        /// <summary>
+        /// WPF NT: the awaitable form of <c>Show</c> with the same arguments. Shows the message box and returns at
+        /// once; the task completes with the button chosen when the box closes. No nested message loop runs, so it
+        /// works on every platform, also where a thread cannot block (docs/WASM.md).
+        /// </summary>
+        public static System.Threading.Tasks.Task<MessageBoxResult> ShowAsync(Window owner, string messageBoxText, string caption, MessageBoxButton button, MessageBoxImage icon, MessageBoxResult defaultResult, MessageBoxOptions options)
+        {
+            return ShowCoreAsync(MS.Internal.WpfNt.Dialogs.PlatformDialogHost.OwnerHandle(owner), messageBoxText, caption, button, icon, defaultResult, options);
+        }
+
+        /// <summary>
+        /// WPF NT: the awaitable form of <c>Show</c> with the same arguments. Shows the message box and returns at
+        /// once; the task completes with the button chosen when the box closes. No nested message loop runs, so it
+        /// works on every platform, also where a thread cannot block (docs/WASM.md).
+        /// </summary>
+        public static System.Threading.Tasks.Task<MessageBoxResult> ShowAsync(Window owner, string messageBoxText, string caption, MessageBoxButton button, MessageBoxImage icon, MessageBoxResult defaultResult)
+        {
+            return ShowCoreAsync(MS.Internal.WpfNt.Dialogs.PlatformDialogHost.OwnerHandle(owner), messageBoxText, caption, button, icon, defaultResult, 0);
+        }
+
+        /// <summary>
+        /// WPF NT: the awaitable form of <c>Show</c> with the same arguments. Shows the message box and returns at
+        /// once; the task completes with the button chosen when the box closes. No nested message loop runs, so it
+        /// works on every platform, also where a thread cannot block (docs/WASM.md).
+        /// </summary>
+        public static System.Threading.Tasks.Task<MessageBoxResult> ShowAsync(Window owner, string messageBoxText, string caption, MessageBoxButton button, MessageBoxImage icon)
+        {
+            return ShowCoreAsync(MS.Internal.WpfNt.Dialogs.PlatformDialogHost.OwnerHandle(owner), messageBoxText, caption, button, icon, 0, 0);
+        }
+
+        /// <summary>
+        /// WPF NT: the awaitable form of <c>Show</c> with the same arguments. Shows the message box and returns at
+        /// once; the task completes with the button chosen when the box closes. No nested message loop runs, so it
+        /// works on every platform, also where a thread cannot block (docs/WASM.md).
+        /// </summary>
+        public static System.Threading.Tasks.Task<MessageBoxResult> ShowAsync(Window owner, string messageBoxText, string caption, MessageBoxButton button)
+        {
+            return ShowCoreAsync(MS.Internal.WpfNt.Dialogs.PlatformDialogHost.OwnerHandle(owner), messageBoxText, caption, button, MessageBoxImage.None, 0, 0);
+        }
+
+        /// <summary>
+        /// WPF NT: the awaitable form of <c>Show</c> with the same arguments. Shows the message box and returns at
+        /// once; the task completes with the button chosen when the box closes. No nested message loop runs, so it
+        /// works on every platform, also where a thread cannot block (docs/WASM.md).
+        /// </summary>
+        public static System.Threading.Tasks.Task<MessageBoxResult> ShowAsync(Window owner, string messageBoxText, string caption)
+        {
+            return ShowCoreAsync(MS.Internal.WpfNt.Dialogs.PlatformDialogHost.OwnerHandle(owner), messageBoxText, caption, MessageBoxButton.OK, MessageBoxImage.None, 0, 0);
+        }
+
+        /// <summary>
+        /// WPF NT: the awaitable form of <c>Show</c> with the same arguments. Shows the message box and returns at
+        /// once; the task completes with the button chosen when the box closes. No nested message loop runs, so it
+        /// works on every platform, also where a thread cannot block (docs/WASM.md).
+        /// </summary>
+        public static System.Threading.Tasks.Task<MessageBoxResult> ShowAsync(Window owner, string messageBoxText)
+        {
+            return ShowCoreAsync(MS.Internal.WpfNt.Dialogs.PlatformDialogHost.OwnerHandle(owner), messageBoxText, String.Empty, MessageBoxButton.OK, MessageBoxImage.None, 0, 0);
+        }
 
         private static int DefaultResultToButtonNumber(MessageBoxResult result, MessageBoxButton button)
         {
@@ -367,6 +549,41 @@ namespace System.Windows
             MessageBoxResult defaultResult,
             MessageBoxOptions options)
         {
+            ValidateShow(ref owner, button, icon, defaultResult, options);
+
+            // WPF NT: outside Win32 the platform's message box, or WPF NT's own.
+            global::WpfNt.Platform.PlatformServices.ThrowIfBlockingUnsupported("MessageBox.Show", "await MessageBox.ShowAsync(...)");
+            return MS.Internal.WpfNt.Dialogs.PlatformDialogHost.ShowMessageBox(owner, messageBoxText, caption, button, icon, defaultResult, options);
+        }
+
+        // WPF NT: ShowAsync.
+        internal static System.Threading.Tasks.Task<MessageBoxResult> ShowCoreAsync(
+            IntPtr owner,
+            string messageBoxText,
+            string caption,
+            MessageBoxButton button,
+            MessageBoxImage icon,
+            MessageBoxResult defaultResult,
+            MessageBoxOptions options)
+        {
+            ValidateShow(ref owner, button, icon, defaultResult, options);
+            return MS.Internal.WpfNt.Dialogs.PlatformDialogHost.ShowMessageBoxAsync(owner, messageBoxText, caption, button, icon, defaultResult, options);
+        }
+
+        private static System.Threading.Tasks.Task<MessageBoxResult> ShowCoreAsync(
+            IWin32Window owner,
+            string messageBoxText,
+            string caption,
+            MessageBoxButton button,
+            MessageBoxImage icon,
+            MessageBoxResult defaultResult,
+            MessageBoxOptions options)
+        {
+            return ShowCoreAsync(owner?.Handle ?? IntPtr.Zero, messageBoxText, caption, button, icon, defaultResult, options);
+        }
+
+        private static void ValidateShow(ref IntPtr owner, MessageBoxButton button, MessageBoxImage icon, MessageBoxResult defaultResult, MessageBoxOptions options)
+        {
             if (!IsValidMessageBoxButton(button))
             {
                 throw new InvalidEnumArgumentException ("button", (int)button, typeof(MessageBoxButton));
@@ -404,19 +621,6 @@ namespace System.Windows
                     owner = UnsafeNativeMethods.GetActiveWindow();
                 }
             }
-
-            int style = (int) button | (int) icon | (int) DefaultResultToButtonNumber(defaultResult, button) | (int) options;
-
-            // modal dialog notification?
-            //
-            //Application.BeginModalMessageLoop();
-            //MessageBoxResult result = Win32ToMessageBoxResult(SafeNativeMethods.MessageBox(new HandleRef(owner, handle), messageBoxText, caption, style));
-            MessageBoxResult result = Win32ToMessageBoxResult (UnsafeNativeMethods.MessageBox (new HandleRef (null, owner), messageBoxText, caption, style));
-            // modal dialog notification?
-            //
-            //Application.EndModalMessageLoop();
-
-            return result;
         }
 
         private static bool IsValidMessageBoxButton(MessageBoxButton value)

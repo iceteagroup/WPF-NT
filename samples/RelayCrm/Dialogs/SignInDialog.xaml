@@ -1,0 +1,46 @@
+<!-- The development sign-in (the Wisej SignInDialog): one of the seeded users, without a password. -->
+<c:DialogWindow x:Class="RelayCrm.Dialogs.SignInDialog"
+                xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:c="clr-namespace:RelayCrm.Controls"
+                Width="560">
+  <DockPanel>
+    <Border Style="{DynamicResource Rl.DialogButtons}">
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+        <Button Style="{DynamicResource Rl.PrimaryButton}" Content="Sign in" Width="100" IsDefault="True" Command="{Binding SignInCommand}" />
+        <Button Style="{DynamicResource Rl.Button}" Content="Exit" Width="90" Margin="10,0,0,0" IsCancel="True" Command="{Binding CancelCommand}" />
+      </StackPanel>
+    </Border>
+    <StackPanel Margin="24,20,24,16">
+      <StackPanel Orientation="Horizontal">
+        <Border Width="36" Height="36" CornerRadius="9" Background="{DynamicResource Rl.Primary}">
+          <TextBlock Text="R" Foreground="{DynamicResource Rl.OnPrimary}" FontWeight="Bold" FontSize="19" HorizontalAlignment="Center" VerticalAlignment="Center" />
+        </Border>
+        <TextBlock Text="Relay CRM" Style="{DynamicResource Rl.PageTitle}" Margin="12,0,0,0" />
+      </StackPanel>
+      <TextBlock Text="Welcome back. Choose who you are to continue." Style="{DynamicResource Rl.MutedText}" Margin="0,12,0,14" />
+      <TextBlock Text="Sign in as:" Style="{DynamicResource Rl.Strong}" Margin="0,0,0,6" />
+      <ListView x:Name="users" SizeChanged="users_SizeChanged" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ItemsSource="{Binding Users}" SelectedItem="{Binding Selected, Mode=TwoWay}" MouseDoubleClick="users_MouseDoubleClick"
+                AutomationProperties.Name="Users">
+        <ListView.View>
+          <GridView>
+            <GridViewColumn x:Name="nameColumn" Header="Name" Width="190">
+              <GridViewColumn.CellTemplate>
+                <DataTemplate>
+                  <StackPanel Orientation="Horizontal">
+                    <ContentControl Style="{DynamicResource Rl.ColorAvatar}" Width="26" Height="26" FontSize="11" Content="{Binding Initials}"
+                                    Background="{Binding AvatarColor, Converter={StaticResource ColorBrush}}" />
+                    <TextBlock Text="{Binding Name}" Style="{DynamicResource Rl.Label}" Margin="10,0,0,0" />
+                  </StackPanel>
+                </DataTemplate>
+              </GridViewColumn.CellTemplate>
+            </GridViewColumn>
+            <GridViewColumn Header="Role" Width="90" DisplayMemberBinding="{Binding Role}" />
+            <GridViewColumn x:Name="emailColumn" Header="Email" Width="215" DisplayMemberBinding="{Binding Email}" />
+          </GridView>
+        </ListView.View>
+      </ListView>
+      <TextBlock Text="No password needed: this sign-in is for development only." Style="{DynamicResource Rl.Caption}" Margin="0,12,0,0" />
+    </StackPanel>
+  </DockPanel>
+</c:DialogWindow>

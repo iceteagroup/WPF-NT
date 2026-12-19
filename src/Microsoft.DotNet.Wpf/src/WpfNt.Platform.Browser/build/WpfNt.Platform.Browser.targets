@@ -1,0 +1,104 @@
+<!-- Copyright (c) Ice Tea Group LLC. Licensed under the MIT license. -->
+<Project>
+  <!--
+    Imported by a WPF NT application for the browser (Microsoft.NET.Sdk.WebAssembly), docs/WASM.md; the WPF-NT package
+    carries it as backends/browser/build/ (its project SDK imports it for browser-wasm projects).
+
+    - Adds wpf-nt.js (the page side of WpfNt.Platform.Browser) to the application's wwwroot.
+    - Native builds (AOT, or a Release publish with the wasm-tools workload installed, which links dotnet.native.wasm
+      anyway) link WPF NT's own suspending wait (native/wpfnt_browser.c and its Emscripten library). Builds without the
+      workload use the runtime as it ships: JavaScript Promise Integration then goes through the import behind
+      Console.Clear(), so the workload is only needed for AOT. WpfNtBrowserNativeWait=false keeps that path in a
+      native build too.
+  -->
+  <PropertyGroup>
+    <WpfNtBrowserDir Condition="'$(WpfNtBrowserDir)' == ''">$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)../'))</WpfNtBrowserDir>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <_WpfNtBrowserNativeBuild Condition="'$(RunAOTCompilation)' == 'true' Or '$(WasmBuildNative)' == 'true'">true</_WpfNtBrowserNativeBuild>
+    <!-- What the WebAssembly SDK does by default: it links in a trimmed Release publish when the workload is there (the link runs in a nested build of the project, WasmBuildingForNestedPublish). -->
+    <_WpfNtBrowserNativeBuild Condition="'$(_WpfNtBrowserNativeBuild)' == '' And '$(WasmBuildNative)' == '' And '$(WasmNativeWorkloadAvailable)' == 'true' And ('$(_IsPublishing)' == 'true' Or '$(WasmBuildingForNestedPublish)' == 'true') And '$(Configuration)' == 'Release' And '$(PublishTrimmed)' == 'true'">true</_WpfNtBrowserNativeBuild>
+    <WpfNtBrowserNativeWait Condition="'$(WpfNtBrowserNativeWait)' == '' And '$(_WpfNtBrowserNativeBuild)' == 'true'">true</WpfNtBrowserNativeWait>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(WpfNtBrowserNativeWait)' == 'true'">
+    <EmccExtraLDFlags>$(EmccExtraLDFlags) --js-library &quot;$(WpfNtBrowserDir)native/wpfnt_browser.lib.js&quot;</EmccExtraLDFlags>
+  </PropertyGroup>
+  <ItemGroup>
+    <Content Include="$(WpfNtBrowserDir)wwwroot/wpf-nt.js" Link="wwwroot/wpf-nt.js" />
+    <NativeFileReference Include="$(WpfNtBrowserDir)native/wpfnt_browser.c" Condition="'$(WpfNtBrowserNativeWait)' == 'true'" />
+  </ItemGroup>
+
+  <!--
+    AOT (RunAOTCompilation=true, the wasm-tools workload; docs/WASM.md, "AOT"). By default only the assemblies of the
+    hot paths are compiled (the renderer, text and layout core, the platform layer, the modern controls) and the
+    interpreter runs the rest: most of the speed for a third of the extra download and half the build time of
+    compiling everything. WpfNtAotAssemblies names the assemblies to compile instead (a list of assembly names; the
+    core library is always compiled, the images call its wrappers); WpfNtAotAssemblies=* compiles every assembly.
+    PresentationUI (the XPS viewer's dialogs) is built on Windows Forms, which a page does not have; the AOT compiler
+    refuses its unresolved references, so the interpreter runs it, as on Android and iOS (WpfNt.Trimming.targets).
+  -->
+  <PropertyGroup Condition="'$(RunAOTCompilation)' == 'true' And '$(WpfNtAotAssemblies)' == ''">
+    <WpfNtAotAssemblies>PresentationCore;WindowsBase;System.Drawing.Managed;WpfNt.Platform;WpfNt.Platform.Browser;WpfNt.Modern</WpfNtAotAssemblies>
+  </PropertyGroup>
+  <ItemGroup>
+    <_AOT_InternalForceInterpretAssemblies Include="PresentationUI.dll" />
+  </ItemGroup>
+  <Target Name="_WpfNtBrowserAotSelection" BeforeTargets="_WasmAotCompileApp" Condition="'$(RunAOTCompilation)' == 'true' And '$(WpfNtAotAssemblies)' != '' And '$(WpfNtAotAssemblies)' != '*'">
+    <ItemGroup>
+      <_WpfNtAotOnly Include="$([MSBuild]::Unescape('$(WpfNtAotAssemblies)'))" />
+      <!-- The wrappers every AOT image calls (allocation, exceptions, generic sharing) are compiled into the core library's image. -->
+      <_WpfNtAotOnly Include="System.Private.CoreLib" />
+      <_WpfNtAotSkip Include="@(_WasmAssembliesInternal->'%(Filename)')" Exclude="@(_WpfNtAotOnly)" />
+      <_AOT_InternalForceInterpretAssemblies Include="@(_WpfNtAotSkip->'%(Identity).dll')" />
+    </ItemGroup>
+    <Message Importance="High" Text="WPF NT: AOT for @(_WpfNtAotOnly, ', ') only; the interpreter runs the other assemblies (WpfNtAotAssemblies)." />
+  </Target>
+
+  <!--
+    Assemblies loaded after startup (docs/WASM.md): what an application rarely needs is not part of the startup
+    download (the runtime's lazy assemblies, BlazorWebAssemblyLazyLoad). The page downloads them in the background
+    once the runtime runs, and the runtime loads one when code first needs it; code that needs one before its download
+    has finished waits for it with JavaScript Promise Integration, and elsewhere awaits
+    BrowserApplication.LoadAssembliesAsync first. A project keeps one in the startup download
+    with <WpfNtBrowserLazyAssembly Remove="..." />, adds its own with Include, and turns the whole thing off with
+    WpfNtBrowserLazyLoad=false (the default with AOT). Names that are not among the application's assemblies are ignored.
+  -->
+  <PropertyGroup>
+    <!--
+      Not with AOT: an AOT image binds the assemblies it references while it is being loaded, and one that is not
+      downloaded yet cannot be waited for there (the page trapped in about half of the starts of the Northwind
+      dashboard). The assemblies in question are 1 MB of an AOT download of 14 MB and more.
+    -->
+    <WpfNtBrowserLazyLoad Condition="'$(WpfNtBrowserLazyLoad)' == '' And '$(RunAOTCompilation)' == 'true'">false</WpfNtBrowserLazyLoad>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(WpfNtBrowserLazyLoad)' != 'false'">
+    <!-- The themes ThemeMode and the Windows theme names select (Aero2 is the default theme and stays). -->
+    <WpfNtBrowserLazyAssembly Include="PresentationFramework.Aero;PresentationFramework.AeroLite;PresentationFramework.Classic;PresentationFramework.Luna;PresentationFramework.Royale;PresentationFramework.Fluent;PresentationFramework.Android;PresentationFramework.iOS;PresentationFramework.Bootstrap;PresentationFramework.Breeze" />
+    <!-- Printing and XPS, UI Automation's client, the data-binding helpers for System.Data, System.Core and System.Drawing. -->
+    <WpfNtBrowserLazyAssembly Include="ReachFramework;UIAutomationClient;UIAutomationClientSideProviders;PresentationFramework-SystemData;PresentationFramework-SystemCore;PresentationFramework-SystemDrawing;System.Windows.Presentation" />
+    <!-- Framework assemblies WPF references and a page seldom runs. -->
+    <WpfNtBrowserLazyAssembly Include="System.Data.Common;System.Drawing.Common;System.Private.Windows.GdiPlus;System.Security.Cryptography.Xml;System.Security.Cryptography.Pkcs;System.Windows.Primitives;System.Formats.Nrbf;System.Reflection.Metadata" />
+  </ItemGroup>
+  <Target Name="_WpfNtBrowserLazyForBuild" BeforeTargets="_GenerateBuildWasmBootJson" DependsOnTargets="ResolveReferences" Condition="'$(WpfNtBrowserLazyLoad)' != 'false'">
+    <ItemGroup>
+      <_WpfNtLazyPresent Include="@(ReferencePath->'%(Filename)')" />
+      <_WpfNtLazyAbsent Include="@(WpfNtBrowserLazyAssembly)" Exclude="@(_WpfNtLazyPresent)" />
+      <_WpfNtLazy Include="@(WpfNtBrowserLazyAssembly)" Exclude="@(_WpfNtLazyAbsent)" />
+      <BlazorWebAssemblyLazyLoad Include="@(_WpfNtLazy->'%(Identity).wasm')" WpfNt="true" />
+    </ItemGroup>
+  </Target>
+  <!-- Publishing: what trimming left (the list is taken before the WebAssembly SDK turns the assemblies into static web assets). -->
+  <Target Name="_WpfNtBrowserLazyCollectPublished" BeforeTargets="ProcessPublishFilesForWasm" Condition="'$(WpfNtBrowserLazyLoad)' != 'false'">
+    <ItemGroup>
+      <_WpfNtLazyPublished Include="@(ResolvedFileToPublish->'%(Filename)')" Condition="'%(Extension)' == '.dll'" />
+    </ItemGroup>
+  </Target>
+  <Target Name="_WpfNtBrowserLazyForPublish" BeforeTargets="GeneratePublishWasmBootJson" DependsOnTargets="_WpfNtBrowserLazyCollectPublished" Condition="'$(WpfNtBrowserLazyLoad)' != 'false'">
+    <ItemGroup>
+      <BlazorWebAssemblyLazyLoad Remove="@(BlazorWebAssemblyLazyLoad->WithMetadataValue('WpfNt', 'true'))" />
+      <_WpfNtLazyGone Include="@(WpfNtBrowserLazyAssembly)" Exclude="@(_WpfNtLazyPublished)" />
+      <_WpfNtLazyKept Include="@(WpfNtBrowserLazyAssembly)" Exclude="@(_WpfNtLazyGone)" />
+      <BlazorWebAssemblyLazyLoad Include="@(_WpfNtLazyKept->'%(Identity).wasm')" WpfNt="true" />
+    </ItemGroup>
+    <Message Importance="High" Text="WPF NT: loaded after startup: @(_WpfNtLazyKept, ', ')" />
+  </Target>
+</Project>

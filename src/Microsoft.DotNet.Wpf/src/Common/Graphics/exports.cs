@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 //
 // Description:
@@ -109,124 +111,124 @@ namespace System.Windows.Media.Composition
 
         private static class UnsafeNativeMethods
         {
-            [DllImport(DllImport.MilCore)]
-            internal static extern /*HRESULT*/ int MilResource_CreateOrAddRefOnChannel(
+            // WPF NT: managed replacement of a native entry point.
+            internal static  /*HRESULT*/ int MilResource_CreateOrAddRefOnChannel(
                 IntPtr pChannel,
                 DUCE.ResourceType resourceType,
                 ref DUCE.ResourceHandle hResource
-                );
+                ) => global::MS.Internal.WpfNt.Interop.MilCore.MilResource_CreateOrAddRefOnChannel(pChannel, resourceType, ref hResource);
 
-            [DllImport(DllImport.MilCore)]
-            internal static extern /*HRESULT*/ int MilResource_DuplicateHandle(
+            // WPF NT: managed replacement of a native entry point.
+            internal static  /*HRESULT*/ int MilResource_DuplicateHandle(
                 IntPtr pSourceChannel,
                 DUCE.ResourceHandle original,
                 IntPtr pTargetChannel,
                 ref DUCE.ResourceHandle duplicate
-                );
+                ) => global::MS.Internal.WpfNt.Interop.MilCore.MilResource_DuplicateHandle(pSourceChannel, original, pTargetChannel, ref duplicate);
 
-            [DllImport(DllImport.MilCore, EntryPoint = "MilConnection_CreateChannel")]//CASRemoval:
-            internal static extern int MilConnection_CreateChannel(
+            // WPF NT: managed replacement of a native entry point.
+            internal static int MilConnection_CreateChannel(
                 IntPtr pTransport,
                 IntPtr hChannel,
-                out IntPtr channelHandle);
+                out IntPtr channelHandle) => global::MS.Internal.WpfNt.Interop.MilCore.MilConnection_CreateChannel(pTransport, hChannel, out channelHandle);
 
-            [DllImport(DllImport.MilCore, EntryPoint = "MilConnection_DestroyChannel")]//CASRemoval:
-            internal static extern int MilConnection_DestroyChannel(
-                IntPtr channelHandle);
+            // WPF NT: managed replacement of a native entry point.
+            internal static int MilConnection_DestroyChannel(
+                IntPtr channelHandle) => global::MS.Internal.WpfNt.Interop.MilCore.MilConnection_DestroyChannel(channelHandle);
 
-            [DllImport(DllImport.MilCore, EntryPoint = "MilChannel_CloseBatch")]//CASRemoval:
-            internal static extern int MilConnection_CloseBatch(
-                IntPtr channelHandle);
+            // WPF NT: managed replacement of a native entry point.
+            internal static int MilConnection_CloseBatch(
+                IntPtr channelHandle) => global::MS.Internal.WpfNt.Interop.MilCore.MilChannel_CloseBatch(channelHandle);
 
-            [DllImport(DllImport.MilCore, EntryPoint = "MilChannel_CommitChannel")]//CASRemoval:
-            internal static extern int MilConnection_CommitChannel(
-                IntPtr channelHandle);
+            // WPF NT: managed replacement of a native entry point.
+            internal static int MilConnection_CommitChannel(
+                IntPtr channelHandle) => global::MS.Internal.WpfNt.Interop.MilCore.MilChannel_CommitChannel(channelHandle);
 
-            [DllImport(DllImport.MilCore)]//CASRemoval:
-            internal static extern int WgxConnection_SameThreadPresent(
-                IntPtr pConnection);
+            // WPF NT: managed replacement of a native entry point.
+            internal static int WgxConnection_SameThreadPresent(
+                IntPtr pConnection) => global::MS.Internal.WpfNt.Interop.MilCore.WgxConnection_SameThreadPresent(pConnection);
 
-            [DllImport(DllImport.MilCore, EntryPoint = "MilChannel_GetMarshalType")]
-            internal static extern int MilChannel_GetMarshalType(IntPtr channelHandle, out ChannelMarshalType marshalType);
+            // WPF NT: managed replacement of a native entry point.
+            internal static int MilChannel_GetMarshalType(IntPtr channelHandle, out ChannelMarshalType marshalType) => global::MS.Internal.WpfNt.Interop.MilCore.MilChannel_GetMarshalType(channelHandle, out marshalType);
 
-            [DllImport (DllImport.MilCore, EntryPoint = "MilResource_SendCommand")]//CASRemoval:
-            internal static extern unsafe int MilResource_SendCommand(
+            // WPF NT: managed replacement of a native entry point.
+            internal static unsafe int MilResource_SendCommand(
                 byte *pbData,
                 uint cbSize,
                 bool sendInSeparateBatch,
-                IntPtr pChannel);
+                IntPtr pChannel) => global::MS.Internal.WpfNt.Interop.MilCore.MilResource_SendCommand(pbData, cbSize, sendInSeparateBatch, pChannel);
 
-            [DllImport (DllImport.MilCore, EntryPoint = "MilChannel_BeginCommand")]//CASRemoval:
-            internal static extern unsafe int MilChannel_BeginCommand(
+            // WPF NT: managed replacement of a native entry point.
+            internal static unsafe int MilChannel_BeginCommand(
                 IntPtr pChannel,
                 byte *pbData,
                 uint cbSize,
                 uint cbExtra
-                );
+                ) => global::MS.Internal.WpfNt.Interop.MilCore.MilChannel_BeginCommand(pChannel, pbData, cbSize, cbExtra);
 
-            [DllImport (DllImport.MilCore, EntryPoint = "MilChannel_AppendCommandData")]//CASRemoval:
-            internal static extern unsafe int MilChannel_AppendCommandData(
+            // WPF NT: managed replacement of a native entry point.
+            internal static unsafe int MilChannel_AppendCommandData(
                 IntPtr pChannel,
                 byte *pbData,
                 uint cbSize
-                );
+                ) => global::MS.Internal.WpfNt.Interop.MilCore.MilChannel_AppendCommandData(pChannel, pbData, cbSize);
 
-            [DllImport (DllImport.MilCore, EntryPoint = "MilChannel_EndCommand")]//CASRemoval:
-            internal static extern unsafe int MilChannel_EndCommand(
-                IntPtr pChannel);
+            // WPF NT: managed replacement of a native entry point.
+            internal static unsafe int MilChannel_EndCommand(
+                IntPtr pChannel) => global::MS.Internal.WpfNt.Interop.MilCore.MilChannel_EndCommand(pChannel);
 
-            [DllImport (DllImport.MilCore, EntryPoint = "MilResource_SendCommandMedia")]//CASRemoval:
-            internal static extern unsafe int MilResource_SendCommandMedia(
+            // WPF NT: managed replacement of a native entry point.
+            internal static unsafe int MilResource_SendCommandMedia(
                 ResourceHandle handle,
                 SafeMediaHandle pMedia,
                 IntPtr pChannel,
                 bool  notifyUceDirect
-                );
+                ) => global::MS.Internal.WpfNt.Interop.MilCore.MilResource_SendCommandMedia(handle, pMedia, pChannel, notifyUceDirect);
 
-            [DllImport (DllImport.MilCore, EntryPoint = "MilResource_SendCommandBitmapSource")]//CASRemoval:
-            internal static extern unsafe int MilResource_SendCommandBitmapSource(
+            // WPF NT: managed replacement of a native entry point.
+            internal static unsafe int MilResource_SendCommandBitmapSource(
                 ResourceHandle handle,
                 BitmapSourceSafeMILHandle /* IWICBitmapSource */ pBitmapSource,
-                IntPtr pChannel);
+                IntPtr pChannel) => global::MS.Internal.WpfNt.Interop.MilCore.MilResource_SendCommandBitmapSource(handle, pBitmapSource, pChannel);
 
-            [DllImport(DllImport.MilCore, EntryPoint = "MilResource_ReleaseOnChannel")]//CASRemoval:
-            internal static extern /*HRESULT*/ int MilResource_ReleaseOnChannel(
+            // WPF NT: managed replacement of a native entry point.
+            internal static  /*HRESULT*/ int MilResource_ReleaseOnChannel(
                 IntPtr pChannel,
                 DUCE.ResourceHandle hResource,
                 out int deleted
-                );
+                ) => global::MS.Internal.WpfNt.Interop.MilCore.MilResource_ReleaseOnChannel(pChannel, hResource, out deleted);
 
-            [DllImport(DllImport.MilCore)]
-            internal static extern int MilChannel_SetNotificationWindow(
+            // WPF NT: managed replacement of a native entry point.
+            internal static int MilChannel_SetNotificationWindow(
                 IntPtr pChannel,
                 IntPtr hwnd,
                 WindowMessage message
-                );
+                ) => global::MS.Internal.WpfNt.Interop.MilCore.MilChannel_SetNotificationWindow(pChannel, hwnd, message);
 
-            [DllImport(DllImport.MilCore)]
-            internal static extern int MilComposition_WaitForNextMessage(
+            // WPF NT: managed replacement of a native entry point.
+            internal static int MilComposition_WaitForNextMessage(
                 IntPtr pChannel,
                 int nCount,
                 IntPtr[] handles,
                 int bWaitAll,
                 UInt32 waitTimeout,
                 out int waitReturn
-                );
+                ) => global::MS.Internal.WpfNt.Interop.MilCore.MilComposition_WaitForNextMessage(pChannel, nCount, handles, bWaitAll, waitTimeout, out waitReturn);
 
-            [DllImport(DllImport.MilCore)]
-            internal static extern int MilComposition_PeekNextMessage(
+            // WPF NT: managed replacement of a native entry point.
+            internal static int MilComposition_PeekNextMessage(
                 IntPtr pChannel,
                 out MilMessage.Message message,
                 /* size_t */ IntPtr messageSize,
                 out int messageRetrieved
-                );
+                ) => global::MS.Internal.WpfNt.Interop.MilCore.MilComposition_PeekNextMessage(pChannel, out message, messageSize, out messageRetrieved);
 
-            [DllImport(DllImport.MilCore, EntryPoint = "MilResource_GetRefCountOnChannel")]
-            internal static extern /*HRESULT*/ int MilResource_GetRefCountOnChannel(
+            // WPF NT: managed replacement of a native entry point.
+            internal static  /*HRESULT*/ int MilResource_GetRefCountOnChannel(
                 IntPtr pChannel,
                 DUCE.ResourceHandle hResource,
                 out uint refCount
-                );
+                ) => global::MS.Internal.WpfNt.Interop.MilCore.MilResource_GetRefCountOnChannel(pChannel, hResource, out refCount);
         }
 
         /// <summary>

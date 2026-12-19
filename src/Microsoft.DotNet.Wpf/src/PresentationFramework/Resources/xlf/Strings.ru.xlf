@@ -5593,6 +5593,21 @@ Do you want to replace it?</source>
         <target state="translated">Вст_авить</target>
         <note />
       </trans-unit>
+      <trans-unit id="TextBox_ContextMenu_Undo">
+        <source>_Undo</source>
+        <target state="translated">_Отменить</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="TextBox_ContextMenu_Delete">
+        <source>_Delete</source>
+        <target state="translated">_Удалить</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="TextBox_ContextMenu_SelectAll">
+        <source>Select _All</source>
+        <target state="translated">Выделить _все</target>
+        <note />
+      </trans-unit>
       <trans-unit id="TextContainerChangingReentrancyInvalid">
         <source>Cannot call method while text container is changing.</source>
         <target state="translated">Невозможно вызвать метод во время изменения контейнера.</target>

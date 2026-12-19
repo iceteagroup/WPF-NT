@@ -1,83 +1,249 @@
-﻿# Windows Presentation Foundation (WPF)
-[![.NET Foundation](https://img.shields.io/badge/.NET%20Foundation-blueviolet.svg)](https://www.dotnetfoundation.org/)
-[![Build Status](https://dnceng.visualstudio.com/public/_apis/build/status/dotnet/wpf/dotnet-wpf%20CI)](https://dnceng.visualstudio.com/public/_build/latest?definitionId=270)
-[![codecov](https://codecov.io/gh/dotnet/wpf/branch/main/graph/badge.svg?flag=production)](https://codecov.io/gh/dotnet/wpf)
-[![MIT License](https://img.shields.io/badge/license-MIT-green.svg)](https://github.com/dotnet/wpf/blob/main/LICENSE.TXT)
+# WPF-NT
 
-Windows Presentation Foundation (WPF) is a UI framework for building Windows desktop applications. 
+**Website, samples and docs: [wpf-nt.org](https://wpf-nt.org)**
 
-WPF supports a broad set of application development features, including an application model, resources, controls, graphics, layout, data binding and documents. WPF uses the Extensible Application Markup Language (XAML) to provide a declarative model for application programming.
+WPF "New Technology": the Windows Presentation Foundation running on Linux, macOS, Windows, iOS and Android, built from
+the MIT sources of [dotnet/wpf](https://github.com/dotnet/wpf) with its native Windows dependencies (milcore/D3D9,
+DirectWrite, WIC, LineServices/PTS, Win32) replaced by managed code and a thin platform layer.
 
-WPF's rendering is vector-based, which enables applications to look great on high DPI monitors, as they can be infinitely scaled. WPF also includes a flexible hosting model, which makes it straightforward to host a video in a button, for example.
+![The Northwind dashboard on Windows](docs/images/windows-native/northwind-maximized.png)
 
-Visual Studio's designer, as well as Visual Studio Blend, make it easy to build WPF applications, with drag-and-drop and/or direct editing of XAML markup.
+| macOS | Linux | Browser |
+|---|---|---|
+| ![macOS](docs/images/macos/northwind-full-screen.png) | ![Linux](docs/images/x11-desktops/xfce-northwind-maximized.png) | ![Browser](docs/images/wasm/northwind-overview.png) |
 
-As of .NET 6.0, WPF supports ARM64. 
+| iPad | iPhone | Android |
+|---|---|---|
+| ![iPad](docs/images/ios/northwind-ipad-overview.png) | ![iPhone](docs/images/ios/northwind-iphone-overview.png) | ![Android](docs/images/android/phone-overview.png) |
 
-See the [WPF Roadmap](roadmap.md) to learn about project priorities, status and ship dates.
+The same application, one code base, on every platform: the Northwind dashboard sample (samples/NorthwindDashboard).
 
-[WinForms](https://github.com/dotnet/winforms) is another UI framework for building Windows desktop applications that is supported on .NET (7.0.x/6.0.x). WPF and WinForms applications only run on Windows. They are part of the `Microsoft.NET.Sdk.WindowsDesktop` SDK. You are recommended to use the most recent version of [Visual Studio](https://visualstudio.microsoft.com/downloads/) to develop WPF and WinForms applications for .NET.  
+About 540,000 lines of dotnet/wpf's C and C++ are no longer built or shipped: the DirectX renderer and compositor
+(WpfGfx/milcore, 418,000 lines), the C++/CLI printing code (76,000), the C++/CLI DirectWrite wrapper (23,000), native
+pen and touch input (PenImc, 11,000) and their shared headers (11,000); line counts include comments and blank lines.
+None of them is in the tree: the last 453,000 lines (15 MB: the renderer, the DirectWrite wrapper and the shared
+headers) were deleted, and the porting reference is dotnet/wpf at tag v10.0.15
+([docs/PATCHES.md](docs/PATCHES.md), "Removed upstream files"). WPF NT's only native code of its own is the Win32
+compatibility layer: generated jump stubs (4,300 lines of C) and a signal handler (500 lines).
 
-To build the WPF repo and contribute features and fixes for .NET 8.0, [Visual Studio 2022 Preview](https://visualstudio.microsoft.com/vs/preview/) is required.
+What WPF NT supports on each platform: [docs/FEATURES.md](docs/FEATURES.md); the design: [docs/PLAN.md](docs/PLAN.md).
 
-## Getting started
+Applications choose a look with WPF's ThemeMode: besides Aero2 and Fluent, WPF NT has Android (Material 3), iOS,
+Bootstrap and KDE Breeze themes, and ThemeMode="Native" picks the platform's own. See [docs/themes](docs/themes/README.md).
 
-* [.NET 6.0 SDK](https://dotnet.microsoft.com/download/dotnet/6.0), [.NET 7.0 SDK](https://dotnet.microsoft.com/download/dotnet/7.0), [.NET 8.0 SDK](https://dotnet.microsoft.com/download/dotnet/8.0), [.NET 9.0 SDK](https://dotnet.microsoft.com/download/dotnet/9.0)
-* [.NET Preview SDKs](https://github.com/dotnet/dotnet/blob/main/docs/builds-table.md)
-* [Getting started instructions](Documentation/getting-started.md)
-* [Contributing guide](Documentation/contributing.md)
-* [Migrating .NET Framework WPF Apps to .NET Core](https://learn.microsoft.com/en-us/dotnet/desktop/wpf/migration/)
+WPF NT also runs in web browsers, as WebAssembly (samples/HelloWasm and the Northwind Dashboard in Chromium). Every blocking call has an asynchronous form that works on all platforms (await app.RunAsync(window),
+await dialog.ShowDialogAsync(), await MessageBox.ShowAsync(...)), so one code base also runs in browsers without
+JavaScript Promise Integration. See [docs/WASM.md](docs/WASM.md).
 
-## Status
+AI agents can see and drive WPF NT applications through the Model Context Protocol: wpf-nt mcp is an MCP server
+that finds, starts and drives them on any backend, headless included (windows, element trees, properties, screenshots,
+mouse and keyboard input, modal dialogs, exceptions), and every WPF NT application runs scripts of its own
+(App --script steps.txt). See [docs/MCP.md](docs/MCP.md).
 
-- We are currently developing WPF for .NET 10. 
+Windows can also be written as C# expressions instead of XAML, in the style of C# Markup: chained methods for
+every property, collection and event of WPF's elements and of the modern controls, grid rows, columns and cells,
+alignment, bindings, styles and themes, in the namespace System.Windows.Controls.Markup. WinForms-NT and MAUI NT
+have the same methods. See [docs/MARKUP.md](docs/MARKUP.md) and samples/FluentMarkup.
 
-See the [WPF roadmap](roadmap.md) to learn about the schedule for specific WPF components.
+SVG files are images like PNGs (&lt;Image Source="/Assets/save.svg"/&gt;, BitmapImage, ImageBrush, Window.Icon),
+drawn as vectors at any size and DPI and tintable to follow a control's foreground. See [docs/SVG.md](docs/SVG.md).
 
-Test published at [separate repo](https://github.com/dotnet/wpf-test) Tests and have limited coverage at this time. We will add more tests, however, it will be a progressive process.
+## Using WPF NT in an application
 
-The Visual Studio WPF designer is now available as part of Visual Studio 2019. 
+The quickest start is the project templates: `dotnet new install IceTeaGroup.WPF-NT.Templates`, then `dotnet new wpf-nt -n MyApp`
+(add `--browser`, `--android`, `--ios`, `--ui markup` or `--theme Dark` as needed). The pack also has library, control
+library, UI test, window, page, user control and PDF viewer templates; see [templates/README.md](templates/README.md).
 
-## How to Engage, Contribute and Provide Feedback
+An application is a plain .NET project with a package reference to IceTeaGroup.WPF-NT, the one NuGet package of WPF NT (markup
+compiler, assemblies and every backend), from nuget.org. The version floats to the newest one unless you pin it:
 
-Some of the best ways to contribute are to try things out, file bugs, join in design conversations, and fix issues.
+```xml
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>   <!-- or net10.0-android, net10.0-ios -->
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="IceTeaGroup.WPF-NT" Version="*-*" />
+  </ItemGroup>
+</Project>
+```
 
-* This repo defines [contributing guidelines](Documentation/contributing.md) and also follows the more general [.NET Core contributing guide](https://github.com/dotnet/runtime/blob/main/CONTRIBUTING.md).
-* If you have a question or have found a bug, [file an issue](https://github.com/dotnet/wpf/issues/new).
-* Use [daily builds](Documentation/getting-started.md#installation) if you want to contribute and stay up to date with the team.
+The package is also an MSBuild project SDK: &lt;Project Sdk="IceTeaGroup.WPF-NT/&lt;version&gt;"&gt; (or Sdk="IceTeaGroup.WPF-NT" with the version in
+global.json "msbuild-sdks") does the same and more: a RuntimeIdentifier of its own (a PackageReference application is a
+portable build with the machine's native libraries), browser applications, and projects made for Microsoft's WPF.
 
-### .NET Framework issues
+```sh
+dotnet run                                    # Windows, Linux, macOS: the window
+dotnet publish -c Release -r osx-arm64        # a macOS .app bundle
+dotnet publish -c Release -r browser-wasm     # the same application as a web page (docs/WASM.md)
+dotnet publish -c Release -p:PublishAot=true  # NativeAOT
+```
 
-Issues with .NET Framework, including WPF, should be filed on [VS developer community](https://developercommunity.visualstudio.com/spaces/61/index.html), 
-or [Product Support](https://support.microsoft.com/en-us/contactus?ws=support).
-They should not be filed on this repo.
+App.xaml and the other \*.xaml files compile as in a WPF project on Windows. Class libraries reference the package too
+(with &lt;WpfNtXaml&gt;true&lt;/WpfNtXaml&gt; when they have XAML), or use the SDK. Third-party WPF packages from nuget.org (their
+Microsoft.WindowsDesktop.App.WPF framework reference) resolve to WPF NT. See [docs/PACKAGING.md](docs/PACKAGING.md)
+[samples/HelloSdk](samples/HelloSdk) (the SDK) and
+[tests/WPF-NT/Packaging/PackageReferenceApp](tests/WPF-NT/Packaging/PackageReferenceApp) (the same application as a
+PackageReference).
 
-## Relationship to .NET Framework
+A WPF project made in Visual Studio for Microsoft's WPF moves by its Sdk line alone: Sdk="IceTeaGroup.WPF-NT/&lt;version&gt;" (or
+Sdk="IceTeaGroup.WPF-NT" with global.json) in place of Microsoft.NET.Sdk, keeping its net8.0-windows target framework,
+UseWPF, UseWindowsForms and packages; its Win32, registry and WebView2 calls are answered on Linux and macOS. See
+[docs/MIGRATION.md](docs/MIGRATION.md).
 
-This code base is a fork of the WPF code in the .NET Framework. .NET Core 3.0 was released with a goal of WPF having parity with the .NET Framework version. Over time, the two implementations may diverge.
+## Running unmodified Windows WPF applications
 
-The [Update on .NET Core 3.0 and .NET Framework 4.8](https://devblogs.microsoft.com/dotnet/update-on-net-core-3-0-and-net-framework-4-8/) provides a good description of the forward-looking differences between .NET Core and .NET Framework.
+wpf-nt, the WPF NT runner, starts .NET applications built for Windows (WPF, and Windows Forms with an add-on) from
+their original files on Linux and macOS (Apple silicon, verified with test probes; real applications so far on
+Linux): WPF NT stands in for the Microsoft.WindowsDesktop.App framework, with a compatibility layer for the
+user32/kernel32/dwmapi/... calls applications make themselves.
 
-This [update](https://devblogs.microsoft.com/dotnet/net-core-is-the-future-of-net/) states how going forward .NET Core is the future of .NET. and .NET Framework 4.8 will be the last major version of .NET Framework.
+```sh
+./install.sh                              # from the unpacked archive wpf-nt-<version>-linux-x64.tar.gz
+wpf-nt run ~/apps/MyWpfApp/MyWpfApp.exe       # a framework-dependent .NET (6 or later) application, unmodified
+wpf-nt check ~/apps/MyWpfApp              # what it needs, without running it
+```
 
+It is not Wine: it runs the application's managed code on WPF NT, so .NET Framework applications, self-contained
+builds and native Windows programs do not run. ILSpy's official release runs with it; LINQPad 9 runs queries with a
+launch helper. Installing (archive, install script, dotnet tool install -g IceTeaGroup.WPF-NT.Runner --prerelease, from source with
+eng/WPF-NT/make-desktop-runtime.sh), every option, troubleshooting: [docs/RUNNER.md](docs/RUNNER.md). How it works:
+[docs/COMPATIBILITY.md](docs/COMPATIBILITY.md).
 
-## Code of Conduct
+LINQPad 9, unmodified, on Linux in its dark theme:
 
-This project uses the [.NET Foundation Code of Conduct](https://dotnetfoundation.org/code-of-conduct) to define expected conduct in our community. Instances of abusive, harassing, or otherwise unacceptable behavior may be reported by contacting a project maintainer at conduct@dotnetfoundation.org.
+![LINQPad 9 on WPF NT: the demo database, the Samples tree and a sample run with F5, its HTML results](docs/images/compat/linqpad9-dark-samples.png)
 
-## Reporting security issues and security bugs
+| | |
+|---|---|
+| ![LINQPad 9: a query over the demo database in the editor](docs/images/compat/linqpad9-dark-editor.png) | ![LINQPad 9: results in data grids](docs/images/compat/linqpad9-dark-grid.png) |
 
-Security issues and bugs should be reported privately, via email, to the Microsoft Security Response Center (MSRC) <secure@microsoft.com>. You should receive a response within 24 hours. If for some reason you do not, please follow up via email to ensure we received your original message. Further information, including the MSRC PGP key, can be found in the [Security TechCenter](https://www.microsoft.com/msrc/faqs-report-an-issue).
+## Designer
 
-Also see info about related [Microsoft .NET Core and ASP.NET Core Bug Bounty Program](https://www.microsoft.com/msrc/bounty-dot-net-core).
+WPF NT comes with a brand new visual designer for **Visual Studio**, **Visual Studio Code** (Windows, Linux and macOS)
+and **JetBrains Rider** (Windows, Linux and macOS). The extensions and plugins are available on
+[wpf-nt.org](https://wpf-nt.org); the source is at [iceteagroup/WPF-NT-Designer](https://github.com/iceteagroup/WPF-NT-Designer)
+(MIT license).
+
+## Building
+
+Requires the .NET SDK (and Perl on Linux and macOS, where it is preinstalled).
+
+```sh
+dotnet build WPF-NT.slnx -c Release -p:Platform=x64
+```
+
+Outputs go to artifacts/bin (on Apple silicon use -p:Platform=arm64). CI: .github/workflows/wpfnt-ci.yml
+(started by hand from the Actions tab: Linux and Android; macOS when started by hand with "Include macOS"; Windows with
+.github/workflows/wpfnt-windows.yml, started by hand).
+
+### Windows and Visual Studio
+
+In Visual Studio 2022 (17.13 or later, for .slnx) or later, with the .NET desktop development workload:
+
+1. Open WPF-NT.slnx and wait until Visual Studio has restored the NuGet packages (the status bar, or the
+   "Package Manager" output pane, says so; the first restore downloads a few hundred megabytes).
+2. Select the Debug configuration and the x64 platform in the toolbar.
+3. Right-click NorthwindDashboard (in the samples solution folder) and choose "Set as Startup Project".
+4. Press F5. The first build compiles every WPF NT assembly and takes several minutes.
+
+If the Error List shows NETSDK1004 (assets file not found) or "details for project ... could not be loaded", the build
+started before the restore finished: right-click the solution, choose "Restore NuGet Packages" (or run
+dotnet restore WPF-NT.slnx -p:Platform=x64), and build again. devenv WPF-NT.slnx /build from a command line never
+restores by itself, so restore first there. The same build from a Developer PowerShell:
+
+```powershell
+dotnet build WPF-NT.slnx -c Debug -p:Platform=x64
+```
+
+To try an application, build and run it in **Release** (-c Release, or the Release configuration in Visual
+Studio): a Debug build runs WPF's assertions without optimization and draws several times slower. See
+[docs/PERFORMANCE.md](docs/PERFORMANCE.md).
+
+No Perl is needed on Windows: the build uses Strawberry Perl or Git for Windows' perl.exe when present, and otherwise
+eng/WPF-NT/perl-fallback/perl.cmd (committed outputs of the two code generators). After pulling changes that move
+projects, delete artifacts\\obj once if a build reports missing files from old paths.
+
+Running a WPF NT application on Windows (for example samples/NorthwindDashboard) uses the native Windows backend,
+WpfNt.Platform.Windows (Win32 windows and message loop, per-monitor DPI, IMM32, the Win32 clipboard, OLE drops, UI
+Automation, WindowChrome custom title bars with Windows 11 snap layouts), which desktop applications reference by default; -p:WpfNtWindowsBackend=false leaves it out. The SDL3
+backend is still next to the application, and WPFNT\_PLATFORM=Sdl selects it; it needs SDL3.dll. For x64 it is in
+the repository (eng/WPF-NT/native/win-x64, built from the official SDL sources on CI; see its README), and the
+applications copy it next to their executable. To build your own instead, run eng\\WPF-NT\\build-sdl3.ps1 (needs CMake and the C++ workload,
+or MinGW-w64 gcc); it lands in artifacts\\native\\sdl3\\, which takes precedence. NorthwindDashboard --snapshot &lt;folder&gt;
+renders headless without SDL3. The assemblies keep the dotnet/wpf names, versions and public keys.
+
+On Linux X11 sessions, applications run on the native X11 backend, WpfNt.Platform.X11 (Xlib windows, MIT-SHM,
+XInput 2, XIM input methods such as IBus and Fcitx, RandR monitors, XSETTINGS scale and settings, the clipboard and
+primary selections, drag and drop in and out with XDND), checked under Xfce, KWin, Mutter and openbox, at 144 and 192
+DPI and on two monitors (eng/WPF-NT/x11-desktops.sh). On Wayland sessions they run on the native Wayland backend,
+WpfNt.Platform.Wayland (xdg-shell windows and popups, the compositor's decorations or WPF NT's own title bar on GNOME,
+wl\_shm frames, xkbcommon keys, text-input-v3, the clipboard; verified under Weston and Sway), with SDL3, then X11
+through XWayland, as fallbacks. SDL3 is next to every application: WPFNT\_PLATFORM=Sdl selects it,
+-p:WpfNtX11Backend=false and -p:WpfNtWaylandBackend=false leave the native backends out.
+
+On macOS, applications run on the native macOS backend, WpfNt.Platform.MacOS (AppKit through the Objective-C
+runtime: NSWindow and NSPanel windows, CALayer frames at the backing scale, NSEvent input with precise scrolling,
+NSTextInputClient compositions, NSPasteboard, drags in and out, VoiceOver through NSAccessibility, video through
+AVFoundation). SDL3 is still next to the application: WPFNT\_PLATFORM=Sdl selects it, -p:WpfNtMacOSBackend=false
+leaves the native backend out. It is checked by the macOS workflow (.github/workflows/wpfnt-macos.yml, started by
+hand).
+
+## Repository layout
+
+- src/Microsoft.DotNet.Wpf/, eng/: dotnet/wpf sources and build infrastructure, as in dotnet/wpf (imported from
+  v10.0.15; changes, and the upstream files WPF NT does not keep, are listed in [docs/PATCHES.md](docs/PATCHES.md);
+  a modified upstream file keeps its .NET Foundation header and adds "Modifications Copyright (c) Ice Tea Group LLC.",
+  see "Copyright headers" there).
+- WPF NT's own code is in the same tree, next to the upstream code it extends (files added after the import, with
+  WPF NT's copyright header):
+  - src/Microsoft.DotNet.Wpf/src/WpfNt.\*: new assemblies (WpfNt.Platform and the backends
+    WpfNt.Platform.{Windows,MacOS,X11,Wayland,Sdl,Android,iOS,Browser}, the modern controls
+    WpfNt.Modern, with the fluent markup layer in Markup/ ([docs/MARKUP.md](docs/MARKUP.md)), WpfNt.Accessibility);
+  - src/Microsoft.DotNet.Wpf/src/&lt;Project&gt;/WpfNt/: code compiled into that dotnet/wpf assembly by
+    eng/WPF-NT/WpfNt.targets (PresentationCore/WpfNt, PresentationFramework/WpfNt,
+    UIAutomation/UIAutomationTypes/WpfNt, Shared/WpfNt for files linked into several,
+    Themes/PresentationFramework.Fluent/WpfNt for the Fluent icon font);
+  - C# replacements of dotnet/wpf's C++/CLI assemblies, beside the upstream folders they replace:
+    DirectWriteForwarder.Managed (the C++/CLI DirectWriteForwarder it was ported from is in dotnet/wpf) and
+    System.Printing.Managed (upstream's System.Printing keeps its ref and Resources);
+  - WindowsFormsIntegration (WPF NT's own, upstream's was removed) and the themes
+    Themes/PresentationFramework.{Android,iOS,Bootstrap,Breeze} (Bootstrap and Breeze share Themes/DesktopShared).
+- tests/WPF-NT/: WPF NT's tests and test applications.
+- Solution folders in WPF-NT.slnx: WPF-NT (WPF NT's own projects, including the modern controls WpfNt.Modern),
+  upstream (dotnet/wpf's projects), samples, tests.
+- System.Drawing.Managed (SDM) is the SystemDrawing-NT package from nuget.org (never pinned, `*-*`): PresentationCore
+  uses its engine, which SDM opens to it with InternalsVisibleTo. WPF NT has no copy of SDM's code.
+- eng/WPF-NT/: WPF NT build settings, and the NuGet package: sdk/WPF-NT (the MSBuild SDK files), pack-sdk.sh;
+  markup-gen.sh regenerates the generated fluent markup methods.
+- docs/: plan and design notes.
+
+## The NT family
+
+| Project | What it is | Website | Source |
+|---|---|---|---|
+| SystemDrawing-NT | System.Drawing, fully managed: the drawing engine under the other three | [system-drawing.org](https://system-drawing.org) | [iceteagrouplab/System.Drawing.Managed](https://github.com/iceteagrouplab/System.Drawing.Managed) |
+| WinForms-NT | Windows Forms on every platform | [winforms-nt.org](https://winforms-nt.org) | [iceteagroup/WinForms-NT](https://github.com/iceteagroup/WinForms-NT) |
+| **WPF-NT** (this repository) | WPF on every platform | [wpf-nt.org](https://wpf-nt.org) | [iceteagroup/WPF-NT](https://github.com/iceteagroup/WPF-NT) |
+| MAUI-NT | .NET MAUI on every platform, every control drawn | [maui-nt.org](https://maui-nt.org) | [iceteagroup/MAUI-NT](https://github.com/iceteagroup/MAUI-NT) |
+
+Tools for each framework:
+
+| | WinForms-NT | WPF-NT | MAUI-NT |
+|---|---|---|---|
+| Visual designer | [WinForms-NT-Designer](https://github.com/iceteagroup/WinForms-NT-Designer) | [WPF-NT-Designer](https://github.com/iceteagroup/WPF-NT-Designer) | [MAUI-NT-Designer](https://github.com/iceteagroup/MAUI-NT-Designer) |
+| PDF viewer | [WinForms-NT.PdfViewer](https://github.com/iceteagroup/WinForms-NT.PdfViewer) | [WPF-NT.PdfViewer](https://github.com/iceteagroup/WPF-NT.PdfViewer) | [MAUI-NT.PdfViewer](https://github.com/iceteagroup/MAUI-NT.PdfViewer) |
+
+Benchmarks of the drawing engine: [SDM-Benchmarks](https://github.com/iceteagroup/SDM-Benchmarks).
+
+## Authors
+
+Created by **Gianluca Pivato** ([Ice Tea Group](https://iceteagroup.com)), developed together with **Claude**
+(Anthropic's AI model). See [AUTHORS.md](AUTHORS.md).
 
 ## License
 
-.NET Core (including the WPF repo) is licensed under the [MIT license](LICENSE.TXT).
-
-## .NET Foundation
-
-.NET Core WPF is a [.NET Foundation](https://www.dotnetfoundation.org/projects) project.
-
-See the [.NET home repo](https://github.com/Microsoft/dotnet) to find other .NET-related projects.
-
+MIT, Copyright (c) Ice Tea Group LLC: see [LICENSE.TXT](LICENSE.TXT). WPF-NT contains dotnet/wpf's MIT sources; their
+license and notices are in [THIRD-PARTY-NOTICES.TXT](THIRD-PARTY-NOTICES.TXT).

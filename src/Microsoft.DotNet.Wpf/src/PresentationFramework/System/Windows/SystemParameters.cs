@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 using System.Collections;
 using System.ComponentModel;
@@ -4960,7 +4962,7 @@ namespace System.Windows
                         _cacheValid[(int)CacheSlot.PowerLineStatus] = true;
 
                         NativeMethods.SYSTEM_POWER_STATUS status = new NativeMethods.SYSTEM_POWER_STATUS();
-                        if (UnsafeNativeMethods.GetSystemPowerStatus(ref status))
+                        if (MS.Internal.WpfNt.Interop.SystemParametersNative.GetSystemPowerStatus(ref status) /* WPF NT: platform layer outside Windows */)
                         {
                             _powerLineStatus = (PowerLineStatus)status.ACLineStatus;
                         }
@@ -5496,7 +5498,7 @@ namespace System.Windows
                     while (!_cacheValid[(int)CacheSlot.IsGlassEnabled])
                     {
                         _cacheValid[(int)CacheSlot.IsGlassEnabled] = true;
-                        _isGlassEnabled = Standard.NativeMethods.DwmIsCompositionEnabled();
+                        _isGlassEnabled = MS.Internal.WpfNt.Interop.SystemParametersNative.DwmIsCompositionEnabled() /* WPF NT */;
                     }
                 }
 
@@ -5519,7 +5521,7 @@ namespace System.Windows
                     {
                         _cacheValid[(int)CacheSlot.UxThemeName] = true;
 
-                        if (!Standard.NativeMethods.IsThemeActive())
+                        if (!MS.Internal.WpfNt.Interop.SystemParametersNative.IsThemeActive() /* WPF NT */)
                         {
                             _uxThemeName = "Classic";
                         }
@@ -5529,7 +5531,7 @@ namespace System.Windows
                             string color;
                             string size;
 
-                            Standard.NativeMethods.GetCurrentThemeName(out name, out color, out size);
+                            MS.Internal.WpfNt.Interop.SystemParametersNative.GetCurrentThemeName(out name, out color, out size); // WPF NT
                             _uxThemeName = System.IO.Path.GetFileNameWithoutExtension(name);
                         }
                     }
@@ -5554,7 +5556,7 @@ namespace System.Windows
                     {
                         _cacheValid[(int)CacheSlot.UxThemeColor] = true;
 
-                        if (!Standard.NativeMethods.IsThemeActive())
+                        if (!MS.Internal.WpfNt.Interop.SystemParametersNative.IsThemeActive() /* WPF NT */)
                         {
                             _uxThemeColor = "";
                         }
@@ -5564,7 +5566,7 @@ namespace System.Windows
                             string color;
                             string size;
 
-                            Standard.NativeMethods.GetCurrentThemeName(out name, out color, out size);
+                            MS.Internal.WpfNt.Interop.SystemParametersNative.GetCurrentThemeName(out name, out color, out size); // WPF NT
                             _uxThemeColor = color;
                         }
                     }
@@ -5609,7 +5611,7 @@ namespace System.Windows
                                 break;
                             case "AERO":
                                 // Aero has two cases.  One with glass and one without...
-                                if (Standard.NativeMethods.DwmIsCompositionEnabled())
+                                if (MS.Internal.WpfNt.Interop.SystemParametersNative.DwmIsCompositionEnabled() /* WPF NT */)
                                 {
                                     cornerRadius = new CornerRadius(8);
                                 }
@@ -5649,7 +5651,7 @@ namespace System.Windows
 
                         bool isOpaque;
                         uint color;
-                        Standard.NativeMethods.DwmGetColorizationColor(out color, out isOpaque);
+                        MS.Internal.WpfNt.Interop.SystemParametersNative.DwmGetColorizationColor(out color, out isOpaque); // WPF NT
                         color |= isOpaque ? 0xFF000000 : 0;
 
                         _windowGlassColor = Standard.Utility.ColorFromArgbDword(color);
@@ -5697,8 +5699,8 @@ namespace System.Windows
                     {
                         _cacheValid[(int)CacheSlot.WindowResizeBorderThickness] = true;
 
-                        Size frameSize = new Size(Standard.NativeMethods.GetSystemMetrics(Standard.SM.CXSIZEFRAME),
-                                                  Standard.NativeMethods.GetSystemMetrics(Standard.SM.CYSIZEFRAME));
+                        Size frameSize = new Size(MS.Internal.WpfNt.Interop.SystemParametersNative.GetSystemMetrics(Standard.SM.CXSIZEFRAME),
+                                                  MS.Internal.WpfNt.Interop.SystemParametersNative.GetSystemMetrics(Standard.SM.CYSIZEFRAME));
                         Size frameSizeInDips = Standard.DpiHelper.DeviceSizeToLogical(frameSize, SystemParameters.DpiX / 96.0, SystemParameters.Dpi / 96.0);
 
                         _windowResizeBorderThickness = new Thickness(frameSizeInDips.Width, frameSizeInDips.Height, frameSizeInDips.Width, frameSizeInDips.Height);
@@ -5722,10 +5724,10 @@ namespace System.Windows
                     {
                         _cacheValid[(int)CacheSlot.WindowNonClientFrameThickness] = true;
 
-                        Size frameSize = new Size(Standard.NativeMethods.GetSystemMetrics(Standard.SM.CXSIZEFRAME),
-                                                  Standard.NativeMethods.GetSystemMetrics(Standard.SM.CYSIZEFRAME));
+                        Size frameSize = new Size(MS.Internal.WpfNt.Interop.SystemParametersNative.GetSystemMetrics(Standard.SM.CXSIZEFRAME),
+                                                  MS.Internal.WpfNt.Interop.SystemParametersNative.GetSystemMetrics(Standard.SM.CYSIZEFRAME));
                         Size frameSizeInDips = Standard.DpiHelper.DeviceSizeToLogical(frameSize, SystemParameters.DpiX / 96.0, SystemParameters.Dpi / 96.0);
-                        int captionHeight = Standard.NativeMethods.GetSystemMetrics(Standard.SM.CYCAPTION);
+                        int captionHeight = MS.Internal.WpfNt.Interop.SystemParametersNative.GetSystemMetrics(Standard.SM.CYCAPTION);
                         double captionHeightInDips = Standard.DpiHelper.DevicePixelsToLogical(new Point(0, captionHeight), SystemParameters.DpiX / 96.0, SystemParameters.Dpi / 96.0).Y;
                         _windowNonClientFrameThickness = new Thickness(frameSizeInDips.Width, frameSizeInDips.Height + captionHeightInDips, frameSizeInDips.Width, frameSizeInDips.Height);
                     }
@@ -5754,6 +5756,15 @@ namespace System.Windows
                         if (_setDpiX)
                         {
                             _setDpiX = false;
+
+                            // WPF NT: no desktop DC outside Windows; the system DPI is the same on both axes.
+                            if (!MS.Internal.WpfNt.Interop.SystemParametersNative.UseDesktopDC)
+                            {
+                                _dpiX = Dpi;
+                                _cacheValid[(int)CacheSlot.DpiX] = true;
+                                return _dpiX;
+                            }
+
                             HandleRef desktopWnd = new HandleRef(null, IntPtr.Zero);
 
                             // Win32Exception will get the Win32 error code so we don't have to

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <!-- Copyright (c) Ice Tea Group LLC. Licensed under the MIT license. The window icon of Native.xaml (Window.Icon from SVG). -->
+  <rect x="2" y="2" width="60" height="60" rx="10" fill="#1565C0"/>
+  <circle cx="32" cy="32" r="18" fill="#FF9800"/>
+</svg>

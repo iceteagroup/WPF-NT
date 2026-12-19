@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 
 using System.Collections;
@@ -25,6 +27,7 @@ namespace System.Windows.Controls
     ///     A DataGrid control that displays data in rows and columns and allows
     ///     for the entering and editing of data.
     /// </summary>
+    [System.ComponentModel.ToolboxItem(true)]
     public class DataGrid : MultiSelector
     {
         #region Constructors
@@ -1898,7 +1901,10 @@ namespace System.Windows.Controls
                     DataGridRow row = _rowTrackingRoot.Container;
                     _internalScrollContentPresenter = DataGridHelper.FindVisualParent<ScrollContentPresenter>(row);
                 }
-                _internalScrollContentPresenter?.SizeChanged += new SizeChangedEventHandler(OnInternalScrollContentPresenterSizeChanged);
+                if (_internalScrollContentPresenter != null)
+                {
+                    _internalScrollContentPresenter.SizeChanged += new SizeChangedEventHandler(OnInternalScrollContentPresenterSizeChanged);
+                }
             }
 
             if (_internalScrollHost == null)
@@ -1930,8 +1936,11 @@ namespace System.Windows.Controls
         {
             BindingOperations.ClearBinding(this, HorizontalScrollOffsetProperty);
             _internalScrollHost = null;
-            _internalScrollContentPresenter?.SizeChanged -= new SizeChangedEventHandler(OnInternalScrollContentPresenterSizeChanged);
-            _internalScrollContentPresenter = null;
+            if (_internalScrollContentPresenter != null)
+            {
+                _internalScrollContentPresenter.SizeChanged -= new SizeChangedEventHandler(OnInternalScrollContentPresenterSizeChanged);
+                _internalScrollContentPresenter = null;
+            }
         }
 
         /// <summary>

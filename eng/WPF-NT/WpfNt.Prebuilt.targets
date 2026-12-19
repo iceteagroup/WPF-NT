@@ -1,0 +1,17 @@
+<Project>
+  <!--
+    Imported by projects that reference the WpfNt.Prebuilt package (eng/WPF-NT/pack-prebuilt.sh).
+    It does what eng/WPF-NT/WpfNtApp.targets does for applications inside this repository.
+
+    The package already carries the Windows build of System.Windows.Extensions in lib/net10.0 (WPF needs its
+    XamlAccessLevel, and the non-Windows build of dotnet/runtime throws). If a restore also brings in the
+    System.Windows.Extensions package, its runtimes/unix build would win at run time; this target puts the
+    package's copy back into the output after the build.
+  -->
+  <Target Name="WpfNtPrebuiltWindowsExtensions" AfterTargets="CopyFilesToOutputDirectory">
+    <PropertyGroup>
+      <_WpfNtPrebuiltExtensions>$(MSBuildThisFileDirectory)../lib/net10.0/System.Windows.Extensions.dll</_WpfNtPrebuiltExtensions>
+    </PropertyGroup>
+    <Copy SourceFiles="$(_WpfNtPrebuiltExtensions)" DestinationFolder="$(OutDir)" Condition="Exists('$(_WpfNtPrebuiltExtensions)')" />
+  </Target>
+</Project>

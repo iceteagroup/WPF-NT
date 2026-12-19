@@ -1,0 +1,7 @@
+<!--
+  Copyright (c) Ice Tea Group LLC.
+  Licensed under the MIT license.
+-->
+<Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Width="200" Height="150" Background="#DDDDDD">
+  <Border Margin="10" BorderBrush="Black" BorderThickness="1"><Image Source="../Images/small.png" Stretch="UniformToFill" /></Border>
+</Grid>

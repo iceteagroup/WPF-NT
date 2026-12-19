@@ -1,0 +1,530 @@
+<!--
+  Relay's layout styles over the WPF NT theme in use (App.xaml: ThemeMode "Bootstrap.Light" by default; any ThemeMode
+  works, light or dark). The application has no palette and does not restyle the standard controls: buttons, text
+  boxes, combo boxes, tabs, grids, lists, scroll bars, menus and tooltips are the theme's.
+
+  * Colors: every color of the application's own surfaces (the shell, cards, the navigation, dialogs, badges) is a
+    "Rl.*" brush that Controls/ThemeColors.cs takes from the theme (its window, card, border, accent and status colors)
+    and that is used through DynamicResource, so it follows the theme and its light or dark variant. The modern
+    controls (KPI tiles, charts, chips, timelines, kanban) take the theme's own palette.
+  * Data colors stay content: the users' avatar colors, the chart series, the stage tones (ChipLabel.* of the theme).
+  * "Rl.*" styles below set fonts, sizes and margins, and add the application's parts (an icon and a badge in a
+    button, the search box's icon and clear button, the navigation items, the cards, the dialog frame).
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:c="clr-namespace:RelayCrm.Controls"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+
+  <FontFamily x:Key="Rl.Font">Inter, Segoe UI, Liberation Sans</FontFamily>
+
+  <!-- The modern controls' fonts (layout, not color). -->
+  <FontFamily x:Key="DataGridViewVisualCell.DetailFontFamily">Inter</FontFamily>
+  <sys:Double x:Key="DataGridViewVisualCell.DetailFontSize">12</sys:Double>
+  <FontFamily x:Key="DataGridViewVisualCell.ChipFontFamily">Inter</FontFamily>
+  <sys:Double x:Key="DataGridViewVisualCell.ChipFontSize">12</sys:Double>
+
+  <!-- The Bootstrap theme's sizes in Relay's layout (font, heights, paddings, radius; its colors stay the theme's). -->
+  <FontFamily x:Key="Bootstrap.FontFamily">Inter, Segoe UI, Liberation Sans</FontFamily>
+  <sys:Double x:Key="Bootstrap.FontSize">13</sys:Double>
+  <sys:Double x:Key="Bootstrap.SmallFontSize">12</sys:Double>
+  <sys:Double x:Key="Bootstrap.ControlHeight">34</sys:Double>
+  <sys:Double x:Key="Bootstrap.CheckSize">15</sys:Double>
+  <Thickness x:Key="Bootstrap.ButtonPadding">12,4</Thickness>
+  <Thickness x:Key="Bootstrap.InputPadding">10,4</Thickness>
+  <Thickness x:Key="Bootstrap.ItemPadding">12,6</Thickness>
+  <Thickness x:Key="Bootstrap.MenuItemPadding">12,5</Thickness>
+  <CornerRadius x:Key="Bootstrap.CornerRadius">8</CornerRadius>
+
+  <c:VisibleWhenConverter x:Key="VisibleWhen" />
+  <c:EqualsConverter x:Key="Equals" />
+  <c:EqualsToVisibilityConverter x:Key="EqualsVisible" />
+  <c:ToneBrushConverter x:Key="ToneBrush" />
+  <c:IconSvgConverter x:Key="IconSvg" />
+  <c:ColorBrushConverter x:Key="ColorBrush" />
+  <c:OnColorBrushConverter x:Key="OnColor" />
+  <BooleanToVisibilityConverter x:Key="BoolVisible" />
+
+  <!-- ===================================================== Text -->
+  <Style x:Key="Rl.Label" TargetType="TextBlock">
+    <Setter Property="FontFamily" Value="{StaticResource Rl.Font}" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="Foreground" Value="{DynamicResource Rl.Text}" />
+    <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style x:Key="Rl.MutedText" TargetType="TextBlock" BasedOn="{StaticResource Rl.Label}">
+    <Setter Property="Foreground" Value="{DynamicResource Rl.Muted}" />
+  </Style>
+  <Style x:Key="Rl.Caption" TargetType="TextBlock" BasedOn="{StaticResource Rl.MutedText}">
+    <Setter Property="FontSize" Value="12" />
+  </Style>
+  <Style x:Key="Rl.FieldCaption" TargetType="TextBlock" BasedOn="{StaticResource Rl.MutedText}">
+    <Setter Property="Margin" Value="0,0,12,0" />
+  </Style>
+  <Style x:Key="Rl.Strong" TargetType="TextBlock" BasedOn="{StaticResource Rl.Label}">
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style x:Key="Rl.PageTitle" TargetType="TextBlock" BasedOn="{StaticResource Rl.Label}">
+    <Setter Property="FontSize" Value="20" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style x:Key="Rl.CardTitle" TargetType="TextBlock" BasedOn="{StaticResource Rl.Label}">
+    <Setter Property="FontSize" Value="15" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style x:Key="Rl.Section" TargetType="TextBlock" BasedOn="{StaticResource Rl.Label}">
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style x:Key="Rl.Error" TargetType="TextBlock" BasedOn="{StaticResource Rl.Label}">
+    <Setter Property="Foreground" Value="{DynamicResource Rl.Danger}" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+
+  <!-- LinkLabel: a hyperlink-looking button (Command, no underline until hovered), in the theme's accent. -->
+  <Style x:Key="Rl.Link" TargetType="Button">
+    <Setter Property="FontFamily" Value="{StaticResource Rl.Font}" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="Foreground" Value="{DynamicResource Rl.PrimaryText}" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <TextBlock x:Name="Text" Text="{TemplateBinding Content}" Background="Transparent" TextTrimming="CharacterEllipsis" />
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Text" Property="TextDecorations" Value="Underline" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter Property="Foreground" Value="{DynamicResource Rl.Muted}" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- ===================================================== Buttons: the theme's buttons, with an icon (c:Ui.Icon) and a badge (c:Ui.Badge) -->
+  <DataTemplate x:Key="Rl.IconContent">
+    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+      <c:Icon x:Name="IconPart" Size="16" Glyph="{Binding (c:Ui.Icon), RelativeSource={RelativeSource AncestorType=ButtonBase}}"
+              Visibility="{Binding (c:Ui.Icon), RelativeSource={RelativeSource AncestorType=ButtonBase}, Converter={StaticResource VisibleWhen}}" />
+      <AccessText x:Name="TextPart" Text="{Binding TargetNullValue='', FallbackValue=''}" VerticalAlignment="Center" Margin="8,0,0,0"
+                  Visibility="{Binding Converter={StaticResource VisibleWhen}}" />
+      <Border Margin="6,0,0,0" MinWidth="18" Height="18" CornerRadius="9" Background="{DynamicResource Rl.DangerFill}" Padding="5,0"
+              Visibility="{Binding (c:Ui.Badge), RelativeSource={RelativeSource AncestorType=ButtonBase}, Converter={StaticResource VisibleWhen}}">
+        <TextBlock Text="{Binding (c:Ui.Badge), RelativeSource={RelativeSource AncestorType=ButtonBase}}" Foreground="{DynamicResource Rl.OnDanger}"
+                   FontSize="11" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+      </Border>
+    </StackPanel>
+    <DataTemplate.Triggers>
+      <DataTrigger Binding="{Binding (c:Ui.Icon), RelativeSource={RelativeSource AncestorType=ButtonBase}}" Value="{x:Null}">
+        <Setter TargetName="TextPart" Property="Margin" Value="0" />
+      </DataTrigger>
+    </DataTemplate.Triggers>
+  </DataTemplate>
+
+  <!-- The theme's default button. -->
+  <Style x:Key="Rl.Button" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+    <Setter Property="FontFamily" Value="{StaticResource Rl.Font}" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="Height" Value="34" />
+    <Setter Property="MinWidth" Value="0" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="ContentTemplate" Value="{StaticResource Rl.IconContent}" />
+  </Style>
+  <!-- The theme's accent button. -->
+  <Style x:Key="Rl.PrimaryButton" TargetType="Button" BasedOn="{StaticResource AccentButtonStyle}">
+    <Setter Property="FontFamily" Value="{StaticResource Rl.Font}" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Height" Value="34" />
+    <Setter Property="MinWidth" Value="0" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="ContentTemplate" Value="{StaticResource Rl.IconContent}" />
+  </Style>
+  <!-- The theme's danger button. -->
+  <Style x:Key="Rl.DangerButton" TargetType="Button" BasedOn="{StaticResource DangerButtonStyle}">
+    <Setter Property="FontFamily" Value="{StaticResource Rl.Font}" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="Height" Value="34" />
+    <Setter Property="MinWidth" Value="0" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="ContentTemplate" Value="{StaticResource Rl.IconContent}" />
+  </Style>
+  <!-- An icon button (the header's notifications, the menu button). -->
+  <Style x:Key="Rl.IconButton" TargetType="Button" BasedOn="{StaticResource Rl.Button}">
+    <Setter Property="Padding" Value="9,0" />
+    <Setter Property="MinWidth" Value="36" />
+    <Setter Property="Height" Value="36" />
+  </Style>
+
+  <!-- relay-toolbar: the bar over a page's list; the theme's subtle buttons with icon and text. -->
+  <Style x:Key="Rl.ToolBar" TargetType="Border">
+    <Setter Property="Background" Value="{DynamicResource Rl.Surface}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Rl.RowLine}" />
+    <Setter Property="BorderThickness" Value="0,0,0,1" />
+    <Setter Property="Padding" Value="8,6" />
+    <Setter Property="DockPanel.Dock" Value="Top" />
+  </Style>
+  <Style x:Key="Rl.ToolButton" TargetType="ButtonBase" BasedOn="{StaticResource SubtleButtonStyle}">
+    <Setter Property="FontFamily" Value="{StaticResource Rl.Font}" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="Padding" Value="8,0" />
+    <Setter Property="Height" Value="32" />
+    <Setter Property="MinWidth" Value="0" />
+    <Setter Property="Margin" Value="0,0,2,0" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="ContentTemplate" Value="{StaticResource Rl.IconContent}" />
+    <Style.Triggers>
+      <!-- A checked view button (Board / List, My tasks / Everyone): the theme's selected item colors. -->
+      <Trigger Property="ToggleButton.IsChecked" Value="True">
+        <Setter Property="Background" Value="{DynamicResource Rl.Selected}" />
+        <Setter Property="Foreground" Value="{DynamicResource Rl.OnSelected}" />
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+  <Style x:Key="Rl.ToolSeparator" TargetType="Border">
+    <Setter Property="Width" Value="1" />
+    <Setter Property="Height" Value="20" />
+    <Setter Property="Margin" Value="6,0" />
+    <Setter Property="Background" Value="{DynamicResource Rl.Border}" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style x:Key="Rl.ToolText" TargetType="TextBlock" BasedOn="{StaticResource Rl.MutedText}">
+    <Setter Property="Margin" Value="8,0" />
+  </Style>
+
+  <!-- The shell's navigation (the Wisej NavigationBar: icon, text, the InfoText badge), in the theme's navigation colors. -->
+  <Style x:Key="Rl.NavButton" TargetType="Button">
+    <Setter Property="FontFamily" Value="{StaticResource Rl.Font}" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="Foreground" Value="{DynamicResource Rl.TextSecondary}" />
+    <Setter Property="Height" Value="40" />
+    <Setter Property="Margin" Value="0,0,0,4" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Border x:Name="Face" Background="Transparent" CornerRadius="8" Padding="12,0">
+            <DockPanel x:Name="Row" VerticalAlignment="Center">
+              <c:Icon DockPanel.Dock="Left" Size="17" Glyph="{Binding (c:Ui.Icon), RelativeSource={RelativeSource TemplatedParent}}" />
+              <Border x:Name="BadgePart" DockPanel.Dock="Right" MinWidth="20" Height="20" CornerRadius="10" Background="{DynamicResource Rl.DangerFill}" Padding="6,0"
+                      Visibility="{Binding (c:Ui.Badge), RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource VisibleWhen}}">
+                <TextBlock Text="{Binding (c:Ui.Badge), RelativeSource={RelativeSource TemplatedParent}}" Foreground="{DynamicResource Rl.OnDanger}" FontSize="11"
+                           FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Border>
+              <ContentPresenter x:Name="TextPart" Margin="12,0,0,0" VerticalAlignment="Center" RecognizesAccessKey="False" />
+            </DockPanel>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="c:Ui.Display" Value="Icon">
+              <Setter TargetName="TextPart" Property="Visibility" Value="Collapsed" />
+              <Setter TargetName="BadgePart" Property="Visibility" Value="Collapsed" />
+              <Setter TargetName="Row" Property="HorizontalAlignment" Value="Center" />
+              <Setter TargetName="Face" Property="Padding" Value="0" />
+            </Trigger>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Face" Property="Background" Value="{DynamicResource Rl.Hover}" />
+              <Setter Property="Foreground" Value="{DynamicResource Rl.Text}" />
+            </Trigger>
+            <Trigger Property="c:Ui.IsActive" Value="True">
+              <Setter TargetName="Face" Property="Background" Value="{DynamicResource Rl.Selected}" />
+              <Setter Property="Foreground" Value="{DynamicResource Rl.OnSelected}" />
+              <Setter Property="FontWeight" Value="SemiBold" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- ===================================================== Text boxes -->
+  <!-- relay-search: a search icon, the placeholder and a clear button, in the theme's colors. -->
+  <Style x:Key="Rl.SearchBox" TargetType="TextBox">
+    <Setter Property="FontFamily" Value="{StaticResource Rl.Font}" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="Foreground" Value="{DynamicResource Rl.Text}" />
+    <Setter Property="Background" Value="{DynamicResource Rl.Surface}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Rl.Border}" />
+    <Setter Property="CaretBrush" Value="{DynamicResource Rl.Text}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Height" Value="34" />
+    <Setter Property="Padding" Value="10,0,4,0" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="c:Ui.Icon" Value="search" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="TextBox">
+          <Border x:Name="Frame" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="8" Padding="{TemplateBinding Padding}">
+            <DockPanel>
+              <c:Icon DockPanel.Dock="Left" Size="14" Margin="0,0,8,0" Foreground="{DynamicResource Rl.Subtle}"
+                      Glyph="{Binding (c:Ui.Icon), RelativeSource={RelativeSource TemplatedParent}}"
+                      Visibility="{Binding (c:Ui.Icon), RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource VisibleWhen}}" />
+              <Button x:Name="ClearPart" DockPanel.Dock="Right" Width="24" Height="24" Cursor="Hand" ToolTip="Clear the search" Focusable="False"
+                      Command="{x:Static c:TextBoxTools.ClearCommand}" Foreground="{DynamicResource Rl.Muted}" Visibility="Collapsed">
+                <Button.Template>
+                  <ControlTemplate TargetType="Button">
+                    <Border Background="Transparent" CornerRadius="6">
+                      <c:Icon Glyph="x-lg" Size="12" />
+                    </Border>
+                  </ControlTemplate>
+                </Button.Template>
+              </Button>
+              <Grid VerticalAlignment="Center">
+                <TextBlock x:Name="Placeholder" Style="{StaticResource Rl.Label}" Foreground="{DynamicResource Rl.Subtle}" IsHitTestVisible="False"
+                           Text="{Binding (c:Ui.Placeholder), RelativeSource={RelativeSource TemplatedParent}}" Visibility="Collapsed" />
+                <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden" />
+              </Grid>
+            </DockPanel>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="Text" Value="">
+              <Setter TargetName="Placeholder" Property="Visibility" Value="Visible" />
+            </Trigger>
+            <MultiTrigger>
+              <MultiTrigger.Conditions>
+                <Condition Property="IsReadOnly" Value="False" />
+                <Condition Property="c:TextBoxTools.HasText" Value="True" />
+              </MultiTrigger.Conditions>
+              <Setter TargetName="ClearPart" Property="Visibility" Value="Visible" />
+            </MultiTrigger>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource Rl.Subtle}" />
+            </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+              <Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource Rl.FocusFrame}" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- A read-only value of an Overview tab (the Wisej read-only text boxes): the theme's text box, read-only. -->
+  <Style x:Key="Rl.ReadOnlyBox" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+    <Setter Property="IsReadOnly" Value="True" />
+    <Setter Property="FontFamily" Value="{StaticResource Rl.Font}" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="Height" Value="32" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+
+  <!-- ErrorProvider: a frame in the theme's danger color around the field and the error icon with the message as its tooltip. -->
+  <ControlTemplate x:Key="Rl.ErrorTemplate">
+    <DockPanel LastChildFill="True">
+      <Border DockPanel.Dock="Right" Width="18" Height="18" Margin="6,0,0,0" CornerRadius="9" Background="{DynamicResource Rl.DangerFill}" VerticalAlignment="Center"
+              ToolTip="{Binding ElementName=Adorned, Path=AdornedElement.(Validation.Errors)[0].ErrorContent}">
+        <TextBlock Text="!" Foreground="{DynamicResource Rl.OnDanger}" FontWeight="Bold" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center" />
+      </Border>
+      <Border BorderBrush="{DynamicResource Rl.Danger}" BorderThickness="1.5" CornerRadius="8">
+        <AdornedElementPlaceholder x:Name="Adorned" />
+      </Border>
+    </DockPanel>
+  </ControlTemplate>
+
+  <!-- The form fields: the theme's look with Relay's error template, and the error as the field's tooltip. -->
+  <Style x:Key="Rl.ErrorToolTip" TargetType="Control">
+    <Setter Property="Validation.ErrorTemplate" Value="{StaticResource Rl.ErrorTemplate}" />
+    <Style.Triggers>
+      <Trigger Property="Validation.HasError" Value="True">
+        <Setter Property="ToolTip" Value="{Binding RelativeSource={RelativeSource Self}, Path=(Validation.Errors)[0].ErrorContent}" />
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+  <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+    <Setter Property="Validation.ErrorTemplate" Value="{StaticResource Rl.ErrorTemplate}" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Style.Triggers>
+      <Trigger Property="Validation.HasError" Value="True">
+        <Setter Property="ToolTip" Value="{Binding RelativeSource={RelativeSource Self}, Path=(Validation.Errors)[0].ErrorContent}" />
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+  <Style TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">
+    <Setter Property="Validation.ErrorTemplate" Value="{StaticResource Rl.ErrorTemplate}" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Style.Triggers>
+      <Trigger Property="Validation.HasError" Value="True">
+        <Setter Property="ToolTip" Value="{Binding RelativeSource={RelativeSource Self}, Path=(Validation.Errors)[0].ErrorContent}" />
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+  <Style TargetType="DatePicker" BasedOn="{StaticResource {x:Type DatePicker}}">
+    <Setter Property="Validation.ErrorTemplate" Value="{StaticResource Rl.ErrorTemplate}" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style TargetType="Label" BasedOn="{StaticResource {x:Type Label}}">
+    <Setter Property="FontFamily" Value="{StaticResource Rl.Font}" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+
+  <!-- ===================================================== Cards (relay-card group boxes: the theme's card color, radius 12, 1 px border) -->
+  <Style x:Key="Rl.Card" TargetType="GroupBox">
+    <Setter Property="FontFamily" Value="{StaticResource Rl.Font}" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="Foreground" Value="{DynamicResource Rl.Text}" />
+    <Setter Property="Background" Value="{DynamicResource Rl.Surface}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Rl.Border}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Margin" Value="6" />
+    <Setter Property="Padding" Value="12,0,12,12" />
+    <Setter Property="Focusable" Value="False" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="GroupBox">
+          <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="12">
+            <DockPanel>
+              <ContentPresenter DockPanel.Dock="Top" ContentSource="Header" Margin="16,12,16,8" RecognizesAccessKey="False">
+                <ContentPresenter.Resources>
+                  <Style TargetType="TextBlock" BasedOn="{StaticResource Rl.Section}" />
+                </ContentPresenter.Resources>
+              </ContentPresenter>
+              <ContentPresenter Margin="{TemplateBinding Padding}" />
+            </DockPanel>
+          </Border>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <!-- A page's surface (the views' relay-card). -->
+  <Style x:Key="Rl.PageCard" TargetType="Border">
+    <Setter Property="Background" Value="{DynamicResource Rl.Surface}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Rl.Border}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="12" />
+    <Setter Property="Margin" Value="16,0,16,16" />
+  </Style>
+
+  <!-- ===================================================== Data grid (the theme's grid; read-only rows, horizontal lines, fitted columns) -->
+  <Style x:Key="Rl.GridHeader" TargetType="DataGridColumnHeader" BasedOn="{StaticResource {x:Type DataGridColumnHeader}}">
+    <Setter Property="FontFamily" Value="{StaticResource Rl.Font}" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="HorizontalContentAlignment" Value="Left" />
+  </Style>
+  <Style x:Key="Rl.GridHeaderRight" TargetType="DataGridColumnHeader" BasedOn="{StaticResource Rl.GridHeader}">
+    <Setter Property="HorizontalContentAlignment" Value="Right" />
+  </Style>
+  <Style x:Key="Rl.GridCell" TargetType="DataGridCell" BasedOn="{StaticResource {x:Type DataGridCell}}">
+    <Setter Property="FontFamily" Value="{StaticResource Rl.Font}" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style x:Key="Rl.GridCellRight" TargetType="DataGridCell" BasedOn="{StaticResource Rl.GridCell}">
+    <Setter Property="HorizontalContentAlignment" Value="Right" />
+  </Style>
+  <Style x:Key="Rl.GridCellMuted" TargetType="DataGridCell" BasedOn="{StaticResource Rl.GridCell}">
+    <Setter Property="Foreground" Value="{DynamicResource Rl.Muted}" />
+  </Style>
+  <Style TargetType="DataGrid" BasedOn="{StaticResource {x:Type DataGrid}}">
+    <Setter Property="FontFamily" Value="{StaticResource Rl.Font}" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="GridLinesVisibility" Value="Horizontal" />
+    <Setter Property="HorizontalGridLinesBrush" Value="{DynamicResource Rl.RowLine}" />
+    <Setter Property="HeadersVisibility" Value="Column" />
+    <Setter Property="AutoGenerateColumns" Value="False" />
+    <Setter Property="CanUserAddRows" Value="False" />
+    <Setter Property="CanUserDeleteRows" Value="False" />
+    <Setter Property="CanUserResizeRows" Value="False" />
+    <Setter Property="CanUserReorderColumns" Value="False" />
+    <Setter Property="IsReadOnly" Value="True" />
+    <Setter Property="SelectionMode" Value="Single" />
+    <Setter Property="SelectionUnit" Value="FullRow" />
+    <Setter Property="RowHeight" Value="44" />
+    <Setter Property="ColumnHeaderHeight" Value="38" />
+    <Setter Property="CellStyle" Value="{StaticResource Rl.GridCell}" />
+    <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
+    <Setter Property="HorizontalScrollBarVisibility" Value="Auto" />
+    <Setter Property="c:GridColumnFit.IsEnabled" Value="True" />
+  </Style>
+
+  <!-- ===================================================== Dialogs (the Wisej window: a caption in the theme's accent, the theme's surface) -->
+  <Style TargetType="c:DialogWindow">
+    <Setter Property="WindowStyle" Value="None" />
+    <Setter Property="ResizeMode" Value="NoResize" />
+    <Setter Property="ShowInTaskbar" Value="False" />
+    <Setter Property="Background" Value="{DynamicResource Rl.Surface}" />
+    <Setter Property="FontFamily" Value="{StaticResource Rl.Font}" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="Foreground" Value="{DynamicResource Rl.Text}" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="c:DialogWindow">
+          <Border Background="{TemplateBinding Background}" BorderBrush="{DynamicResource Rl.Primary}" BorderThickness="1">
+            <DockPanel>
+              <Border x:Name="PART_Caption" DockPanel.Dock="Top" Height="44" Background="{DynamicResource Rl.Primary}">
+                <DockPanel Margin="16,0,10,0">
+                  <Button DockPanel.Dock="Right" Width="28" Height="28" Cursor="Hand" ToolTip="Close" Foreground="{DynamicResource Rl.OnPrimary}" Focusable="False"
+                          Command="{x:Static c:DialogWindow.CloseCommand}" AutomationProperties.Name="Close">
+                    <Button.Template>
+                      <ControlTemplate TargetType="Button">
+                        <Border x:Name="Face" Background="Transparent" CornerRadius="6">
+                          <c:Icon Glyph="x-lg" Size="14" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                          <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Face" Property="Background" Value="#33808080" />
+                          </Trigger>
+                        </ControlTemplate.Triggers>
+                      </ControlTemplate>
+                    </Button.Template>
+                  </Button>
+                  <TextBlock Text="{TemplateBinding Title}" Foreground="{DynamicResource Rl.OnPrimary}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center"
+                             TextTrimming="CharacterEllipsis" />
+                </DockPanel>
+              </Border>
+              <AdornerDecorator>
+                <ContentPresenter />
+              </AdornerDecorator>
+            </DockPanel>
+          </Border>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <!-- The button bar at the bottom of a dialog. -->
+  <Style x:Key="Rl.DialogButtons" TargetType="Border">
+    <Setter Property="DockPanel.Dock" Value="Bottom" />
+    <Setter Property="Background" Value="{DynamicResource Rl.HeaderBack}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource Rl.Border}" />
+    <Setter Property="BorderThickness" Value="0,1,0,0" />
+    <Setter Property="Padding" Value="20,12" />
+  </Style>
+
+  <!-- ===================================================== Menus (the theme's, in Relay's font) -->
+  <Style TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}">
+    <Setter Property="FontFamily" Value="{StaticResource Rl.Font}" />
+    <Setter Property="FontSize" Value="13" />
+  </Style>
+
+  <!-- ===================================================== An avatar of a user's own color (profile, users, sign-in): the color is the user's, the initials white or black, whichever reads -->
+  <Style x:Key="Rl.ColorAvatar" TargetType="ContentControl">
+    <Setter Property="Width" Value="30" />
+    <Setter Property="Height" Value="30" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="Focusable" Value="False" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ContentControl">
+          <Grid>
+            <Ellipse Fill="{TemplateBinding Background}" />
+            <TextBlock Text="{TemplateBinding Content}" FontWeight="SemiBold" FontSize="{TemplateBinding FontSize}"
+                       Foreground="{Binding Background, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource OnColor}}"
+                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+</ResourceDictionary>

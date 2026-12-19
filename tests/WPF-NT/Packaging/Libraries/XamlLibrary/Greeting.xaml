@@ -1,0 +1,16 @@
+<!-- Copyright (c) Ice Tea Group LLC. Licensed under the MIT license. -->
+<UserControl x:Class="XamlLibrary.Greeting"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:XamlLibrary">
+  <UserControl.Resources>
+    <!-- An internal type named only here (InternalConverter.cs). -->
+    <local:InternalConverter x:Key="Converter" />
+  </UserControl.Resources>
+  <Border Background="#2563EB" Padding="12">
+    <StackPanel>
+      <TextBlock x:Name="Message" Foreground="White" Text="Hello from a XAML library" />
+      <TextBlock x:Name="Converted" Foreground="White" Text="{Binding Source=library, Converter={StaticResource Converter}}" />
+    </StackPanel>
+  </Border>
+</UserControl>

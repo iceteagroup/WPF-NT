@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 //
 // Description: Implementation of StackPanel class.
@@ -46,6 +48,7 @@ namespace System.Windows.Controls
     /// <summary>
     /// StackPanel is used to arrange children into single line.
     /// </summary>
+    [System.ComponentModel.ToolboxItem(true)]
     public class StackPanel : Panel, IScrollInfo, IStackMeasure
     {
         //-------------------------------------------------------------------
@@ -544,6 +547,16 @@ namespace System.Windows.Controls
         {
             Size stackDesiredSize = new Size();
             UIElementCollection children = measureElement.InternalChildren;
+
+            // WPF NT: m:Layout.Spacing between visible children and m:Layout.Padding around them, on a StackPanel
+            // (WpfNt.Windows.Controls.Layout; zero when unset, so the layout is unchanged).
+            StackPanel wpfNtPanel = measureElement as StackPanel;
+            double wpfNtSpacing = wpfNtPanel != null ? global::WpfNt.Windows.Controls.Layout.GetSpacing(wpfNtPanel) : 0.0;
+            Thickness wpfNtPadding = wpfNtPanel != null ? global::WpfNt.Windows.Controls.Layout.GetPadding(wpfNtPanel) : default;
+            bool wpfNtPadded = wpfNtPadding != default(Thickness);
+            bool wpfNtAnyVisible = false;
+            if (wpfNtPadded) { constraint = global::WpfNt.Windows.Controls.Layout.Deflate(constraint, wpfNtPadding); }
+
             Size layoutSlotSize = constraint;
             bool fHorizontal = (measureElement.Orientation == Orientation.Horizontal);
             int firstViewport;          // First child index in the viewport.
@@ -586,18 +599,26 @@ namespace System.Windows.Controls
                 child.Measure(layoutSlotSize);
                 Size childDesiredSize = child.DesiredSize;
 
+                // WPF NT: the spacing before a visible child that follows another one.
+                double wpfNtGap = 0.0;
+                if (wpfNtSpacing != 0.0 && child.Visibility != Visibility.Collapsed)
+                {
+                    if (wpfNtAnyVisible) { wpfNtGap = wpfNtSpacing; }
+                    wpfNtAnyVisible = true;
+                }
+
                 // Accumulate child size.
                 if (fHorizontal)
                 {
-                    stackDesiredSize.Width += childDesiredSize.Width;
+                    stackDesiredSize.Width += childDesiredSize.Width + wpfNtGap;
                     stackDesiredSize.Height = Math.Max(stackDesiredSize.Height, childDesiredSize.Height);
-                    childLogicalSize = childDesiredSize.Width;
+                    childLogicalSize = childDesiredSize.Width + wpfNtGap;
                 }
                 else
                 {
                     stackDesiredSize.Width = Math.Max(stackDesiredSize.Width, childDesiredSize.Width);
-                    stackDesiredSize.Height += childDesiredSize.Height;
-                    childLogicalSize = childDesiredSize.Height;
+                    stackDesiredSize.Height += childDesiredSize.Height + wpfNtGap;
+                    childLogicalSize = childDesiredSize.Height + wpfNtGap;
                 }
 
                 // Adjust remaining viewport space if we are scrolling and within the viewport region.
@@ -675,6 +696,9 @@ namespace System.Windows.Controls
                 VerifyScrollingData(measureElement, scrollData, viewport, extent, offset);
             }
 
+            // WPF NT: the padding around the children.
+            if (wpfNtPadded) { stackDesiredSize = global::WpfNt.Windows.Controls.Layout.Inflate(stackDesiredSize, wpfNtPadding); }
+
             return stackDesiredSize;
         }
 
@@ -712,6 +736,16 @@ namespace System.Windows.Controls
         {
             UIElementCollection children = arrangeElement.InternalChildren;
             bool fHorizontal = (arrangeElement.Orientation == Orientation.Horizontal);
+
+            // WPF NT: m:Layout.Spacing and m:Layout.Padding on a StackPanel (zero when unset).
+            Size wpfNtArrangeSize = arrangeSize;
+            StackPanel wpfNtPanel = arrangeElement as StackPanel;
+            double wpfNtSpacing = wpfNtPanel != null ? global::WpfNt.Windows.Controls.Layout.GetSpacing(wpfNtPanel) : 0.0;
+            Thickness wpfNtPadding = wpfNtPanel != null ? global::WpfNt.Windows.Controls.Layout.GetPadding(wpfNtPanel) : default;
+            bool wpfNtPadded = wpfNtPadding != default(Thickness);
+            bool wpfNtAnyVisible = false;
+            if (wpfNtPadded) { arrangeSize = global::WpfNt.Windows.Controls.Layout.Deflate(arrangeSize, wpfNtPadding); }
+
             Rect rcChild = new Rect(arrangeSize);
             double previousChildSize = 0.0;
 
@@ -733,6 +767,8 @@ namespace System.Windows.Controls
                 }
             }
 
+            if (wpfNtPadded) { rcChild.X += wpfNtPadding.Left; rcChild.Y += wpfNtPadding.Top; }
+
             //
             // Arrange and Position Children.
             //
@@ -742,16 +778,24 @@ namespace System.Windows.Controls
 
                 if (child == null) { continue; }
 
+                // WPF NT: the spacing before a visible child that follows another one.
+                double wpfNtGap = 0.0;
+                if (wpfNtSpacing != 0.0 && child.Visibility != Visibility.Collapsed)
+                {
+                    if (wpfNtAnyVisible) { wpfNtGap = wpfNtSpacing; }
+                    wpfNtAnyVisible = true;
+                }
+
                 if (fHorizontal)
                 {
-                    rcChild.X += previousChildSize;
+                    rcChild.X += previousChildSize + wpfNtGap;
                     previousChildSize = child.DesiredSize.Width;
                     rcChild.Width = previousChildSize;
                     rcChild.Height = Math.Max(arrangeSize.Height, child.DesiredSize.Height);
                 }
                 else
                 {
-                    rcChild.Y += previousChildSize;
+                    rcChild.Y += previousChildSize + wpfNtGap;
                     previousChildSize = child.DesiredSize.Height;
                     rcChild.Height = previousChildSize;
                     rcChild.Width = Math.Max(arrangeSize.Width, child.DesiredSize.Width);
@@ -759,7 +803,7 @@ namespace System.Windows.Controls
 
                 child.Arrange(rcChild);
             }
-            return arrangeSize;
+            return wpfNtArrangeSize;
         }
 
 
@@ -832,6 +876,24 @@ namespace System.Windows.Controls
                 physicalOffset -= (fHorizontal)
                     ? ((UIElement)children[i]).DesiredSize.Width
                     : ((UIElement)children[i]).DesiredSize.Height;
+            }
+
+            // WPF NT: and the m:Layout.Spacing gaps up to the first child in view (zero when unset).
+            if (arrangeElement is StackPanel wpfNtPanel)
+            {
+                double wpfNtSpacing = global::WpfNt.Windows.Controls.Layout.GetSpacing(wpfNtPanel);
+                if (wpfNtSpacing != 0.0)
+                {
+                    bool anyVisible = false;
+                    for (int i = 0; i <= logicalOffset && i < children.Count; i++)
+                    {
+                        if (children[i] is UIElement c && c.Visibility != Visibility.Collapsed)
+                        {
+                            if (anyVisible) { physicalOffset -= wpfNtSpacing; }
+                            anyVisible = true;
+                        }
+                    }
+                }
             }
 
             return physicalOffset;

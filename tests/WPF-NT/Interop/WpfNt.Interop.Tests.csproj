@@ -1,0 +1,43 @@
+<!-- Copyright (c) Ice Tea Group LLC. Licensed under the MIT license. -->
+<Project>
+  <!--
+    Tests of the WPF/WinForms interop (src/Microsoft.DotNet.Wpf/src/WindowsFormsIntegration, docs/INTEROP.md): winforms-nt controls in
+    WindowsFormsHost and WPF content in ElementHost, driven through the headless platform's windows with the harness of
+    the modern-control tests. Snapshots go to artifacts/snapshots/modern/Interop.
+    Run: dotnet <out>/WpfNt.Interop.Tests.dll [filter...]. winforms-nt is the WinForms-NT package (eng/WPF-NT/WinFormsNt.targets).
+  -->
+  <Import Project="Sdk.props" Sdk="Microsoft.NET.Sdk" />
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>WpfNt.Interop.Tests</AssemblyName>
+    <StartupObject>WpfNt.Modern.Tests.TestRunner</StartupObject>
+    <GenerateProgramFile>false</GenerateProgramFile>
+    <IsShipping>false</IsShipping>
+    <Platforms>x64;x86;arm64</Platforms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <NoWarn>$(NoWarn);IDE1006;CA1416;CS1591;WFNT0001</NoWarn>
+    <RunAnalyzersDuringBuild>false</RunAnalyzersDuringBuild>
+    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <Import Project="$(WpfNtRoot)eng/WPF-NT/WpfNtApp.targets" />
+  <ItemGroup>
+    <Compile Include="*.cs" />
+    <!-- The harness of the modern-control tests (hosting, input, snapshots, the runner). -->
+    <Compile Include="../Modern/Harness/ModernTest.cs;../Modern/Harness/TestClock.cs;../Modern/Harness/TestRunner.cs;../Modern/Harness/RunAsyncProbe.cs;../Modern/Harness/ThemeModeProbe.cs;../Modern/Harness/Png.cs" LinkBase="Harness" />
+    <ProjectReference Include="$(WpfNtSourceDir)WindowsFormsIntegration/WindowsFormsIntegration.csproj" />
+    <!-- The web view of winforms-nt's WebBrowser (WebBrowserTests): the bridge finds its factory in this assembly by name. -->
+    <ProjectReference Include="$(WpfNtSourceDir)WpfNt.WebView2/WinForms/Microsoft.Web.WebView2.WinForms.csproj" />
+    <ProjectReference Include="$(WpfNtSourceDir)WpfNt.WebView2/Core/Microsoft.Web.WebView2.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!--
+      winforms-nt's animations (hover fades, drop-downs that slide in; current winforms-nt) off: the tests read pixels and
+      positions right after input. Older winforms-nt builds ignore the switch.
+    -->
+    <RuntimeHostConfigurationOption Include="System.Windows.Forms.Animations.Disabled" Value="true" />
+  </ItemGroup>
+  <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
+  <Import Project="$(WpfNtRoot)eng/WPF-NT/WinFormsNt.targets" />
+</Project>

@@ -1,0 +1,11 @@
+<Project>
+  <!--
+    Android projects are plain SDK projects: this file replaces the repository's Directory.Build.props (Arcade, WPF
+    build settings), which do not support the android target framework.
+  -->
+  <PropertyGroup>
+    <WpfNtRoot>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)../../../../'))</WpfNtRoot>
+    <BaseIntermediateOutputPath>$(WpfNtRoot)artifacts/obj/$(MSBuildProjectName)/</BaseIntermediateOutputPath>
+    <BaseOutputPath>$(WpfNtRoot)artifacts/bin/$(MSBuildProjectName)/</BaseOutputPath>
+  </PropertyGroup>
+</Project>

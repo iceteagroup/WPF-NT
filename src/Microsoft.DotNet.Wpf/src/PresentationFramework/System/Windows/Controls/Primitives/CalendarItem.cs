@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 
 using System.Globalization;
@@ -16,6 +18,7 @@ namespace System.Windows.Controls.Primitives
     [TemplatePart(Name = CalendarItem.ElementMonthView, Type = typeof(Grid))]
     [TemplatePart(Name = CalendarItem.ElementYearView, Type = typeof(Grid))]
     [TemplatePart(Name = CalendarItem.ElementDisabledVisual, Type = typeof(FrameworkElement))]
+    [System.ComponentModel.ToolboxItem(false)]
     public sealed partial class CalendarItem : Control
     {
         #region Constants
@@ -147,9 +150,20 @@ namespace System.Windows.Controls.Primitives
         {
             base.OnApplyTemplate();
 
-            this._previousButton?.Click -= new RoutedEventHandler(PreviousButton_Click);
-            this._nextButton?.Click -= new RoutedEventHandler(NextButton_Click);
-            this._headerButton?.Click -= new RoutedEventHandler(HeaderButton_Click);
+            if (this._previousButton != null)
+            {
+                this._previousButton.Click -= new RoutedEventHandler(PreviousButton_Click);
+            }
+
+            if (this._nextButton != null)
+            {
+                this._nextButton.Click -= new RoutedEventHandler(NextButton_Click);
+            }
+
+            if (this._headerButton != null)
+            {
+                this._headerButton.Click -= new RoutedEventHandler(HeaderButton_Click);
+            }
 
             _monthView = GetTemplateChild(ElementMonthView) as Grid;
             _yearView = GetTemplateChild(ElementYearView) as Grid;
@@ -189,7 +203,10 @@ namespace System.Windows.Controls.Primitives
                 this._nextButton.Click += new RoutedEventHandler(NextButton_Click);
             }
 
-            this._headerButton?.Click += new RoutedEventHandler(HeaderButton_Click);
+            if (this._headerButton != null)
+            {
+                this._headerButton.Click += new RoutedEventHandler(HeaderButton_Click);
+            }
 
             PopulateGrids();
 

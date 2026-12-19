@@ -1,5 +1,7 @@
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 
 #region Using declarations
@@ -31,6 +33,8 @@ namespace Microsoft.Windows.Controls.Ribbon
     [TemplatePart(Name = RibbonApplicationMenu.FooterPaneTemplateName, Type = typeof(ContentPresenter))]
     [TemplatePart(Name = RibbonApplicationMenu.AuxiliaryPaneTemplateName, Type = typeof(ContentPresenter))]
     [StyleTypedProperty(Property = "ItemContainerStyle", StyleTargetType = typeof(RibbonApplicationMenuItem))]
+    [System.ComponentModel.ToolboxItem(true)]
+    [System.ComponentModel.ToolboxItemFilter("WpfNt.Ribbon", System.ComponentModel.ToolboxItemFilterType.Require)]
     public class RibbonApplicationMenu : RibbonMenuButton
     {
         #region Fields
@@ -291,7 +295,10 @@ namespace Microsoft.Windows.Controls.Ribbon
             base.OnApplyTemplate();
 
             // Cleanup the previous template elements
-            _popup?.Opened -= new EventHandler(this.OnPopupOpened);
+            if (_popup != null)
+            {
+                _popup.Opened -= new EventHandler(this.OnPopupOpened);
+            }
 
             _popup = this.GetTemplateChild(PopupTemplateName) as Popup;
             SubmenuPlaceholder = this.GetTemplateChild(SubmenuTemplateName) as FrameworkElement;
@@ -299,7 +306,10 @@ namespace Microsoft.Windows.Controls.Ribbon
             _footerPaneHost = this.GetTemplateChild(FooterPaneTemplateName) as ContentPresenter;
             _auxiliaryPaneHost = this.GetTemplateChild(AuxiliaryPaneTemplateName) as ContentPresenter;
 
-            _popup?.Opened += new EventHandler(this.OnPopupOpened);
+            if (_popup != null)
+            {
+                _popup.Opened += new EventHandler(this.OnPopupOpened);
+            }
         }
 
         /// <summary>

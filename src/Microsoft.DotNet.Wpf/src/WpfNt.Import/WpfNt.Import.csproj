@@ -1,0 +1,80 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    wpf-nt-import, the WPF NT import tool (docs/MIGRATION.md): converts a WinUI 3 (Microsoft.UI.Xaml) or UWP project,
+    or a project of a XAML dialect with selector styles, to a WPF NT project, and writes a report of what was converted,
+    approximated and left. A framework-dependent program that needs nothing of WPF NT to build or run (any OS).
+
+    The analyzers (WpfNt.Import.Analyzers) are packed with it: the tool copies them into the converted project.
+    The .NET tool package IceTeaGroup.WPF-NT.Import (command wpf-nt-import): -p:WpfNtImportTool=true (dotnet pack).
+  -->
+  <PropertyGroup>
+    <CopyrightMicrosoft>Copyright (c) Ice Tea Group LLC</CopyrightMicrosoft>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>wpf-nt-import</AssemblyName>
+    <RootNamespace>WpfNt.Import</RootNamespace>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Platforms>AnyCPU</Platforms>
+    <IsShipping>false</IsShipping>
+    <RollForward>Major</RollForward>
+    <!-- Any .NET 10 runtime (the repository pins a later patch for its own builds). -->
+    <RuntimeFrameworkVersion>10.0.0</RuntimeFrameworkVersion>
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CA1822;IDE0060;IDE0073;CA1305;CA1307;CA1309;CA1310;CA1847;CA1865;CA1866;CA2249;CA1845;CA1860;CA1861;CA1869;CA1311;CA1304;CA1862;CS1591;SYSLIB1045</NoWarn>
+    <CLSCompliant>false</CLSCompliant>
+    <WpfNtImportVersion Condition="'$(WpfNtImportVersion)' == ''">0.1.0-dev</WpfNtImportVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <AssemblyMetadata Include="WpfNtImportVersion" Value="$(WpfNtImportVersion)" />
+    <!-- Shipped with the tool (the repository's settings make package references private by default). -->
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.12.0" PrivateAssets="none" Publish="true" />
+    <InternalsVisibleTo Include="WpfNt.Modern.Tests" />
+  </ItemGroup>
+
+  <!-- The analyzers, next to the tool (copied into converted projects). -->
+  <ItemGroup>
+    <ProjectReference Include="..\WpfNt.Import.Analyzers\WpfNt.Import.Analyzers.csproj" ReferenceOutputAssembly="false" OutputItemType="WpfNtImportAnalyzer" />
+  </ItemGroup>
+  <Target Name="_WpfNtCopyImportAnalyzers" AfterTargets="Build">
+    <Copy SourceFiles="@(WpfNtImportAnalyzer)" DestinationFolder="$(OutDir)analyzers" SkipUnchangedFiles="true" />
+  </Target>
+  <!-- Published (and so packed in the tool package) in analyzers/ too. -->
+  <Target Name="_WpfNtPublishImportAnalyzers" AfterTargets="ComputeResolvedFilesToPublishList">
+    <ItemGroup>
+      <ResolvedFileToPublish Include="@(WpfNtImportAnalyzer)" RelativePath="analyzers/%(Filename)%(Extension)" CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
+  </Target>
+
+  <!-- The .NET tool package IceTeaGroup.WPF-NT.Import. -->
+  <PropertyGroup Condition="'$(WpfNtImportTool)' == 'true'">
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>wpf-nt-import</ToolCommandName>
+    <PackageId>IceTeaGroup.WPF-NT.Import</PackageId>
+    <Version>$(WpfNtImportVersion)</Version>
+    <PackageVersion>$(WpfNtImportVersion)</PackageVersion>
+    <IsPackable>true</IsPackable>
+    <Authors>Gianluca Pivato, Ice Tea Group</Authors>
+    <Copyright>Copyright (c) Ice Tea Group LLC</Copyright>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://wpf-nt.org/</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/iceteagroup/WPF-NT</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <Title>WPF-NT.Import</Title>
+    <PackageReleaseNotes>See https://wpf-nt.org for the release notes.</PackageReleaseNotes>
+    <!-- eng/WPF-NT/import/README-tool.md with its version filled in (eng/WPF-NT/pack-import.sh). -->
+    <PackageReadmeFile Condition="'$(WpfNtImportReadme)' != ''">README.md</PackageReadmeFile>
+    <!-- Ice Tea Group's icon, as WPF-NT's and IceTeaGroup.WPF-NT.Runner's; Arcade packs PackageIconFullPath as PackageIcon. -->
+    <PackageIcon>iceteagroup-icon.png</PackageIcon>
+    <PackageIconFullPath>$(MSBuildThisFileDirectory)../../../../eng/WPF-NT/nuget/iceteagroup-icon.png</PackageIconFullPath>
+    <PackageTags>WPF;WPF-NT;WinUI;UWP;XAML;Migration;dotnet-tool</PackageTags>
+    <Description>wpf-nt-import: converts WinUI 3 (Microsoft.UI.Xaml) and UWP projects, and projects of XAML dialects with selector styles, to WPF NT projects (XAML, C#, project), with a report and analyzers for the differences left.</Description>
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(WpfNtImportTool)' == 'true'">
+    <None Include="$(WpfNtImportReadme)" Pack="true" PackagePath="README.md" Condition="'$(WpfNtImportReadme)' != ''" />
+  </ItemGroup>
+</Project>

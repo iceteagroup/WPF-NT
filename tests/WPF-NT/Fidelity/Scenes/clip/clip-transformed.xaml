@@ -1,0 +1,7 @@
+<!--
+  Copyright (c) Ice Tea Group LLC.
+  Licensed under the MIT license.
+-->
+<Canvas xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Width="200" Height="150">
+  <Rectangle Canvas.Left="10" Canvas.Top="10" Width="180" Height="130" Fill="#AA3388"><Rectangle.Clip><RectangleGeometry Rect="40,30 100,70"><RectangleGeometry.Transform><RotateTransform Angle="20" CenterX="90" CenterY="65" /></RectangleGeometry.Transform></RectangleGeometry></Rectangle.Clip></Rectangle>
+</Canvas>

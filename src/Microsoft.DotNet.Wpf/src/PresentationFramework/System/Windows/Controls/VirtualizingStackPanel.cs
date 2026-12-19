@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 
 //#define Profiling
@@ -23,6 +25,7 @@ namespace System.Windows.Controls
     /// <summary>
     /// VirtualizingStackPanel is used to arrange children into single line.
     /// </summary>
+    [System.ComponentModel.ToolboxItem(false)]
     public class VirtualizingStackPanel : VirtualizingPanel, IScrollInfo, IStackMeasure
     {
         //-------------------------------------------------------------------
@@ -12302,7 +12305,10 @@ namespace System.Windows.Controls
             private static void OnApplicationExit(object sender, ExitEventArgs e)
             {
                 Application app = sender as Application;
-                app?.Exit -= OnApplicationExit;   // avoid re-entrancy
+                if (app != null)
+                {
+                    app.Exit -= OnApplicationExit;   // avoid re-entrancy
+                }
 
                 CloseAllTraceLists();
             }
@@ -12311,7 +12317,10 @@ namespace System.Windows.Controls
             private static void OnUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
             {
                 Application app = sender as Application;
-                app?.DispatcherUnhandledException -= OnUnhandledException;   // avoid re-entrancy
+                if (app != null)
+                {
+                    app.DispatcherUnhandledException -= OnUnhandledException;   // avoid re-entrancy
+                }
 
                 CloseAllTraceLists();
             }

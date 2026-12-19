@@ -1,0 +1,11 @@
+<!--
+  Copyright (c) Ice Tea Group LLC.
+  Licensed under the MIT license.
+-->
+<StackPanel xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Width="200" Height="150">
+  <Rectangle Height="20" Fill="#E06666" Margin="4,4,4,0" />
+  <Rectangle Height="20" Width="120" Fill="#F6B26B" Margin="4,4,4,0" HorizontalAlignment="Left" />
+  <Rectangle Height="20" Width="120" Fill="#FFD966" Margin="4,4,4,0" HorizontalAlignment="Center" />
+  <Rectangle Height="20" Width="120" Fill="#93C47D" Margin="4,4,4,0" HorizontalAlignment="Right" />
+  <StackPanel Orientation="Horizontal" Margin="4"><Rectangle Width="30" Height="30" Fill="#6FA8DC" /><Rectangle Width="30" Height="20" Fill="#8E7CC3" Margin="4,0" /><Rectangle Width="30" Height="10" Fill="#C27BA0" VerticalAlignment="Bottom" /></StackPanel>
+</StackPanel>

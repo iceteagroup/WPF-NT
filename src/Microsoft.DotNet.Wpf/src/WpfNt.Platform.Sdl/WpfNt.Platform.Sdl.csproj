@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    WPF NT platform backend on SDL3 (docs/PLAN.md, section 7.2): windows, input and the dispatcher loop through SDL3,
+    for Linux (X11/Wayland), macOS and Windows. SDL3 itself (libSDL3.so / SDL3.dll / libSDL3.dylib) is not part of the
+    build: eng/WPF-NT/build-sdl3.sh (build-sdl3.ps1 on Windows) builds it from the official sources. On Windows x64,
+    without a locally built one, the SDL3.dll committed in eng/WPF-NT/native/win-x64 (see its README) is copied to the
+    output of this project and of the applications that reference it.
+  -->
+  <PropertyGroup>
+    <AssemblyName>WpfNt.Platform.Sdl</AssemblyName>
+    <RootNamespace>WpfNt.Platform.Sdl</RootNamespace>
+    <Nullable>enable</Nullable>
+    <Platforms>x86;x64;arm64</Platforms>
+    <IsShipping>true</IsShipping>
+    <CLSCompliant>false</CLSCompliant>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <EnableDefaultCompileItems>true</EnableDefaultCompileItems>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(OS)' == 'Windows_NT' And '$(Platform)' != 'x86' And '$(Platform)' != 'arm64' And !Exists('$(WpfNtRoot)artifacts/native/sdl3/SDL3.dll')">
+    <None Include="$(WpfNtRoot)eng/WPF-NT/native/win-x64/SDL3.dll" Condition="Exists('$(WpfNtRoot)eng/WPF-NT/native/win-x64/SDL3.dll')"
+          Link="SDL3.dll" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The modern-control tests construct the backend without its native library (its settings). -->
+    <InternalsVisibleTo Include="WpfNt.Modern.Tests" />
+    <ProjectReference Include="..\WpfNt.Platform\WpfNt.Platform.csproj" />
+  </ItemGroup>
+</Project>

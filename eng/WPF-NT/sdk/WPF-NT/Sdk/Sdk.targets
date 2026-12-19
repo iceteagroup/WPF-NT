@@ -1,0 +1,114 @@
+<!-- Copyright (c) Ice Tea Group LLC. Licensed under the MIT license. -->
+<Project>
+  <!-- The WPF-NT project SDK (see Sdk.props, docs/PACKAGING.md and docs/MIGRATION.md). -->
+
+  <!--
+    WpfNtMicrosoftWpf=true (a property or an environment variable), on Windows only: the project builds with
+    Microsoft's WPF as if its Sdk attribute said Microsoft.NET.Sdk (nothing below applies). For Visual Studio's XAML
+    designer, or to compare a window with Microsoft's WPF (docs/MIGRATION.md).
+  -->
+  <PropertyGroup>
+    <_WpfNtActive>true</_WpfNtActive>
+    <_WpfNtActive Condition="'$(WpfNtMicrosoftWpf)' == 'true' And $([MSBuild]::IsOSPlatform('Windows'))">false</_WpfNtActive>
+  </PropertyGroup>
+
+  <!--
+    Projects made for Microsoft's WPF (docs/MIGRATION.md): their target framework is net5.0-windows to
+    net10.0-windows (with or without a Windows version), netcoreapp3.x or .NET Framework, and WPF NT is built for
+    .NET 10 on every operating system. The target framework stays as the project writes it (an alias: output folders,
+    conditions on $(TargetFramework) and project references keep working), while the framework it stands for becomes
+    .NETCoreApp 10.0 without a target platform. WpfNtMapTargetFramework=false turns this off.
+
+    Projects with several target frameworks (net472;net8.0-windows) build one: the newest -windows one, else
+    netcoreapp3.x, else the newest .NET Framework one (one WPF NT build serves them all; two aliases of .NET 10 could not
+    be restored side by side).
+  -->
+  <PropertyGroup Condition="'$(_WpfNtActive)' == 'true' And '$(WpfNtMapTargetFramework)' != 'false' And '$(TargetFrameworks)' != '' And '$(TargetFramework)' == ''">
+    <_WpfNtTfmList>;$([System.Text.RegularExpressions.Regex]::Replace('$(TargetFrameworks)', '\s', ''));</_WpfNtTfmList>
+    <_WpfNtTfmListHasWindows>$([System.Text.RegularExpressions.Regex]::IsMatch('$(_WpfNtTfmList)', ';(net\d+\.\d+-windows[^;]*|netcoreapp3\.\d|net4\d*);', System.Text.RegularExpressions.RegexOptions.IgnoreCase))</_WpfNtTfmListHasWindows>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(_WpfNtTfmListHasWindows)' == 'true'">
+    <_WpfNtTfmPick Condition="'$(_WpfNtTfmPick)' == ''">$([System.Text.RegularExpressions.Regex]::Match('$(_WpfNtTfmList)', '(?&lt;=;)net11\.0-windows[^;]*', System.Text.RegularExpressions.RegexOptions.IgnoreCase))</_WpfNtTfmPick>
+    <_WpfNtTfmPick Condition="'$(_WpfNtTfmPick)' == ''">$([System.Text.RegularExpressions.Regex]::Match('$(_WpfNtTfmList)', '(?&lt;=;)net10\.0-windows[^;]*', System.Text.RegularExpressions.RegexOptions.IgnoreCase))</_WpfNtTfmPick>
+    <_WpfNtTfmPick Condition="'$(_WpfNtTfmPick)' == ''">$([System.Text.RegularExpressions.Regex]::Match('$(_WpfNtTfmList)', '(?&lt;=;)net9\.0-windows[^;]*', System.Text.RegularExpressions.RegexOptions.IgnoreCase))</_WpfNtTfmPick>
+    <_WpfNtTfmPick Condition="'$(_WpfNtTfmPick)' == ''">$([System.Text.RegularExpressions.Regex]::Match('$(_WpfNtTfmList)', '(?&lt;=;)net8\.0-windows[^;]*', System.Text.RegularExpressions.RegexOptions.IgnoreCase))</_WpfNtTfmPick>
+    <_WpfNtTfmPick Condition="'$(_WpfNtTfmPick)' == ''">$([System.Text.RegularExpressions.Regex]::Match('$(_WpfNtTfmList)', '(?&lt;=;)net7\.0-windows[^;]*', System.Text.RegularExpressions.RegexOptions.IgnoreCase))</_WpfNtTfmPick>
+    <_WpfNtTfmPick Condition="'$(_WpfNtTfmPick)' == ''">$([System.Text.RegularExpressions.Regex]::Match('$(_WpfNtTfmList)', '(?&lt;=;)net6\.0-windows[^;]*', System.Text.RegularExpressions.RegexOptions.IgnoreCase))</_WpfNtTfmPick>
+    <_WpfNtTfmPick Condition="'$(_WpfNtTfmPick)' == ''">$([System.Text.RegularExpressions.Regex]::Match('$(_WpfNtTfmList)', '(?&lt;=;)net5\.0-windows[^;]*', System.Text.RegularExpressions.RegexOptions.IgnoreCase))</_WpfNtTfmPick>
+    <_WpfNtTfmPick Condition="'$(_WpfNtTfmPick)' == ''">$([System.Text.RegularExpressions.Regex]::Match('$(_WpfNtTfmList)', '(?&lt;=;)netcoreapp3\.\d(?=;)', System.Text.RegularExpressions.RegexOptions.IgnoreCase))</_WpfNtTfmPick>
+    <_WpfNtTfmPick Condition="'$(_WpfNtTfmPick)' == ''">$([System.Text.RegularExpressions.Regex]::Match('$(_WpfNtTfmList)', '(?&lt;=;)net48\d?(?=;)', System.Text.RegularExpressions.RegexOptions.IgnoreCase))</_WpfNtTfmPick>
+    <_WpfNtTfmPick Condition="'$(_WpfNtTfmPick)' == ''">$([System.Text.RegularExpressions.Regex]::Match('$(_WpfNtTfmList)', '(?&lt;=;)net47\d?(?=;)', System.Text.RegularExpressions.RegexOptions.IgnoreCase))</_WpfNtTfmPick>
+    <_WpfNtTfmPick Condition="'$(_WpfNtTfmPick)' == ''">$([System.Text.RegularExpressions.Regex]::Match('$(_WpfNtTfmList)', '(?&lt;=;)net4\d*(?=;)', System.Text.RegularExpressions.RegexOptions.IgnoreCase))</_WpfNtTfmPick>
+    <WpfNtOriginalTargetFrameworks>$(TargetFrameworks)</WpfNtOriginalTargetFrameworks>
+    <!-- NuGet reads NoWarn of the outer build for the whole project: NU1510 as below. -->
+    <NoWarn>$(NoWarn);NU1510</NoWarn>
+    <TargetFrameworks Condition="'$(_WpfNtTfmPick)' != ''">$(_WpfNtTfmPick)</TargetFrameworks>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(_WpfNtActive)' == 'true' And '$(WpfNtMapTargetFramework)' != 'false' And '$(TargetFramework)' != '' And '$(TargetFrameworkIdentifier)' == ''">
+    <_WpfNtTfmIdentifier>$([MSBuild]::GetTargetFrameworkIdentifier('$(TargetFramework)'))</_WpfNtTfmIdentifier>
+    <_WpfNtTfmVersion>$([MSBuild]::GetTargetFrameworkVersion('$(TargetFramework)', 2))</_WpfNtTfmVersion>
+    <_WpfNtTfmPlatform>$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)'))</_WpfNtTfmPlatform>
+    <_WpfNtTfmFromWindows Condition="'$(_WpfNtTfmIdentifier)' == '.NETCoreApp' And '$(_WpfNtTfmPlatform.ToLowerInvariant())' == 'windows'">true</_WpfNtTfmFromWindows>
+    <_WpfNtMapTfm Condition="'$(_WpfNtTfmFromWindows)' == 'true'">true</_WpfNtMapTfm>
+    <_WpfNtMapTfm Condition="'$(_WpfNtTfmIdentifier)' == '.NETCoreApp' And '$(_WpfNtTfmPlatform)' == '' And '$(_WpfNtTfmVersion)' != '' And $([MSBuild]::VersionLessThan('$(_WpfNtTfmVersion)', '10.0'))">true</_WpfNtMapTfm>
+    <_WpfNtMapTfm Condition="'$(_WpfNtTfmIdentifier)' == '.NETFramework'">true</_WpfNtMapTfm>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(_WpfNtMapTfm)' == 'true'">
+    <WpfNtOriginalTargetFramework>$(TargetFramework)</WpfNtOriginalTargetFramework>
+    <TargetFrameworkIdentifier>.NETCoreApp</TargetFrameworkIdentifier>
+    <TargetFrameworkVersion>v10.0</TargetFrameworkVersion>
+    <TargetFrameworkVersion Condition="'$(_WpfNtTfmIdentifier)' == '.NETCoreApp' And $([MSBuild]::VersionGreaterThan('$(_WpfNtTfmVersion)', '10.0'))">v$(_WpfNtTfmVersion)</TargetFrameworkVersion>
+    <!-- Microsoft.NET.TargetFrameworkInference.targets reads a target platform from the name; this drops it again. -->
+    <_WpfNtAfterTargetFrameworkInferenceTargets>$(AfterTargetFrameworkInferenceTargets)</_WpfNtAfterTargetFrameworkInferenceTargets>
+    <AfterTargetFrameworkInferenceTargets>$(_WpfNtSdkDir)WpfNt.TargetFramework.targets</AfterTargetFrameworkInferenceTargets>
+    <!-- The C# version the project had (the default of its .NET version), so that its code means the same. -->
+    <_WpfNtLangVersion Condition="'$(_WpfNtTfmIdentifier)' == '.NETFramework'">7.3</_WpfNtLangVersion>
+    <_WpfNtLangVersion Condition="'$(_WpfNtTfmIdentifier)' == '.NETCoreApp' And $(_WpfNtTfmVersion.StartsWith('3.'))">8.0</_WpfNtLangVersion>
+    <_WpfNtLangVersion Condition="'$(_WpfNtTfmIdentifier)' == '.NETCoreApp' And '$(_WpfNtTfmVersion)' == '5.0'">9.0</_WpfNtLangVersion>
+    <_WpfNtLangVersion Condition="'$(_WpfNtTfmIdentifier)' == '.NETCoreApp' And '$(_WpfNtTfmVersion)' == '6.0'">10.0</_WpfNtLangVersion>
+    <_WpfNtLangVersion Condition="'$(_WpfNtTfmIdentifier)' == '.NETCoreApp' And '$(_WpfNtTfmVersion)' == '7.0'">11.0</_WpfNtLangVersion>
+    <_WpfNtLangVersion Condition="'$(_WpfNtTfmIdentifier)' == '.NETCoreApp' And '$(_WpfNtTfmVersion)' == '8.0'">12.0</_WpfNtLangVersion>
+    <_WpfNtLangVersion Condition="'$(_WpfNtTfmIdentifier)' == '.NETCoreApp' And '$(_WpfNtTfmVersion)' == '9.0'">13.0</_WpfNtLangVersion>
+    <LangVersion Condition="'$(LangVersion)' == '' And '$(MSBuildProjectExtension)' == '.csproj' And '$(_WpfNtLangVersion)' != ''">$(_WpfNtLangVersion)</LangVersion>
+    <!-- The code was written for Windows: #if WINDOWS keeps meaning what it did. -->
+    <DefineConstants Condition="'$(_WpfNtTfmFromWindows)' == 'true'">$(DefineConstants);WINDOWS</DefineConstants>
+    <!--
+      Packages that read the Windows version from the name ($([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', ...)))
+      take net8.0-windows10.0.19041.0 for a Windows SDK projection build: CommunityToolkit.Mvvm then demands the Windows
+      SDK projections (MVVMTKCFG0003), which a build without a target platform does not have.
+    -->
+    <MvvmToolkitEnableWindowsSdkPackageVersionValidation>false</MvvmToolkitEnableWindowsSdkPackageVersionValidation>
+    <!--
+      NuGet's advice for .NET 10 projects that a package reference is part of the framework (NU1510) does not apply to
+      a project written for an older .NET (with TreatWarningsAsErrors it stopped MahApps.Metro's build).
+    -->
+    <NoWarn>$(NoWarn);NU1510</NoWarn>
+  </PropertyGroup>
+
+  <!-- The kind of project, Microsoft's WPF framework dropped, Windows Forms, implicit usings (shared with PackageReference applications). -->
+  <Import Project="$(_WpfNtSdkDir)WpfNt.Common.targets" />
+
+  <PropertyGroup Condition="'$(_WpfNtActive)' == 'true'">
+    <!--
+      Desktop applications are RID-specific by default (the SDK's own RID; set RuntimeIdentifier to build for another
+      one): WPF NT assemblies are platform-specific images (x64, arm64) and SDL3 is a native library, which then sit
+      next to the application. Framework-dependent unless SelfContained or PublishAot says otherwise. Projects made for
+      Microsoft's WPF often list Windows RIDs in RuntimeIdentifiers: those still get the machine's RID.
+    -->
+    <RuntimeIdentifier Condition="'$(_WpfNtIsDesktop)' == 'true' And '$(_WpfNtIsApp)' == 'true' And '$(RuntimeIdentifier)' == '' And ('$(RuntimeIdentifiers)' == '' Or '$(_WpfNtMapTfm)' == 'true') And '$(WpfNtPortableApp)' != 'true'">$(NETCoreSdkPortableRuntimeIdentifier)</RuntimeIdentifier>
+  </PropertyGroup>
+
+  <!--
+    A web page builds as a Microsoft.NET.Sdk.WebAssembly application: its props here (WpfNt.Browser.props), its targets
+    after Microsoft.NET.Sdk's.
+  -->
+  <Import Project="$(_WpfNtSdkDir)WpfNt.Browser.props" Condition="'$(_WpfNtIsBrowser)' == 'true'" />
+
+  <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
+  <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk.WebAssembly" Condition="'$(_WpfNtIsBrowser)' == 'true'" />
+
+  <!-- The references, the backends, the markup compiler and the build targets (shared with PackageReference applications). -->
+  <Import Project="$(_WpfNtSdkDir)WpfNt.App.targets" />
+  <Import Project="$(_WpfNtSdkDir)WpfNt.Browser.targets" Condition="'$(_WpfNtIsBrowser)' == 'true'" />
+</Project>

@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 
 //
@@ -198,41 +200,8 @@ namespace MS.Internal.Ink
             // A default cursor.
             Cursor cursor = Cursors.Arrow;
 
-            Rect drawingBounds = drawing.Bounds;
-
-            double originalWidth = drawingBounds.Width;
-            double originalHeight = drawingBounds.Height;
-
-            // Cursors like to be multiples of 8 in dimension.
-            int width = IconHelper.AlignToBytes(drawingBounds.Width, 1);
-            int height = IconHelper.AlignToBytes(drawingBounds.Height, 1);
-
-            // Now inflate the drawing bounds to the new dimension.
-            drawingBounds.Inflate((width - originalWidth) / 2, (height - originalHeight) / 2);
-
-            // Translate the hotspot accordingly.
-            int xHotspot = (int)Math.Round(hotspot.X - drawingBounds.Left);
-            int yHotspot = (int)Math.Round(hotspot.Y - drawingBounds.Top);
-
-            // Create a DrawingVisual which represents the cursor drawing.
-            DrawingVisual cursorDrawingVisual = CreateCursorDrawingVisual(drawing, width, height);
-
-            // Render the cursor visual to a bitmap
-            RenderTargetBitmap rtb = RenderVisualToBitmap(cursorDrawingVisual, width, height);
-
-            // Get pixel data in Bgra32 fromat from the bitmap
-            byte[] pixels = GetPixels(rtb, width, height);
-
-            NativeMethods.IconHandle finalCursor = IconHelper.CreateIconCursor(pixels, width, height, xHotspot, yHotspot, false);
-
-            if ( finalCursor.IsInvalid )
-            {
-                // Return the default cursor if above is failed.
-                return Cursors.Arrow;
-            }
-
-            cursor = CursorInteropHelper.CriticalCreate(finalCursor);
-            return cursor;
+            // WPF NT: drawn cursors are Win32 icons; platform windows show the standard pen cursor.
+            return Cursors.Pen;
         }
 
         /// <summary>

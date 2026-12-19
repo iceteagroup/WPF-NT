@@ -1,0 +1,23 @@
+<!-- Copyright (c) Ice Tea Group LLC. Licensed under the MIT license. -->
+<Project Sdk="IceTeaGroup.WPF-NT">
+  <!--
+    A WPF NT application for the browser on the WPF-NT project SDK (docs/PACKAGING.md "Browser", docs/WASM.md): the
+    project of a desktop application plus the RuntimeIdentifier browser-wasm. App.xaml (with StartupUri) and
+    MainWindow.xaml are compiled by the markup compiler; the SDK generates the entry point of the page, and the page
+    (index.html, main.js, wpf-nt.js), two fonts and the browser backend come from the package. Nothing here refers to
+    the WPF NT repository (NuGet.config: the local feed eng/WPF-NT/pack-sdk.sh writes; global.json: the version).
+
+      dotnet publish tests/WPF-NT/Packaging/BrowserApp -c Release          (no workload: the interpreter)
+      node eng/WPF-NT/wasm/packaged.js tests/WPF-NT/Packaging/BrowserApp/bin/Release/net10.0/publish/wwwroot
+
+    With the wasm-tools workload: -p:RunAOTCompilation=true compiles ahead of time; add
+    -p:WpfNtAotAssemblies="PresentationCore;System.Drawing.Managed;WpfNt.Platform;WindowsBase" to compile only those.
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <RuntimeIdentifier>browser-wasm</RuntimeIdentifier>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+</Project>

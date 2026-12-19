@@ -1,0 +1,180 @@
+# Copyright (c) Ice Tea Group LLC.
+# Licensed under the MIT license.
+#
+# The native macOS backend (src/Microsoft.DotNet.Wpf/src/WpfNt.Platform.MacOS, docs/PLAN.md 7.2) on a macOS runner (Apple silicon):
+# its tests and the AVFoundation media test, then HelloWindow (Probe.xaml, DragDrop.xaml, WindowChrome in Native.xaml,
+# Window.DragMove in DragMove.xaml), the Northwind Dashboard and MediaProbe with WPFNT_PLATFORM=MacOS, driven with real
+# input posted to the window server by a small Swift helper
+# (tests/WPF-NT/Apps/HelloWindow/scripts/macos/macprobe.swift: CGEvent input, the windows of a process, the
+# accessibility tree VoiceOver reads through AXUIElement, the pasteboard) from
+# tests/WPF-NT/Apps/HelloWindow/scripts/macos-probe.py, with screenshots (screencapture) uploaded as macos-probe.
+#
+# The part "runner" (also in "all", where its failure does not fail the run) packs wpf-nt, the runner of unmodified
+# Windows applications (docs/RUNNER.md), for osx-arm64 on the Mac, installs the archive and the .NET tool into an empty
+# home and runs Win32CompatProbe and ProcessLaunchProbe through them (tests/WPF-NT/Runner/test-runner.sh), then once
+# more with the native macOS backend in a window. The Mach-O native library of the Win32 compatibility layer is built
+# by the Mac's own compiler there; the archives of releases are cross-built on Linux.
+#
+# macOS minutes cost 10x Linux minutes on private repositories: it runs on demand, and the prebuilt WPF NT folder is
+# cached per source revision (the macOS backend itself is rebuilt each run). The part input runs one part only.
+name: WPF NT macOS
+
+on:
+  workflow_dispatch:
+    inputs:
+      part:
+        description: What to run (all, tests, hello, dnd, chrome, dragmove, northwind, media, opacity, runner)
+        type: choice
+        options: [ all, tests, hello, dnd, chrome, dragmove, northwind, media, opacity, runner ]
+        default: all
+
+permissions:
+  contents: read
+
+concurrency:
+  # Its own group: macOS runs do not cancel (nor get canceled by) the other workflows' runs.
+  group: wpfnt-macos-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: 1
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: 1
+  WPFNT_PREBUILT: ${{ github.workspace }}/artifacts/prebuilt
+
+jobs:
+  macos:
+    name: macOS backend (arm64)
+    runs-on: macos-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Cache NuGet packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-macos-${{ hashFiles('global.json', 'eng/Versions.props') }}
+          restore-keys: nuget-macos-
+
+      # Restored and saved as two steps, so that a run whose checks fail still keeps the prebuilt folder.
+      - name: Restore the prebuilt WPF NT folder
+        id: prebuilt
+        uses: actions/cache/restore@v4
+        with:
+          path: artifacts/prebuilt
+          key: prebuilt-macos-arm64-${{ hashFiles('src/**', '!src/Microsoft.DotNet.Wpf/src/WpfNt.Platform.MacOS/**', 'eng/**', 'global.json', 'Directory.Build.*', 'tests/WPF-NT/Apps/HelloWindow/*.csproj', 'tests/WPF-NT/Spikes/MarkupCompile/**') }}
+
+      - name: Build WPF NT (prebuilt)
+        if: steps.prebuilt.outputs.cache-hit != 'true'
+        run: WPFNT_PLATFORM=arm64 eng/WPF-NT/make-prebuilt.sh "$WPFNT_PREBUILT"
+
+      - name: Save the prebuilt WPF NT folder
+        if: steps.prebuilt.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: artifacts/prebuilt
+          key: ${{ steps.prebuilt.outputs.cache-primary-key }}
+
+      - name: Build the macOS backend
+        run: |
+          # The prebuilt folder's copy may be cached from an older revision of the backend.
+          dotnet restore src/Microsoft.DotNet.Wpf/src/PresentationBuildTasks -v:q -nologo
+          dotnet build src/Microsoft.DotNet.Wpf/src/WpfNt.Platform.MacOS -c Release -p:Platform=arm64 -v:q -nologo
+          cp artifacts/bin/WpfNt.Platform.MacOS/arm64/Release/net10.0/WpfNt.Platform.MacOS.dll "$WPFNT_PREBUILT/optional/"
+          sw_vers
+          system_profiler SPDisplaysDataType | grep -E "Resolution|Retina|Display Type" || true
+
+      - name: Backend and media tests
+        if: inputs.part == 'all' || inputs.part == 'tests'
+        run: |
+          dotnet build tests/WPF-NT/Modern -c Release -p:Platform=arm64 -p:WpfNtPrebuilt="$WPFNT_PREBUILT" -v:q -nologo
+          cp "$WPFNT_PREBUILT/optional/WpfNt.Platform.MacOS.dll" artifacts/bin/WpfNt.Modern.Tests/arm64/Release/net10.0/
+          dotnet artifacts/bin/WpfNt.Modern.Tests/arm64/Release/net10.0/WpfNt.Modern.Tests.dll MacOSPlatformTests AVFoundation
+
+      - name: Build the applications
+        if: ${{ !cancelled() && inputs.part != 'tests' && inputs.part != 'runner' }}
+        run: |
+          for app in tests/WPF-NT/Apps/HelloWindow samples/NorthwindDashboard tests/WPF-NT/Apps/MediaProbe; do
+            dotnet build "$app" -c Release -p:Platform=arm64 -p:WpfNtPrebuilt="$WPFNT_PREBUILT" -v:q -nologo
+          done
+          ls artifacts/bin/HelloWindow/arm64/Release/net10.0/ | grep -i platform
+          swiftc -O tests/WPF-NT/Apps/HelloWindow/scripts/macos/macprobe.swift -o artifacts/macprobe
+
+      - name: Drive the applications (real input, accessibility, pasteboard, drags, media)
+        if: ${{ !cancelled() && inputs.part != 'tests' && inputs.part != 'runner' }}
+        run: |
+          python3 tests/WPF-NT/Apps/HelloWindow/scripts/macos-probe.py --helper artifacts/macprobe --part "${{ inputs.part }}" \
+            --hello artifacts/bin/HelloWindow/arm64/Release/net10.0 \
+            --northwind artifacts/bin/NorthwindDashboard/arm64/Release/net10.0 \
+            --media artifacts/bin/MediaProbe/arm64/Release/net10.0 \
+            --out artifacts/macos-probe
+
+      # The runner on a Mac: it never ran on one before this step existed. Each part prints what it did, so that a
+      # failure says where: the pack (the Mach-O library built by cc), the install, the launcher, the private .NET
+      # root, the compatibility layer's native library, the probes.
+      # Every probe has its own time limit (eng/WPF-NT/run-with-timeout.sh: "timed out", a sample of the process and
+      # a screenshot in artifacts/macos-probe), and the step one too: a probe that waits forever costs minutes.
+      - name: Runner (wpf-nt) packed, installed and tested
+        if: ${{ !cancelled() && (inputs.part == 'all' || inputs.part == 'runner') }}
+        continue-on-error: ${{ inputs.part == 'all' }}
+        timeout-minutes: 30
+        env:
+          RUN_TIMEOUT_SCREENSHOT_DIR: artifacts/macos-probe
+        run: |
+          set -uo pipefail
+          status=0
+          limit="eng/WPF-NT/run-with-timeout.sh 180"
+          mkdir -p artifacts/macos-probe
+          eng/WPF-NT/pack-runner.sh --arm64 "$WPFNT_PREBUILT" --rids osx-arm64 --version 0.1.0-ci --out artifacts/runner || { echo "::error::pack-runner.sh failed"; exit 1; }
+          tree=artifacts/obj/runner-pack/osx-arm64
+          fx="$(ls -d "$tree"/shared/Microsoft.WindowsDesktop.App/*/ | head -n 1)"
+          echo "== the native library of the Win32 compatibility layer"
+          file "$fx"libwpfnt_win32compat.dylib; otool -L "$fx"libwpfnt_win32compat.dylib; codesign -dv "$fx"libwpfnt_win32compat.dylib 2>&1 || true
+          echo "exports: $(nm -gU "$fx"libwpfnt_win32compat.dylib | grep -c .)"
+          # The ordinal exports (uxtheme #135, shell32 #680, ...): dlsym("#135") finds the symbol _#135, without quotes.
+          echo "ordinal symbols:"; nm -gU "$fx"libwpfnt_win32compat.dylib | grep '#' || echo "  (none)"
+          python3 eng/WPF-NT/win32compat/check-exports.py "$fx"libwpfnt_win32compat.dylib \
+            || { status=1; echo "::error::libwpfnt_win32compat.dylib does not export every name of Exports.tsv (see the list above)"; }
+          # What .NET's named mutexes depend on (docs/RUNNER.md, "Troubleshooting"): the temporary folder, the runtimes.
+          echo "== the machine: $(sw_vers -productVersion) $(uname -m); TMPDIR=${TMPDIR:-(not set)}; DARWIN_USER_TEMP_DIR=$(getconf DARWIN_USER_TEMP_DIR)"
+          dotnet --version; dotnet --list-runtimes
+          echo "== wpf-nt --info (the build tree)"
+          $limit "$tree/wpf-nt" --info || status=1
+          echo "== the packed archive and the .NET tool, installed into an empty home"
+          tests/WPF-NT/Runner/test-runner.sh --archive artifacts/runner/wpf-nt-0.1.0-ci-osx-arm64.tar.gz --tool-feed artifacts/runner --version 0.1.0-ci \
+            || { status=1; echo "::error::test-runner.sh: checks failed (see the FAIL lines above)"; }
+          echo "== Win32CompatProbe with the native macOS backend (a window), traced"
+          $limit "$tree/wpf-nt" run --trace=launch,win32 --trace-file artifacts/macos-probe/runner-win32compatprobe.log \
+            artifacts/bin/Win32CompatProbe/Release/net10.0-windows/Win32CompatProbe.dll </dev/null \
+            || { status=1; echo "::error::Win32CompatProbe failed or timed out with the macOS backend"; }
+          echo "== ProcessLaunchProbe (Windows .NET executables as child processes: the Mach-O jump stubs), traced"
+          $limit "$tree/wpf-nt" run --backend Headless --trace=launch,win32 artifacts/bin/ProcessLaunchProbe/Release/net10.0-windows/ProcessLaunchProbe.dll </dev/null \
+            || { status=1; echo "::error::ProcessLaunchProbe failed or timed out on macOS"; }
+          if [ "$status" != 0 ]; then
+            echo "== the .NET host's view of one start (COREHOST_TRACE)"
+            $limit "$tree/wpf-nt" run --backend Headless --trace=launch,host artifacts/bin/Win32CompatProbe/Release/net10.0-windows/Win32CompatProbe.dll 2>&1 | tail -n 80 || true
+          fi
+          exit "$status"
+
+      - name: Upload the runner
+        if: ${{ !cancelled() && (inputs.part == 'all' || inputs.part == 'runner') }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: wpf-nt-runner-osx-arm64
+          path: artifacts/runner
+          if-no-files-found: ignore
+
+      - name: Upload the screenshots and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-probe
+          path: |
+            artifacts/macos-probe
+            artifacts/snapshots
+          if-no-files-found: ignore

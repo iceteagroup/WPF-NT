@@ -154,7 +154,10 @@ namespace MS.Internal.PtsHost
         /// </summary>
         internal override void Dispose()
         {
-            _uiElementIsland?.DesiredSizeChanged -= new DesiredSizeChangedEventHandler(_para.OnUIElementDesiredSizeChanged);
+            if (_uiElementIsland != null)
+            {
+                _uiElementIsland.DesiredSizeChanged -= new DesiredSizeChangedEventHandler(_para.OnUIElementDesiredSizeChanged);
+            }
             base.Dispose();
         }
 

@@ -1,0 +1,10 @@
+<!--
+  Copyright (c) Ice Tea Group LLC.
+  Licensed under the MIT license.
+-->
+<Canvas xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Width="200" Height="150">
+  <Path Fill="#4488CC" Stroke="Black" StrokeThickness="1"><Path.Data><CombinedGeometry GeometryCombineMode="Union"><CombinedGeometry.Geometry1><EllipseGeometry Center="30,40" RadiusX="25" RadiusY="25" /></CombinedGeometry.Geometry1><CombinedGeometry.Geometry2><EllipseGeometry Center="60,40" RadiusX="25" RadiusY="25" /></CombinedGeometry.Geometry2></CombinedGeometry></Path.Data></Path>
+  <Path Fill="#CC4488" Stroke="Black" StrokeThickness="1"><Path.Data><CombinedGeometry GeometryCombineMode="Intersect"><CombinedGeometry.Geometry1><EllipseGeometry Center="130,40" RadiusX="25" RadiusY="25" /></CombinedGeometry.Geometry1><CombinedGeometry.Geometry2><EllipseGeometry Center="160,40" RadiusX="25" RadiusY="25" /></CombinedGeometry.Geometry2></CombinedGeometry></Path.Data></Path>
+  <Path Fill="#88CC44" Stroke="Black" StrokeThickness="1"><Path.Data><CombinedGeometry GeometryCombineMode="Xor"><CombinedGeometry.Geometry1><EllipseGeometry Center="30,110" RadiusX="25" RadiusY="25" /></CombinedGeometry.Geometry1><CombinedGeometry.Geometry2><EllipseGeometry Center="60,110" RadiusX="25" RadiusY="25" /></CombinedGeometry.Geometry2></CombinedGeometry></Path.Data></Path>
+  <Path Fill="#CC8844" Stroke="Black" StrokeThickness="1"><Path.Data><CombinedGeometry GeometryCombineMode="Exclude"><CombinedGeometry.Geometry1><RectangleGeometry Rect="110,85 70,50" /></CombinedGeometry.Geometry1><CombinedGeometry.Geometry2><EllipseGeometry Center="160,110" RadiusX="20" RadiusY="20" /></CombinedGeometry.Geometry2></CombinedGeometry></Path.Data></Path>
+</Canvas>

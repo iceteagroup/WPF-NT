@@ -1,5 +1,7 @@
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 using System.ComponentModel;
 
@@ -65,7 +67,17 @@ namespace System.Windows
         {
             if (source != null)
             {
-                return new ThemeMode(source.ToString());
+                // WPF NT: the theme mode names in any case ("android.dark" is "Android.Dark").
+                string value = source.ToString().Trim();
+                foreach (string name in GetThemeModeNames())
+                {
+                    if (string.Equals(value, name, StringComparison.OrdinalIgnoreCase))
+                    {
+                        return new ThemeMode(name);
+                    }
+                }
+
+                return new ThemeMode(value);
             }
 
             throw GetConvertFromException(source);
@@ -110,5 +122,22 @@ namespace System.Windows
         }
 
         #endregion 
+
+        // WPF NT: the theme mode names: Fluent's modes and those of the WPF NT themes and registered theme families
+        // (ThemeManager.WpfNtThemeModes, which grows when a family is registered).
+        private static readonly string[] s_fluentThemeModeNames = { "None", "Light", "Dark", "System" };
+
+        private static IEnumerable<string> GetThemeModeNames()
+        {
+            foreach (string name in s_fluentThemeModeNames)
+            {
+                yield return name;
+            }
+
+            foreach (string name in ThemeManager.WpfNtThemeModes)
+            {
+                yield return name;
+            }
+        }
     }
 }

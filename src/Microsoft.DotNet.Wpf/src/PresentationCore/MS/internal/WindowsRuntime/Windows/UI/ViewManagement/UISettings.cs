@@ -1,5 +1,7 @@
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 using System.IO;
 using System.Runtime.InteropServices;
@@ -16,6 +18,19 @@ namespace MS.Internal.WindowsRuntime
             private UISettingsRCW.IUISettings3 _uisettings;
 
             private static readonly Color _fallbackAccentColor = Color.FromArgb(0xff, 0x00, 0x78, 0xd4);
+
+            // WPF NT: without UISettings (outside Windows) every accent shade is Windows 11's default blue palette, as
+            // UISettings reports it there, instead of the accent color for all shades.
+            internal static Color Fallback(UISettingsRCW.UIColorType type) => type switch
+            {
+                UISettingsRCW.UIColorType.AccentLight3 => Color.FromArgb(0xff, 0x99, 0xeb, 0xff),
+                UISettingsRCW.UIColorType.AccentLight2 => Color.FromArgb(0xff, 0x60, 0xcd, 0xff),
+                UISettingsRCW.UIColorType.AccentLight1 => Color.FromArgb(0xff, 0x00, 0x93, 0xf9),
+                UISettingsRCW.UIColorType.AccentDark1 => Color.FromArgb(0xff, 0x00, 0x67, 0xc0),
+                UISettingsRCW.UIColorType.AccentDark2 => Color.FromArgb(0xff, 0x00, 0x3e, 0x92),
+                UISettingsRCW.UIColorType.AccentDark3 => Color.FromArgb(0xff, 0x00, 0x1a, 0x68),
+                _ => _fallbackAccentColor,
+            };
 
             private Color _accentColor, _accentLight1, _accentLight2, _accentLight3;
             private Color _accentDark1, _accentDark2, _accentDark3;
@@ -66,7 +81,7 @@ namespace MS.Internal.WindowsRuntime
                         // If we can't get the instance, we will use the default accent color.
                     }
                 }
-                color = _fallbackAccentColor;
+                color = Fallback(desiredColor); // WPF NT: per-shade defaults
                 return false;
             }
 
@@ -131,12 +146,12 @@ namespace MS.Internal.WindowsRuntime
             #region Color Properties
 
             internal Color AccentColor => _useFallbackColor ? _fallbackAccentColor : _accentColor;
-            internal Color AccentLight1 => _useFallbackColor ? _fallbackAccentColor : _accentLight1;
-            internal Color AccentLight2 => _useFallbackColor ? _fallbackAccentColor : _accentLight2;
-            internal Color AccentLight3 => _useFallbackColor ? _fallbackAccentColor : _accentLight3;
-            internal Color AccentDark1 => _useFallbackColor ? _fallbackAccentColor : _accentDark1;
-            internal Color AccentDark2 => _useFallbackColor ? _fallbackAccentColor : _accentDark2;
-            internal Color AccentDark3 => _useFallbackColor ? _fallbackAccentColor : _accentDark3;
+            internal Color AccentLight1 => _useFallbackColor ? Fallback(UISettingsRCW.UIColorType.AccentLight1) : _accentLight1; // WPF NT: per-shade defaults
+            internal Color AccentLight2 => _useFallbackColor ? Fallback(UISettingsRCW.UIColorType.AccentLight2) : _accentLight2;
+            internal Color AccentLight3 => _useFallbackColor ? Fallback(UISettingsRCW.UIColorType.AccentLight3) : _accentLight3;
+            internal Color AccentDark1 => _useFallbackColor ? Fallback(UISettingsRCW.UIColorType.AccentDark1) : _accentDark1;
+            internal Color AccentDark2 => _useFallbackColor ? Fallback(UISettingsRCW.UIColorType.AccentDark2) : _accentDark2;
+            internal Color AccentDark3 => _useFallbackColor ? Fallback(UISettingsRCW.UIColorType.AccentDark3) : _accentDark3;
 
             #endregion
 

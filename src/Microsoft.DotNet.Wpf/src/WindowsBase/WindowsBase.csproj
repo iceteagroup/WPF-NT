@@ -1,4 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Modifications Copyright (c) Ice Tea Group LLC. Licensed under the MIT license.
+       WPF NT: without HandleCollector; the Perl step quotes its script and output paths (a checkout path with a space). -->
   <PropertyGroup>
     <DefineConstants>$(DefineConstants);BASE_NATIVEMETHODS;WINDOWS_BASE</DefineConstants>
     <DefineConstants Condition="'$(WeakEventTelemetry)'=='true'">$(DefineConstants);WeakEventTelemetry</DefineConstants>
@@ -59,7 +61,6 @@
     <Compile Include="$(WpfSharedDir)\MS\Utility\TraceProvider.cs" />
     <Compile Include="$(WpfSharedDir)\Tracing\managed\wpf-etw.cs" />
     <Compile Include="$(WpfSharedDir)\MS\Win32\ExternDll.cs" />
-    <Compile Include="$(WpfSharedDir)\MS\Win32\HandleCollector.cs" />
     <Compile Include="$(WpfSharedDir)\MS\Win32\NativeMethodsCLR.cs" />
     <Compile Include="$(WpfSharedDir)\MS\Win32\NativeMethodsOther.cs" />
     <Compile Include="$(WpfSharedDir)\MS\Win32\NativeMethodsSetLastError.cs" />
@@ -370,7 +371,7 @@
   <Target Name="GenerateSources" BeforeTargets="CoreCompile" Inputs="MS\Internal\IO\Packaging\PackageXmlNamespaces.txt;MS\Internal\IO\Packaging\PackageXmlStrings.txt;" Outputs="$(IntermediateOutputPath)\PackageXmlStringTable.cs">
     <Error Condition="!Exists($(PerlCommand.Replace('&quot;','')))" Text="Perl is not found: PerlCommand=$(PerlCommand)" />
     <MakeDir Condition="!Exists('$(IntermediateOutputPath)')" Directories="$(IntermediateOutputPath)" />
-    <Exec Command="$(PerlCommand) $(GenXmlStringTable) -o $(IntermediateOutputPath)\PackageXmlStringTable.cs -n MS\Internal\IO\Packaging\PackageXmlNamespaces.txt -x MS\Internal\IO\Packaging\PackageXmlStrings.txt -e MS.Internal.IO.Packaging.PackageXmlEnum -c MS.Internal.IO.Packaging.PackageXmlStringTable" StandardOutputImportance="normal" Outputs="$(IntermediateOutputPath)\PackageXmlStringTable.cs">
+    <Exec Command="$(PerlCommand) &quot;$(GenXmlStringTable)&quot; -o &quot;$(IntermediateOutputPath)\PackageXmlStringTable.cs&quot; -n MS\Internal\IO\Packaging\PackageXmlNamespaces.txt -x MS\Internal\IO\Packaging\PackageXmlStrings.txt -e MS.Internal.IO.Packaging.PackageXmlEnum -c MS.Internal.IO.Packaging.PackageXmlStringTable" StandardOutputImportance="normal" Outputs="$(IntermediateOutputPath)\PackageXmlStringTable.cs">
       <Output TaskParameter="Outputs" ItemName="Compile" />
     </Exec>
   </Target>

@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    WPF NT iOS theme: WPF styles in the look of native iOS / iPadOS apps (Apple Human Interface Guidelines: system
+    colors, grouped lists, switches, segmented controls, SF Pro type scale). Two self-contained dictionaries,
+    Themes/iOS.Light.xaml and Themes/iOS.Dark.xaml, generated from Resources/*.xaml and Styles/*.xaml by
+    generate-themes.py (see docs/themes/IOS.md). Only the generated dictionaries are compiled.
+  -->
+  <PropertyGroup>
+    <AssemblyName>PresentationFramework.iOS</AssemblyName>
+    <RootNamespace>WpfNt.Themes.iOS</RootNamespace>
+    <IsShipping>true</IsShipping>
+    <Platforms>x64;x86;arm64</Platforms>
+    <CLSCompliant>false</CLSCompliant>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <!-- Markup compilation with the repository's PresentationBuildTasks (from the prebuilt folder in prebuilt mode). -->
+    <InternalMarkupCompilation>true</InternalMarkupCompilation>
+    <NoInternalTypeHelper>true</NoInternalTypeHelper>
+    <RunAnalyzersDuringBuild>false</RunAnalyzersDuringBuild>
+    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
+    <!-- Prebuilt mode (eng/WPF-NT/WpfNtApp.targets): reference the prebuilt WPF NT assemblies instead of the sources. -->
+    <WpfNtPrebuilt Condition="'$(WpfNtPrebuilt)' == ''">$(WPFNT_PREBUILT)</WpfNtPrebuilt>
+    <_WpfNtPrebuiltDir Condition="'$(WpfNtPrebuilt)' != ''">$([MSBuild]::EnsureTrailingSlash('$(WpfNtPrebuilt)'))</_WpfNtPrebuiltDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Page Include="Themes/iOS.Light.xaml;Themes/iOS.Dark.xaml" Generator="MSBuild:Compile" />
+    <None Include="Resources/*.xaml;Styles/*.xaml;generate-themes.py" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(WpfNtPrebuilt)' != ''">
+    <Reference Include="$(_WpfNtPrebuiltDir)lib/WindowsBase.dll" Private="false" />
+    <Reference Include="$(_WpfNtPrebuiltDir)lib/System.Xaml.dll" Private="false" />
+    <Reference Include="$(_WpfNtPrebuiltDir)lib/PresentationCore.dll" Private="false" />
+    <Reference Include="$(_WpfNtPrebuiltDir)lib/PresentationFramework.dll" Private="false" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(WpfNtPrebuilt)' == ''">
+    <ProjectReference Include="$(WpfSourceDir)WindowsBase/WindowsBase.csproj" />
+    <ProjectReference Include="$(WpfSourceDir)System.Xaml/System.Xaml.csproj" />
+    <ProjectReference Include="$(WpfSourceDir)PresentationCore/PresentationCore.csproj" />
+    <ProjectReference Include="$(WpfSourceDir)PresentationFramework/PresentationFramework.csproj" />
+  </ItemGroup>
+</Project>

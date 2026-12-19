@@ -1,5 +1,7 @@
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 using System;
 using System.Runtime.InteropServices;
@@ -123,85 +125,65 @@ namespace Microsoft.Internal.Interop
 
         #region DLL Imports
 
-        [DllImport(DllImport.PresentationNative, CallingConvention = CallingConvention.Cdecl)]
-        [return: MarshalAs(UnmanagedType.I1)]
-        private static extern bool IsWindows10RS5OrGreater();
+        // WPF NT: managed replacement of a native entry point.
+        private static bool IsWindows10RS5OrGreater() => global::MS.Internal.WpfNt.Interop.OSVersion.IsWindows10RS5OrGreater();
 
-        [DllImport(DllImport.PresentationNative, CallingConvention = CallingConvention.Cdecl)]
-        [return: MarshalAs(UnmanagedType.I1)]
-        private static extern bool IsWindows10RS4OrGreater();
+        // WPF NT: managed replacement of a native entry point.
+        private static bool IsWindows10RS4OrGreater() => global::MS.Internal.WpfNt.Interop.OSVersion.IsWindows10RS4OrGreater();
 
-        [DllImport(DllImport.PresentationNative, CallingConvention = CallingConvention.Cdecl)]
-        [return: MarshalAs(UnmanagedType.I1)]
-        private static extern bool IsWindows10RS3OrGreater();
+        // WPF NT: managed replacement of a native entry point.
+        private static bool IsWindows10RS3OrGreater() => global::MS.Internal.WpfNt.Interop.OSVersion.IsWindows10RS3OrGreater();
 
-        [DllImport(DllImport.PresentationNative, CallingConvention = CallingConvention.Cdecl)]
-        [return: MarshalAs(UnmanagedType.I1)]
-        private static extern bool IsWindows10RS2OrGreater();
+        // WPF NT: managed replacement of a native entry point.
+        private static bool IsWindows10RS2OrGreater() => global::MS.Internal.WpfNt.Interop.OSVersion.IsWindows10RS2OrGreater();
 
-        [DllImport(DllImport.PresentationNative, CallingConvention = CallingConvention.Cdecl)]
-        [return: MarshalAs(UnmanagedType.I1)]
-        private static extern bool IsWindows10RS1OrGreater();
+        // WPF NT: managed replacement of a native entry point.
+        private static bool IsWindows10RS1OrGreater() => global::MS.Internal.WpfNt.Interop.OSVersion.IsWindows10RS1OrGreater();
 
-        [DllImport(DllImport.PresentationNative, CallingConvention = CallingConvention.Cdecl)]
-        [return: MarshalAs(UnmanagedType.I1)]
-        private static extern bool IsWindows10TH2OrGreater();
+        // WPF NT: managed replacement of a native entry point.
+        private static bool IsWindows10TH2OrGreater() => global::MS.Internal.WpfNt.Interop.OSVersion.IsWindows10TH2OrGreater();
 
-        [DllImport(DllImport.PresentationNative, CallingConvention = CallingConvention.Cdecl)]
-        [return: MarshalAs(UnmanagedType.I1)]
-        private static extern bool IsWindows10TH1OrGreater();
+        // WPF NT: managed replacement of a native entry point.
+        private static bool IsWindows10TH1OrGreater() => global::MS.Internal.WpfNt.Interop.OSVersion.IsWindows10TH1OrGreater();
 
-        [DllImport(DllImport.PresentationNative, CallingConvention = CallingConvention.Cdecl)]
-        [return: MarshalAs(UnmanagedType.I1)]
-        private static extern bool IsWindows10OrGreater();
+        // WPF NT: managed replacement of a native entry point.
+        private static bool IsWindows10OrGreater() => global::MS.Internal.WpfNt.Interop.OSVersion.IsWindows10OrGreater();
 
-        [DllImport(DllImport.PresentationNative, CallingConvention = CallingConvention.Cdecl)]
-        [return: MarshalAs(UnmanagedType.I1)]
-        private static extern bool IsWindows8Point1OrGreater();
+        // WPF NT: managed replacement of a native entry point.
+        private static bool IsWindows8Point1OrGreater() => global::MS.Internal.WpfNt.Interop.OSVersion.IsWindows8Point1OrGreater();
 
-        [DllImport(DllImport.PresentationNative, CallingConvention = CallingConvention.Cdecl)]
-        [return: MarshalAs(UnmanagedType.I1)]
-        private static extern bool IsWindows8OrGreater();
+        // WPF NT: managed replacement of a native entry point.
+        private static bool IsWindows8OrGreater() => global::MS.Internal.WpfNt.Interop.OSVersion.IsWindows8OrGreater();
 
-        [DllImport(DllImport.PresentationNative, CallingConvention = CallingConvention.Cdecl)]
-        [return: MarshalAs(UnmanagedType.I1)]
-        private static extern bool IsWindows7SP1OrGreater();
+        // WPF NT: managed replacement of a native entry point.
+        private static bool IsWindows7SP1OrGreater() => global::MS.Internal.WpfNt.Interop.OSVersion.IsWindows7SP1OrGreater();
 
-        [DllImport(DllImport.PresentationNative, CallingConvention = CallingConvention.Cdecl)]
-        [return: MarshalAs(UnmanagedType.I1)]
-        private static extern bool IsWindows7OrGreater();
+        // WPF NT: managed replacement of a native entry point.
+        private static bool IsWindows7OrGreater() => global::MS.Internal.WpfNt.Interop.OSVersion.IsWindows7OrGreater();
 
-        [DllImport(DllImport.PresentationNative, CallingConvention = CallingConvention.Cdecl)]
-        [return: MarshalAs(UnmanagedType.I1)]
-        private static extern bool IsWindowsVistaSP2OrGreater();
+        // WPF NT: managed replacement of a native entry point.
+        private static bool IsWindowsVistaSP2OrGreater() => global::MS.Internal.WpfNt.Interop.OSVersion.IsWindowsVistaSP2OrGreater();
 
-        [DllImport(DllImport.PresentationNative, CallingConvention = CallingConvention.Cdecl)]
-        [return: MarshalAs(UnmanagedType.I1)]
-        private static extern bool IsWindowsVistaSP1OrGreater();
+        // WPF NT: managed replacement of a native entry point.
+        private static bool IsWindowsVistaSP1OrGreater() => global::MS.Internal.WpfNt.Interop.OSVersion.IsWindowsVistaSP1OrGreater();
 
-        [DllImport(DllImport.PresentationNative, CallingConvention = CallingConvention.Cdecl)]
-        [return: MarshalAs(UnmanagedType.I1)]
-        private static extern bool IsWindowsVistaOrGreater();
+        // WPF NT: managed replacement of a native entry point.
+        private static bool IsWindowsVistaOrGreater() => global::MS.Internal.WpfNt.Interop.OSVersion.IsWindowsVistaOrGreater();
 
-        [DllImport(DllImport.PresentationNative, CallingConvention = CallingConvention.Cdecl)]
-        [return: MarshalAs(UnmanagedType.I1)]
-        private static extern bool IsWindowsXPSP3OrGreater();
+        // WPF NT: managed replacement of a native entry point.
+        private static bool IsWindowsXPSP3OrGreater() => global::MS.Internal.WpfNt.Interop.OSVersion.IsWindowsXPSP3OrGreater();
 
-        [DllImport(DllImport.PresentationNative, CallingConvention = CallingConvention.Cdecl)]
-        [return: MarshalAs(UnmanagedType.I1)]
-        private static extern bool IsWindowsXPSP2OrGreater();
+        // WPF NT: managed replacement of a native entry point.
+        private static bool IsWindowsXPSP2OrGreater() => global::MS.Internal.WpfNt.Interop.OSVersion.IsWindowsXPSP2OrGreater();
 
-        [DllImport(DllImport.PresentationNative, CallingConvention = CallingConvention.Cdecl)]
-        [return: MarshalAs(UnmanagedType.I1)]
-        private static extern bool IsWindowsXPSP1OrGreater();
+        // WPF NT: managed replacement of a native entry point.
+        private static bool IsWindowsXPSP1OrGreater() => global::MS.Internal.WpfNt.Interop.OSVersion.IsWindowsXPSP1OrGreater();
 
-        [DllImport(DllImport.PresentationNative, CallingConvention = CallingConvention.Cdecl)]
-        [return: MarshalAs(UnmanagedType.I1)]
-        private static extern bool IsWindowsXPOrGreater();
+        // WPF NT: managed replacement of a native entry point.
+        private static bool IsWindowsXPOrGreater() => global::MS.Internal.WpfNt.Interop.OSVersion.IsWindowsXPOrGreater();
 
-        [DllImport(DllImport.PresentationNative, CallingConvention = CallingConvention.Cdecl)]
-        [return: MarshalAs(UnmanagedType.I1)]
-        private static extern bool IsWindowsServer();
+        // WPF NT: managed replacement of a native entry point.
+        private static bool IsWindowsServer() => global::MS.Internal.WpfNt.Interop.OSVersion.IsWindowsServer();
 
         #endregion
 

@@ -1436,7 +1436,8 @@ namespace System.Windows.Data
             _cachedList = new ArrayList(InternalList);
             LiveShapingList lsList = _shadowList as LiveShapingList;
 
-            lsList?.LiveShapingDirty -= new EventHandler(OnLiveShapingDirty);
+            if (lsList != null)
+                lsList.LiveShapingDirty -= new EventHandler(OnLiveShapingDirty);
 
             if (_isGrouping && IsLiveGrouping == true)
             {

@@ -1,5 +1,7 @@
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 //
 // Description:
@@ -18,6 +20,7 @@ namespace System.Windows.Shapes
     /// and will be presented by the parent canvas.
     /// Since a Polygon is really a polyline which closes its path
     /// </summary>
+    [System.ComponentModel.ToolboxItem(true)]
     public sealed class Polygon : Shape
     {
         #region Constructors

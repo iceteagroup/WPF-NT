@@ -1,0 +1,105 @@
+<!-- Copyright (c) Ice Tea Group LLC. Licensed under the MIT license. -->
+<Project>
+  <!--
+    What the WPF-NT project SDK (Sdk.targets) and a PackageReference application (buildTransitive/IceTeaGroup.WPF-NT.targets) share
+    before the references: the kind of project, Microsoft's WPF framework dropped, Windows Forms, implicit usings.
+  -->
+
+  <!--
+    UseWPF and UseWindowsForms keep their values (packages' build files read them). Microsoft's WindowsDesktop targets
+    are not imported (ImportWindowsDesktopTargets: some projects set it), and its check that WPF needs a Windows target
+    platform is replaced below. Windows Forms is winforms-nt from its own NuGet package, WinForms-NT (see below).
+  -->
+  <PropertyGroup Condition="'$(_WpfNtActive)' == 'true'">
+    <ImportWindowsDesktopTargets>false</ImportWindowsDesktopTargets>
+    <ImportFrameworkWinFXTargets>false</ImportFrameworkWinFXTargets>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <_WpfNtUseWindowsForms Condition="'$(UseWindowsForms)' == 'true' And '$(WpfNtWindowsForms)' != 'false'">true</_WpfNtUseWindowsForms>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(_WpfNtActive)' == 'true'">
+    <!-- After the mapping: the target platform of the name, or none for the projects mapped above. -->
+    <_WpfNtTargetPlatform Condition="'$(TargetFramework)' != '' And '$(_WpfNtMapTfm)' != 'true' And $(TargetFramework.Contains('-'))">$(TargetFramework.Substring($([MSBuild]::Add($(TargetFramework.IndexOf('-')), 1))))</_WpfNtTargetPlatform>
+    <!-- A web page (docs/WASM.md): the RuntimeIdentifier browser-wasm, in the project or on the command line. -->
+    <_WpfNtIsBrowser Condition="'$(RuntimeIdentifier)' == 'browser-wasm'">true</_WpfNtIsBrowser>
+    <_WpfNtIsDesktop Condition="'$(TargetFramework)' != '' And '$(_WpfNtTargetPlatform)' == '' And '$(_WpfNtIsBrowser)' != 'true'">true</_WpfNtIsDesktop>
+    <_WpfNtIsAndroid Condition="$(_WpfNtTargetPlatform.StartsWith('android'))">true</_WpfNtIsAndroid>
+    <_WpfNtIsIOS Condition="$(_WpfNtTargetPlatform.StartsWith('ios'))">true</_WpfNtIsIOS>
+    <_WpfNtIsApp Condition="'$(OutputType)' == 'Exe' Or '$(OutputType)' == 'WinExe'">true</_WpfNtIsApp>
+
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(_WpfNtActive)' == 'true'">
+
+    <!--
+      Third-party WPF packages (lib/net6.0-windows7.0, lib/net462, ...) have no asset for net10.0: restore falls back
+      to their Windows (then .NET Framework) assets, which compile against WPF NT's assemblies of the same names.
+    -->
+    <AssetTargetFallback Condition="'$(WpfNtWindowsAssetFallback)' != 'false'">net10.0-windows7.0;net10.0-windows10.0.26100.0;$(AssetTargetFallback)</AssetTargetFallback>
+    <NoWarn Condition="'$(WpfNtWindowsAssetFallback)' != 'false'">$(NoWarn);NU1701</NoWarn>
+    <!--
+      Their assemblies say [SupportedOSPlatform("windows7.0")], so every call into them is a CA1416 warning, which is
+      wrong on WPF NT. WpfNtPlatformCompatibilityWarnings=true keeps CA1416 (for Windows-only APIs of the BCL).
+    -->
+    <NoWarn Condition="'$(WpfNtPlatformCompatibilityWarnings)' != 'true'">$(NoWarn);CA1416</NoWarn>
+
+    <!-- WPF NT assemblies are x64 / arm64 images; the application is AnyCPU. -->
+    <ResolveAssemblyWarnOrErrorOnTargetArchitectureMismatch Condition="'$(ResolveAssemblyWarnOrErrorOnTargetArchitectureMismatch)' == ''">None</ResolveAssemblyWarnOrErrorOnTargetArchitectureMismatch>
+
+    <!--
+      The markup compiler: tools/net10.0/PresentationBuildTasks.dll next to targets/Microsoft.WinFX.targets. Visual
+      Studio's MSBuild (.NET Framework) loads tools/net472 instead (Microsoft.WinFX.targets picks it).
+    -->
+    <_PresentationBuildTasksAssembly Condition="'$(_PresentationBuildTasksAssembly)' == '' And '$(MSBuildRuntimeType)' == 'Core'">$([System.IO.Path]::GetFullPath('$(_WpfNtSdkDir)../tools/net10.0/PresentationBuildTasks.dll'))</_PresentationBuildTasksAssembly>
+
+    <!-- The trimming roots (WpfNt.Trimming.targets) keep every theme assembly of the package. -->
+    <WpfNtRootAllThemes Condition="'$(WpfNtRootAllThemes)' == ''">true</WpfNtRootAllThemes>
+
+    <!--
+      WpfNtImplicitReferences=false: no reference to the WPF NT assemblies of this package (WpfNtImplicitPackageReferences,
+      its name before the single package, still works).
+    -->
+    <WpfNtImplicitReferences Condition="'$(WpfNtImplicitReferences)' == ''">$(WpfNtImplicitPackageReferences)</WpfNtImplicitReferences>
+    <!-- The package folder (<NuGet cache>/wpf-nt/<version>/). -->
+    <_WpfNtPackageDir>$([System.IO.Path]::GetFullPath('$(_WpfNtSdkDir)../'))</_WpfNtPackageDir>
+  </PropertyGroup>
+
+  <!--
+    Microsoft's WPF is not referenced: a direct reference to its framework is dropped (WPF NT stands in for it).
+    Microsoft.WindowsDesktop.App.WindowsForms is kept (and fails off Windows): Windows Forms is winforms-nt (UseWindowsForms).
+  -->
+  <ItemGroup Condition="'$(_WpfNtActive)' == 'true'">
+    <FrameworkReference Remove="Microsoft.WindowsDesktop.App.WPF" />
+    <FrameworkReference Remove="Microsoft.WindowsDesktop.App" />
+  </ItemGroup>
+
+  <!--
+    Windows Forms (UseWindowsForms): winforms-nt from its official NuGet package, WinForms-NT on nuget.org, as an implicit
+    PackageReference that floats to the newest version, prereleases included (WpfNtWinFormsNtVersion, *-*,
+    WpfNt.Version.props): never pinned. WPF NT never carries winforms-nt itself. A project that references WinForms-NT itself keeps its
+    own reference (and version); WpfNtWindowsForms=false ignores UseWindowsForms.
+  -->
+  <ItemGroup Condition="'$(_WpfNtUseWindowsForms)' == 'true' And '$(WpfNtImplicitReferences)' != 'false' And '@(PackageReference->AnyHaveMetadataValue('Identity', 'IceTeaGroup.WinForms-NT'))' != 'true'">
+    <PackageReference Include="IceTeaGroup.WinForms-NT" Version="$(WpfNtWinFormsNtVersion)" IsImplicitlyDefined="true" />
+  </ItemGroup>
+
+  <!--
+    SDM (System.Drawing.Managed): SystemDrawing-NT on nuget.org, which PresentationCore uses for text, images and
+    rendering, as an implicit PackageReference that floats to the newest version, prereleases included (WpfNtSdmVersion,
+    *-*, WpfNt.Version.props). WPF NT never carries SDM itself. Run time only: SDM's System.Drawing types (Bitmap,
+    Graphics, Font) stay out of the application's compile references, where they would clash with System.Drawing.Common's
+    (CS0433). With UseWindowsForms the WinForms-NT package brings SDM, compile assets included. A project that references
+    SystemDrawing-NT itself keeps its own reference (and version).
+  -->
+  <ItemGroup Condition="'$(_WpfNtActive)' == 'true' And '$(_WpfNtUseWindowsForms)' != 'true' And '$(WpfNtImplicitReferences)' != 'false' And '@(PackageReference->AnyHaveMetadataValue('Identity', 'IceTeaGroup.SystemDrawing-NT'))' != 'true'">
+    <PackageReference Include="IceTeaGroup.SystemDrawing-NT" Version="$(WpfNtSdmVersion)" ExcludeAssets="compile" IsImplicitlyDefined="true" />
+  </ItemGroup>
+
+  <!-- Implicit usings as for UseWPF: System.IO (Path) and System.Net.Http clash with WPF type names. -->
+  <ItemGroup Condition="'$(_WpfNtActive)' == 'true' And ('$(ImplicitUsings)' == 'true' Or '$(ImplicitUsings)' == 'enable')">
+    <Using Remove="System.IO" />
+    <Using Remove="System.Net.Http" />
+    <!-- As Microsoft.NET.Sdk.WindowsDesktop.targets for Windows Forms projects that do not use WPF. -->
+    <Using Include="System.Drawing" Condition="'$(_WpfNtUseWindowsForms)' == 'true' And '$(UseWPF)' != 'true'" />
+    <Using Include="System.Windows.Forms" Condition="'$(_WpfNtUseWindowsForms)' == 'true' And '$(UseWPF)' != 'true'" />
+  </ItemGroup>
+</Project>

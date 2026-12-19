@@ -1,4 +1,6 @@
 ﻿<Project>
+  <!-- Modifications Copyright (c) Ice Tea Group LLC. Licensed under the MIT license.
+       WPF NT: without the ActiveX hosting internals. -->
   <Import Project="Sdk.props" Sdk="Microsoft.NET.Sdk" />
   <PropertyGroup>
     <DefineConstants>$(DefineConstants);FRAMEWORK_NATIVEMETHODS;COMMONDPS;PRESENTATIONFRAMEWORK_ONLY;PRESENTATIONFRAMEWORK;RIBBON_IN_FRAMEWORK</DefineConstants>
@@ -125,10 +127,6 @@
     <Compile Include="MS\Internal\AppModel\ReturnEventSaver.cs" />
     <Compile Include="MS\Internal\AppModel\ShellProvider.cs" />
     <Compile Include="MS\Internal\Commands\CommandHelpers.cs" />
-    <Compile Include="MS\Internal\Controls\ActiveXContainer.cs" />
-    <Compile Include="MS\Internal\Controls\ActiveXHelper.cs" />
-    <Compile Include="MS\Internal\Controls\ActiveXSite.cs" />
-    <Compile Include="MS\Internal\Controls\ConnectionPointCookie.cs" />
     <Compile Include="MS\Internal\Controls\CustomCategoryAttribute.cs" />
     <Compile Include="MS\Internal\Controls\EmptyEnumerable.cs" />
     <Compile Include="MS\Internal\Controls\EmptyEnumerator.cs" />
@@ -145,8 +143,6 @@
     <Compile Include="MS\Internal\Controls\TemplatedAdorner.cs" />
     <Compile Include="MS\Internal\Controls\ValidationErrorCollection.cs" />
     <Compile Include="MS\Internal\Controls\ValidationRuleCollection.cs" />
-    <Compile Include="MS\Internal\Controls\WebBrowserEvent.cs" />
-    <Compile Include="MS\Internal\Controls\WebBrowserSite.cs" />
     <Compile Include="MS\Internal\Data\AccessorTable.cs" />
     <Compile Include="MS\Internal\Data\AsyncDataRequest.cs" />
     <Compile Include="MS\Internal\Data\BindingCollection.cs" />
@@ -273,7 +269,6 @@
     <Compile Include="MS\Internal\Ink\TextClipboardData.cs" />
     <Compile Include="MS\Internal\Ink\XamlClipboardData.cs" />
     <Compile Include="MS\Internal\Interop\IndexingFilter.cs" />
-    <Compile Include="MS\Internal\Interop\InternalDispatchObject.cs" />
     <Compile Include="MS\Internal\IO\Packaging\ByteStream.cs" />
     <Compile Include="MS\Internal\IO\Packaging\ContentDescriptor.cs" />
     <Compile Include="MS\Internal\IO\Packaging\CorePropertiesFilter.cs" />
@@ -1195,7 +1190,6 @@
     <Compile Include="System\Windows\Markup\Primitives\MarkupWriter.cs" />
     <Compile Include="System\Windows\Markup\ProvideValueServiceProvider.cs" />
     <Compile Include="System\Windows\Markup\ReaderContextStackData.cs" />
-    <Compile Include="System\Windows\Markup\RestrictiveXamlContext.cs" />
     <Compile Include="System\Windows\Markup\RestrictiveXamlXmlReader.cs" />
     <Compile Include="System\Windows\Markup\RoutedEventConverter.cs" />
     <Compile Include="System\Windows\Markup\RoutedEventValueSerializer.cs" />

@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 #region Using declarations
 
@@ -23,6 +25,8 @@ namespace Microsoft.Windows.Controls.Ribbon
     [TemplatePart(Name = RibbonSplitMenuItem.ArrowButtonTemplatePart, Type = typeof(RibbonToggleButton))]
     [TemplatePart(Name = RibbonSplitMenuItem.HeaderButtonTemplatePart, Type = typeof(RibbonButton))]
     [TemplatePart(Name = RibbonMenuItem.SideBarBorderTemplatePartName, Type = typeof(Border))]
+    [System.ComponentModel.ToolboxItem(true)]
+    [System.ComponentModel.ToolboxItemFilter("WpfNt.Ribbon", System.ComponentModel.ToolboxItemFilterType.Require)]
     public class RibbonSplitMenuItem : RibbonMenuItem
     {
         #region Constructor
@@ -155,9 +159,16 @@ namespace Microsoft.Windows.Controls.Ribbon
         {
             base.OnApplyTemplate();
 
-            _headerButton?.Click -= new RoutedEventHandler(OnHeaderClicked);
+            if (_headerButton != null)
+            {
+                _headerButton.Click -= new RoutedEventHandler(OnHeaderClicked);
+            }
             _headerButton = GetTemplateChild(HeaderButtonTemplatePart) as ButtonBase;
-            _headerButton?.Click += new RoutedEventHandler(OnHeaderClicked);
+
+            if (_headerButton != null)
+            {
+                _headerButton.Click += new RoutedEventHandler(OnHeaderClicked);
+            }
 
             _partArrowButton = GetTemplateChild(ArrowButtonTemplatePart) as RibbonToggleButton;
             _highlightLeftBorder = GetTemplateChild("HighlightLeftBorder") as Border;

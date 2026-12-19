@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 
 using MS.Internal;
@@ -1601,11 +1603,14 @@ namespace System.Windows.Controls
                 // Compute the point a different way, and check that it agrees.  The second
                 // way uses public API, but in our case ends up doing a lot of transforms
                 // and multiplications that should simply cancel each other out.
-                System.Windows.Interop.HwndSource hwndSource = _source as System.Windows.Interop.HwndSource;
+                // WPF NT: only for an HwndSource (platform windows have a PlatformPresentationSource).
+                System.Windows.Interop.HwndSource hwndSource = System.Windows.Interop.HwndSource.Win32Only(_source); // WPF NT: Win32 HwndSources only
                 IInputElement rootElement = hwndSource?.RootVisual as IInputElement;
-                Debug.Assert(hwndSource != null && rootElement != null, "expect non-null hwndSource and rootElement");
-                System.Windows.Point pt2 = hwndSource.TransformToDevice(Mouse.PrimaryDevice.GetPosition(rootElement));
-                Debug.Assert(((int)pt.X == (int)Math.Round(pt2.X)) && ((int)pt.Y == (int)Math.Round(pt2.Y)), "got incorrect mouse point");
+                if (hwndSource != null && rootElement != null)
+                {
+                    System.Windows.Point pt2 = hwndSource.TransformToDevice(Mouse.PrimaryDevice.GetPosition(rootElement));
+                    Debug.Assert(((int)pt.X == (int)Math.Round(pt2.X)) && ((int)pt.Y == (int)Math.Round(pt2.Y)), "got incorrect mouse point");
+                }
                 #endif
 
                 // check whether the point lies within the hull

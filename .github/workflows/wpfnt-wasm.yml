@@ -1,0 +1,147 @@
+# WPF NT in the browser (docs/WASM.md): builds samples/HelloWasm for browser-wasm and runs, in headless Chromium, the
+# browser smoke test with JavaScript Promise Integration (the blocking calls work) and without it (they throw; the
+# asynchronous ones work), the "main window is the page" test and the input, touch (emulated phones), file dialog and lazy assembly tests; packs the WPF-NT package and runs an application
+# built against it (tests/WPF-NT/Packaging/BrowserApp). Optionally the Northwind dashboard scenario, the modern tests
+# in the page and an AOT build (the wasm-tools workload). Started by hand only.
+name: WPF NT WebAssembly
+
+on:
+  workflow_dispatch:
+    inputs:
+      northwind:
+        description: Also the Northwind dashboard in the browser (every view, the order dialog, timings, download size)
+        type: boolean
+        default: true
+      tests:
+        description: Also the modern tests in the page (tests/WPF-NT/Wasm; several minutes)
+        type: boolean
+        default: false
+      package:
+        description: Also an application built against the packed WPF-NT package (tests/WPF-NT/Packaging/BrowserApp)
+        type: boolean
+        default: true
+      aot:
+        description: Also HelloWasm compiled ahead of time (installs the wasm-tools workload; the hot assemblies, about 6 minutes)
+        type: boolean
+        default: false
+      test_filter:
+        description: Filters of the tests in the page (space separated; empty runs all of them)
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: 1
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: 1
+
+jobs:
+  browser:
+    name: Browser (WebAssembly, headless Chromium)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      WPFNT_PREBUILT: ${{ github.workspace }}/artifacts/prebuilt
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Cache NuGet packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-wasm-${{ runner.os }}-${{ hashFiles('global.json', 'eng/Versions.props') }}
+          restore-keys: |
+            nuget-wasm-${{ runner.os }}-
+            nuget-${{ runner.os }}-
+
+      - name: Build WPF NT (prebuilt)
+        run: eng/WPF-NT/make-prebuilt.sh "$WPFNT_PREBUILT"
+
+      - name: Playwright and its Chromium
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium-headless-shell
+
+      # The interpreter: no workload (JavaScript Promise Integration needs no native build, docs/WASM.md).
+      - name: Publish HelloWasm (browser-wasm)
+        run: dotnet publish samples/HelloWasm -c Release -v:q -nologo
+
+      - name: Browser smoke test (with and without JavaScript Promise Integration)
+        run: node eng/WPF-NT/wasm/smoke.js artifacts/bin/HelloWasm/Release/net10.0/publish/wwwroot artifacts/wasm-shots
+
+      - name: The main window is the page (page mode, the end page, the opt-out)
+        run: node eng/WPF-NT/wasm/pagemode.js artifacts/bin/HelloWasm/Release/net10.0/publish/wwwroot artifacts/wasm-shots
+
+      - name: High-DPI pages, touch, an input method composition
+        run: node eng/WPF-NT/wasm/input.js artifacts/bin/HelloWasm/Release/net10.0/publish/wwwroot artifacts/wasm-shots
+
+      - name: Touch on emulated phones (panning, flings, the soft keyboard, mobile scroll bars)
+        run: node eng/WPF-NT/wasm/touch.js artifacts/bin/HelloWasm/Release/net10.0/publish/wwwroot artifacts/wasm-shots
+
+      - name: OpenFileDialog and SaveFileDialog through the browser
+        run: node eng/WPF-NT/wasm/files.js artifacts/bin/HelloWasm/Release/net10.0/publish/wwwroot
+
+      - name: The assemblies loaded after startup
+        run: node eng/WPF-NT/wasm/lazy.js artifacts/bin/HelloWasm/Release/net10.0/publish/wwwroot
+
+      # The WPF-NT package with the browser backend, and an application outside the repository's build that uses it
+      # as its project SDK with the RuntimeIdentifier browser-wasm (docs/PACKAGING.md, "Browser").
+      - name: Pack WPF-NT and publish an application built against it
+        if: inputs.package
+        run: |
+          eng/WPF-NT/pack-sdk.sh --x64 "$WPFNT_PREBUILT" --no-winforms
+          dotnet publish tests/WPF-NT/Packaging/BrowserApp -c Release -v:q -nologo
+
+      - name: The packaged application in the browser
+        if: inputs.package
+        run: node eng/WPF-NT/wasm/packaged.js tests/WPF-NT/Packaging/BrowserApp/bin/Release/net10.0/publish/wwwroot artifacts/wasm-shots
+
+      - name: Publish the Northwind dashboard (browser-wasm)
+        if: inputs.northwind
+        run: dotnet publish samples/NorthwindDashboard.Browser -c Release -v:q -nologo
+
+      - name: Northwind dashboard in the browser
+        if: inputs.northwind
+        run: node eng/WPF-NT/wasm/northwind.js artifacts/bin/NorthwindDashboard.Browser/Release/net10.0/publish/wwwroot artifacts/wasm-shots
+
+      - name: Northwind dashboard on an emulated phone (the Orders grid panned with a finger, the search box's keyboard)
+        if: inputs.northwind
+        run: >-
+          node eng/WPF-NT/wasm/touch.js artifacts/bin/HelloWasm/Release/net10.0/publish/wwwroot artifacts/wasm-shots
+          --northwind artifacts/bin/NorthwindDashboard.Browser/Release/net10.0/publish/wwwroot --only northwind
+
+      - name: Publish the modern tests (browser-wasm)
+        if: inputs.tests
+        run: dotnet publish tests/WPF-NT/Wasm -c Release -v:q -nologo
+
+      - name: Modern tests in the page
+        if: inputs.tests
+        env:
+          TEST_FILTER: ${{ inputs.test_filter }}
+        # Unquoted on purpose: each word is a filter.
+        run: node eng/WPF-NT/wasm/tests.js artifacts/bin/WpfNt.Modern.Tests.Browser/Release/net10.0/publish/wwwroot $TEST_FILTER --timeout 3600
+
+      # AOT last: it installs the workload, with which every publish also links dotnet.native.wasm (the steps above
+      # are the path without it).
+      - name: HelloWasm compiled ahead of time (the hot assemblies)
+        if: inputs.aot
+        run: |
+          dotnet workload install wasm-tools --skip-manifest-update
+          rm -rf artifacts/obj/HelloWasm artifacts/bin/HelloWasm
+          dotnet publish samples/HelloWasm -c Release -v:q -nologo -p:RunAOTCompilation=true
+          node eng/WPF-NT/wasm/smoke.js artifacts/bin/HelloWasm/Release/net10.0/publish/wwwroot
+          node eng/WPF-NT/wasm/bench.js hello artifacts/bin/HelloWasm/Release/net10.0/publish/wwwroot --runs 3
+
+      - name: Upload the screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wasm-screenshots
+          path: artifacts/wasm-shots
+          if-no-files-found: ignore

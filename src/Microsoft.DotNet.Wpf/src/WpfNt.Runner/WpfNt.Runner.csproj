@@ -1,0 +1,97 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    wpf-nt, the WPF NT runner (docs/RUNNER.md): starts unmodified Windows-built .NET applications (WPF, Windows Forms)
+    on the WPF NT desktop runtime, and inspects them without running them (wpf-nt check). A small framework-dependent
+    program that needs nothing of WPF NT to build.
+
+    It ships three ways (eng/WPF-NT/pack-runner.sh):
+    - in the runner archive wpf-nt-<version>-<rid>.tar.gz as lib/wpf-nt/wpf-nt.dll, started by the script
+      eng/WPF-NT/runner/wpf-nt, next to the desktop runtime (shared/Microsoft.WindowsDesktop.App);
+    - as the .NET tool IceTeaGroup.WPF-NT.Runner (command wpf-nt), one framework-dependent tool package (not RID-specific) that
+      carries the desktop runtime of every RID in desktop-runtime/ next to the tool: a folder per processor with the
+      files its RIDs share and, in it, a folder per operating system with the rest (RuntimeLayout.cs, DesktopRuntime):
+      -p:WpfNtRunnerTool=true -p:WpfNtRunnerPayloadRoot=<that desktop-runtime folder>;
+    - in the tree eng/WPF-NT/make-desktop-runtime.sh makes (the same layout as the archive).
+  -->
+  <PropertyGroup>
+    <!-- The runner (program and package) is Ice Tea Group's code; Arcade sets Copyright to $(CopyrightMicrosoft) after the project (ProjectDefaults.targets). -->
+    <CopyrightMicrosoft>Copyright (c) Ice Tea Group LLC</CopyrightMicrosoft>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>wpf-nt</AssemblyName>
+    <RootNamespace>WpfNt.Runner</RootNamespace>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Platforms>AnyCPU</Platforms>
+    <IsShipping>false</IsShipping>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- The desktop runtime needs .NET 10; the runner runs on the newest .NET of the machine when 10 is missing. -->
+    <RollForward>Major</RollForward>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CA1822;IDE0060;IDE0073;SYSLIB1054;CA2101</NoWarn>
+    <!-- The version of the WPF-NT package the runner is released with (eng/WPF-NT/pack-runner.sh passes it). -->
+    <WpfNtRunnerVersion Condition="'$(WpfNtRunnerVersion)' == ''">0.1.0-dev</WpfNtRunnerVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <AssemblyMetadata Include="WpfNtRunnerVersion" Value="$(WpfNtRunnerVersion)" />
+    <!-- The functions the Win32 compatibility layer has: what "wpf-nt check" compares an application's P/Invokes with. -->
+    <EmbeddedResource Include="..\WpfNt.Win32Compat\Exports.tsv" LogicalName="Exports.tsv" />
+    <!-- wpf-nt mcp (docs/MCP.md): the protocol shared with the agent inside WPF NT (PresentationFramework). -->
+    <Compile Include="..\PresentationFramework\WpfNt\Mcp\Protocol\*.cs" Link="Mcp\Protocol\%(Filename)%(Extension)" />
+  </ItemGroup>
+  <!--
+    wpf-nt serve (docs/REMOTE.md): the remote backend's HTTP, WebSocket upgrade and client keys, and the display client
+    it serves (the page and its scripts), from the backend's sources: the runner still needs nothing of WPF NT to build.
+  -->
+  <ItemGroup>
+    <Compile Include="..\WpfNt.Platform.Remote\Transport\RemoteHttp.cs;..\WpfNt.Platform.Remote\Transport\RemoteClientKey.cs;..\WpfNt.Platform.Remote\Transport\RemoteSessionEnvironment.cs;..\WpfNt.Platform.Remote\Transport\RemoteServeLimits.cs" Link="Serve\Remote\%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\WpfNt.Platform.Remote\client\index.html" LogicalName="WpfNt.Remote.index.html" Link="Serve\Remote\index.html" />
+    <EmbeddedResource Include="..\WpfNt.Platform.Remote\client\*.js" LogicalName="WpfNt.Remote.%(Filename)%(Extension)" Link="Serve\Remote\%(Filename)%(Extension)" />
+  </ItemGroup>
+  <!--
+    The runner's copy of the remote backend, for WPF NT applications that do not ship it (wpf-nt serve loads it as a
+    startup hook, Serve/RemoteBackend.cs): remote/ next to the runner when WpfNtRemoteBackendDll names one (the
+    desktop runtime carries it otherwise).
+  -->
+  <ItemGroup Condition="'$(WpfNtRemoteBackendDll)' != ''">
+    <None Include="$(WpfNtRemoteBackendDll)" Link="remote\WpfNt.Platform.Remote.dll" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- The .NET tool package IceTeaGroup.WPF-NT.Runner. -->
+  <PropertyGroup Condition="'$(WpfNtRunnerTool)' == 'true'">
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>wpf-nt</ToolCommandName>
+    <PackageId>IceTeaGroup.WPF-NT.Runner</PackageId>
+    <Version>$(WpfNtRunnerVersion)</Version>
+    <PackageVersion>$(WpfNtRunnerVersion)</PackageVersion>
+    <IsPackable>true</IsPackable>
+    <SelfContained>false</SelfContained>
+    <PublishSelfContained>false</PublishSelfContained>
+    <Authors>Gianluca Pivato, Ice Tea Group</Authors>
+    <Copyright>Copyright (c) Ice Tea Group LLC</Copyright>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://wpf-nt.org/</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/iceteagroup/WPF-NT</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <Title>WPF-NT.Runner</Title>
+    <PackageReleaseNotes>See https://wpf-nt.org for the release notes.</PackageReleaseNotes>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageTags>WPF;WPF-NT;Runner;Linux;macOS;Cross-platform;dotnet-tool</PackageTags>
+    <Description>wpf-nt, the WPF NT runner: runs unmodified Windows-built .NET applications (WPF, Windows Forms; .NET 6 to 10, framework-dependent) on Linux and macOS, on WPF NT installed as the Microsoft.WindowsDesktop.App framework with its Win32 compatibility layer. "wpf-nt App.dll" runs an application, "wpf-nt check App.dll" inspects one. Windows Forms is a separate add-on.</Description>
+    <!-- Ice Tea Group's icon until WPF NT has its own (the same as the WPF-NT package's); Arcade packs PackageIconFullPath as PackageIcon. -->
+    <PackageIcon>iceteagroup-icon.png</PackageIcon>
+    <PackageIconFullPath>$(MSBuildThisFileDirectory)../../../../eng/WPF-NT/nuget/iceteagroup-icon.png</PackageIconFullPath>
+    <DebugType>none</DebugType>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(WpfNtRunnerTool)' == 'true'">
+    <None Include="$(WpfNtRunnerReadme)" Pack="true" PackagePath="README.md" Condition="'$(WpfNtRunnerReadme)' != ''" />
+  </ItemGroup>
+  <!-- The desktop runtime of every RID, next to the tool (RuntimeLayout finds desktop-runtime/<processor>/). -->
+  <ItemGroup Condition="'$(WpfNtRunnerTool)' == 'true' And '$(WpfNtRunnerPayloadRoot)' != ''">
+    <None Include="$(WpfNtRunnerPayloadRoot)/**" Link="desktop-runtime/%(RecursiveDir)%(Filename)%(Extension)"
+          CopyToPublishDirectory="PreserveNewest" CopyToOutputDirectory="Never" Pack="false" />
+  </ItemGroup>
+</Project>

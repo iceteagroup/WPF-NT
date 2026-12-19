@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 
 using System.ComponentModel;
@@ -25,6 +27,7 @@ namespace System.Windows.Controls
     /// </summary>
     [StyleTypedProperty(Property = "ItemContainerStyle", StyleTargetType = typeof(TabItem))]
     [TemplatePart(Name = "PART_SelectedContentHost", Type = typeof(ContentPresenter))]
+    [System.ComponentModel.ToolboxItem(true)]
     public class TabControl : Selector
     {
         #region Constructors

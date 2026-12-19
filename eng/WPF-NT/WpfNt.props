@@ -1,0 +1,33 @@
+﻿<Project>
+  <!--
+    WPF NT build settings, imported first by the root Directory.Build.props.
+    Upstream dotnet/wpf files are changed as little as possible; WPF NT behaviour is added here and in WpfNt.targets.
+  -->
+  <PropertyGroup>
+    <WpfNtRoot>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)../../'))</WpfNtRoot>
+    <!--
+      WPF NT's sources are in the dotnet/wpf source tree: its projects (WpfNt.*, the C# DirectWriteForwarder.Managed and
+      System.Printing.Managed, WindowsFormsIntegration, the Android and iOS themes) next to the upstream ones, and the
+      code compiled into an upstream assembly in a WpfNt folder of that assembly's project (PresentationCore/WpfNt, ...).
+      Same folder as the Arcade SDK's WpfSourceDir, with forward slashes and defined before the SDK is imported.
+    -->
+    <WpfNtSourceDir>$(WpfNtRoot)src/Microsoft.DotNet.Wpf/src/</WpfNtSourceDir>
+    <IsWpfNt>true</IsWpfNt>
+    <DefineConstants>$(DefineConstants);WPFNT</DefineConstants>
+    <!--
+      SystemDrawing-NT (System.Drawing.Managed, SDM) from nuget.org: PresentationCore's text, images and rendering use its
+      engine, which SDM opens to PresentationCore and DirectWriteForwarder (InternalsVisibleTo, WPF's key), and
+      WpfNt.Platform its ScreenCoordinateConverter (PlatformScreenCoordinates.cs). WPF NT has no copy of SDM's code.
+      Never pinned: the newest version, prereleases included (*-*).
+    -->
+    <SystemDrawingNtVersion>*-*</SystemDrawingNtVersion>
+    <!--
+      WinForms-NT (winforms-nt's System.Windows.Forms, github.com/iceteagroup/WinForms-NT) from nuget.org: the one copy of
+      Windows Forms that WPF NT uses (docs/INTEROP.md). The interop projects compile against it (WinFormsNt.targets), the
+      WPF-NT SDK references it for UseWindowsForms, and the desktop runtime's Windows Forms add-on takes its assemblies
+      from this package (make-desktop-runtime.sh). Never pinned: always the newest version, prereleases included (*-*);
+      every restore takes the newest one on the feed (NuGet's HTTP cache can hide a release for up to 30 minutes).
+    -->
+    <WinFormsNtVersion>*-*</WinFormsNtVersion>
+  </PropertyGroup>
+</Project>

@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 // Implements ETW tracing for Avalon Managed Code
 
@@ -111,6 +113,13 @@ namespace MS.Utility
         static EventTrace()
         {
             Guid providerGuid = new Guid("E13B77A8-14B6-11DE-8069-001B212B5009");
+
+            // WPF NT: ETW exists only on Windows; elsewhere the provider stays unregistered (never enabled).
+            if (!OperatingSystem.IsWindows())
+            {
+                EventProvider = new ManifestTraceProvider();
+                return;
+            }
 
             if (Environment.OSVersion.Version.Major < 6 ||
                 IsClassicETWRegistryEnabled())

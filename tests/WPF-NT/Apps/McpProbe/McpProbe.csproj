@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    The application the MCP tests drive (tests/mcp/run.sh, docs/MCP.md): a form (a text box, a check box, a combo box,
+    a list, a tree, tabs), a menu, a modal dialog that opens another one, a message box, a nested frame and an
+    exception. It does not enable MCP itself: WPF_NT_MCP (wpf-nt mcp launch) or the script options do.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsShipping>false</IsShipping>
+    <Platforms>x64;x86;arm64</Platforms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+  <Import Project="$(WpfNtRoot)eng/WPF-NT/WpfNtApp.targets" />
+</Project>

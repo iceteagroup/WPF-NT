@@ -1,0 +1,63 @@
+<!--
+  Copyright (c) Ice Tea Group LLC.
+  Licensed under the MIT license.
+
+  The window of scripted runs of the native Windows backend's window features (HELLO_XAML=Native.xaml,
+  scripts/windows-native-probe.ps1): custom chrome (WindowChrome: a title bar drawn by WPF with a maximize button for
+  snap layouts, caption and resize border hit-tested by WPF), Window.Icon from an SVG (set by NativeProbe.cs), a cursor
+  file and a standard cursor, touch (a button tapped, an area manipulated with one or two fingers), a text box for input
+  methods and a live region for screen readers. NativeProbe.cs prints what happens.
+-->
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="WPF NT native probe" Width="640" Height="460" Left="40" Top="40" Background="White">
+  <WindowChrome.WindowChrome>
+    <WindowChrome CaptionHeight="36" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False" />
+  </WindowChrome.WindowChrome>
+  <DockPanel>
+    <Border x:Name="TitleBar" DockPanel.Dock="Top" Height="36" Background="#FF2B579A">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+          <Button x:Name="MinButton" Content="&#x2013;" Width="46" Foreground="White" Background="Transparent" BorderThickness="0" FontSize="14" WindowChrome.IsHitTestVisibleInChrome="True" />
+          <Button x:Name="MaxButton" Content="&#x25A1;" Width="46" Foreground="White" Background="Transparent" BorderThickness="0" FontSize="14" WindowChrome.IsHitTestVisibleInChrome="True" />
+          <Button x:Name="CloseButton" Content="&#x2715;" Width="46" Foreground="White" Background="#FFC42B1C" BorderThickness="0" FontSize="14" WindowChrome.IsHitTestVisibleInChrome="True" />
+        </StackPanel>
+        <Image x:Name="TitleIcon" Width="20" Height="20" Margin="8,0,6,0" />
+        <TextBlock x:Name="TitleText" Text="WPF NT native probe (custom chrome)" Foreground="White" FontSize="14" VerticalAlignment="Center" />
+      </DockPanel>
+    </Border>
+    <Grid Margin="12">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="*" />
+      </Grid.ColumnDefinitions>
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="*" />
+        <RowDefinition Height="Auto" />
+      </Grid.RowDefinitions>
+      <Border x:Name="CursorArea" Grid.Row="0" Grid.Column="0" Height="70" Margin="0,0,6,8" Background="#FFFFE0B2" CornerRadius="4">
+        <TextBlock Text="Custom cursor (.cur)" HorizontalAlignment="Center" VerticalAlignment="Center" />
+      </Border>
+      <Border x:Name="HelpArea" Grid.Row="0" Grid.Column="1" Height="70" Margin="6,0,0,8" Background="#FFE1F5FE" CornerRadius="4" Cursor="Help">
+        <TextBlock Text="Cursors.Help" HorizontalAlignment="Center" VerticalAlignment="Center" />
+      </Border>
+      <StackPanel Grid.Row="1" Grid.ColumnSpan="2" Orientation="Horizontal" Margin="0,0,0,8">
+        <Button x:Name="TapButton" Content="Tap me" Width="120" Height="36" />
+        <TextBlock x:Name="TapText" Text="Not tapped" Margin="12,0" VerticalAlignment="Center" />
+        <Button x:Name="LiveButton" Content="Announce" Width="100" Height="36" Margin="12,0,0,0" />
+        <TextBlock x:Name="LiveText" Text="Nothing announced" Margin="12,0" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="Live status" />
+      </StackPanel>
+      <Border x:Name="TouchArea" Grid.Row="2" Grid.ColumnSpan="2" Background="#FFF1F8E9" CornerRadius="4" ClipToBounds="True">
+        <Border x:Name="TouchTarget" Width="120" Height="80" Background="#FF43A047" CornerRadius="6" IsManipulationEnabled="True" RenderTransformOrigin="0.5,0.5">
+          <TextBlock Text="Drag or pinch" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
+          <Border.RenderTransform>
+            <MatrixTransform />
+          </Border.RenderTransform>
+        </Border>
+      </Border>
+      <TextBox x:Name="ImeBox" Grid.Row="3" Grid.ColumnSpan="2" Margin="0,8,0,0" FontSize="18" Height="34" AutomationProperties.Name="Input method text" />
+    </Grid>
+  </DockPanel>
+</Window>

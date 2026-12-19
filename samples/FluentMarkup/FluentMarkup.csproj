@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Fluent markup (docs/MARKUP.md): a customer editor and a small dashboard written as C# expressions, no XAML.
+    Build: dotnet build samples/FluentMarkup -c Release -p:Platform=x64
+    Run:   dotnet <out>/FluentMarkup.dll [dark]; dotnet <out>/FluentMarkup.dll -snapshot picture.png [dark] (headless)
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>FluentMarkup</AssemblyName>
+    <RootNamespace>FluentMarkup</RootNamespace>
+    <StartupObject>FluentMarkup.Program</StartupObject>
+    <IsShipping>false</IsShipping>
+    <Platforms>x64;x86;arm64</Platforms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <NoWarn>$(NoWarn);CS1591;IDE1006;CA1416;WPF0001</NoWarn>
+    <RunAnalyzersDuringBuild>false</RunAnalyzersDuringBuild>
+    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+  <Import Project="$(WpfNtRoot)eng/WPF-NT/WpfNtApp.targets" />
+  <ItemGroup>
+    <Compile Include="**/*.cs" Exclude="obj/**;bin/**" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- MVVM: [ObservableProperty] and [RelayCommand] source generators (docs/MARKUP.md, "MVVM"). -->
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="System.Windows" />
+    <Using Include="System.Windows.Controls" />
+    <Using Include="System.Windows.Controls.Markup" />
+    <Using Include="System.Windows.Controls.Markup.GridSize" Static="true" />
+    <Using Include="System.Windows.Media" />
+  </ItemGroup>
+</Project>

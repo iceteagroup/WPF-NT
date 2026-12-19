@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 
 using System.Collections.ObjectModel;
@@ -22,7 +24,8 @@ namespace System.Windows.Controls
     [TemplatePart(Name = DatePicker.ElementTextBox, Type = typeof(DatePickerTextBox))]
     [TemplatePart(Name = DatePicker.ElementButton, Type = typeof(Button))]
     [TemplatePart(Name = DatePicker.ElementPopup, Type = typeof(Popup))]
-    public class DatePicker : Control
+    [System.ComponentModel.ToolboxItem(true)]
+    public partial class DatePicker : Control
     {
         #region Constants
 
@@ -334,6 +337,13 @@ namespace System.Windows.Controls
             Debug.Assert(dp != null);
 
             bool newValue = (bool)e.NewValue;
+
+            // WPF NT: on a phone or tablet the system's date picker opens instead of the calendar.
+            if (newValue && WpfNt.Windows.Controls.NativeDatePicker.TryOpen(dp))
+            {
+                return;
+            }
+
             if (dp._popUp != null && dp._popUp.IsOpen != newValue)
             {
                 dp._popUp.IsOpen = newValue;
@@ -1276,10 +1286,26 @@ namespace System.Windows.Controls
         {
             if (this._textBox != null)
             {
-                DateTimeFormatInfo dtfi = DateTimeHelper.GetDateFormat(DateTimeHelper.GetCulture(this));
                 this.SetTextInternal(string.Empty);
                 this._defaultText = string.Empty;
+                ApplyWatermark(); // WPF NT: the watermark alone, also when the placeholder changes.
+            }
+        }
 
+        // WPF NT: the watermark is WpfNt.Windows.Controls.TextInput.Placeholder when set (and the template does not show
+        // it otherwise: TextInput.TemplateDrawsPlaceholder), else the date format hint.
+        internal void ApplyWatermark()
+        {
+            if (this._textBox != null)
+            {
+                string placeholder = WpfNt.Windows.Controls.TextInput.GetPlaceholder(this);
+                if (!string.IsNullOrEmpty(placeholder) && !WpfNt.Windows.Controls.TextInput.GetTemplateDrawsPlaceholder(this))
+                {
+                    this._textBox.Watermark = placeholder;
+                    return;
+                }
+
+                DateTimeFormatInfo dtfi = DateTimeHelper.GetDateFormat(DateTimeHelper.GetCulture(this));
                 switch (this.SelectedDateFormat)
                 {
                     case DatePickerFormat.Long:

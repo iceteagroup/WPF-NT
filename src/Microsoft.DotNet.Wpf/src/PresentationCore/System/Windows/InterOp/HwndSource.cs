@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 using System.Threading;
 using System.Windows.Threading;
@@ -203,12 +205,105 @@ namespace System.Windows.Interop
             Initialize(parameters);
         }
 
+        // WPF NT: the window of an application's own source outside Windows (null otherwise; see Initialize).
+        private MS.Internal.WpfNt.Hosting.ApplicationMessageWindow _messageWindow;
+
+        /// <summary>
+        /// WPF NT: whether this is a source the application created itself outside Windows (a message window of the
+        /// Win32 compatibility layer, never shown); an HwndHost that built it shows its root visual.
+        /// </summary>
+        internal bool IsApplicationMessageWindow => _messageWindow != null;
+
+        // WPF NT: the source of a platform window (MS.Internal.WpfNt.Hosting.PlatformPresentationSource, which derives
+        // from HwndSource) is an HwndSource for applications: casts of PresentationSource.FromVisual, FromHwnd (its handle
+        // is the platform window's, WindowInteropHelper.Handle), AddHook (synthesized window messages), CompositionTarget
+        // (an HwndTarget), SizeToContent, Disposed and AutoResized. It has no Win32 window, wrapper or input providers of
+        // HwndSource's own: the members below go to the platform source, and WPF's own Win32 code paths take only Win32
+        // HwndSources (Win32Only, Win32WindowOnly; docs/COMPATIBILITY.md, "HwndSource").
+        internal HwndSource(bool platformWindow)
+        {
+            Debug.Assert(platformWindow);
+            _platform = (MS.Internal.WpfNt.Hosting.PlatformPresentationSource)this;
+        }
+
+        // WPF NT: the platform source this is (null for a Win32 HwndSource).
+        private readonly MS.Internal.WpfNt.Hosting.PlatformPresentationSource _platform;
+
+        /// <summary>WPF NT: gets whether this is a platform window's source (no Win32 window of its own).</summary>
+        internal bool IsPlatformWindow => _platform != null;
+
+        /// <summary>WPF NT: the source as a Win32 HwndSource, or null (not an HwndSource, or a platform window's).</summary>
+        internal static HwndSource Win32Only(object source) => source is HwndSource { IsPlatformWindow: false } hwndSource ? hwndSource : null;
+
+        /// <summary>WPF NT: the source as a Win32 window (IWin32Window), or null (none, or a platform window's source).</summary>
+        internal static IWin32Window Win32WindowOnly(object source) => source is HwndSource { IsPlatformWindow: true } ? null : source as IWin32Window;
+
+        /// <summary>
+        /// WPF NT: calls the hooks (AddHook) with a window message of a platform window, last added first, until one
+        /// handles it, as HwndSource calls its public hooks; returns the result of the last hook called.
+        /// </summary>
+        internal IntPtr RaisePlatformHooks(int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
+        {
+            IntPtr result = IntPtr.Zero;
+            if (_hooks != null)
+            {
+                Delegate[] handlers = _hooks.Item2;
+                IntPtr hwnd = Handle;
+                for (int i = handlers.Length - 1; i >= 0; --i)
+                {
+                    result = ((HwndSourceHook)handlers[i])(hwnd, msg, wParam, lParam, ref handled);
+                    if (handled)
+                    {
+                        break;
+                    }
+                }
+            }
+
+            return result;
+        }
+
+        /// <summary>WPF NT: gets whether any hooks were added (AddHook).</summary>
+        internal bool HasPlatformHooks => _hooks != null;
+
+        /// <summary>WPF NT: raises Disposed (a platform source's disposal; exceptions of handlers are ignored, as Dispose does).</summary>
+        internal void RaisePlatformDisposed()
+        {
+            EventHandler disposed = Disposed;
+            Disposed = null;
+            if (disposed != null)
+            {
+                try
+                {
+                    disposed(this, EventArgs.Empty);
+                }
+                catch
+                {
+                }
+            }
+        }
+
+        /// <summary>WPF NT: raises AutoResized (a platform window sized to its content).</summary>
+        internal void RaisePlatformAutoResized(Size size) => AutoResized?.Invoke(this, new AutoResizedEventArgs(size));
+
+        /// <summary>WPF NT: raises DpiChanged (a platform window moved to a screen of another scale).</summary>
+        internal void RaisePlatformDpiChanged(HwndDpiChangedEventArgs e) => DpiChanged?.Invoke(this, e);
+
         /// <summary>
         ///    HwndSource Ctor
         /// </summary>
         /// <param name="parameters"> parameter block </param>
         private void Initialize(HwndSourceParameters parameters)
         {
+            // WPF NT: outside Windows there is no Win32 window to create. An application's own source (a message window
+            // for a tray icon, hot keys, notifications) gets a window of the Win32 compatibility layer instead, whose
+            // messages go to its hooks (MS.Internal.WpfNt.Hosting.ApplicationMessageWindow).
+            if (!OperatingSystem.IsWindows())
+            {
+                _messageWindow = new MS.Internal.WpfNt.Hosting.ApplicationMessageWindow(this, parameters.WindowName);
+                AddSource();
+                return;
+            }
+
             _mouse = new HwndMouseInputProvider(this);
             _keyboard = new HwndKeyboardInputProvider(this);
 
@@ -363,7 +458,8 @@ namespace System.Windows.Interop
 
             CheckDisposed(true);
 
-            if(_hooks == null)
+            // WPF NT: a platform window and an application's message window call the hooks themselves (RaisePlatformHooks).
+            if(_hooks == null && _platform == null && _messageWindow == null)
             {
                 _hwndWrapper.AddHook(_publicHook);
             }
@@ -385,7 +481,7 @@ namespace System.Windows.Interop
             //this.VerifyAccess();
 
             EventHelper.RemoveHandler(ref _hooks, hook);
-            if(_hooks == null)
+            if(_hooks == null && _platform == null && _messageWindow == null) // WPF NT: no wrapper for a platform window or message window
             {
                 _hwndWrapper.RemoveHook(_publicHook);
             }
@@ -555,6 +651,13 @@ namespace System.Windows.Interop
             {
                 CheckDisposed(true);
 
+                // WPF NT: an application's message window is never shown; its root is kept, not displayed.
+                if (_messageWindow != null)
+                {
+                    _rootVisual = value;
+                    return;
+                }
+
                 RootVisualInternal = value;
             }
         }
@@ -696,6 +799,10 @@ namespace System.Windows.Interop
         {
             get
             {
+                // WPF NT: a platform window's composition target is an HwndTarget too.
+                if (_platform != null)
+                    return _platform.IsDisposed ? null : _platform.Target;
+
                 if (_isDisposed)
                     return null;
 
@@ -862,12 +969,12 @@ namespace System.Windows.Interop
         internal Point TransformToDevice(Point pt)
         {
             // Any instances where this is done in Core and Framework should be updated to use this method
-            return _hwndTarget.TransformToDevice.Transform(pt);
+            return ((HwndTarget)_platform?.Target ?? _hwndTarget).TransformToDevice.Transform(pt); // WPF NT: platform windows
         }
 
         internal Point TransformFromDevice(Point pt)
         {
-            return _hwndTarget.TransformFromDevice.Transform(pt);
+            return ((HwndTarget)_platform?.Target ?? _hwndTarget).TransformFromDevice.Transform(pt); // WPF NT: platform windows
         }
 
         private NativeMethods.RECT AdjustWindowSize(Size newSize)
@@ -918,6 +1025,14 @@ namespace System.Windows.Interop
         {
             get
             {
+                // WPF NT: a platform window's handle (its pseudo HWND outside Windows, Win32Handles).
+                if (_platform != null)
+                    return _platform.PlatformHandle;
+
+                // WPF NT: an application's message window outside Windows (zero once disposed).
+                if (_messageWindow != null)
+                    return _isDisposed ? IntPtr.Zero : _messageWindow.Handle;
+
                 if (null != _hwndWrapper)
                     return _hwndWrapper.Handle;
                 return IntPtr.Zero;
@@ -944,7 +1059,7 @@ namespace System.Windows.Interop
         {
             get
             {
-                return _hwndWrapper.Handle == IntPtr.Zero ;
+                return _platform != null ? _platform.PlatformHandle == IntPtr.Zero : _messageWindow != null ? Handle == IntPtr.Zero : _hwndWrapper.Handle == IntPtr.Zero ; // WPF NT
             }
         }
 
@@ -968,6 +1083,11 @@ namespace System.Windows.Interop
             get
             {
                 CheckDisposed(true);
+
+                // WPF NT: a platform window sizes itself to its content.
+                if (_platform != null)
+                    return _platform.PlatformSizeToContent;
+
                 return _sizeToContent;
             }
 
@@ -978,6 +1098,13 @@ namespace System.Windows.Interop
                 if (!IsValidSizeToContent(value))
                 {
                     throw new InvalidEnumArgumentException("value", (int)value, typeof(SizeToContent));
+                }
+
+                // WPF NT: a platform window sizes itself to its content.
+                if (_platform != null)
+                {
+                    _platform.PlatformSizeToContent = value;
+                    return;
                 }
 
                 if (_sizeToContent == value)
@@ -1123,6 +1250,11 @@ namespace System.Windows.Interop
                 CheckDisposed(true);
 
                 HwndTarget hwndTarget = CompositionTarget; // checks for disposed
+                if (_platform != null) // WPF NT: the platform window's target
+                {
+                    return hwndTarget != null && hwndTarget.UsesPerPixelOpacity;
+                }
+
                 if(_hwndTarget != null)
                 {
                     return _hwndTarget.UsesPerPixelOpacity;
@@ -2493,6 +2625,34 @@ namespace System.Windows.Interop
         //
         private void Dispose(bool disposing)
         {
+            // WPF NT: a platform window's source disposes itself (and raises Disposed).
+            if (_platform != null)
+            {
+                if (disposing)
+                {
+                    _platform.Dispose();
+                }
+
+                return;
+            }
+
+            // WPF NT: an application's message window outside Windows: Disposed, then the window and the source go.
+            if (_messageWindow != null)
+            {
+                if (disposing && !_isDisposed && !_isDisposing)
+                {
+                    _isDisposing = true;
+                    RaisePlatformDisposed();
+                    _messageWindow.Dispose();
+                    _hooks = null;
+                    _rootVisual = null;
+                    RemoveSource();
+                    _isDisposed = true;
+                }
+
+                return;
+            }
+
             if(disposing)
             {
                 // Make sure all access is synchronized.
@@ -2626,7 +2786,7 @@ namespace System.Windows.Interop
 //                 this.VerifyAccess();
             }
 
-            if(_isDisposed)
+            if(_isDisposed || (_platform != null && _platform.IsDisposed)) // WPF NT: platform windows
             {
                 throw new ObjectDisposedException(null, SR.HwndSourceDisposed);
             }
@@ -2705,7 +2865,10 @@ namespace System.Windows.Interop
 
             public void Dispose()
             {
-                _that?.ShutdownFinished-= new EventHandler(this.OnShutdownFinished);
+                if(null != _that)
+                {
+                    _that.ShutdownFinished-= new EventHandler(this.OnShutdownFinished);
+                }
             }
 
             private Dispatcher _that;

@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 using System.Collections;
 using System.Windows.Threading;
@@ -139,7 +141,8 @@ namespace System.Windows.Input
             // Avalon doesn't necessarily require STA, but many components do.  Examples
             // include Cicero, OLE, COM, etc.  So we throw an exception here if the
             // thread is not STA.
-            if(Thread.CurrentThread.GetApartmentState() != ApartmentState.STA)
+            // WPF NT: apartments exist only with COM on Windows.
+            if(OperatingSystem.IsWindows() && Thread.CurrentThread.GetApartmentState() != ApartmentState.STA)
             {
                 throw new InvalidOperationException(SR.RequiresSTA);
             }
@@ -434,6 +437,23 @@ namespace System.Windows.Input
         internal static void SafeCurrentNotifyHitTestInvalidated()
         {
             UnsecureCurrent.NotifyHitTestInvalidated();
+        }
+
+        /// <summary>
+        /// WPF NT: runs a hit-test re-evaluation that layout queued at input priority now (from the render pass, after
+        /// layout and before the frame is rendered). Returns whether one ran.
+        /// </summary>
+        internal bool SynchronizeHitTestNow()
+        {
+            DispatcherOperation operation = _hitTestInvalidatedAsyncOperation;
+            if (operation is null || operation.Priority != DispatcherPriority.Input || operation.Status != DispatcherOperationStatus.Pending)
+            {
+                return false;
+            }
+
+            operation.Abort();
+            HitTestInvalidatedAsyncCallback(null);
+            return true;
         }
 
         private object HitTestInvalidatedAsyncCallback(object arg)

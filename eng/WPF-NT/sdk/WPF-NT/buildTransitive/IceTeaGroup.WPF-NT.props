@@ -1,0 +1,14 @@
+<!-- Copyright (c) Ice Tea Group LLC. Licensed under the MIT license. -->
+<Project>
+  <!-- The WPF-NT package as a PackageReference: see IceTeaGroup.WPF-NT.targets. -->
+  <!-- WPF NT's assemblies are x64 / arm64 images; the library is AnyCPU. -->
+  <PropertyGroup Condition="'$(UsingWpfNtSdk)' != 'true'">
+    <ResolveAssemblyWarnOrErrorOnTargetArchitectureMismatch Condition="'$(ResolveAssemblyWarnOrErrorOnTargetArchitectureMismatch)' == ''">None</ResolveAssemblyWarnOrErrorOnTargetArchitectureMismatch>
+  </PropertyGroup>
+
+  <!--
+    The XAML items of an application (or a library with WpfNtXaml=true), as the project SDK has them: they apply only
+    once IceTeaGroup.WPF-NT.targets turns them on (_WpfNtEnableGlobbing), here so that the project can Remove or Update them.
+  -->
+  <Import Project="$(MSBuildThisFileDirectory)../Sdk/WpfNt.Xaml.props" Condition="'$(UsingWpfNtSdk)' != 'true' And Exists('$(MSBuildThisFileDirectory)../Sdk/WpfNt.Xaml.props')" />
+</Project>

@@ -1,0 +1,101 @@
+<!-- Copyright (c) Ice Tea Group LLC. Licensed under the MIT license. -->
+<!--
+  Text: keyed TextBlock styles for headings and body text, Label, Hyperlink.
+    Theme.H1 ... Theme.H6   headings (the theme's scale and weight)
+    Theme.Lead              larger introductory text; Theme.Small: small text; Theme.Muted: secondary text color
+    Theme.Monospace         code
+  and the common type ramp (DisplayTextBlockStyle ... CaptionTextBlockStyle) on them.
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+  <Style x:Key="Theme.Heading" TargetType="{x:Type TextBlock}">
+    <Setter Property="FontFamily" Value="{DynamicResource Theme.FontFamily}" />
+    <Setter Property="FontWeight" Value="{DynamicResource Theme.HeadingFontWeight}" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+  <Style x:Key="Theme.H1" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource Theme.Heading}">
+    <Setter Property="FontSize" Value="{DynamicResource Theme.H1FontSize}" />
+  </Style>
+  <Style x:Key="Theme.H2" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource Theme.Heading}">
+    <Setter Property="FontSize" Value="{DynamicResource Theme.H2FontSize}" />
+  </Style>
+  <Style x:Key="Theme.H3" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource Theme.Heading}">
+    <Setter Property="FontSize" Value="{DynamicResource Theme.H3FontSize}" />
+  </Style>
+  <Style x:Key="Theme.H4" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource Theme.Heading}">
+    <Setter Property="FontSize" Value="{DynamicResource Theme.H4FontSize}" />
+  </Style>
+  <Style x:Key="Theme.H5" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource Theme.Heading}">
+    <Setter Property="FontSize" Value="{DynamicResource Theme.H5FontSize}" />
+  </Style>
+  <Style x:Key="Theme.H6" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource Theme.Heading}">
+    <Setter Property="FontSize" Value="{DynamicResource Theme.H6FontSize}" />
+  </Style>
+  <Style x:Key="Theme.Lead" TargetType="{x:Type TextBlock}">
+    <Setter Property="FontSize" Value="{DynamicResource Theme.LeadFontSize}" />
+    <Setter Property="FontWeight" Value="Light" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+  <Style x:Key="Theme.Body" TargetType="{x:Type TextBlock}">
+    <Setter Property="FontSize" Value="{DynamicResource Theme.FontSize}" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+  <Style x:Key="Theme.Small" TargetType="{x:Type TextBlock}">
+    <Setter Property="FontSize" Value="{DynamicResource Theme.SmallFontSize}" />
+  </Style>
+  <Style x:Key="Theme.Muted" TargetType="{x:Type TextBlock}">
+    <Setter Property="Foreground" Value="{DynamicResource Theme.MutedForegroundBrush}" />
+  </Style>
+  <Style x:Key="Theme.Monospace" TargetType="{x:Type TextBlock}">
+    <Setter Property="FontFamily" Value="{DynamicResource Theme.MonospaceFontFamily}" />
+  </Style>
+
+  <!-- The common type ramp every WPF NT theme defines (Fluent's keys; docs/themes/README.md, "Common styles"). -->
+  <Style x:Key="DisplayTextBlockStyle" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource Theme.H1}">
+    <Setter Property="FontSize" Value="{DynamicResource Theme.DisplayFontSize}" />
+  </Style>
+  <Style x:Key="TitleLargeTextBlockStyle" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource Theme.H1}" />
+  <Style x:Key="TitleTextBlockStyle" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource Theme.H2}" />
+  <Style x:Key="SubtitleTextBlockStyle" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource Theme.H4}" />
+  <Style x:Key="BodyTextBlockStyle" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource Theme.Body}" />
+  <Style x:Key="BodyStrongTextBlockStyle" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource Theme.Body}">
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style x:Key="CaptionTextBlockStyle" TargetType="{x:Type TextBlock}" BasedOn="{StaticResource Theme.Small}" />
+
+  <Style TargetType="{x:Type Label}">
+    <Setter Property="Foreground" Value="{DynamicResource Theme.WindowForegroundBrush}" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Padding" Value="0,4" />
+    <Setter Property="HorizontalContentAlignment" Value="Left" />
+    <Setter Property="VerticalContentAlignment" Value="Top" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="{x:Type Label}">
+          <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}" SnapsToDevicePixels="True">
+            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" RecognizesAccessKey="True" SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter Property="Foreground" Value="{DynamicResource Theme.DisabledForegroundBrush}" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style TargetType="{x:Type Hyperlink}">
+    <Setter Property="Foreground" Value="{DynamicResource Theme.LinkBrush}" />
+    <Setter Property="TextDecorations" Value="Underline" />
+    <Style.Triggers>
+      <Trigger Property="IsMouseOver" Value="True">
+        <Setter Property="TextDecorations" Value="None" />
+      </Trigger>
+      <Trigger Property="IsEnabled" Value="False">
+        <Setter Property="Foreground" Value="{DynamicResource Theme.DisabledForegroundBrush}" />
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+</ResourceDictionary>

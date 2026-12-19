@@ -1,0 +1,146 @@
+[
+  {
+    "id": "sans-9",
+    "text": "The quick brown fox jumps over the lazy dog",
+    "size": 9
+  },
+  {
+    "id": "sans-12",
+    "text": "The quick brown fox jumps over the lazy dog",
+    "size": 12
+  },
+  {
+    "id": "sans-16",
+    "text": "The quick brown fox jumps over the lazy dog",
+    "size": 16
+  },
+  {
+    "id": "sans-24",
+    "text": "The quick brown fox jumps over the lazy dog",
+    "size": 24
+  },
+  {
+    "id": "sans-48",
+    "text": "The quick brown fox jumps over the lazy dog",
+    "size": 48
+  },
+  {
+    "id": "sans-bold-14",
+    "text": "Bold text: Hamburgefonstiv 0123",
+    "size": 14,
+    "bold": true
+  },
+  {
+    "id": "sans-italic-14",
+    "text": "Italic text: Hamburgefonstiv 0123",
+    "size": 14,
+    "italic": true
+  },
+  {
+    "id": "serif-14",
+    "text": "Serif text: Hamburgefonstiv 0123",
+    "font": "Serif",
+    "size": 14
+  },
+  {
+    "id": "mono-12",
+    "text": "Mono: 0123456789 {}[]()",
+    "font": "Mono",
+    "size": 12
+  },
+  {
+    "id": "kerning-28",
+    "text": "AVA To Wa Ty",
+    "size": 28
+  },
+  {
+    "id": "ligatures-serif-20",
+    "text": "office fi fl ffi",
+    "font": "Serif",
+    "size": 20
+  },
+  {
+    "id": "punctuation-14",
+    "text": "“Quotes” ‘single’ … – — € ½ ± ×",
+    "size": 14
+  },
+  {
+    "id": "greek-cyrillic-14",
+    "text": "Ελληνικά Кириллица Français",
+    "size": 14
+  },
+  {
+    "id": "trailing-space-12",
+    "text": "Trailing spaces   ",
+    "size": 12
+  },
+  {
+    "id": "wrap-120",
+    "text": "Text wraps at word boundaries when the line is full and continues",
+    "size": 12,
+    "maxWidth": 120
+  },
+  {
+    "id": "wrap-long-word-80",
+    "text": "a verylongwordwithoutbreaks here",
+    "size": 12,
+    "maxWidth": 80
+  },
+  {
+    "id": "wrap-center-150",
+    "text": "Centered wrapped text across several short lines",
+    "size": 12,
+    "maxWidth": 150,
+    "alignment": "Center"
+  },
+  {
+    "id": "wrap-right-150",
+    "text": "Right aligned wrapped text across several lines",
+    "size": 12,
+    "maxWidth": 150,
+    "alignment": "Right"
+  },
+  {
+    "id": "justify-160",
+    "text": "Justified text spreads the words of each line but the last across the width",
+    "size": 12,
+    "maxWidth": 160,
+    "alignment": "Justify"
+  },
+  {
+    "id": "line-height-22",
+    "text": "Line height applies to every line of this wrapped paragraph text",
+    "size": 12,
+    "maxWidth": 140,
+    "lineHeight": 22
+  },
+  {
+    "id": "trim-char-100",
+    "text": "Character ellipsis trims this long line",
+    "size": 12,
+    "maxWidth": 100,
+    "trimming": "CharacterEllipsis"
+  },
+  {
+    "id": "trim-word-100",
+    "text": "Word ellipsis trims this long line",
+    "size": 12,
+    "maxWidth": 100,
+    "trimming": "WordEllipsis"
+  },
+  {
+    "id": "newlines-12",
+    "text": "First line\nSecond line\n\nFourth line",
+    "size": 12
+  },
+  {
+    "id": "tabs-12",
+    "text": "a\tb\tc",
+    "size": 12
+  },
+  {
+    "id": "digits-11",
+    "text": "0123456789 1,234.56 -7%",
+    "size": 11
+  }
+]

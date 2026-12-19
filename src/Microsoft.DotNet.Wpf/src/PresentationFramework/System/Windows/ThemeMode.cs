@@ -1,5 +1,7 @@
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 using System.Diagnostics.CodeAnalysis;
 
@@ -54,6 +56,39 @@ namespace System.Windows
         /// Fluent theme will be applied based on the system theme.
         /// </remarks>
         public static ThemeMode System => new ThemeMode("System");
+
+        // WPF NT: the Android (Material 3), iOS, Bootstrap and Breeze themes, and the platform's native theme.
+
+        /// <summary>
+        /// Gets the Android theme mode: the Material 3 theme of WPF NT (PresentationFramework.Android), light or dark
+        /// following the system setting. <c>"Android.Light"</c> and <c>"Android.Dark"</c> select a variant.
+        /// </summary>
+        public static ThemeMode Android => new ThemeMode("Android");
+
+        /// <summary>
+        /// Gets the iOS theme mode: the iOS theme of WPF NT (PresentationFramework.iOS), light or dark following the
+        /// system setting. <c>"iOS.Light"</c> and <c>"iOS.Dark"</c> select a variant.
+        /// </summary>
+        public static ThemeMode iOS => new ThemeMode("iOS");
+
+        /// <summary>
+        /// Gets the Bootstrap theme mode: the Bootstrap 5 look of WPF NT (PresentationFramework.Bootstrap), light or dark
+        /// following the system setting. <c>"Bootstrap.Light"</c> and <c>"Bootstrap.Dark"</c> select a variant.
+        /// </summary>
+        public static ThemeMode Bootstrap => new ThemeMode("Bootstrap");
+
+        /// <summary>
+        /// Gets the Breeze theme mode: the KDE Plasma look of WPF NT (PresentationFramework.Breeze), following the
+        /// system setting (on KDE Plasma, the colors of the user's color scheme). <c>"Breeze.Light"</c> and
+        /// <c>"Breeze.Dark"</c> select the Breeze Light and Breeze Dark colors.
+        /// </summary>
+        public static ThemeMode Breeze => new ThemeMode("Breeze");
+
+        /// <summary>
+        /// Gets the Native theme mode: <see cref="Android"/> on Android, <see cref="iOS"/> on iOS, iPadOS and Mac
+        /// Catalyst, <see cref="Breeze"/> on KDE Plasma, and <see cref="System"/> (Fluent) elsewhere.
+        /// </summary>
+        public static ThemeMode Native => new ThemeMode("Native");
 
         /// <summary>
         /// Gets the value of the ThemeMode.

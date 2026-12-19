@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 
 using MS.Internal;
@@ -21,7 +23,8 @@ namespace System.Windows.Controls
     ///     A child item of TabControl.
     /// </summary>
     [DefaultEvent("IsSelectedChanged")]
-    public class TabItem : HeaderedContentControl
+    [System.ComponentModel.ToolboxItem(true)]
+    public partial class TabItem : HeaderedContentControl
     {
         //-------------------------------------------------------------------
         //

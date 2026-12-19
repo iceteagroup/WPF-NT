@@ -1,0 +1,23 @@
+<Project>
+  <!--
+    WPF NT's Microsoft.Web.WebView2.Wpf (docs/WEBVIEW.md): the WPF WebView2 control over WPF NT's
+    Microsoft.Web.WebView2.Core. It derives from HwndHost as Microsoft's does (applications call its members), but
+    draws the engine's frames itself and forwards WPF input, or places the engine's native view over the element.
+  -->
+  <Import Project="Sdk.props" Sdk="Microsoft.NET.Sdk" />
+  <Import Project="../WebView2.props" />
+  <PropertyGroup>
+    <AssemblyName>Microsoft.Web.WebView2.Wpf</AssemblyName>
+    <RootNamespace>Microsoft.Web.WebView2.Wpf</RootNamespace>
+    <RunAnalyzersDuringBuild>false</RunAnalyzersDuringBuild>
+    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
+  </PropertyGroup>
+  <Import Project="$(WpfNtRoot)eng/WPF-NT/WpfNtApp.targets" />
+  <ItemGroup>
+    <!-- A library: it does not need the modern controls that WpfNtApp.targets gives every application. -->
+    <ProjectReference Remove="$(WpfNtSourceDir)WpfNt.Modern/WpfNt.Modern.csproj" />
+    <ProjectReference Include="../Core/Microsoft.Web.WebView2.Core.csproj" />
+    <InternalsVisibleTo Include="WpfNt.Modern.Tests" Key="$(MicrosoftSharedPublicKey)" />
+  </ItemGroup>
+  <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
+</Project>

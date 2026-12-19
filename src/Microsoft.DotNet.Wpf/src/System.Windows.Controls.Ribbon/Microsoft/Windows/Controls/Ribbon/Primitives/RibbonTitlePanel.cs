@@ -1,5 +1,7 @@
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 
 #region Using directives
@@ -20,6 +22,7 @@ namespace Microsoft.Windows.Controls.Ribbon.Primitives
     ///   Implements the title panel of the Ribbon, this layouts out the Ribbon title
     ///   and RibbonContextualTabGroup separators around the QAT and system buttons.
     /// </summary>
+    [System.ComponentModel.ToolboxItem(false)]
     public class RibbonTitlePanel : Panel
     {
         #region Private Properties

@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 using System.ComponentModel;
 using System.Security;
@@ -22,7 +24,8 @@ namespace System.Windows.Controls
     [Automation(AccessibilityControlType = "Edit")]
 #endif
     [TemplatePart(Name = "PART_ContentHost", Type = typeof(FrameworkElement))]
-    public sealed class PasswordBox : Control, ITextBoxViewHost
+    [System.ComponentModel.ToolboxItem(true)]
+    public sealed partial class PasswordBox : Control, ITextBoxViewHost
 #if OLD_AUTOMATION
         , IAutomationPatternProvider, IAutomationPropertyProvider
 #endif
@@ -1099,8 +1102,10 @@ namespace System.Windows.Controls
         {
             PasswordBox passwordBox = (PasswordBox)o;
             NavigationService navService = NavigationService.GetNavigationService(o);
-            passwordBox._navigationService?.Navigating -= new NavigatingCancelEventHandler(passwordBox.OnNavigating);
-
+            if (passwordBox._navigationService != null)
+            {
+                passwordBox._navigationService.Navigating -= new NavigatingCancelEventHandler(passwordBox.OnNavigating);
+            }
             if (navService != null)
             {
                 navService.Navigating += new NavigatingCancelEventHandler(passwordBox.OnNavigating);

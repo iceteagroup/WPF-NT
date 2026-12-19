@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Relay CRM's data and business logic: EF Core over SQLite (relay.db, created with demo data on the first start) and
+    the services of the lists, records, dashboard and reports. It has no reference to a user interface library.
+
+    Provenance: Data/ and Services/ are copied unchanged from src/RelayCrm.Core of github.com/MatteoITG/Modernization-Test
+    (commit d333898), the data layer the WinForms and Wisej.NET 4.2 editions of Relay CRM share. That repository has no
+    LICENSE file. Only this project file is new: net10.0 only (the original also targets net8.0 for the Wisej designer).
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>RelayCrm.Core</AssemblyName>
+    <RootNamespace>RelayCrm</RootNamespace>
+    <IsShipping>false</IsShipping>
+    <Platforms>x64;x86;arm64</Platforms>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <!-- The copied sources keep their own style (tabs, no license header). -->
+    <RunAnalyzersDuringBuild>false</RunAnalyzersDuringBuild>
+    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <NoWarn>$(NoWarn);CS1591;CS3001;CS3003;CS3009;IDE0073;IDE1006;CA1416;CA1305;CA1307;CA1309;CA1310;CA1311;CA1304;CA1860;CA1862;CA1866;CA1847;CA1825;CA1822;CA1805;CA1802;CA1510;CA1854;CA1829;CA1859</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- The repository makes package references private by default (eng/WpfArcadeSdk/tools/Packaging.props): EF Core flows to the app. -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.12" PrivateAssets="none" />
+  </ItemGroup>
+</Project>

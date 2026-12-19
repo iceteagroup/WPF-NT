@@ -1,5 +1,7 @@
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 using System.Collections.Specialized;   // NameValueCollection
 using System.Configuration;             // ConfigurationManager
@@ -28,7 +30,8 @@ namespace System.Windows
             NameValueCollection appSettings = null;
             try
             {
-                appSettings = ConfigurationManager.AppSettings;
+                // WPF NT: no configuration system without a configuration file (WpfNt.Platform.ApplicationConfiguration).
+                appSettings = global::WpfNt.Platform.ApplicationConfiguration.MayHaveSettings ? ConfigurationManager.AppSettings : new NameValueCollection();
             }
             catch (ConfigurationErrorsException)
             {

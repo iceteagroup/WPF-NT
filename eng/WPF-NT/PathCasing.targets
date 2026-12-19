@@ -1,0 +1,89 @@
+<Project>
+  <!--
+    Upstream dotnet/wpf is developed on Windows, where paths are case-insensitive: project files list items such as
+    "MS\Internal\Foo.cs" for a file stored as "MS/internal/Foo.cs". On case-sensitive file systems this target replaces
+    each such item with the path as it exists on disk, so upstream project files can stay unchanged.
+  -->
+  <UsingTask TaskName="WpfNtFixPathCasing" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)/Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <Items ParameterType="Microsoft.Build.Framework.ITaskItem[]" Required="true" />
+      <FixedItems ParameterType="Microsoft.Build.Framework.ITaskItem[]" Output="true" />
+      <RemovedItems ParameterType="Microsoft.Build.Framework.ITaskItem[]" Output="true" />
+    </ParameterGroup>
+    <Task>
+      <Using Namespace="System" />
+      <Using Namespace="System.IO" />
+      <Using Namespace="System.Collections.Generic" />
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        var fixedItems = new List<ITaskItem>();
+        var removed = new List<ITaskItem>();
+        foreach (var item in Items)
+        {
+            string full = item.GetMetadata("FullPath");
+            if (File.Exists(full)) continue;
+            string resolved = Resolve(full);
+            if (resolved == null) continue;
+            var copy = new Microsoft.Build.Utilities.TaskItem(item);
+            copy.ItemSpec = resolved;
+            if (string.IsNullOrEmpty(item.GetMetadata("Link")))
+            {
+                // Keep the logical path of the item the same as upstream (used for resource and link names).
+                string root = item.GetMetadata("DefiningProjectDirectory");
+                if (!string.IsNullOrEmpty(root) && full.StartsWith(root, StringComparison.OrdinalIgnoreCase))
+                    copy.SetMetadata("Link", full.Substring(root.Length).Replace('\\', '/'));
+            }
+            fixedItems.Add(copy);
+            removed.Add(item);
+        }
+        FixedItems = fixedItems.ToArray();
+        RemovedItems = removed.ToArray();
+        return true;
+
+        string Resolve(string path)
+        {
+            path = path.Replace('\\', '/');
+            string[] parts = path.Split('/');
+            string current = path.StartsWith("/") ? "/" : "";
+            for (int i = 0; i < parts.Length; i++)
+            {
+                if (parts[i].Length == 0) continue;
+                string candidate = Path.Combine(current, parts[i]);
+                bool last = i == parts.Length - 1;
+                if (last ? File.Exists(candidate) : Directory.Exists(candidate)) { current = candidate; continue; }
+                if (!Directory.Exists(current == "" ? "." : current)) return null;
+                string match = null;
+                foreach (var entry in Directory.EnumerateFileSystemEntries(current == "" ? "." : current))
+                {
+                    string name = Path.GetFileName(entry);
+                    if (string.Equals(name, parts[i], StringComparison.OrdinalIgnoreCase)) { match = Path.Combine(current, name); break; }
+                }
+                if (match == null) return null;
+                current = match;
+            }
+            return File.Exists(current) ? current : null;
+        }
+      ]]></Code>
+    </Task>
+  </UsingTask>
+
+  <PropertyGroup>
+    <WpfNtFixPathCasing Condition="'$(WpfNtFixPathCasing)' == '' And '$(OS)' != 'Windows_NT'">true</WpfNtFixPathCasing>
+  </PropertyGroup>
+
+  <Target Name="WpfNtFixPathCasing" Condition="'$(WpfNtFixPathCasing)' == 'true'" BeforeTargets="PrepareForBuild;BeforeBuild;MarkupCompilePass1;CoreCompile;PrepareResourceNames">
+    <WpfNtFixPathCasing Items="@(Compile)"><Output TaskParameter="FixedItems" ItemName="_WpfNtFixedCompile" /><Output TaskParameter="RemovedItems" ItemName="_WpfNtRemovedCompile" /></WpfNtFixPathCasing>
+    <WpfNtFixPathCasing Items="@(EmbeddedResource)"><Output TaskParameter="FixedItems" ItemName="_WpfNtFixedEmbeddedResource" /><Output TaskParameter="RemovedItems" ItemName="_WpfNtRemovedEmbeddedResource" /></WpfNtFixPathCasing>
+    <WpfNtFixPathCasing Items="@(Resource)"><Output TaskParameter="FixedItems" ItemName="_WpfNtFixedResource" /><Output TaskParameter="RemovedItems" ItemName="_WpfNtRemovedResource" /></WpfNtFixPathCasing>
+    <WpfNtFixPathCasing Items="@(Page)"><Output TaskParameter="FixedItems" ItemName="_WpfNtFixedPage" /><Output TaskParameter="RemovedItems" ItemName="_WpfNtRemovedPage" /></WpfNtFixPathCasing>
+    <ItemGroup>
+      <Compile Remove="@(_WpfNtRemovedCompile)" />
+      <Compile Include="@(_WpfNtFixedCompile)" />
+      <EmbeddedResource Remove="@(_WpfNtRemovedEmbeddedResource)" />
+      <EmbeddedResource Include="@(_WpfNtFixedEmbeddedResource)" />
+      <Resource Remove="@(_WpfNtRemovedResource)" />
+      <Resource Include="@(_WpfNtFixedResource)" />
+      <Page Remove="@(_WpfNtRemovedPage)" />
+      <Page Include="@(_WpfNtFixedPage)" />
+    </ItemGroup>
+  </Target>
+</Project>

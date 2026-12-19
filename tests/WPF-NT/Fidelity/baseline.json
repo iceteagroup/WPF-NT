@@ -1,0 +1,608 @@
+{
+  "tolerance": 16,
+  "scenes": {
+    "brushes-brush-transform": {
+      "diffPercent": 0,
+      "ssim": 0.9996
+    },
+    "brushes-gradient-interpolation": {
+      "diffPercent": 0,
+      "ssim": 0.9996
+    },
+    "brushes-gradient-transparent": {
+      "diffPercent": 0,
+      "ssim": 0.9996
+    },
+    "brushes-linear-absolute": {
+      "diffPercent": 0.49,
+      "ssim": 0.9984
+    },
+    "brushes-linear-basic": {
+      "diffPercent": 0,
+      "ssim": 0.9995
+    },
+    "brushes-linear-multistop": {
+      "diffPercent": 0,
+      "ssim": 0.9996
+    },
+    "brushes-linear-spread": {
+      "diffPercent": 0,
+      "ssim": 0.9997
+    },
+    "brushes-radial-basic": {
+      "diffPercent": 0.44,
+      "ssim": 0.9991
+    },
+    "brushes-radial-origin": {
+      "diffPercent": 0.38,
+      "ssim": 0.999
+    },
+    "brushes-radial-spread": {
+      "diffPercent": 0.52,
+      "ssim": 0.9969
+    },
+    "brushes-solid-alpha": {
+      "diffPercent": 0,
+      "ssim": 1
+    },
+    "clip-clip-ellipse": {
+      "diffPercent": 0.6,
+      "ssim": 0.9991
+    },
+    "clip-clip-nested": {
+      "diffPercent": 0.3,
+      "ssim": 0.9993
+    },
+    "clip-clip-rect": {
+      "diffPercent": 0.08,
+      "ssim": 0.9999
+    },
+    "clip-clip-to-bounds": {
+      "diffPercent": 0.25,
+      "ssim": 0.9995
+    },
+    "clip-clip-transformed": {
+      "diffPercent": 0.18,
+      "ssim": 0.9996
+    },
+    "controls-aero2-button": {
+      "diffPercent": 0.58,
+      "ssim": 0.9993
+    },
+    "controls-aero2-checkbox": {
+      "diffPercent": 1.17,
+      "ssim": 0.9991
+    },
+    "controls-aero2-combobox": {
+      "diffPercent": 0.55,
+      "ssim": 0.9995
+    },
+    "controls-aero2-datagrid": {
+      "diffPercent": 0.62,
+      "ssim": 0.999
+    },
+    "controls-aero2-expander": {
+      "diffPercent": 1.01,
+      "ssim": 0.9989
+    },
+    "controls-aero2-groupbox": {
+      "diffPercent": 0.66,
+      "ssim": 0.9983
+    },
+    "controls-aero2-listbox": {
+      "diffPercent": 0.73,
+      "ssim": 0.9994
+    },
+    "controls-aero2-passwordbox": {
+      "diffPercent": 0.59,
+      "ssim": 0.9993
+    },
+    "controls-aero2-progressbar": {
+      "diffPercent": 0,
+      "ssim": 0.9999
+    },
+    "controls-aero2-radiobutton": {
+      "diffPercent": 1,
+      "ssim": 0.9987
+    },
+    "controls-aero2-scrollviewer": {
+      "diffPercent": 0.02,
+      "ssim": 0.9997
+    },
+    "controls-aero2-slider": {
+      "diffPercent": 0,
+      "ssim": 0.9999
+    },
+    "controls-aero2-tabcontrol": {
+      "diffPercent": 0.6,
+      "ssim": 0.9983
+    },
+    "controls-aero2-textbox": {
+      "diffPercent": 0.71,
+      "ssim": 0.9985
+    },
+    "controls-fluent-button": {
+      "diffPercent": 0.32,
+      "ssim": 0.9995
+    },
+    "controls-fluent-checkbox": {
+      "diffPercent": 0.49,
+      "ssim": 0.9974
+    },
+    "controls-fluent-combobox": {
+      "diffPercent": 0.23,
+      "ssim": 0.9963
+    },
+    "controls-fluent-datagrid": {
+      "diffPercent": 0.28,
+      "ssim": 0.9991
+    },
+    "controls-fluent-expander": {
+      "diffPercent": 0.23,
+      "ssim": 0.998
+    },
+    "controls-fluent-groupbox": {
+      "diffPercent": 0.59,
+      "ssim": 0.9983
+    },
+    "controls-fluent-listbox": {
+      "diffPercent": 0.28,
+      "ssim": 0.9997
+    },
+    "controls-fluent-passwordbox": {
+      "diffPercent": 0.29,
+      "ssim": 0.9975
+    },
+    "controls-fluent-progressbar": {
+      "diffPercent": 0.01,
+      "ssim": 0.9999
+    },
+    "controls-fluent-radiobutton": {
+      "diffPercent": 0.39,
+      "ssim": 0.9993
+    },
+    "controls-fluent-scrollviewer": {
+      "diffPercent": 0.01,
+      "ssim": 0.9999
+    },
+    "controls-fluent-slider": {
+      "diffPercent": 0.11,
+      "ssim": 0.9997
+    },
+    "controls-fluent-tabcontrol": {
+      "diffPercent": 0.29,
+      "ssim": 0.9988
+    },
+    "controls-fluent-textbox": {
+      "diffPercent": 0.34,
+      "ssim": 0.9995
+    },
+    "effects-blur-box": {
+      "diffPercent": 0,
+      "ssim": 0.9995
+    },
+    "effects-blur-large": {
+      "diffPercent": 0,
+      "ssim": 0.9994
+    },
+    "effects-blur-small": {
+      "diffPercent": 0.24,
+      "ssim": 0.9992
+    },
+    "effects-dropshadow": {
+      "diffPercent": 4.23,
+      "ssim": 0.9915
+    },
+    "effects-dropshadow-hard": {
+      "diffPercent": 0.71,
+      "ssim": 0.9985
+    },
+    "flow-blocks": {
+      "diffPercent": 1.45,
+      "ssim": 0.9985
+    },
+    "flow-lists": {
+      "diffPercent": 1.12,
+      "ssim": 0.9961
+    },
+    "flow-paragraphs": {
+      "diffPercent": 3.89,
+      "ssim": 0.9889
+    },
+    "flow-richtextbox": {
+      "diffPercent": 0.93,
+      "ssim": 0.999
+    },
+    "flow-table": {
+      "diffPercent": 0.46,
+      "ssim": 0.9985
+    },
+    "imaging-downscale-highquality": {
+      "diffPercent": 14.76,
+      "ssim": 0.9826
+    },
+    "imaging-downscale-linear": {
+      "diffPercent": 0,
+      "ssim": 0.9999
+    },
+    "imaging-downscale-nearest": {
+      "diffPercent": 0.02,
+      "ssim": 0.9997
+    },
+    "imaging-image-transformed": {
+      "diffPercent": 0,
+      "ssim": 0.9993
+    },
+    "imaging-stretch-fill": {
+      "diffPercent": 0,
+      "ssim": 0.9993
+    },
+    "imaging-stretch-none": {
+      "diffPercent": 0,
+      "ssim": 1
+    },
+    "imaging-stretch-uniform": {
+      "diffPercent": 0,
+      "ssim": 0.9992
+    },
+    "imaging-stretch-uniformtofill": {
+      "diffPercent": 0,
+      "ssim": 0.9994
+    },
+    "imaging-upscale-highquality": {
+      "diffPercent": 0,
+      "ssim": 0.9993
+    },
+    "imaging-upscale-linear": {
+      "diffPercent": 0,
+      "ssim": 0.9993
+    },
+    "imaging-upscale-nearest": {
+      "diffPercent": 0,
+      "ssim": 1
+    },
+    "layout-border": {
+      "diffPercent": 0.42,
+      "ssim": 0.9995
+    },
+    "layout-canvas-zindex": {
+      "diffPercent": 0,
+      "ssim": 1
+    },
+    "layout-composite-form": {
+      "diffPercent": 0.74,
+      "ssim": 0.9993
+    },
+    "layout-composite-form-fluent": {
+      "diffPercent": 0.41,
+      "ssim": 0.9985
+    },
+    "layout-dockpanel": {
+      "diffPercent": 0.37,
+      "ssim": 0.9953
+    },
+    "layout-grid": {
+      "diffPercent": 1.09,
+      "ssim": 0.9973
+    },
+    "layout-layout-rounding": {
+      "diffPercent": 0.42,
+      "ssim": 0.9994
+    },
+    "layout-stackpanel": {
+      "diffPercent": 0,
+      "ssim": 1
+    },
+    "layout-uniformgrid": {
+      "diffPercent": 0.31,
+      "ssim": 0.9983
+    },
+    "layout-viewbox": {
+      "diffPercent": 1.79,
+      "ssim": 0.9971
+    },
+    "layout-wrappanel": {
+      "diffPercent": 0.36,
+      "ssim": 0.9977
+    },
+    "opacity-brush-opacity": {
+      "diffPercent": 0.15,
+      "ssim": 0.9991
+    },
+    "opacity-element-opacity": {
+      "diffPercent": 0.21,
+      "ssim": 0.9994
+    },
+    "opacity-mask-linear": {
+      "diffPercent": 0,
+      "ssim": 0.9976
+    },
+    "opacity-mask-panel": {
+      "diffPercent": 0.36,
+      "ssim": 0.9985
+    },
+    "opacity-mask-radial": {
+      "diffPercent": 0,
+      "ssim": 0.9993
+    },
+    "opacity-nested-opacity": {
+      "diffPercent": 0.01,
+      "ssim": 0.9997
+    },
+    "shadereffect-blend": {
+      "diffPercent": 0.09,
+      "ssim": 0.9995
+    },
+    "shadereffect-blend-image": {
+      "diffPercent": 0.2,
+      "ssim": 0.9994
+    },
+    "shadereffect-colormatrix": {
+      "diffPercent": 0.06,
+      "ssim": 0.9994
+    },
+    "shadereffect-element-scaled": {
+      "diffPercent": 0.17,
+      "ssim": 0.9995
+    },
+    "shadereffect-grayscale": {
+      "diffPercent": 0.1,
+      "ssim": 0.9991
+    },
+    "shadereffect-invert": {
+      "diffPercent": 0,
+      "ssim": 0.9995
+    },
+    "shadereffect-ripple": {
+      "diffPercent": 0.03,
+      "ssim": 0.9995
+    },
+    "shadereffect-ripple-nearest": {
+      "diffPercent": 0.22,
+      "ssim": 0.9987
+    },
+    "shadereffect-shadow": {
+      "diffPercent": 0.11,
+      "ssim": 0.9994
+    },
+    "shadereffect-swirl": {
+      "diffPercent": 0.11,
+      "ssim": 0.9994
+    },
+    "shadereffect-threshold": {
+      "diffPercent": 0.08,
+      "ssim": 0.9953
+    },
+    "shapes-combined-geometry": {
+      "diffPercent": 2.23,
+      "ssim": 0.9951
+    },
+    "shapes-dashes": {
+      "diffPercent": 1,
+      "ssim": 0.9931
+    },
+    "shapes-ellipse": {
+      "diffPercent": 1.01,
+      "ssim": 0.9982
+    },
+    "shapes-geometry-group": {
+      "diffPercent": 1.08,
+      "ssim": 0.9971
+    },
+    "shapes-hairlines": {
+      "diffPercent": 0.69,
+      "ssim": 0.9981
+    },
+    "shapes-joins": {
+      "diffPercent": 1.1,
+      "ssim": 0.9981
+    },
+    "shapes-line-caps": {
+      "diffPercent": 0.45,
+      "ssim": 0.9992
+    },
+    "shapes-path-curves": {
+      "diffPercent": 1.57,
+      "ssim": 0.9964
+    },
+    "shapes-polygon-fillrule": {
+      "diffPercent": 1.55,
+      "ssim": 0.9984
+    },
+    "shapes-rect-fill": {
+      "diffPercent": 0,
+      "ssim": 0.9999
+    },
+    "shapes-rect-stroke": {
+      "diffPercent": 0,
+      "ssim": 1
+    },
+    "shapes-rounded-rect": {
+      "diffPercent": 0.8,
+      "ssim": 0.9987
+    },
+    "shapes-stroke-gradient": {
+      "diffPercent": 1.15,
+      "ssim": 0.9984
+    },
+    "text-accesskey-label": {
+      "diffPercent": 0.93,
+      "ssim": 0.9992
+    },
+    "text-alignment": {
+      "diffPercent": 1.99,
+      "ssim": 0.9982
+    },
+    "text-colors": {
+      "diffPercent": 1.45,
+      "ssim": 0.9979
+    },
+    "text-decorations": {
+      "diffPercent": 1.7,
+      "ssim": 0.9982
+    },
+    "text-inlines": {
+      "diffPercent": 1.84,
+      "ssim": 0.9979
+    },
+    "text-kerning": {
+      "diffPercent": 1.45,
+      "ssim": 0.9984
+    },
+    "text-large": {
+      "diffPercent": 0.92,
+      "ssim": 0.9958
+    },
+    "text-line-height": {
+      "diffPercent": 2.6,
+      "ssim": 0.9979
+    },
+    "text-multilingual": {
+      "diffPercent": 2.52,
+      "ssim": 0.9974
+    },
+    "text-rotated": {
+      "diffPercent": 2.27,
+      "ssim": 0.9962
+    },
+    "text-sizes": {
+      "diffPercent": 2.92,
+      "ssim": 0.9957
+    },
+    "text-small": {
+      "diffPercent": 3.82,
+      "ssim": 0.9904
+    },
+    "text-styles": {
+      "diffPercent": 2.54,
+      "ssim": 0.9954
+    },
+    "text-trimming": {
+      "diffPercent": 1.95,
+      "ssim": 0.9984
+    },
+    "text-wrapping": {
+      "diffPercent": 1.69,
+      "ssim": 0.9987
+    },
+    "tilebrush-drawingbrush": {
+      "diffPercent": 1.96,
+      "ssim": 0.9942
+    },
+    "tilebrush-drawingbrush-flipx": {
+      "diffPercent": 2.62,
+      "ssim": 0.9966
+    },
+    "tilebrush-drawingbrush-flipxy": {
+      "diffPercent": 2.8,
+      "ssim": 0.9962
+    },
+    "tilebrush-drawingbrush-tile": {
+      "diffPercent": 2.57,
+      "ssim": 0.9967
+    },
+    "tilebrush-drawingimage": {
+      "diffPercent": 0.52,
+      "ssim": 0.9995
+    },
+    "tilebrush-imagebrush-tile": {
+      "diffPercent": 0,
+      "ssim": 0.9999
+    },
+    "tilebrush-imagebrush-viewbox": {
+      "diffPercent": 1.24,
+      "ssim": 0.9972
+    },
+    "tilebrush-tile-absolute": {
+      "diffPercent": 2.82,
+      "ssim": 0.998
+    },
+    "tilebrush-visualbrush": {
+      "diffPercent": 1.78,
+      "ssim": 0.9977
+    },
+    "transforms-group": {
+      "diffPercent": 0.75,
+      "ssim": 0.9989
+    },
+    "transforms-layout-transform": {
+      "diffPercent": 1.73,
+      "ssim": 0.9975
+    },
+    "transforms-matrix": {
+      "diffPercent": 1.19,
+      "ssim": 0.9965
+    },
+    "transforms-rotate": {
+      "diffPercent": 0.76,
+      "ssim": 0.9981
+    },
+    "transforms-scale": {
+      "diffPercent": 0.26,
+      "ssim": 0.999
+    },
+    "transforms-skew": {
+      "diffPercent": 0.69,
+      "ssim": 0.9982
+    },
+    "viewport3d-cube-directional": {
+      "diffPercent": 0,
+      "ssim": 0.9999
+    },
+    "viewport3d-cube-rotated": {
+      "diffPercent": 0,
+      "ssim": 1
+    },
+    "viewport3d-matrix-camera": {
+      "diffPercent": 0,
+      "ssim": 0.9999
+    },
+    "viewport3d-ortho-depth": {
+      "diffPercent": 0,
+      "ssim": 0.9999
+    },
+    "viewport3d-point-spot": {
+      "diffPercent": 0,
+      "ssim": 0.9991
+    },
+    "viewport3d-sphere-specular": {
+      "diffPercent": 0,
+      "ssim": 0.9985
+    },
+    "viewport3d-textures": {
+      "diffPercent": 0,
+      "ssim": 0.9998
+    },
+    "viewport3d-viewport2dvisual3d": {
+      "diffPercent": 1.91,
+      "ssim": 0.9959
+    }
+  },
+  "text": {
+    "digits-11": 0,
+    "greek-cyrillic-14": 0,
+    "justify-160": 0,
+    "kerning-28": 0,
+    "ligatures-serif-20": 0,
+    "line-height-22": 0,
+    "mono-12": 0,
+    "newlines-12": 0,
+    "punctuation-14": 0,
+    "sans-12": 0,
+    "sans-16": 0,
+    "sans-24": 0,
+    "sans-48": 0,
+    "sans-9": 0,
+    "sans-bold-14": 0,
+    "sans-italic-14": 0,
+    "serif-14": 0,
+    "tabs-12": 0,
+    "trailing-space-12": 0,
+    "trim-char-100": 0,
+    "trim-word-100": 0,
+    "wrap-120": 0,
+    "wrap-center-150": 0,
+    "wrap-long-word-80": 0,
+    "wrap-right-150": 0
+  }
+}

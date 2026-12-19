@@ -1,0 +1,62 @@
+<!--
+  Creates or edits a contact (the Wisej ContactEditDialog): the fields bound to ContactEditViewModel, its errors shown
+  by the error template (the Wisej ErrorProvider) and above the buttons.
+-->
+<c:DialogWindow x:Class="RelayCrm.Dialogs.ContactEditDialog"
+                xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:c="clr-namespace:RelayCrm.Controls"
+                Width="620">
+  <DockPanel>
+    <Border Style="{DynamicResource Rl.DialogButtons}">
+      <DockPanel>
+        <Button DockPanel.Dock="Right" Style="{DynamicResource Rl.PrimaryButton}" Content="Save" Width="100" Margin="10,0,0,0" Command="{Binding SaveCommand}" />
+        <Button DockPanel.Dock="Right" Style="{DynamicResource Rl.Button}" Content="Cancel" Width="90" IsCancel="True" Command="{Binding CancelCommand}" />
+        <TextBlock Text="{Binding Error}" Style="{DynamicResource Rl.Error}" />
+      </DockPanel>
+    </Border>
+    <Grid Margin="24,20,40,16">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="120" /><ColumnDefinition Width="*" /><ColumnDefinition Width="34" /><ColumnDefinition Width="80" /><ColumnDefinition Width="*" />
+      </Grid.ColumnDefinitions>
+      <Grid.RowDefinitions>
+        <RowDefinition Height="44" /><RowDefinition Height="44" /><RowDefinition Height="44" /><RowDefinition Height="44" /><RowDefinition Height="44" />
+        <RowDefinition Height="44" /><RowDefinition Height="44" /><RowDefinition Height="Auto" />
+      </Grid.RowDefinitions>
+      <Label Content="_First name:" Target="{Binding ElementName=firstName}" VerticalAlignment="Center" Padding="0" />
+      <TextBox x:Name="firstName" Grid.Column="1" Text="{Binding FirstName, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="First name" />
+      <Label Grid.Column="3" Content="_Last name:" Target="{Binding ElementName=lastName}" VerticalAlignment="Center" Padding="0" />
+      <TextBox x:Name="lastName" Grid.Column="4" Text="{Binding LastName, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Last name" />
+
+      <Label Grid.Row="1" Content="_Job title:" Target="{Binding ElementName=jobTitle}" VerticalAlignment="Center" Padding="0" />
+      <TextBox x:Name="jobTitle" Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="4" Text="{Binding JobTitle, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Job title" />
+
+      <Label Grid.Row="2" Content="_Email:" Target="{Binding ElementName=email}" VerticalAlignment="Center" Padding="0" />
+      <TextBox x:Name="email" Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="4" Text="{Binding Email, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Email" />
+
+      <Label Grid.Row="3" Content="_Phone:" Target="{Binding ElementName=phone}" VerticalAlignment="Center" Padding="0" />
+      <TextBox x:Name="phone" Grid.Row="3" Grid.Column="1" Text="{Binding Phone, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Phone" />
+
+      <Label Grid.Row="4" Content="_Company:" Target="{Binding ElementName=company}" VerticalAlignment="Center" Padding="0" />
+      <ComboBox x:Name="company" Grid.Row="4" Grid.Column="1" Grid.ColumnSpan="4" ItemsSource="{Binding Companies}" DisplayMemberPath="Text"
+                SelectedValuePath="Id" SelectedValue="{Binding CompanyId, Mode=TwoWay}" AutomationProperties.Name="Company" />
+
+      <Label Grid.Row="5" Content="Lifecycle _stage:" Target="{Binding ElementName=stage}" VerticalAlignment="Center" Padding="0" />
+      <ComboBox x:Name="stage" Grid.Row="5" Grid.Column="1" ItemsSource="{Binding Stages}" SelectedItem="{Binding Stage, Mode=TwoWay}"
+                AutomationProperties.Name="Lifecycle stage" />
+      <Label Grid.Row="5" Grid.Column="3" Content="S_ource:" Target="{Binding ElementName=source}" VerticalAlignment="Center" Padding="0" />
+      <ComboBox x:Name="source" Grid.Row="5" Grid.Column="4" IsEditable="True" ItemsSource="{Binding LeadSources}"
+                Text="{Binding LeadSource, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Lead source" />
+
+      <Label Grid.Row="6" Content="_Owner:" Target="{Binding ElementName=owner}" VerticalAlignment="Center" Padding="0" />
+      <ComboBox x:Name="owner" Grid.Row="6" Grid.Column="1" ItemsSource="{Binding Owners}" DisplayMemberPath="Name"
+                SelectedValuePath="Id" SelectedValue="{Binding OwnerId, Mode=TwoWay}" AutomationProperties.Name="Owner" />
+
+      <Label Grid.Row="7" Content="_Tags:" Target="{Binding ElementName=tags}" VerticalAlignment="Top" Margin="0,9,0,0" Padding="0" />
+      <StackPanel Grid.Row="7" Grid.Column="1" Grid.ColumnSpan="4">
+        <TextBox x:Name="tags" Text="{Binding Tags, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Tags" />
+        <TextBlock Text="{Binding TagsHint}" Style="{DynamicResource Rl.Caption}" Margin="2,6,0,0" TextWrapping="Wrap" TextTrimming="None" />
+      </StackPanel>
+    </Grid>
+  </DockPanel>
+</c:DialogWindow>

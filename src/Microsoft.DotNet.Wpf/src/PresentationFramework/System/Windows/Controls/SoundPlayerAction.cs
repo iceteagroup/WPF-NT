@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 
 /***************************************************************************\
@@ -200,7 +202,8 @@ namespace System.Windows.Controls
            {
                if (m_player == null)
                {
-                   m_player = new SoundPlayer((Stream)newStream);
+                   // WPF NT: System.Media.SoundPlayer on Windows, the platform's media backend elsewhere.
+                   m_player = new global::MS.Internal.WpfNt.Media.PlatformSoundPlayer((Stream)newStream);
                }
                else
                {
@@ -238,7 +241,7 @@ namespace System.Windows.Controls
         }
 
 
-        private SoundPlayer m_player;
+        private global::MS.Internal.WpfNt.Media.PlatformSoundPlayer m_player; // WPF NT
         private Uri m_lastRequestedAbsoluteUri;
 
         private bool m_streamLoadInProgress;

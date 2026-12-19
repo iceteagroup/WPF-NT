@@ -1,0 +1,40 @@
+<Project>
+  <!--
+    A Windows WPF application as Visual Studio makes one (net10.0-windows, UseWPF, Microsoft's reference assemblies, no
+    WPF NT reference) that starts a Windows .NET executable (Tool/: ProcessLaunchTool.exe, a win-x64 apphost) with
+    Process.Start, the way LINQPad starts its query processes. On Linux and macOS it runs on the WPF NT desktop runtime,
+    whose compatibility layer runs the tool with dotnet (docs/COMPATIBILITY.md, "Windows .NET executables"):
+
+      dotnet build tests/WPF-NT/Apps/ProcessLaunchProbe -c Release
+      artifacts/desktop-runtime/linux-x64/wpf-nt artifacts/bin/ProcessLaunchProbe/Release/net10.0-windows/ProcessLaunchProbe.dll
+
+    Exit code: the number of failed checks. It opens no window.
+  -->
+  <PropertyGroup>
+    <ImportDirectoryBuildProps>false</ImportDirectoryBuildProps>
+    <ImportDirectoryBuildTargets>false</ImportDirectoryBuildTargets>
+    <ImportDirectoryPackagesProps>false</ImportDirectoryPackagesProps>
+    <BaseOutputPath>$(MSBuildThisFileDirectory)../../../../artifacts/bin/ProcessLaunchProbe/</BaseOutputPath>
+    <BaseIntermediateOutputPath>$(MSBuildThisFileDirectory)../../../../artifacts/obj/ProcessLaunchProbe/</BaseIntermediateOutputPath>
+  </PropertyGroup>
+  <Import Project="Sdk.props" Sdk="Microsoft.NET.Sdk" />
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <RunAnalyzersDuringBuild>false</RunAnalyzersDuringBuild>
+    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
+    <DefaultItemExcludes>$(DefaultItemExcludes);Tool/**</DefaultItemExcludes>
+  </PropertyGroup>
+  <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
+  <!-- The tool, built for Windows into tool/ of this output folder. -->
+  <Target Name="BuildProcessLaunchTool" AfterTargets="Build">
+    <MSBuild Projects="Tool/ProcessLaunchTool.csproj" Targets="Restore" Properties="Configuration=$(Configuration);_ProcessLaunchToolRestore=true" />
+    <MSBuild Projects="Tool/ProcessLaunchTool.csproj" Targets="Build" Properties="Configuration=$(Configuration);OutDir=$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '$(OutDir)', 'tool'))" />
+  </Target>
+</Project>

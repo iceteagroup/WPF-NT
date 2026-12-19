@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 //---------------------------------------------------------------------------
 //
@@ -1464,6 +1466,23 @@ namespace MS.Internal
             ctmTarget.CustomAttributes.Add(new CodeAttributeDeclaration(typeof(EditorBrowsableAttribute).FullName, caa));
         }
 
+        // WPF NT: [UnconditionalSuppressMessage("Trimming", rule, Justification = ...)] (by name: the net472 build of the
+        // markup compiler has no such type; WPF NT projects target .NET 10, which has it).
+        private static void AddTrimmingSuppression(CodeTypeMember ctmTarget, string rule, string justification)
+        {
+            CodeAttributeDeclaration cad = new CodeAttributeDeclaration(
+                         new CodeTypeReference("System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessageAttribute", CodeTypeReferenceOptions.GlobalReference),
+                         new CodeAttributeArgument(new CodePrimitiveExpression("Trimming")),
+                         new CodeAttributeArgument(new CodePrimitiveExpression(rule)),
+                         new CodeAttributeArgument("Justification", new CodePrimitiveExpression(justification)));
+
+            ctmTarget.CustomAttributes.Add(cad);
+        }
+
+        // WPF NT: why the InternalTypeHelper's reflection is safe in trimmed applications.
+        private const string InternalTypeHelperTrimmingJustification =
+            "The types and members reached are the assembly's own, named by its compiled XAML; the WPF-NT SDK keeps assemblies with compiled XAML whole when an application is trimmed (an embedded ILLink.Descriptors.xml).";
+
         private static void AddSuppressMessageAttribute(CodeTypeMember ctmTarget, string category, string rule)
         {
             CodeAttributeDeclaration cad = new CodeAttributeDeclaration(
@@ -2559,6 +2578,22 @@ namespace MS.Internal
             AddGeneratedCodeAttribute(cmmCD);
             AddSuppressMessageAttribute(cmmCD, "Microsoft.Performance", "CA1811:AvoidUncalledPrivateCode");
 
+            // WPF NT: trimming and NativeAOT. The handlers are methods of this class named in its markup: keep them
+            // (DynamicDependency) for Delegate.CreateDelegate, which the trimmer cannot follow by name.
+            CodeTypeReferenceExpression memberTypes = new CodeTypeReferenceExpression("System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes");
+            cmmCD.CustomAttributes.Add(new CodeAttributeDeclaration(
+                new CodeTypeReference("System.Diagnostics.CodeAnalysis.DynamicDependencyAttribute"),
+                new CodeAttributeArgument(new CodeBinaryOperatorExpression(
+                    new CodeFieldReferenceExpression(memberTypes, "PublicMethods"),
+                    CodeBinaryOperatorType.BitwiseOr,
+                    new CodeFieldReferenceExpression(memberTypes, "NonPublicMethods"))),
+                new CodeAttributeArgument(new CodeTypeOfExpression(_ccRoot.ElementTypeReference))));
+            cmmCD.CustomAttributes.Add(new CodeAttributeDeclaration(
+                new CodeTypeReference("System.Diagnostics.CodeAnalysis.UnconditionalSuppressMessageAttribute"),
+                new CodeAttributeArgument(new CodePrimitiveExpression("Trimming")),
+                new CodeAttributeArgument(new CodePrimitiveExpression("IL2026:RequiresUnreferencedCode")),
+                new CodeAttributeArgument("Justification", new CodePrimitiveExpression("The handlers are methods of this class, kept by the DynamicDependency above."))));
+
             CodeParameterDeclarationExpression param1 = new CodeParameterDeclarationExpression(typeof(Type), DELEGATETYPE);
             CodeParameterDeclarationExpression param2 = new CodeParameterDeclarationExpression(typeof(string), HANDLERARG);
             cmmCD.Parameters.Add(param1);
@@ -2789,6 +2824,7 @@ namespace MS.Internal
             cmieCI.Parameters.Add(new CodeArgumentReferenceExpression(CULTURE));
 
             cmmCI.Statements.Add(new CodeMethodReturnStatement(cmieCI));
+            AddTrimmingSuppression(cmmCI, "IL2067", InternalTypeHelperTrimmingJustification); // WPF NT
             GenerateXmlComments(cmmCI, cmmCI.Name);
             ctdClass.Members.Add(cmmCI);
 
@@ -2914,6 +2950,7 @@ namespace MS.Internal
 
             CodeCastExpression cceCD = new CodeCastExpression(typeof(Delegate), cmieCD);
             cmmCD.Statements.Add(new CodeMethodReturnStatement(cceCD));
+            AddTrimmingSuppression(cmmCD, "IL2075", InternalTypeHelperTrimmingJustification); // WPF NT
             GenerateXmlComments(cmmCD, cmmCD.Name);
             ctdClass.Members.Add(cmmCD);
 

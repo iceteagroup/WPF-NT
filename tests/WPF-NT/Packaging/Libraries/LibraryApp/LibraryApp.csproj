@@ -1,0 +1,22 @@
+<!-- Copyright (c) Ice Tea Group LLC. Licensed under the MIT license. -->
+<Project Sdk="IceTeaGroup.WPF-NT">
+  <!--
+    An application on the WPF-NT project SDK that uses both kinds of class library (docs/PACKAGING.md, "Class
+    libraries"): XamlLibrary (the project SDK, OutputType Library) and CodeLibrary (the plain .NET SDK with WPF-NT as a
+    PackageReference, which reaches this project transitively and must not add a second set of WPF NT assemblies).
+    Runs headless and exits with 0 when both controls rendered:
+
+      dotnet run (in this folder)
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../XamlLibrary/XamlLibrary.csproj" />
+    <ProjectReference Include="../CodeLibrary/CodeLibrary.csproj" />
+  </ItemGroup>
+</Project>

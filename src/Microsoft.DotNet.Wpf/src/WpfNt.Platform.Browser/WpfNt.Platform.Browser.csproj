@@ -1,0 +1,50 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    WPF NT platform backend for web pages (docs/WASM.md): WPF on .NET's browser-wasm runtime, each platform window a
+    <canvas> of the page, input from DOM events, the dispatcher loop suspended through JavaScript Promise Integration
+    or driven by the page. A plain net10.0 library ([JSImport] needs no browser target framework); the application
+    project (Microsoft.NET.Sdk.WebAssembly) imports build/WpfNt.Platform.Browser.targets, which adds wwwroot/wpf-nt.js
+    to its static files.
+  -->
+  <PropertyGroup>
+    <AssemblyName>WpfNt.Platform.Browser</AssemblyName>
+    <RootNamespace>WpfNt.Platform.Browser</RootNamespace>
+    <Nullable>enable</Nullable>
+    <Platforms>x86;x64;arm64</Platforms>
+    <IsShipping>true</IsShipping>
+    <CLSCompliant>false</CLSCompliant>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <EnableDefaultCompileItems>true</EnableDefaultCompileItems>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- [JSImport]/[JSExport] are annotated for the browser only; this assembly is only loaded there. -->
+    <NoWarn>$(NoWarn);CA1416</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <SupportedPlatform Include="browser" />
+    <None Include="wwwroot/*;build/*" />
+  </ItemGroup>
+  <!--
+    WPF itself (as the Android and iOS backends): touch (the scroll viewer a finger pans, WPF touch devices, the
+    long press's context menu), the soft keyboard (which element takes text), the mobile scroll bars.
+  -->
+  <ItemGroup Condition="'$(WpfNtPrebuilt)' == ''">
+    <ProjectReference Include="..\WpfNt.Platform\WpfNt.Platform.csproj" />
+    <ProjectReference Include="..\WindowsBase\WindowsBase.csproj" Private="false" />
+    <ProjectReference Include="..\System.Xaml\System.Xaml.csproj" Private="false" />
+    <ProjectReference Include="..\PresentationCore\PresentationCore.csproj" Private="false" />
+    <ProjectReference Include="..\PresentationFramework\PresentationFramework.csproj" Private="false" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(WpfNtPrebuilt)' != ''">
+    <Reference Include="$([MSBuild]::EnsureTrailingSlash('$(WpfNtPrebuilt)'))lib/WpfNt.Platform.dll" Private="false" />
+    <Reference Include="$([MSBuild]::EnsureTrailingSlash('$(WpfNtPrebuilt)'))lib/WindowsBase.dll" Private="false" />
+    <Reference Include="$([MSBuild]::EnsureTrailingSlash('$(WpfNtPrebuilt)'))lib/System.Xaml.dll" Private="false" />
+    <Reference Include="$([MSBuild]::EnsureTrailingSlash('$(WpfNtPrebuilt)'))lib/PresentationCore.dll" Private="false" />
+    <Reference Include="$([MSBuild]::EnsureTrailingSlash('$(WpfNtPrebuilt)'))lib/PresentationFramework.dll" Private="false" />
+    <Reference Include="$([MSBuild]::EnsureTrailingSlash('$(WpfNtPrebuilt)'))lib/UIAutomationProvider.dll" Private="false" />
+    <Reference Include="$([MSBuild]::EnsureTrailingSlash('$(WpfNtPrebuilt)'))lib/UIAutomationTypes.dll" Private="false" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Touch code shared with the Android and iOS backends (WPF level). -->
+    <Compile Include="../WpfNt.Platform.Mobile/*.cs" Link="Mobile/%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

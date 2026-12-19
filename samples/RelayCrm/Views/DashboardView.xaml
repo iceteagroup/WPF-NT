@@ -1,0 +1,127 @@
+<!--
+  The dashboard (the Wisej DashboardView): the greeting and the period, four KPI tiles, the pipeline, won revenue and
+  owners charts, my tasks today and the recent activity, the deals closing soon and the top accounts. Every widget
+  drills down to the list it summarizes.
+-->
+<UserControl x:Class="RelayCrm.Views.DashboardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:RelayCrm.Controls">
+  <DockPanel>
+    <!-- The header: greeting, period, the period selector and Refresh. -->
+    <DockPanel x:Name="headerPanel" DockPanel.Dock="Top" Margin="22,14,22,4" Height="40">
+      <Button DockPanel.Dock="Right" Style="{DynamicResource Rl.IconButton}" c:Ui.Icon="arrow-clockwise" Margin="12,0,0,0" ToolTip="Refresh"
+              Command="{Binding RefreshCommand}" AutomationProperties.Name="Refresh" />
+      <SegmentedButton x:Name="periodSelector" DockPanel.Dock="Right" SegmentSize="Small" VerticalAlignment="Center"
+                       SelectedIndex="{Binding PeriodIndex, Mode=TwoWay}">
+        <Segment Text="This month" />
+        <Segment Text="Quarter" />
+        <Segment Text="Year" />
+      </SegmentedButton>
+      <TextBlock x:Name="greetingLabel" Text="{Binding Greeting}" Style="{DynamicResource Rl.CardTitle}" FontSize="18" />
+      <TextBlock x:Name="periodLabel" Text="{Binding PeriodText}" Style="{DynamicResource Rl.MutedText}" Margin="12,2,0,0" />
+    </DockPanel>
+
+    <ScrollViewer x:Name="scroller" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+      <StackPanel x:Name="cards" Margin="10,0,10,10">
+        <UniformGrid x:Name="kpis" Columns="4" Height="164">
+          <KpiPanel x:Name="pipelineKpi" Margin="6" Clickable="True" Visual="Sparkline" Tone="Primary" Icon="{c:Svg funnel}"
+                    Title="Open pipeline" Value="{Binding PipelineKpi.Value}" Caption="{Binding PipelineKpi.Caption}" SparklineValues="{Binding PipelineKpi.Sparkline}"
+                    Command="{Binding KpiCommand}" CommandParameter="pipeline" />
+          <KpiPanel x:Name="wonKpi" Margin="6" Clickable="True" Visual="Sparkline" Tone="Success" Icon="{c:Svg trophy}"
+                    Title="Won revenue" TrendFormat="+0.#'%';-0.#'%';0'%'" Value="{Binding WonKpi.Value}" Caption="{Binding WonKpi.Caption}"
+                    Trend="{Binding WonKpi.Trend}" SparklineValues="{Binding WonKpi.Sparkline}" Command="{Binding KpiCommand}" CommandParameter="won" />
+          <KpiPanel x:Name="winRateKpi" Margin="6" Clickable="True" Visual="Sparkline" Tone="Warning" Icon="{c:Svg bullseye}"
+                    Title="Win rate" Value="{Binding WinRateKpi.Value}" Caption="{Binding WinRateKpi.Caption}" SparklineValues="{Binding WinRateKpi.Sparkline}"
+                    Command="{Binding KpiCommand}" CommandParameter="winrate" />
+          <KpiPanel x:Name="averageKpi" Margin="6" Clickable="True" Visual="Sparkline" Icon="{c:Svg cash-stack}"
+                    Title="Average deal size" Value="{Binding AverageKpi.Value}" Caption="{Binding AverageKpi.Caption}" SparklineValues="{Binding AverageKpi.Sparkline}"
+                    Command="{Binding KpiCommand}" CommandParameter="average" />
+        </UniformGrid>
+
+        <UniformGrid x:Name="charts" Columns="3" Height="360">
+          <GroupBox Style="{DynamicResource Rl.Card}" Header="Pipeline by stage (open deals)">
+            <ChartView x:Name="pipelineChart" Legend="Hidden" EmptyState="No open deals" DataSource="{Binding Stages}" PointClick="chart_PointClick">
+              <ChartSeries Name="Open value" ChartType="Bar" Color="#4F46E5" CategoryMember="Category" ValueMember="Value" LabelFormat="{}{0:C0}" />
+            </ChartView>
+          </GroupBox>
+          <GroupBox Style="{DynamicResource Rl.Card}" Header="{Binding WonTitle}">
+            <ChartView x:Name="wonChart" Legend="Bottom" Tooltip="Shared" EmptyState="No won deals" DataSource="{Binding Revenue}" PointClick="chart_PointClick">
+              <ChartSeries Name="This period" ChartType="Column" Color="#4F46E5" CategoryMember="Category" ValueMember="Value" LabelFormat="{}{0:C0}" />
+              <ChartSeries Name="Previous period" ChartType="Column" Color="#94A3B8" CategoryMember="Category" ValueMember="Previous" LabelFormat="{}{0:C0}" />
+            </ChartView>
+          </GroupBox>
+          <GroupBox Style="{DynamicResource Rl.Card}" Header="Open deals by owner">
+            <ChartView x:Name="ownersChart" Legend="Hidden" EmptyState="No open deals" DataSource="{Binding Owners}" PointClick="chart_PointClick">
+              <ChartSeries Name="Open value" ChartType="Bar" Color="#4F46E5" CategoryMember="Category" ValueMember="Value" LabelFormat="{}{0:C0}" />
+            </ChartView>
+          </GroupBox>
+        </UniformGrid>
+
+        <UniformGrid x:Name="lists" Columns="2" Height="340">
+          <GroupBox Style="{DynamicResource Rl.Card}">
+            <GroupBox.Header>
+              <DockPanel>
+                <Button DockPanel.Dock="Right" Style="{DynamicResource Rl.Link}" Content="View all" Command="{Binding ViewAllTasksCommand}" />
+                <TextBlock Text="{Binding TasksTitle}" Style="{DynamicResource Rl.Section}" />
+              </DockPanel>
+            </GroupBox.Header>
+            <Grid>
+              <ActionCardList x:Name="tasksList" ItemHeight="80" ItemSpacing="8" DataSource="{Binding Tasks}" ItemClick="tasksList_ItemClick" />
+              <EmptyState Compact="True" Title="You are all caught up." Description="No open tasks are due today."
+                          Icon="{c:Svg check2-square}"
+                          Visibility="{Binding Tasks.Count, Converter={StaticResource VisibleWhen}, ConverterParameter=!}" />
+            </Grid>
+          </GroupBox>
+          <GroupBox Style="{DynamicResource Rl.Card}">
+            <GroupBox.Header>
+              <DockPanel>
+                <Button DockPanel.Dock="Right" Style="{DynamicResource Rl.Link}" Content="View all" Command="{Binding ViewAllActivityCommand}" />
+                <TextBlock Text="Recent activity" Style="{DynamicResource Rl.Section}" />
+              </DockPanel>
+            </GroupBox.Header>
+            <Grid>
+              <ActivityTimeline x:Name="activityTimeline" TimeFormat="MMM d, HH:mm" DataSource="{Binding Activity}" ItemClick="activityTimeline_ItemClick" />
+              <EmptyState Compact="True" Title="No recent activity." Description="Calls, emails, meetings and notes appear here."
+                          Icon="{c:Svg calendar-event}"
+                          Visibility="{Binding Activity.Count, Converter={StaticResource VisibleWhen}, ConverterParameter=!}" />
+            </Grid>
+          </GroupBox>
+        </UniformGrid>
+
+        <UniformGrid x:Name="grids" Columns="2" Height="340">
+          <GroupBox Style="{DynamicResource Rl.Card}" Header="Deals closing soon" Padding="4,0,4,8">
+            <Grid>
+              <DataGrid x:Name="closingGrid" ItemsSource="{Binding ClosingSoon}" RowHeight="48" MouseDoubleClick="closingGrid_MouseDoubleClick">
+                <DataGrid.Columns>
+                  <DataGridViewSubtitleColumn Header="Deal" DataPropertyName="Title" SubtitleMember="CompanyName" Width="*" MinWidth="140" />
+                  <DataGridTextColumn Header="Amount" Width="96" Binding="{Binding Amount, StringFormat=C0}"
+                                      HeaderStyle="{StaticResource Rl.GridHeaderRight}" CellStyle="{StaticResource Rl.GridCellRight}" />
+                  <DataGridTextColumn Header="Close date" Width="96" Binding="{Binding CloseDate, StringFormat=MMM d}" />
+                  <DataGridViewMeterColumn Header="Probability" DataPropertyName="Probability" TextMember="ProbabilityText" Maximum="100" ShowText="True" Width="120" />
+                </DataGrid.Columns>
+              </DataGrid>
+              <EmptyState Compact="True" Title="No deals closing soon." Icon="{c:Svg briefcase}"
+                          Visibility="{Binding ClosingSoon.Count, Converter={StaticResource VisibleWhen}, ConverterParameter=!}" />
+            </Grid>
+          </GroupBox>
+          <GroupBox Style="{DynamicResource Rl.Card}" Header="{Binding AccountsTitle}" Padding="4,0,4,8">
+            <Grid>
+              <DataGrid x:Name="accountsGrid" ItemsSource="{Binding TopAccounts}" RowHeight="48" MouseDoubleClick="accountsGrid_MouseDoubleClick">
+                <DataGrid.Columns>
+                  <DataGridViewAvatarColumn Header="Company" DataPropertyName="Company" TextMember="Company" Shape="Rounded" Width="*" MinWidth="140" />
+                  <DataGridTextColumn Header="Won revenue" Width="120" Binding="{Binding WonRevenue, StringFormat=C0}"
+                                      HeaderStyle="{StaticResource Rl.GridHeaderRight}" CellStyle="{StaticResource Rl.GridCellRight}" />
+                  <DataGridTextColumn Header="Deals" Width="70" Binding="{Binding Deals}"
+                                      HeaderStyle="{StaticResource Rl.GridHeaderRight}" CellStyle="{StaticResource Rl.GridCellRight}" />
+                </DataGrid.Columns>
+              </DataGrid>
+              <EmptyState Compact="True" Title="No won revenue in this period." Icon="{c:Svg building}"
+                          Visibility="{Binding TopAccounts.Count, Converter={StaticResource VisibleWhen}, ConverterParameter=!}" />
+            </Grid>
+          </GroupBox>
+        </UniformGrid>
+      </StackPanel>
+    </ScrollViewer>
+  </DockPanel>
+</UserControl>
