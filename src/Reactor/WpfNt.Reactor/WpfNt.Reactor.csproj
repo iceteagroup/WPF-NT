@@ -21,12 +21,27 @@
     <PackageReference Include="IceTeaGroup.WPF-NT" Version="$(WpfNtPackageVersion)" />
   </ItemGroup>
 
-  <ItemGroup Condition="Exists('$(NtReactorCoreProject)')">
-    <ProjectReference Include="$(NtReactorCoreProject)" />
+  <!-- The core, from the core/ submodule. PrivateAssets keeps it out of the package's dependencies; IncludeCore puts
+       NT.Reactor.dll (and its XML docs) into the package next to the adapter. -->
+  <ItemGroup>
+    <ProjectReference Include="$(NtReactorCoreProject)" PrivateAssets="all" />
   </ItemGroup>
-  <ItemGroup Condition="!Exists('$(NtReactorCoreProject)')">
-    <PackageReference Include="IceTeaGroup.NT.Reactor" Version="$(NtReactorCoreVersion)" />
-  </ItemGroup>
+
+  <PropertyGroup>
+    <TargetsForTfmSpecificBuildOutput>$(TargetsForTfmSpecificBuildOutput);IncludeCore</TargetsForTfmSpecificBuildOutput>
+  </PropertyGroup>
+
+  <Target Name="IncludeCore" DependsOnTargets="ResolveReferences">
+    <ItemGroup>
+      <_CoreAssembly Include="@(ReferenceCopyLocalPaths)" Condition="'%(ReferenceCopyLocalPaths.ReferenceSourceTarget)' == 'ProjectReference' And '%(Extension)' == '.dll'" />
+      <BuildOutputInPackage Include="@(_CoreAssembly)" />
+      <BuildOutputInPackage Include="@(_CoreAssembly->'%(RootDir)%(Directory)%(Filename).xml')" Condition="Exists('%(RootDir)%(Directory)%(Filename).xml')" />
+    </ItemGroup>
+  </Target>
+
+  <Target Name="CheckCore" BeforeTargets="CollectPackageReferences;ResolveProjectReferences" Condition="!Exists('$(NtReactorCoreProject)')">
+    <Error Text="The NT Reactor core is missing: run 'git submodule update --init src/Reactor/core'." />
+  </Target>
 
   <ItemGroup>
     <None Include="README.md" Pack="true" PackagePath="/" />

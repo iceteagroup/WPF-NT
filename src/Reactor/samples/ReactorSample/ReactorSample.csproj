@@ -12,6 +12,8 @@
   <ItemGroup>
     <PackageReference Include="IceTeaGroup.WPF-NT" Version="$(WpfNtPackageVersion)" />
     <ProjectReference Include="../../WpfNt.Reactor/WpfNt.Reactor.csproj" />
+    <!-- The adapter keeps the core out of its package dependencies (it carries NT.Reactor.dll), so reference it here too. -->
+    <ProjectReference Include="$(NtReactorCoreProject)" />
   </ItemGroup>
 
 </Project>

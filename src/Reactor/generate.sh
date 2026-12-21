@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Regenerates WpfNt.Reactor/Generated (the property and event keys, the fluent methods and the factories, docs/REACTOR.md)
 # from the public API of the IceTeaGroup.WPF-NT package the adapter builds against. Needs a checkout of
-# iceteagroup/NT-Reactor (the generator, tools/reactor-gen): next to this repository, or NT_REACTOR=<folder>.
+# iceteagroup/Reactor-NT.Core (the generator, tools/reactor-gen): the core/ submodule, or NT_REACTOR=<folder>.
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
-reactor="${NT_REACTOR:-$here/../../../NT-Reactor}"
+reactor="${NT_REACTOR:-$here/core}"
 # Restore the adapter so that the package is in the NuGet cache, then read its lib folder.
 dotnet restore "$here/WpfNt.Reactor" >/dev/null
 version="$(sed -n 's:.*<WpfNtPackageVersion[^>]*>\(.*\)</WpfNtPackageVersion>.*:\1:p' "$here/Directory.Build.props" | head -1)"
