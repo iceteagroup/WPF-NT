@@ -1,0 +1,18 @@
+<!-- Copyright (c) Ice Tea Group LLC. Licensed under the MIT license. -->
+<!-- NT Reactor for WPF NT (docs/REACTOR.md). It builds against the IceTeaGroup.WPF-NT package, like an application, and
+     not with the repository's build: this file stops MSBuild from importing the repository's Directory.Build.props. -->
+<Project>
+  <PropertyGroup>
+    <!-- The NT Reactor core: the core/ submodule (iceteagroup/Reactor-NT.Core). It is built with the adapter and the adapter's
+         package carries NT.Reactor.dll; there is no core package. NtReactorSource points elsewhere for a local checkout. -->
+    <NtReactorSource Condition="'$(NtReactorSource)' == ''">$(MSBuildThisFileDirectory)core</NtReactorSource>
+    <NtReactorCoreProject>$([MSBuild]::NormalizePath('$(NtReactorSource)', 'src/NT.Reactor/NT.Reactor.csproj'))</NtReactorCoreProject>
+    <NtReactorGeneratorProject>$([MSBuild]::NormalizePath('$(NtReactorSource)', 'src/NT.Reactor.Generator/NT.Reactor.Generator.csproj'))</NtReactorGeneratorProject>
+    <WpfNtPackageVersion Condition="'$(WpfNtPackageVersion)' == ''">1.0.0-preview.10</WpfNtPackageVersion>
+    <ReactorVersion Condition="'$(ReactorVersion)' == ''">1.0.0-preview.1</ReactorVersion>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+  </PropertyGroup>
+</Project>

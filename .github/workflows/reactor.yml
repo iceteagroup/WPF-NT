@@ -1,0 +1,55 @@
+# Copyright (c) Ice Tea Group LLC.
+# Licensed under the MIT license.
+#
+# NT Reactor for WPF NT (docs/REACTOR.md): builds the adapter in src/Reactor with the core from the src/Reactor/core
+# submodule (iceteagroup/Reactor-NT.Core), runs the sample's smoke.mcs script headless and packs IceTeaGroup.WPF-NT.Reactor
+# (the adapter, NT.Reactor.dll and the source generator). The package is uploaded as an artifact, not published.
+#
+# Runs only when started by hand: not on push, not on pull requests.
+name: WPF NT Reactor
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: reactor-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: 1
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: 1
+
+jobs:
+  reactor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check out the NT Reactor core
+        run: git submodule update --init --depth 1 src/Reactor/core
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Fonts
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fonts-dejavu-core fonts-noto-core
+      - name: Build the sample
+        run: dotnet build src/Reactor/samples/ReactorSample -c Release
+      - name: Run the smoke script headless
+        working-directory: src/Reactor/samples/ReactorSample
+        env:
+          WPFNT_PLATFORM: Headless
+        run: dotnet bin/Release/net10.0/ReactorSample.dll --script smoke.mcs --out "$RUNNER_TEMP/shots" --timeout 120
+      - name: Pack
+        run: dotnet pack src/Reactor/WpfNt.Reactor -c Release -o "$RUNNER_TEMP/packages"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reactor
+          path: |
+            ${{ runner.temp }}/packages/*.nupkg
+            ${{ runner.temp }}/shots
+          if-no-files-found: ignore

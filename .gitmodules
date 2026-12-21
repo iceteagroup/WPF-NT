@@ -1,0 +1,3 @@
+[submodule "src/Reactor/core"]
+	path = src/Reactor/core
+	url = ../Reactor-NT.Core.git

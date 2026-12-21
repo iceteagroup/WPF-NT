@@ -1,0 +1,21 @@
+<!-- Copyright (c) Ice Tea Group LLC. Licensed under the MIT license. -->
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- NT Reactor on WPF NT: a window written as components, no XAML (docs/REACTOR.md).
+       Run:  dotnet run
+       Test: WPFNT_PLATFORM=Headless dotnet bin/Debug/net10.0/ReactorSample.dll -script smoke.mcs -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="IceTeaGroup.WPF-NT" Version="$(WpfNtPackageVersion)" />
+    <ProjectReference Include="../../WpfNt.Reactor/WpfNt.Reactor.csproj" />
+    <!-- The adapter keeps the core out of its package dependencies (it carries NT.Reactor.dll), so reference it here too. -->
+    <ProjectReference Include="$(NtReactorCoreProject)" />
+    <!-- The [ReactorWrapper] source generator, as the adapter package brings it in. -->
+    <ProjectReference Include="$(NtReactorGeneratorProject)" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+</Project>
