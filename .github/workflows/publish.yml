@@ -1,7 +1,7 @@
 # Copyright (c) Ice Tea Group LLC.
 # Licensed under the MIT license.
 #
-# Publish: pushes IceTeaGroup.WPF-NT, IceTeaGroup.WPF-NT.Runner, IceTeaGroup.WPF-NT.AI and IceTeaGroup.WPF-NT.Import to nuget.org with trusted publishing: no API key, the
+# Publish: pushes IceTeaGroup.WPF-NT, IceTeaGroup.WPF-NT.Runner, IceTeaGroup.WPF-NT.AI, IceTeaGroup.WPF-NT.Reactor and IceTeaGroup.WPF-NT.Import to nuget.org with trusted publishing: no API key, the
 # NuGet/login action trades the run's OIDC token for a short-lived key. nuget.org's trusted publishing policy for this
 # repository names this workflow file (publish.yml) and the environment "nuget"; the repository variable NUGET_USER is
 # the nuget.org account that owns the policy. Every NT repository publishes to nuget.org from a publish.yml of this shape.
@@ -88,7 +88,7 @@ jobs:
         env:
           NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
         run: |
-          for p in nuget-org/IceTeaGroup.WPF-NT.[0-9]*.nupkg nuget-org/IceTeaGroup.WPF-NT.Runner.[0-9]*.nupkg nuget-org/IceTeaGroup.WPF-NT.AI.[0-9]*.nupkg nuget-org/IceTeaGroup.WPF-NT.Import.[0-9]*.nupkg nuget-org/IceTeaGroup.WPF-NT.Templates.[0-9]*.nupkg; do
+          for p in nuget-org/IceTeaGroup.WPF-NT.[0-9]*.nupkg nuget-org/IceTeaGroup.WPF-NT.Runner.[0-9]*.nupkg nuget-org/IceTeaGroup.WPF-NT.AI.[0-9]*.nupkg nuget-org/IceTeaGroup.WPF-NT.Reactor.[0-9]*.nupkg nuget-org/IceTeaGroup.WPF-NT.Import.[0-9]*.nupkg nuget-org/IceTeaGroup.WPF-NT.Templates.[0-9]*.nupkg; do
             if [ -f "$p" ]; then
               dotnet nuget push "$p" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json
             fi

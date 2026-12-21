@@ -18,7 +18,7 @@
 #
 # Version: 0.1.0-ci.<UTC date>.t<UTC time>.g<short commit> (SemVer). Consumers pin an exact version.
 # A run with "Version" uses the version given (a release); with "Packages for nuget.org" it also leaves
-# IceTeaGroup.WPF-NT, IceTeaGroup.WPF-NT.Runner, IceTeaGroup.WPF-NT.AI and IceTeaGroup.WPF-NT.Import as the artifact nuget-org: the Publish workflow (publish.yml)
+# IceTeaGroup.WPF-NT, IceTeaGroup.WPF-NT.Runner, IceTeaGroup.WPF-NT.AI, IceTeaGroup.WPF-NT.Reactor and IceTeaGroup.WPF-NT.Import as the artifact nuget-org: the Publish workflow (publish.yml)
 # pushes that artifact to nuget.org with trusted publishing. A pushed v* tag is such a run (see "on:"), and publish.yml
 # pushes its artifact when it succeeds (its workflow_run trigger).
 #
@@ -475,6 +475,14 @@ jobs:
           fi
           eng/WPF-NT/pack-ai.sh --from-stage artifacts/wpf-nt-ai-stage ${iosai[@]+"${iosai[@]}"} --version "$VERSION" --out artifacts/packages
 
+      # IceTeaGroup.WPF-NT.Reactor (docs/REACTOR.md): the NT Reactor adapter with the core from the src/Reactor/core
+      # submodule (iceteagroup/Reactor-NT.Core), as reactor.yml packs it, with the same version.
+      - name: Pack WPF-NT Reactor
+        run: |
+          set -euo pipefail
+          git submodule update --init --depth 1 src/Reactor/core
+          dotnet pack src/Reactor/WpfNt.Reactor -c Release -nologo -v q -o artifacts/packages -p:ReactorVersion="$VERSION"
+
       # IceTeaGroup.WPF-NT.Templates (templates/README.md): the dotnet new templates, their projects referencing this run's package.
       # A release runs no tests: templates/test.sh, the packaging checks (tests/WPF-NT/Packaging) and the runner's test
       # (tests/WPF-NT/Runner/test-runner.sh) run by hand.
@@ -513,6 +521,7 @@ jobs:
           cp "artifacts/packages/IceTeaGroup.WPF-NT.$VERSION.nupkg" artifacts/nuget-org/
           cp "artifacts/runner/IceTeaGroup.WPF-NT.Runner.$VERSION.nupkg" artifacts/nuget-org/
           cp "artifacts/packages/IceTeaGroup.WPF-NT.AI.$VERSION.nupkg" artifacts/nuget-org/
+          cp "artifacts/packages/IceTeaGroup.WPF-NT.Reactor.$VERSION.nupkg" artifacts/nuget-org/
           eng/WPF-NT/pack-import.sh --version "$VERSION" --out artifacts/import
           cp "artifacts/import/IceTeaGroup.WPF-NT.Import.$VERSION.nupkg" artifacts/nuget-org/
           if [ -n "$TEMPLATES_VERSION" ]; then
