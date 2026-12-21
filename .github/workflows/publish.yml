@@ -88,8 +88,16 @@ jobs:
         env:
           NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
         run: |
-          for p in nuget-org/IceTeaGroup.WPF-NT.[0-9]*.nupkg nuget-org/IceTeaGroup.WPF-NT.Runner.[0-9]*.nupkg nuget-org/IceTeaGroup.WPF-NT.AI.[0-9]*.nupkg nuget-org/IceTeaGroup.WPF-NT.Reactor.[0-9]*.nupkg nuget-org/IceTeaGroup.WPF-NT.Import.[0-9]*.nupkg nuget-org/IceTeaGroup.WPF-NT.Templates.[0-9]*.nupkg; do
+          for p in nuget-org/IceTeaGroup.WPF-NT.[0-9]*.nupkg nuget-org/IceTeaGroup.WPF-NT.Runner.[0-9]*.nupkg nuget-org/IceTeaGroup.WPF-NT.Import.[0-9]*.nupkg nuget-org/IceTeaGroup.WPF-NT.Templates.[0-9]*.nupkg; do
             if [ -f "$p" ]; then
-              dotnet nuget push "$p" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json
+              dotnet nuget push "$p" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
+            fi
+          done
+          # The add-on packages last: one that nuget.org refuses (a new package ID the key may not create) is reported
+          # and does not stop the release.
+          for p in nuget-org/IceTeaGroup.WPF-NT.AI.[0-9]*.nupkg nuget-org/IceTeaGroup.WPF-NT.Reactor.[0-9]*.nupkg; do
+            if [ -f "$p" ]; then
+              dotnet nuget push "$p" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate \
+                || echo "::warning::nuget.org refused $(basename "$p")"
             fi
           done
