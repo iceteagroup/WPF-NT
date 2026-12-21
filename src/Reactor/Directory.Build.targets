@@ -1,0 +1,3 @@
+<!-- Copyright (c) Ice Tea Group LLC. Licensed under the MIT license. -->
+<!-- Stops MSBuild from importing the repository's Directory.Build.targets (Directory.Build.props says why). -->
+<Project />

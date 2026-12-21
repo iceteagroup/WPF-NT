@@ -1,0 +1,35 @@
+<!-- Copyright (c) Ice Tea Group LLC. Licensed under the MIT license. -->
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- NT Reactor for WPF NT: components with state rendered onto WPF NT elements (docs/REACTOR.md). Generated/ is
+       written by generate.sh from the public API of the WPF-NT package. -->
+  <PropertyGroup>
+    <AssemblyName>WpfNt.Reactor</AssemblyName>
+    <RootNamespace>System.Windows.Controls.Reactor</RootNamespace>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591;WPF0001</NoWarn>
+    <PackageId>IceTeaGroup.WPF-NT.Reactor</PackageId>
+    <Version>$(ReactorVersion)</Version>
+    <Authors>Ice Tea Group</Authors>
+    <Description>NT Reactor for WPF NT: user interfaces written as C# components with state, rendered onto WPF NT elements by a reconciler. No XAML.</Description>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageTags>wpf-nt;wpf;mvu;reactive;components</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="IceTeaGroup.WPF-NT" Version="$(WpfNtPackageVersion)" />
+  </ItemGroup>
+
+  <ItemGroup Condition="Exists('$(NtReactorCoreProject)')">
+    <ProjectReference Include="$(NtReactorCoreProject)" />
+  </ItemGroup>
+  <ItemGroup Condition="!Exists('$(NtReactorCoreProject)')">
+    <PackageReference Include="IceTeaGroup.NT.Reactor" Version="$(NtReactorCoreVersion)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+
+</Project>
