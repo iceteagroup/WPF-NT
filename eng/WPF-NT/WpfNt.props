@@ -22,12 +22,6 @@
     -->
     <SystemDrawingNtVersion>*-*</SystemDrawingNtVersion>
     <!--
-      Device.AI: IChatClient (Microsoft.Extensions.AI.Abstractions) in WpfNt.Platform and PresentationFramework, and on
-      Android the Gemini Nano client of Microsoft.Maui.Essentials.AI (dotnet/maui-labs, preview; no .NET MAUI dependency).
-    -->
-    <MicrosoftExtensionsAIAbstractionsVersion>10.4.1</MicrosoftExtensionsAIAbstractionsVersion>
-    <MicrosoftMauiEssentialsAIVersion>11.0.0-preview.13.26618.3</MicrosoftMauiEssentialsAIVersion>
-    <!--
       WinForms-NT (winforms-nt's System.Windows.Forms, github.com/iceteagroup/WinForms-NT) from nuget.org: the one copy of
       Windows Forms that WPF NT uses (docs/INTEROP.md). The interop projects compile against it (WinFormsNt.targets), the
       WPF-NT SDK references it for UseWindowsForms, and the desktop runtime's Windows Forms add-on takes its assemblies

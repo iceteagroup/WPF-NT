@@ -18,7 +18,7 @@
 #
 # Version: 0.1.0-ci.<UTC date>.t<UTC time>.g<short commit> (SemVer). Consumers pin an exact version.
 # A run with "Version" uses the version given (a release); with "Packages for nuget.org" it also leaves
-# IceTeaGroup.WPF-NT, IceTeaGroup.WPF-NT.Runner and IceTeaGroup.WPF-NT.Import as the artifact nuget-org: the Publish workflow (publish.yml)
+# IceTeaGroup.WPF-NT, IceTeaGroup.WPF-NT.Runner, IceTeaGroup.WPF-NT.AI and IceTeaGroup.WPF-NT.Import as the artifact nuget-org: the Publish workflow (publish.yml)
 # pushes that artifact to nuget.org with trusted publishing. A pushed v* tag is such a run (see "on:"), and publish.yml
 # pushes its artifact when it succeeds (its workflow_run trigger).
 #
@@ -294,6 +294,13 @@ jobs:
           eng/WPF-NT/pack-sdk.sh --x64 "$PREBUILT_X64" --arm64 "$PREBUILT_ARM64" --sdl3 sdl3 --android --ios-ref
           --stage artifacts/wpf-nt-stage --stage-only
 
+      # The files of IceTeaGroup.WPF-NT.AI (Device.AI, src/Microsoft.DotNet.Wpf/src/WpfNt.AI): net10.0 and Android; the
+      # iOS job adds iOS (its Swift bridge needs Xcode). The publish job packs them.
+      - name: Stage WPF-NT AI
+        env:
+          ANDROID_SDK_ROOT: ${{ env.ANDROID_HOME }}
+        run: eng/WPF-NT/pack-ai.sh --prebuilt "$PREBUILT_X64" --stage artifacts/wpf-nt-ai-stage --stage-only
+
       # The runner (runs with "Runner" or "Packages for nuget.org", tags included; docs/RUNNER.md, docs/PACKAGING.md "The runner"): wpf-nt for linux-x64,
       # linux-arm64, osx-x64 and osx-arm64 with the version of this run, as archives and as the .NET tool
       # IceTeaGroup.WPF-NT.Runner. The archives and the tool package carry the
@@ -323,6 +330,13 @@ jobs:
           name: wpf-nt-stage
           path: artifacts/wpf-nt-stage
           include-hidden-files: true
+          retention-days: 3
+
+      - name: Upload WPF-NT AI files
+        uses: actions/upload-artifact@v4
+        with:
+          name: wpf-nt-ai-stage
+          path: artifacts/wpf-nt-ai-stage
           retention-days: 3
 
       - name: Upload WpfNt.Prebuilt
@@ -379,6 +393,8 @@ jobs:
             -p:OutDir="$RUNNER_TEMP/ios-backend/"
           mkdir -p artifacts/ios-backend
           cp "$RUNNER_TEMP/ios-backend/WpfNt.Platform.iOS.dll" artifacts/ios-backend/
+          # Device.AI for iOS (IceTeaGroup.WPF-NT.AI), with the NTAI framework Xcode builds.
+          eng/WPF-NT/pack-ai.sh --prebuilt "$RUNNER_TEMP/wpfnt-prebuilt" --ios --no-android --stage artifacts/ios-backend/ai --stage-only
 
       - uses: actions/upload-artifact@v4
         with:
@@ -428,6 +444,11 @@ jobs:
           name: wpfnt-prebuilt-package
           path: artifacts/packages
 
+      - uses: actions/download-artifact@v4
+        with:
+          name: wpf-nt-ai-stage
+          path: artifacts/wpf-nt-ai-stage
+
       - name: iOS backend (macOS build)
         if: needs.ios.result == 'success'
         uses: actions/download-artifact@v4
@@ -444,6 +465,15 @@ jobs:
             echo "::error::a run with Include iOS has no iOS backend built on macOS"; exit 1
           fi
           eng/WPF-NT/pack-sdk.sh --from-stage artifacts/wpf-nt-stage ${ios[@]+"${ios[@]}"} --version "$VERSION" --out artifacts/packages
+
+      # IceTeaGroup.WPF-NT.AI (Device.AI), with the same version: Android from the packages job, iOS from the iOS job.
+      - name: Pack WPF-NT AI
+        run: |
+          iosai=()
+          if [ -d artifacts/ios-backend/ai ]; then
+            iosai=(--from-stage artifacts/ios-backend/ai)
+          fi
+          eng/WPF-NT/pack-ai.sh --from-stage artifacts/wpf-nt-ai-stage ${iosai[@]+"${iosai[@]}"} --version "$VERSION" --out artifacts/packages
 
       # IceTeaGroup.WPF-NT.Templates (templates/README.md): the dotnet new templates, their projects referencing this run's package.
       # A release runs no tests: templates/test.sh, the packaging checks (tests/WPF-NT/Packaging) and the runner's test
@@ -482,6 +512,7 @@ jobs:
           mkdir -p artifacts/nuget-org
           cp "artifacts/packages/IceTeaGroup.WPF-NT.$VERSION.nupkg" artifacts/nuget-org/
           cp "artifacts/runner/IceTeaGroup.WPF-NT.Runner.$VERSION.nupkg" artifacts/nuget-org/
+          cp "artifacts/packages/IceTeaGroup.WPF-NT.AI.$VERSION.nupkg" artifacts/nuget-org/
           eng/WPF-NT/pack-import.sh --version "$VERSION" --out artifacts/import
           cp "artifacts/import/IceTeaGroup.WPF-NT.Import.$VERSION.nupkg" artifacts/nuget-org/
           if [ -n "$TEMPLATES_VERSION" ]; then

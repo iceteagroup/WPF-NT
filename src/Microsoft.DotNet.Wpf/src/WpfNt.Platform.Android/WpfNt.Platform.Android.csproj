@@ -32,14 +32,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!--
-      Device.AI: Gemini Nano through ML Kit, with the client of Microsoft.Maui.Essentials.AI (dotnet/maui-labs, preview).
-      The package does not depend on .NET MAUI: only on Microsoft.Extensions.AI.Abstractions and the ML Kit bindings.
-    -->
-    <PackageReference Include="Microsoft.Maui.Essentials.AI" Version="11.0.0-preview.13.26618.3" />
-  </ItemGroup>
-
-  <ItemGroup>
     <!-- Touch code shared by the Android and iOS backends (WPF level; also compiled into the headless tests). -->
     <Compile Include="../WpfNt.Platform.Mobile/*.cs" Link="Mobile/%(Filename)%(Extension)" />
     <!-- The links and MIME types of the device features (internal to WpfNt.Platform, which is signed). -->

@@ -2,7 +2,7 @@
 //
 // The bridge to Apple's on-device language model (Foundation Models, iOS 26+), which has a Swift-only API: these
 // @objc classes make it callable from C# through the Objective-C runtime. Built by the XcodeProject item of the iOS
-// backend (as Microsoft.Maui.Essentials.AI builds its own bridge) and called from IOSAI.cs.
+// target of the AI project (as Android/NTAIBridge.java is over ML Kit) and called from AppleIntelligenceBackend.cs.
 //
 // Requests and responses are kept simple on purpose: the conversation comes as JSON
 // ({"messages":[{"role":"system|user|assistant","text":"..."}],"temperature":0.7,"maxTokens":200}), the text comes

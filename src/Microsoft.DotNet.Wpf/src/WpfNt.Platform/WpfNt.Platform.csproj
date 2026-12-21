@@ -41,7 +41,5 @@
       Windows Forms add-on or its own reference, and the converter is installed when SDM is loaded.
     -->
     <PackageReference Include="IceTeaGroup.SystemDrawing-NT" Version="$(SystemDrawingNtVersion)" IncludeAssets="compile" PrivateAssets="all" />
-    <!-- IChatClient, the API of the on-device language model (IPlatformAI, Device.AI). -->
-    <PackageReference Include="Microsoft.Extensions.AI.Abstractions" Version="$(MicrosoftExtensionsAIAbstractionsVersion)" />
   </ItemGroup>
 </Project>
