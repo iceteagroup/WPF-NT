@@ -12,688 +12,688 @@ namespace System.Windows.Controls.Reactor;
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static class BulletDecoratorReactor
 {
-    internal static readonly global::NT.Reactor.PropertyKey BackgroundKey = WpfKeys.Property<global::System.Windows.Controls.Primitives.BulletDecorator, global::System.Windows.Media.Brush>(global::System.Windows.Controls.Primitives.BulletDecorator.BackgroundProperty, "Background");
+    internal static readonly global::NT.Reactor.PropertyKey s_BackgroundProperty = WpfKeys.Property<global::System.Windows.Controls.Primitives.BulletDecorator, global::System.Windows.Media.Brush>(global::System.Windows.Controls.Primitives.BulletDecorator.BackgroundProperty, "Background");
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Primitives.BulletDecorator.Background"/>.</summary>
     public static Node<T> Background<T>(this Node<T> node, global::System.Windows.Media.Brush value) where T : global::System.Windows.Controls.Primitives.BulletDecorator, new()
-    { node.SetProperty(BackgroundKey, value); return node; }
+    { node.SetProperty(s_BackgroundProperty, value); return node; }
 }
 
 /// <summary>NT Reactor methods of <see cref="global::System.Windows.Controls.Primitives.ButtonBase"/> (generated).</summary>
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static class ButtonBaseReactor
 {
-    internal static readonly global::NT.Reactor.PropertyKey ClickModeKey = WpfKeys.Property<global::System.Windows.Controls.Primitives.ButtonBase, global::System.Windows.Controls.ClickMode>(global::System.Windows.Controls.Primitives.ButtonBase.ClickModeProperty, "ClickMode");
-    internal static readonly global::NT.Reactor.PropertyKey CommandKey = WpfKeys.Property<global::System.Windows.Controls.Primitives.ButtonBase, global::System.Windows.Input.ICommand>(global::System.Windows.Controls.Primitives.ButtonBase.CommandProperty, "Command");
-    internal static readonly global::NT.Reactor.PropertyKey CommandParameterKey = WpfKeys.Property<global::System.Windows.Controls.Primitives.ButtonBase, object>(global::System.Windows.Controls.Primitives.ButtonBase.CommandParameterProperty, "CommandParameter");
-    internal static readonly global::NT.Reactor.PropertyKey CommandTargetKey = WpfKeys.Property<global::System.Windows.Controls.Primitives.ButtonBase, global::System.Windows.IInputElement>(global::System.Windows.Controls.Primitives.ButtonBase.CommandTargetProperty, "CommandTarget");
-    internal static readonly global::NT.Reactor.EventKey ClickEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.Primitives.ButtonBase, global::System.Windows.RoutedEventHandler>("Click", static (c, h) => c.Click += h, static (c, h) => c.Click -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.Primitives.ButtonBase, global::System.Windows.RoutedEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.PropertyKey s_ClickModeProperty = WpfKeys.Property<global::System.Windows.Controls.Primitives.ButtonBase, global::System.Windows.Controls.ClickMode>(global::System.Windows.Controls.Primitives.ButtonBase.ClickModeProperty, "ClickMode");
+    internal static readonly global::NT.Reactor.PropertyKey s_CommandProperty = WpfKeys.Property<global::System.Windows.Controls.Primitives.ButtonBase, global::System.Windows.Input.ICommand>(global::System.Windows.Controls.Primitives.ButtonBase.CommandProperty, "Command");
+    internal static readonly global::NT.Reactor.PropertyKey s_CommandParameterProperty = WpfKeys.Property<global::System.Windows.Controls.Primitives.ButtonBase, object>(global::System.Windows.Controls.Primitives.ButtonBase.CommandParameterProperty, "CommandParameter");
+    internal static readonly global::NT.Reactor.PropertyKey s_CommandTargetProperty = WpfKeys.Property<global::System.Windows.Controls.Primitives.ButtonBase, global::System.Windows.IInputElement>(global::System.Windows.Controls.Primitives.ButtonBase.CommandTargetProperty, "CommandTarget");
+    internal static readonly global::NT.Reactor.EventKey s_ClickEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.Primitives.ButtonBase, global::System.Windows.RoutedEventHandler>("Click", static (c, h) => c.Click += h, static (c, h) => c.Click -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.Primitives.ButtonBase, global::System.Windows.RoutedEventArgs>?)sink.Handler)?.Invoke(c, e));
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Primitives.ButtonBase.ClickMode"/>.</summary>
     public static Node<T> ClickMode<T>(this Node<T> node, global::System.Windows.Controls.ClickMode value) where T : global::System.Windows.Controls.Primitives.ButtonBase, new()
-    { node.SetProperty(ClickModeKey, value); return node; }
+    { node.SetProperty(s_ClickModeProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Primitives.ButtonBase.Command"/>.</summary>
     public static Node<T> Command<T>(this Node<T> node, global::System.Windows.Input.ICommand value) where T : global::System.Windows.Controls.Primitives.ButtonBase, new()
-    { node.SetProperty(CommandKey, value); return node; }
+    { node.SetProperty(s_CommandProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Primitives.ButtonBase.CommandParameter"/>.</summary>
     public static Node<T> CommandParameter<T>(this Node<T> node, object value) where T : global::System.Windows.Controls.Primitives.ButtonBase, new()
-    { node.SetProperty(CommandParameterKey, value); return node; }
+    { node.SetProperty(s_CommandParameterProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Primitives.ButtonBase.CommandTarget"/>.</summary>
     public static Node<T> CommandTarget<T>(this Node<T> node, global::System.Windows.IInputElement value) where T : global::System.Windows.Controls.Primitives.ButtonBase, new()
-    { node.SetProperty(CommandTargetKey, value); return node; }
+    { node.SetProperty(s_CommandTargetProperty, value); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Controls.Primitives.ButtonBase.Click"/>.</summary>
     public static Node<T> OnClick<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.Controls.Primitives.ButtonBase, new()
-    { node.SetHandler(ClickEvent, (global::System.Action<global::System.Windows.Controls.Primitives.ButtonBase, global::System.Windows.RoutedEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_ClickEvent, (global::System.Action<global::System.Windows.Controls.Primitives.ButtonBase, global::System.Windows.RoutedEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Controls.Primitives.ButtonBase.Click"/>.</summary>
     public static Node<T> OnClick<T>(this Node<T> node, global::System.Action<T, global::System.Windows.RoutedEventArgs> handler) where T : global::System.Windows.Controls.Primitives.ButtonBase, new()
-    { node.SetHandler(ClickEvent, (global::System.Action<global::System.Windows.Controls.Primitives.ButtonBase, global::System.Windows.RoutedEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_ClickEvent, (global::System.Action<global::System.Windows.Controls.Primitives.ButtonBase, global::System.Windows.RoutedEventArgs>)((c, e) => handler((T)c, e))); return node; }
 }
 
 /// <summary>NT Reactor methods of <see cref="global::System.Windows.Controls.Primitives.DataGridColumnHeader"/> (generated).</summary>
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static class DataGridColumnHeaderReactor
 {
-    internal static readonly global::NT.Reactor.PropertyKey SeparatorBrushKey = WpfKeys.Property<global::System.Windows.Controls.Primitives.DataGridColumnHeader, global::System.Windows.Media.Brush>(global::System.Windows.Controls.Primitives.DataGridColumnHeader.SeparatorBrushProperty, "SeparatorBrush");
-    internal static readonly global::NT.Reactor.PropertyKey SeparatorVisibilityKey = WpfKeys.Property<global::System.Windows.Controls.Primitives.DataGridColumnHeader, global::System.Windows.Visibility>(global::System.Windows.Controls.Primitives.DataGridColumnHeader.SeparatorVisibilityProperty, "SeparatorVisibility");
+    internal static readonly global::NT.Reactor.PropertyKey s_SeparatorBrushProperty = WpfKeys.Property<global::System.Windows.Controls.Primitives.DataGridColumnHeader, global::System.Windows.Media.Brush>(global::System.Windows.Controls.Primitives.DataGridColumnHeader.SeparatorBrushProperty, "SeparatorBrush");
+    internal static readonly global::NT.Reactor.PropertyKey s_SeparatorVisibilityProperty = WpfKeys.Property<global::System.Windows.Controls.Primitives.DataGridColumnHeader, global::System.Windows.Visibility>(global::System.Windows.Controls.Primitives.DataGridColumnHeader.SeparatorVisibilityProperty, "SeparatorVisibility");
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Primitives.DataGridColumnHeader.SeparatorBrush"/>.</summary>
     public static Node<T> SeparatorBrush<T>(this Node<T> node, global::System.Windows.Media.Brush value) where T : global::System.Windows.Controls.Primitives.DataGridColumnHeader, new()
-    { node.SetProperty(SeparatorBrushKey, value); return node; }
+    { node.SetProperty(s_SeparatorBrushProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Primitives.DataGridColumnHeader.SeparatorVisibility"/>.</summary>
     public static Node<T> SeparatorVisibility<T>(this Node<T> node, global::System.Windows.Visibility value) where T : global::System.Windows.Controls.Primitives.DataGridColumnHeader, new()
-    { node.SetProperty(SeparatorVisibilityKey, value); return node; }
+    { node.SetProperty(s_SeparatorVisibilityProperty, value); return node; }
 }
 
 /// <summary>NT Reactor methods of <see cref="global::System.Windows.Controls.Primitives.DataGridRowHeader"/> (generated).</summary>
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static class DataGridRowHeaderReactor
 {
-    internal static readonly global::NT.Reactor.PropertyKey SeparatorBrushKey = WpfKeys.Property<global::System.Windows.Controls.Primitives.DataGridRowHeader, global::System.Windows.Media.Brush>(global::System.Windows.Controls.Primitives.DataGridRowHeader.SeparatorBrushProperty, "SeparatorBrush");
-    internal static readonly global::NT.Reactor.PropertyKey SeparatorVisibilityKey = WpfKeys.Property<global::System.Windows.Controls.Primitives.DataGridRowHeader, global::System.Windows.Visibility>(global::System.Windows.Controls.Primitives.DataGridRowHeader.SeparatorVisibilityProperty, "SeparatorVisibility");
+    internal static readonly global::NT.Reactor.PropertyKey s_SeparatorBrushProperty = WpfKeys.Property<global::System.Windows.Controls.Primitives.DataGridRowHeader, global::System.Windows.Media.Brush>(global::System.Windows.Controls.Primitives.DataGridRowHeader.SeparatorBrushProperty, "SeparatorBrush");
+    internal static readonly global::NT.Reactor.PropertyKey s_SeparatorVisibilityProperty = WpfKeys.Property<global::System.Windows.Controls.Primitives.DataGridRowHeader, global::System.Windows.Visibility>(global::System.Windows.Controls.Primitives.DataGridRowHeader.SeparatorVisibilityProperty, "SeparatorVisibility");
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Primitives.DataGridRowHeader.SeparatorBrush"/>.</summary>
     public static Node<T> SeparatorBrush<T>(this Node<T> node, global::System.Windows.Media.Brush value) where T : global::System.Windows.Controls.Primitives.DataGridRowHeader, new()
-    { node.SetProperty(SeparatorBrushKey, value); return node; }
+    { node.SetProperty(s_SeparatorBrushProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Primitives.DataGridRowHeader.SeparatorVisibility"/>.</summary>
     public static Node<T> SeparatorVisibility<T>(this Node<T> node, global::System.Windows.Visibility value) where T : global::System.Windows.Controls.Primitives.DataGridRowHeader, new()
-    { node.SetProperty(SeparatorVisibilityKey, value); return node; }
+    { node.SetProperty(s_SeparatorVisibilityProperty, value); return node; }
 }
 
 /// <summary>NT Reactor methods of <see cref="global::System.Windows.Controls.Primitives.DocumentPageView"/> (generated).</summary>
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static class DocumentPageViewReactor
 {
-    internal static readonly global::NT.Reactor.PropertyKey DocumentPaginatorKey = WpfKeys.Clr<global::System.Windows.Controls.Primitives.DocumentPageView, global::System.Windows.Documents.DocumentPaginator>("DocumentPaginator", static c => c.DocumentPaginator, static (c, v) => c.DocumentPaginator = v, null);
-    internal static readonly global::NT.Reactor.PropertyKey PageNumberKey = WpfKeys.Property<global::System.Windows.Controls.Primitives.DocumentPageView, int>(global::System.Windows.Controls.Primitives.DocumentPageView.PageNumberProperty, "PageNumber");
-    internal static readonly global::NT.Reactor.PropertyKey StretchKey = WpfKeys.Property<global::System.Windows.Controls.Primitives.DocumentPageView, global::System.Windows.Media.Stretch>(global::System.Windows.Controls.Primitives.DocumentPageView.StretchProperty, "Stretch");
-    internal static readonly global::NT.Reactor.PropertyKey StretchDirectionKey = WpfKeys.Property<global::System.Windows.Controls.Primitives.DocumentPageView, global::System.Windows.Controls.StretchDirection>(global::System.Windows.Controls.Primitives.DocumentPageView.StretchDirectionProperty, "StretchDirection");
-    internal static readonly global::NT.Reactor.EventKey PageConnectedEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.Primitives.DocumentPageView, global::System.EventHandler>("PageConnected", static (c, h) => c.PageConnected += h, static (c, h) => c.PageConnected -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.Primitives.DocumentPageView, global::System.EventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey PageDisconnectedEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.Primitives.DocumentPageView, global::System.EventHandler>("PageDisconnected", static (c, h) => c.PageDisconnected += h, static (c, h) => c.PageDisconnected -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.Primitives.DocumentPageView, global::System.EventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.PropertyKey s_DocumentPaginatorProperty = WpfKeys.Clr<global::System.Windows.Controls.Primitives.DocumentPageView, global::System.Windows.Documents.DocumentPaginator>("DocumentPaginator", static c => c.DocumentPaginator, static (c, v) => c.DocumentPaginator = v, null);
+    internal static readonly global::NT.Reactor.PropertyKey s_PageNumberProperty = WpfKeys.Property<global::System.Windows.Controls.Primitives.DocumentPageView, int>(global::System.Windows.Controls.Primitives.DocumentPageView.PageNumberProperty, "PageNumber");
+    internal static readonly global::NT.Reactor.PropertyKey s_StretchProperty = WpfKeys.Property<global::System.Windows.Controls.Primitives.DocumentPageView, global::System.Windows.Media.Stretch>(global::System.Windows.Controls.Primitives.DocumentPageView.StretchProperty, "Stretch");
+    internal static readonly global::NT.Reactor.PropertyKey s_StretchDirectionProperty = WpfKeys.Property<global::System.Windows.Controls.Primitives.DocumentPageView, global::System.Windows.Controls.StretchDirection>(global::System.Windows.Controls.Primitives.DocumentPageView.StretchDirectionProperty, "StretchDirection");
+    internal static readonly global::NT.Reactor.EventKey s_PageConnectedEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.Primitives.DocumentPageView, global::System.EventHandler>("PageConnected", static (c, h) => c.PageConnected += h, static (c, h) => c.PageConnected -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.Primitives.DocumentPageView, global::System.EventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_PageDisconnectedEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.Primitives.DocumentPageView, global::System.EventHandler>("PageDisconnected", static (c, h) => c.PageDisconnected += h, static (c, h) => c.PageDisconnected -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.Primitives.DocumentPageView, global::System.EventArgs>?)sink.Handler)?.Invoke(c, e));
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Primitives.DocumentPageView.DocumentPaginator"/>.</summary>
     public static Node<T> DocumentPaginator<T>(this Node<T> node, global::System.Windows.Documents.DocumentPaginator value) where T : global::System.Windows.Controls.Primitives.DocumentPageView, new()
-    { node.SetProperty(DocumentPaginatorKey, value); return node; }
+    { node.SetProperty(s_DocumentPaginatorProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Primitives.DocumentPageView.PageNumber"/>.</summary>
     public static Node<T> PageNumber<T>(this Node<T> node, int value) where T : global::System.Windows.Controls.Primitives.DocumentPageView, new()
-    { node.SetProperty(PageNumberKey, value); return node; }
+    { node.SetProperty(s_PageNumberProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Primitives.DocumentPageView.Stretch"/>.</summary>
     public static Node<T> Stretch<T>(this Node<T> node, global::System.Windows.Media.Stretch value) where T : global::System.Windows.Controls.Primitives.DocumentPageView, new()
-    { node.SetProperty(StretchKey, value); return node; }
+    { node.SetProperty(s_StretchProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Primitives.DocumentPageView.StretchDirection"/>.</summary>
     public static Node<T> StretchDirection<T>(this Node<T> node, global::System.Windows.Controls.StretchDirection value) where T : global::System.Windows.Controls.Primitives.DocumentPageView, new()
-    { node.SetProperty(StretchDirectionKey, value); return node; }
+    { node.SetProperty(s_StretchDirectionProperty, value); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Controls.Primitives.DocumentPageView.PageConnected"/>.</summary>
     public static Node<T> OnPageConnected<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.Controls.Primitives.DocumentPageView, new()
-    { node.SetHandler(PageConnectedEvent, (global::System.Action<global::System.Windows.Controls.Primitives.DocumentPageView, global::System.EventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_PageConnectedEvent, (global::System.Action<global::System.Windows.Controls.Primitives.DocumentPageView, global::System.EventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Controls.Primitives.DocumentPageView.PageConnected"/>.</summary>
     public static Node<T> OnPageConnected<T>(this Node<T> node, global::System.Action<T, global::System.EventArgs> handler) where T : global::System.Windows.Controls.Primitives.DocumentPageView, new()
-    { node.SetHandler(PageConnectedEvent, (global::System.Action<global::System.Windows.Controls.Primitives.DocumentPageView, global::System.EventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_PageConnectedEvent, (global::System.Action<global::System.Windows.Controls.Primitives.DocumentPageView, global::System.EventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Controls.Primitives.DocumentPageView.PageDisconnected"/>.</summary>
     public static Node<T> OnPageDisconnected<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.Controls.Primitives.DocumentPageView, new()
-    { node.SetHandler(PageDisconnectedEvent, (global::System.Action<global::System.Windows.Controls.Primitives.DocumentPageView, global::System.EventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_PageDisconnectedEvent, (global::System.Action<global::System.Windows.Controls.Primitives.DocumentPageView, global::System.EventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Controls.Primitives.DocumentPageView.PageDisconnected"/>.</summary>
     public static Node<T> OnPageDisconnected<T>(this Node<T> node, global::System.Action<T, global::System.EventArgs> handler) where T : global::System.Windows.Controls.Primitives.DocumentPageView, new()
-    { node.SetHandler(PageDisconnectedEvent, (global::System.Action<global::System.Windows.Controls.Primitives.DocumentPageView, global::System.EventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_PageDisconnectedEvent, (global::System.Action<global::System.Windows.Controls.Primitives.DocumentPageView, global::System.EventArgs>)((c, e) => handler((T)c, e))); return node; }
 }
 
 /// <summary>NT Reactor methods of <see cref="global::System.Windows.Controls.Primitives.DocumentViewerBase"/> (generated).</summary>
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static class DocumentViewerBaseReactor
 {
-    internal static readonly global::NT.Reactor.PropertyKey DocumentKey = WpfKeys.Property<global::System.Windows.Controls.Primitives.DocumentViewerBase, global::System.Windows.Documents.IDocumentPaginatorSource>(global::System.Windows.Controls.Primitives.DocumentViewerBase.DocumentProperty, "Document");
-    internal static readonly global::NT.Reactor.EventKey PageViewsChangedEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.Primitives.DocumentViewerBase, global::System.EventHandler>("PageViewsChanged", static (c, h) => c.PageViewsChanged += h, static (c, h) => c.PageViewsChanged -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.Primitives.DocumentViewerBase, global::System.EventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.PropertyKey IsMasterPageAttachedKey = WpfKeys.Attached<bool>(global::System.Windows.Controls.Primitives.DocumentViewerBase.IsMasterPageProperty, "DocumentViewerBase.IsMasterPage");
+    internal static readonly global::NT.Reactor.PropertyKey s_DocumentProperty = WpfKeys.Property<global::System.Windows.Controls.Primitives.DocumentViewerBase, global::System.Windows.Documents.IDocumentPaginatorSource>(global::System.Windows.Controls.Primitives.DocumentViewerBase.DocumentProperty, "Document");
+    internal static readonly global::NT.Reactor.EventKey s_PageViewsChangedEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.Primitives.DocumentViewerBase, global::System.EventHandler>("PageViewsChanged", static (c, h) => c.PageViewsChanged += h, static (c, h) => c.PageViewsChanged -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.Primitives.DocumentViewerBase, global::System.EventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.PropertyKey s_IsMasterPageAttached = WpfKeys.Attached<bool>(global::System.Windows.Controls.Primitives.DocumentViewerBase.IsMasterPageProperty, "DocumentViewerBase.IsMasterPage");
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Primitives.DocumentViewerBase.Document"/>.</summary>
     public static Node<T> Document<T>(this Node<T> node, global::System.Windows.Documents.IDocumentPaginatorSource value) where T : global::System.Windows.Controls.Primitives.DocumentViewerBase, new()
-    { node.SetProperty(DocumentKey, value); return node; }
+    { node.SetProperty(s_DocumentProperty, value); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Controls.Primitives.DocumentViewerBase.PageViewsChanged"/>.</summary>
     public static Node<T> OnPageViewsChanged<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.Controls.Primitives.DocumentViewerBase, new()
-    { node.SetHandler(PageViewsChangedEvent, (global::System.Action<global::System.Windows.Controls.Primitives.DocumentViewerBase, global::System.EventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_PageViewsChangedEvent, (global::System.Action<global::System.Windows.Controls.Primitives.DocumentViewerBase, global::System.EventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Controls.Primitives.DocumentViewerBase.PageViewsChanged"/>.</summary>
     public static Node<T> OnPageViewsChanged<T>(this Node<T> node, global::System.Action<T, global::System.EventArgs> handler) where T : global::System.Windows.Controls.Primitives.DocumentViewerBase, new()
-    { node.SetHandler(PageViewsChangedEvent, (global::System.Action<global::System.Windows.Controls.Primitives.DocumentViewerBase, global::System.EventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_PageViewsChangedEvent, (global::System.Action<global::System.Windows.Controls.Primitives.DocumentViewerBase, global::System.EventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Sets the attached property <see cref="global::System.Windows.Controls.Primitives.DocumentViewerBase.IsMasterPageProperty"/> on the node's element.</summary>
     public static Node<T> DocumentViewerBaseIsMasterPage<T>(this Node<T> node, bool value) where T : global::System.Windows.DependencyObject, new()
-    { node.SetProperty(IsMasterPageAttachedKey, value); return node; }
+    { node.SetProperty(s_IsMasterPageAttached, value); return node; }
 }
 
 /// <summary>NT Reactor methods of <see cref="global::System.Windows.Controls.Primitives.GridViewRowPresenterBase"/> (generated).</summary>
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static class GridViewRowPresenterBaseReactor
 {
-    internal static readonly global::NT.Reactor.PropertyKey ColumnsKey = WpfKeys.Property<global::System.Windows.Controls.Primitives.GridViewRowPresenterBase, global::System.Windows.Controls.GridViewColumnCollection>(global::System.Windows.Controls.Primitives.GridViewRowPresenterBase.ColumnsProperty, "Columns");
+    internal static readonly global::NT.Reactor.PropertyKey s_ColumnsProperty = WpfKeys.Property<global::System.Windows.Controls.Primitives.GridViewRowPresenterBase, global::System.Windows.Controls.GridViewColumnCollection>(global::System.Windows.Controls.Primitives.GridViewRowPresenterBase.ColumnsProperty, "Columns");
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Primitives.GridViewRowPresenterBase.Columns"/>.</summary>
     public static Node<T> Columns<T>(this Node<T> node, global::System.Windows.Controls.GridViewColumnCollection value) where T : global::System.Windows.Controls.Primitives.GridViewRowPresenterBase, new()
-    { node.SetProperty(ColumnsKey, value); return node; }
+    { node.SetProperty(s_ColumnsProperty, value); return node; }
 }
 
 /// <summary>NT Reactor methods of <see cref="global::System.Windows.Controls.Primitives.MenuBase"/> (generated).</summary>
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static class MenuBaseReactor
 {
-    internal static readonly global::NT.Reactor.PropertyKey ItemContainerTemplateSelectorKey = WpfKeys.Property<global::System.Windows.Controls.Primitives.MenuBase, global::System.Windows.Controls.ItemContainerTemplateSelector>(global::System.Windows.Controls.Primitives.MenuBase.ItemContainerTemplateSelectorProperty, "ItemContainerTemplateSelector");
-    internal static readonly global::NT.Reactor.PropertyKey UsesItemContainerTemplateKey = WpfKeys.Property<global::System.Windows.Controls.Primitives.MenuBase, bool>(global::System.Windows.Controls.Primitives.MenuBase.UsesItemContainerTemplateProperty, "UsesItemContainerTemplate");
+    internal static readonly global::NT.Reactor.PropertyKey s_ItemContainerTemplateSelectorProperty = WpfKeys.Property<global::System.Windows.Controls.Primitives.MenuBase, global::System.Windows.Controls.ItemContainerTemplateSelector>(global::System.Windows.Controls.Primitives.MenuBase.ItemContainerTemplateSelectorProperty, "ItemContainerTemplateSelector");
+    internal static readonly global::NT.Reactor.PropertyKey s_UsesItemContainerTemplateProperty = WpfKeys.Property<global::System.Windows.Controls.Primitives.MenuBase, bool>(global::System.Windows.Controls.Primitives.MenuBase.UsesItemContainerTemplateProperty, "UsesItemContainerTemplate");
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Primitives.MenuBase.ItemContainerTemplateSelector"/>.</summary>
     public static Node<T> ItemContainerTemplateSelector<T>(this Node<T> node, global::System.Windows.Controls.ItemContainerTemplateSelector value) where T : global::System.Windows.Controls.Primitives.MenuBase, new()
-    { node.SetProperty(ItemContainerTemplateSelectorKey, value); return node; }
+    { node.SetProperty(s_ItemContainerTemplateSelectorProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Primitives.MenuBase.UsesItemContainerTemplate"/>.</summary>
     public static Node<T> UsesItemContainerTemplate<T>(this Node<T> node, bool value = true) where T : global::System.Windows.Controls.Primitives.MenuBase, new()
-    { node.SetProperty(UsesItemContainerTemplateKey, value); return node; }
+    { node.SetProperty(s_UsesItemContainerTemplateProperty, value); return node; }
 }
 
 /// <summary>NT Reactor methods of <see cref="global::System.Windows.Controls.Primitives.Popup"/> (generated).</summary>
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static class PopupReactor
 {
-    internal static readonly global::NT.Reactor.PropertyKey AllowsTransparencyKey = WpfKeys.Property<global::System.Windows.Controls.Primitives.Popup, bool>(global::System.Windows.Controls.Primitives.Popup.AllowsTransparencyProperty, "AllowsTransparency");
-    internal static readonly global::NT.Reactor.PropertyKey HorizontalOffsetKey = WpfKeys.Property<global::System.Windows.Controls.Primitives.Popup, double>(global::System.Windows.Controls.Primitives.Popup.HorizontalOffsetProperty, "HorizontalOffset");
-    internal static readonly global::NT.Reactor.PropertyKey IsOpenKey = WpfKeys.Property<global::System.Windows.Controls.Primitives.Popup, bool>(global::System.Windows.Controls.Primitives.Popup.IsOpenProperty, "IsOpen");
-    internal static readonly global::NT.Reactor.PropertyKey PlacementKey = WpfKeys.Property<global::System.Windows.Controls.Primitives.Popup, global::System.Windows.Controls.Primitives.PlacementMode>(global::System.Windows.Controls.Primitives.Popup.PlacementProperty, "Placement");
-    internal static readonly global::NT.Reactor.PropertyKey PlacementRectangleKey = WpfKeys.Property<global::System.Windows.Controls.Primitives.Popup, global::System.Windows.Rect>(global::System.Windows.Controls.Primitives.Popup.PlacementRectangleProperty, "PlacementRectangle");
-    internal static readonly global::NT.Reactor.PropertyKey PopupAnimationKey = WpfKeys.Property<global::System.Windows.Controls.Primitives.Popup, global::System.Windows.Controls.Primitives.PopupAnimation>(global::System.Windows.Controls.Primitives.Popup.PopupAnimationProperty, "PopupAnimation");
-    internal static readonly global::NT.Reactor.PropertyKey StaysOpenKey = WpfKeys.Property<global::System.Windows.Controls.Primitives.Popup, bool>(global::System.Windows.Controls.Primitives.Popup.StaysOpenProperty, "StaysOpen");
-    internal static readonly global::NT.Reactor.PropertyKey VerticalOffsetKey = WpfKeys.Property<global::System.Windows.Controls.Primitives.Popup, double>(global::System.Windows.Controls.Primitives.Popup.VerticalOffsetProperty, "VerticalOffset");
-    internal static readonly global::NT.Reactor.EventKey ClosedEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.Primitives.Popup, global::System.EventHandler>("Closed", static (c, h) => c.Closed += h, static (c, h) => c.Closed -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.Primitives.Popup, global::System.EventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey OpenedEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.Primitives.Popup, global::System.EventHandler>("Opened", static (c, h) => c.Opened += h, static (c, h) => c.Opened -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.Primitives.Popup, global::System.EventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.PropertyKey s_AllowsTransparencyProperty = WpfKeys.Property<global::System.Windows.Controls.Primitives.Popup, bool>(global::System.Windows.Controls.Primitives.Popup.AllowsTransparencyProperty, "AllowsTransparency");
+    internal static readonly global::NT.Reactor.PropertyKey s_HorizontalOffsetProperty = WpfKeys.Property<global::System.Windows.Controls.Primitives.Popup, double>(global::System.Windows.Controls.Primitives.Popup.HorizontalOffsetProperty, "HorizontalOffset");
+    internal static readonly global::NT.Reactor.PropertyKey s_IsOpenProperty = WpfKeys.Property<global::System.Windows.Controls.Primitives.Popup, bool>(global::System.Windows.Controls.Primitives.Popup.IsOpenProperty, "IsOpen");
+    internal static readonly global::NT.Reactor.PropertyKey s_PlacementProperty = WpfKeys.Property<global::System.Windows.Controls.Primitives.Popup, global::System.Windows.Controls.Primitives.PlacementMode>(global::System.Windows.Controls.Primitives.Popup.PlacementProperty, "Placement");
+    internal static readonly global::NT.Reactor.PropertyKey s_PlacementRectangleProperty = WpfKeys.Property<global::System.Windows.Controls.Primitives.Popup, global::System.Windows.Rect>(global::System.Windows.Controls.Primitives.Popup.PlacementRectangleProperty, "PlacementRectangle");
+    internal static readonly global::NT.Reactor.PropertyKey s_PopupAnimationProperty = WpfKeys.Property<global::System.Windows.Controls.Primitives.Popup, global::System.Windows.Controls.Primitives.PopupAnimation>(global::System.Windows.Controls.Primitives.Popup.PopupAnimationProperty, "PopupAnimation");
+    internal static readonly global::NT.Reactor.PropertyKey s_StaysOpenProperty = WpfKeys.Property<global::System.Windows.Controls.Primitives.Popup, bool>(global::System.Windows.Controls.Primitives.Popup.StaysOpenProperty, "StaysOpen");
+    internal static readonly global::NT.Reactor.PropertyKey s_VerticalOffsetProperty = WpfKeys.Property<global::System.Windows.Controls.Primitives.Popup, double>(global::System.Windows.Controls.Primitives.Popup.VerticalOffsetProperty, "VerticalOffset");
+    internal static readonly global::NT.Reactor.EventKey s_ClosedEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.Primitives.Popup, global::System.EventHandler>("Closed", static (c, h) => c.Closed += h, static (c, h) => c.Closed -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.Primitives.Popup, global::System.EventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_OpenedEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.Primitives.Popup, global::System.EventHandler>("Opened", static (c, h) => c.Opened += h, static (c, h) => c.Opened -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.Primitives.Popup, global::System.EventArgs>?)sink.Handler)?.Invoke(c, e));
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Primitives.Popup.AllowsTransparency"/>.</summary>
     public static Node<T> AllowsTransparency<T>(this Node<T> node, bool value = true) where T : global::System.Windows.Controls.Primitives.Popup, new()
-    { node.SetProperty(AllowsTransparencyKey, value); return node; }
+    { node.SetProperty(s_AllowsTransparencyProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Primitives.Popup.HorizontalOffset"/>.</summary>
     public static Node<T> HorizontalOffset<T>(this Node<T> node, double value) where T : global::System.Windows.Controls.Primitives.Popup, new()
-    { node.SetProperty(HorizontalOffsetKey, value); return node; }
+    { node.SetProperty(s_HorizontalOffsetProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Primitives.Popup.IsOpen"/>.</summary>
     public static Node<T> IsOpen<T>(this Node<T> node, bool value = true) where T : global::System.Windows.Controls.Primitives.Popup, new()
-    { node.SetProperty(IsOpenKey, value); return node; }
+    { node.SetProperty(s_IsOpenProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Primitives.Popup.Placement"/>.</summary>
     public static Node<T> Placement<T>(this Node<T> node, global::System.Windows.Controls.Primitives.PlacementMode value) where T : global::System.Windows.Controls.Primitives.Popup, new()
-    { node.SetProperty(PlacementKey, value); return node; }
+    { node.SetProperty(s_PlacementProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Primitives.Popup.PlacementRectangle"/>.</summary>
     public static Node<T> PlacementRectangle<T>(this Node<T> node, global::System.Windows.Rect value) where T : global::System.Windows.Controls.Primitives.Popup, new()
-    { node.SetProperty(PlacementRectangleKey, value); return node; }
+    { node.SetProperty(s_PlacementRectangleProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Primitives.Popup.PopupAnimation"/>.</summary>
     public static Node<T> PopupAnimation<T>(this Node<T> node, global::System.Windows.Controls.Primitives.PopupAnimation value) where T : global::System.Windows.Controls.Primitives.Popup, new()
-    { node.SetProperty(PopupAnimationKey, value); return node; }
+    { node.SetProperty(s_PopupAnimationProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Primitives.Popup.StaysOpen"/>.</summary>
     public static Node<T> StaysOpen<T>(this Node<T> node, bool value = true) where T : global::System.Windows.Controls.Primitives.Popup, new()
-    { node.SetProperty(StaysOpenKey, value); return node; }
+    { node.SetProperty(s_StaysOpenProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Primitives.Popup.VerticalOffset"/>.</summary>
     public static Node<T> VerticalOffset<T>(this Node<T> node, double value) where T : global::System.Windows.Controls.Primitives.Popup, new()
-    { node.SetProperty(VerticalOffsetKey, value); return node; }
+    { node.SetProperty(s_VerticalOffsetProperty, value); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Controls.Primitives.Popup.Closed"/>.</summary>
     public static Node<T> OnClosed<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.Controls.Primitives.Popup, new()
-    { node.SetHandler(ClosedEvent, (global::System.Action<global::System.Windows.Controls.Primitives.Popup, global::System.EventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_ClosedEvent, (global::System.Action<global::System.Windows.Controls.Primitives.Popup, global::System.EventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Controls.Primitives.Popup.Closed"/>.</summary>
     public static Node<T> OnClosed<T>(this Node<T> node, global::System.Action<T, global::System.EventArgs> handler) where T : global::System.Windows.Controls.Primitives.Popup, new()
-    { node.SetHandler(ClosedEvent, (global::System.Action<global::System.Windows.Controls.Primitives.Popup, global::System.EventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_ClosedEvent, (global::System.Action<global::System.Windows.Controls.Primitives.Popup, global::System.EventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Controls.Primitives.Popup.Opened"/>.</summary>
     public static Node<T> OnOpened<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.Controls.Primitives.Popup, new()
-    { node.SetHandler(OpenedEvent, (global::System.Action<global::System.Windows.Controls.Primitives.Popup, global::System.EventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_OpenedEvent, (global::System.Action<global::System.Windows.Controls.Primitives.Popup, global::System.EventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Controls.Primitives.Popup.Opened"/>.</summary>
     public static Node<T> OnOpened<T>(this Node<T> node, global::System.Action<T, global::System.EventArgs> handler) where T : global::System.Windows.Controls.Primitives.Popup, new()
-    { node.SetHandler(OpenedEvent, (global::System.Action<global::System.Windows.Controls.Primitives.Popup, global::System.EventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_OpenedEvent, (global::System.Action<global::System.Windows.Controls.Primitives.Popup, global::System.EventArgs>)((c, e) => handler((T)c, e))); return node; }
 }
 
 /// <summary>NT Reactor methods of <see cref="global::System.Windows.Controls.Primitives.RangeBase"/> (generated).</summary>
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static class RangeBaseReactor
 {
-    internal static readonly global::NT.Reactor.PropertyKey LargeChangeKey = WpfKeys.Property<global::System.Windows.Controls.Primitives.RangeBase, double>(global::System.Windows.Controls.Primitives.RangeBase.LargeChangeProperty, "LargeChange");
-    internal static readonly global::NT.Reactor.PropertyKey MaximumKey = WpfKeys.Property<global::System.Windows.Controls.Primitives.RangeBase, double>(global::System.Windows.Controls.Primitives.RangeBase.MaximumProperty, "Maximum");
-    internal static readonly global::NT.Reactor.PropertyKey MinimumKey = WpfKeys.Property<global::System.Windows.Controls.Primitives.RangeBase, double>(global::System.Windows.Controls.Primitives.RangeBase.MinimumProperty, "Minimum");
-    internal static readonly global::NT.Reactor.PropertyKey SmallChangeKey = WpfKeys.Property<global::System.Windows.Controls.Primitives.RangeBase, double>(global::System.Windows.Controls.Primitives.RangeBase.SmallChangeProperty, "SmallChange");
-    internal static readonly global::NT.Reactor.PropertyKey ValueKey = WpfKeys.Property<global::System.Windows.Controls.Primitives.RangeBase, double>(global::System.Windows.Controls.Primitives.RangeBase.ValueProperty, "Value");
-    internal static readonly global::NT.Reactor.EventKey ValueChangedEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.Primitives.RangeBase, global::System.Windows.RoutedPropertyChangedEventHandler<double>>("ValueChanged", static (c, h) => c.ValueChanged += h, static (c, h) => c.ValueChanged -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.Primitives.RangeBase, global::System.Windows.RoutedPropertyChangedEventArgs<double>>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.PropertyKey s_LargeChangeProperty = WpfKeys.Property<global::System.Windows.Controls.Primitives.RangeBase, double>(global::System.Windows.Controls.Primitives.RangeBase.LargeChangeProperty, "LargeChange");
+    internal static readonly global::NT.Reactor.PropertyKey s_MaximumProperty = WpfKeys.Property<global::System.Windows.Controls.Primitives.RangeBase, double>(global::System.Windows.Controls.Primitives.RangeBase.MaximumProperty, "Maximum");
+    internal static readonly global::NT.Reactor.PropertyKey s_MinimumProperty = WpfKeys.Property<global::System.Windows.Controls.Primitives.RangeBase, double>(global::System.Windows.Controls.Primitives.RangeBase.MinimumProperty, "Minimum");
+    internal static readonly global::NT.Reactor.PropertyKey s_SmallChangeProperty = WpfKeys.Property<global::System.Windows.Controls.Primitives.RangeBase, double>(global::System.Windows.Controls.Primitives.RangeBase.SmallChangeProperty, "SmallChange");
+    internal static readonly global::NT.Reactor.PropertyKey s_ValueProperty = WpfKeys.Property<global::System.Windows.Controls.Primitives.RangeBase, double>(global::System.Windows.Controls.Primitives.RangeBase.ValueProperty, "Value");
+    internal static readonly global::NT.Reactor.EventKey s_ValueChangedEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.Primitives.RangeBase, global::System.Windows.RoutedPropertyChangedEventHandler<double>>("ValueChanged", static (c, h) => c.ValueChanged += h, static (c, h) => c.ValueChanged -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.Primitives.RangeBase, global::System.Windows.RoutedPropertyChangedEventArgs<double>>?)sink.Handler)?.Invoke(c, e));
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Primitives.RangeBase.LargeChange"/>.</summary>
     public static Node<T> LargeChange<T>(this Node<T> node, double value) where T : global::System.Windows.Controls.Primitives.RangeBase, new()
-    { node.SetProperty(LargeChangeKey, value); return node; }
+    { node.SetProperty(s_LargeChangeProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Primitives.RangeBase.Maximum"/>.</summary>
     public static Node<T> Maximum<T>(this Node<T> node, double value) where T : global::System.Windows.Controls.Primitives.RangeBase, new()
-    { node.SetProperty(MaximumKey, value); return node; }
+    { node.SetProperty(s_MaximumProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Primitives.RangeBase.Minimum"/>.</summary>
     public static Node<T> Minimum<T>(this Node<T> node, double value) where T : global::System.Windows.Controls.Primitives.RangeBase, new()
-    { node.SetProperty(MinimumKey, value); return node; }
+    { node.SetProperty(s_MinimumProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Primitives.RangeBase.SmallChange"/>.</summary>
     public static Node<T> SmallChange<T>(this Node<T> node, double value) where T : global::System.Windows.Controls.Primitives.RangeBase, new()
-    { node.SetProperty(SmallChangeKey, value); return node; }
+    { node.SetProperty(s_SmallChangeProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Primitives.RangeBase.Value"/>.</summary>
     public static Node<T> Value<T>(this Node<T> node, double value) where T : global::System.Windows.Controls.Primitives.RangeBase, new()
-    { node.SetProperty(ValueKey, value); return node; }
+    { node.SetProperty(s_ValueProperty, value); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Controls.Primitives.RangeBase.ValueChanged"/>.</summary>
     public static Node<T> OnValueChanged<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.Controls.Primitives.RangeBase, new()
-    { node.SetHandler(ValueChangedEvent, (global::System.Action<global::System.Windows.Controls.Primitives.RangeBase, global::System.Windows.RoutedPropertyChangedEventArgs<double>>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_ValueChangedEvent, (global::System.Action<global::System.Windows.Controls.Primitives.RangeBase, global::System.Windows.RoutedPropertyChangedEventArgs<double>>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Controls.Primitives.RangeBase.ValueChanged"/>.</summary>
     public static Node<T> OnValueChanged<T>(this Node<T> node, global::System.Action<T, global::System.Windows.RoutedPropertyChangedEventArgs<double>> handler) where T : global::System.Windows.Controls.Primitives.RangeBase, new()
-    { node.SetHandler(ValueChangedEvent, (global::System.Action<global::System.Windows.Controls.Primitives.RangeBase, global::System.Windows.RoutedPropertyChangedEventArgs<double>>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_ValueChangedEvent, (global::System.Action<global::System.Windows.Controls.Primitives.RangeBase, global::System.Windows.RoutedPropertyChangedEventArgs<double>>)((c, e) => handler((T)c, e))); return node; }
 }
 
 /// <summary>NT Reactor methods of <see cref="global::System.Windows.Controls.Primitives.RepeatButton"/> (generated).</summary>
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static class RepeatButtonReactor
 {
-    internal static readonly global::NT.Reactor.PropertyKey DelayKey = WpfKeys.Property<global::System.Windows.Controls.Primitives.RepeatButton, int>(global::System.Windows.Controls.Primitives.RepeatButton.DelayProperty, "Delay");
-    internal static readonly global::NT.Reactor.PropertyKey IntervalKey = WpfKeys.Property<global::System.Windows.Controls.Primitives.RepeatButton, int>(global::System.Windows.Controls.Primitives.RepeatButton.IntervalProperty, "Interval");
+    internal static readonly global::NT.Reactor.PropertyKey s_DelayProperty = WpfKeys.Property<global::System.Windows.Controls.Primitives.RepeatButton, int>(global::System.Windows.Controls.Primitives.RepeatButton.DelayProperty, "Delay");
+    internal static readonly global::NT.Reactor.PropertyKey s_IntervalProperty = WpfKeys.Property<global::System.Windows.Controls.Primitives.RepeatButton, int>(global::System.Windows.Controls.Primitives.RepeatButton.IntervalProperty, "Interval");
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Primitives.RepeatButton.Delay"/>.</summary>
     public static Node<T> Delay<T>(this Node<T> node, int value) where T : global::System.Windows.Controls.Primitives.RepeatButton, new()
-    { node.SetProperty(DelayKey, value); return node; }
+    { node.SetProperty(s_DelayProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Primitives.RepeatButton.Interval"/>.</summary>
     public static Node<T> Interval<T>(this Node<T> node, int value) where T : global::System.Windows.Controls.Primitives.RepeatButton, new()
-    { node.SetProperty(IntervalKey, value); return node; }
+    { node.SetProperty(s_IntervalProperty, value); return node; }
 }
 
 /// <summary>NT Reactor methods of <see cref="global::System.Windows.Controls.Primitives.ScrollBar"/> (generated).</summary>
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static class ScrollBarReactor
 {
-    internal static readonly global::NT.Reactor.PropertyKey OrientationKey = WpfKeys.Property<global::System.Windows.Controls.Primitives.ScrollBar, global::System.Windows.Controls.Orientation>(global::System.Windows.Controls.Primitives.ScrollBar.OrientationProperty, "Orientation");
-    internal static readonly global::NT.Reactor.PropertyKey ViewportSizeKey = WpfKeys.Property<global::System.Windows.Controls.Primitives.ScrollBar, double>(global::System.Windows.Controls.Primitives.ScrollBar.ViewportSizeProperty, "ViewportSize");
-    internal static readonly global::NT.Reactor.EventKey ScrollEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.Primitives.ScrollBar, global::System.Windows.Controls.Primitives.ScrollEventHandler>("Scroll", static (c, h) => c.Scroll += h, static (c, h) => c.Scroll -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.Primitives.ScrollBar, global::System.Windows.Controls.Primitives.ScrollEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.PropertyKey s_OrientationProperty = WpfKeys.Property<global::System.Windows.Controls.Primitives.ScrollBar, global::System.Windows.Controls.Orientation>(global::System.Windows.Controls.Primitives.ScrollBar.OrientationProperty, "Orientation");
+    internal static readonly global::NT.Reactor.PropertyKey s_ViewportSizeProperty = WpfKeys.Property<global::System.Windows.Controls.Primitives.ScrollBar, double>(global::System.Windows.Controls.Primitives.ScrollBar.ViewportSizeProperty, "ViewportSize");
+    internal static readonly global::NT.Reactor.EventKey s_ScrollEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.Primitives.ScrollBar, global::System.Windows.Controls.Primitives.ScrollEventHandler>("Scroll", static (c, h) => c.Scroll += h, static (c, h) => c.Scroll -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.Primitives.ScrollBar, global::System.Windows.Controls.Primitives.ScrollEventArgs>?)sink.Handler)?.Invoke(c, e));
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Primitives.ScrollBar.Orientation"/>.</summary>
     public static Node<T> Orientation<T>(this Node<T> node, global::System.Windows.Controls.Orientation value) where T : global::System.Windows.Controls.Primitives.ScrollBar, new()
-    { node.SetProperty(OrientationKey, value); return node; }
+    { node.SetProperty(s_OrientationProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Primitives.ScrollBar.ViewportSize"/>.</summary>
     public static Node<T> ViewportSize<T>(this Node<T> node, double value) where T : global::System.Windows.Controls.Primitives.ScrollBar, new()
-    { node.SetProperty(ViewportSizeKey, value); return node; }
+    { node.SetProperty(s_ViewportSizeProperty, value); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Controls.Primitives.ScrollBar.Scroll"/>.</summary>
     public static Node<T> OnScroll<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.Controls.Primitives.ScrollBar, new()
-    { node.SetHandler(ScrollEvent, (global::System.Action<global::System.Windows.Controls.Primitives.ScrollBar, global::System.Windows.Controls.Primitives.ScrollEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_ScrollEvent, (global::System.Action<global::System.Windows.Controls.Primitives.ScrollBar, global::System.Windows.Controls.Primitives.ScrollEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Controls.Primitives.ScrollBar.Scroll"/>.</summary>
     public static Node<T> OnScroll<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Controls.Primitives.ScrollEventArgs> handler) where T : global::System.Windows.Controls.Primitives.ScrollBar, new()
-    { node.SetHandler(ScrollEvent, (global::System.Action<global::System.Windows.Controls.Primitives.ScrollBar, global::System.Windows.Controls.Primitives.ScrollEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_ScrollEvent, (global::System.Action<global::System.Windows.Controls.Primitives.ScrollBar, global::System.Windows.Controls.Primitives.ScrollEventArgs>)((c, e) => handler((T)c, e))); return node; }
 }
 
 /// <summary>NT Reactor methods of <see cref="global::System.Windows.Controls.Primitives.SelectiveScrollingGrid"/> (generated).</summary>
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static class SelectiveScrollingGridReactor
 {
-    internal static readonly global::NT.Reactor.PropertyKey SelectiveScrollingOrientationAttachedKey = WpfKeys.Attached<global::System.Windows.Controls.SelectiveScrollingOrientation>(global::System.Windows.Controls.Primitives.SelectiveScrollingGrid.SelectiveScrollingOrientationProperty, "SelectiveScrollingGrid.SelectiveScrollingOrientation");
+    internal static readonly global::NT.Reactor.PropertyKey s_SelectiveScrollingOrientationAttached = WpfKeys.Attached<global::System.Windows.Controls.SelectiveScrollingOrientation>(global::System.Windows.Controls.Primitives.SelectiveScrollingGrid.SelectiveScrollingOrientationProperty, "SelectiveScrollingGrid.SelectiveScrollingOrientation");
 
     /// <summary>Sets the attached property <see cref="global::System.Windows.Controls.Primitives.SelectiveScrollingGrid.SelectiveScrollingOrientationProperty"/> on the node's element.</summary>
     public static Node<T> SelectiveScrollingGridSelectiveScrollingOrientation<T>(this Node<T> node, global::System.Windows.Controls.SelectiveScrollingOrientation value) where T : global::System.Windows.DependencyObject, new()
-    { node.SetProperty(SelectiveScrollingOrientationAttachedKey, value); return node; }
+    { node.SetProperty(s_SelectiveScrollingOrientationAttached, value); return node; }
 }
 
 /// <summary>NT Reactor methods of <see cref="global::System.Windows.Controls.Primitives.Selector"/> (generated).</summary>
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static class SelectorReactor
 {
-    internal static readonly global::NT.Reactor.PropertyKey IsSynchronizedWithCurrentItemKey = WpfKeys.Property<global::System.Windows.Controls.Primitives.Selector, bool?>(global::System.Windows.Controls.Primitives.Selector.IsSynchronizedWithCurrentItemProperty, "IsSynchronizedWithCurrentItem");
-    internal static readonly global::NT.Reactor.PropertyKey SelectedIndexKey = WpfKeys.Property<global::System.Windows.Controls.Primitives.Selector, int>(global::System.Windows.Controls.Primitives.Selector.SelectedIndexProperty, "SelectedIndex");
-    internal static readonly global::NT.Reactor.PropertyKey SelectedItemKey = WpfKeys.Property<global::System.Windows.Controls.Primitives.Selector, object>(global::System.Windows.Controls.Primitives.Selector.SelectedItemProperty, "SelectedItem");
-    internal static readonly global::NT.Reactor.PropertyKey SelectedValueKey = WpfKeys.Property<global::System.Windows.Controls.Primitives.Selector, object>(global::System.Windows.Controls.Primitives.Selector.SelectedValueProperty, "SelectedValue");
-    internal static readonly global::NT.Reactor.PropertyKey SelectedValuePathKey = WpfKeys.Property<global::System.Windows.Controls.Primitives.Selector, string>(global::System.Windows.Controls.Primitives.Selector.SelectedValuePathProperty, "SelectedValuePath");
-    internal static readonly global::NT.Reactor.EventKey SelectionChangedEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.Primitives.Selector, global::System.Windows.Controls.SelectionChangedEventHandler>("SelectionChanged", static (c, h) => c.SelectionChanged += h, static (c, h) => c.SelectionChanged -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.Primitives.Selector, global::System.Windows.Controls.SelectionChangedEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.PropertyKey IsSelectedAttachedKey = WpfKeys.Attached<bool>(global::System.Windows.Controls.Primitives.Selector.IsSelectedProperty, "Selector.IsSelected");
+    internal static readonly global::NT.Reactor.PropertyKey s_IsSynchronizedWithCurrentItemProperty = WpfKeys.Property<global::System.Windows.Controls.Primitives.Selector, bool?>(global::System.Windows.Controls.Primitives.Selector.IsSynchronizedWithCurrentItemProperty, "IsSynchronizedWithCurrentItem");
+    internal static readonly global::NT.Reactor.PropertyKey s_SelectedIndexProperty = WpfKeys.Property<global::System.Windows.Controls.Primitives.Selector, int>(global::System.Windows.Controls.Primitives.Selector.SelectedIndexProperty, "SelectedIndex");
+    internal static readonly global::NT.Reactor.PropertyKey s_SelectedItemProperty = WpfKeys.Property<global::System.Windows.Controls.Primitives.Selector, object>(global::System.Windows.Controls.Primitives.Selector.SelectedItemProperty, "SelectedItem");
+    internal static readonly global::NT.Reactor.PropertyKey s_SelectedValueProperty = WpfKeys.Property<global::System.Windows.Controls.Primitives.Selector, object>(global::System.Windows.Controls.Primitives.Selector.SelectedValueProperty, "SelectedValue");
+    internal static readonly global::NT.Reactor.PropertyKey s_SelectedValuePathProperty = WpfKeys.Property<global::System.Windows.Controls.Primitives.Selector, string>(global::System.Windows.Controls.Primitives.Selector.SelectedValuePathProperty, "SelectedValuePath");
+    internal static readonly global::NT.Reactor.EventKey s_SelectionChangedEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.Primitives.Selector, global::System.Windows.Controls.SelectionChangedEventHandler>("SelectionChanged", static (c, h) => c.SelectionChanged += h, static (c, h) => c.SelectionChanged -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.Primitives.Selector, global::System.Windows.Controls.SelectionChangedEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.PropertyKey s_IsSelectedAttached = WpfKeys.Attached<bool>(global::System.Windows.Controls.Primitives.Selector.IsSelectedProperty, "Selector.IsSelected");
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Primitives.Selector.IsSynchronizedWithCurrentItem"/>.</summary>
     public static Node<T> IsSynchronizedWithCurrentItem<T>(this Node<T> node, bool? value) where T : global::System.Windows.Controls.Primitives.Selector, new()
-    { node.SetProperty(IsSynchronizedWithCurrentItemKey, value); return node; }
+    { node.SetProperty(s_IsSynchronizedWithCurrentItemProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Primitives.Selector.SelectedIndex"/>.</summary>
     public static Node<T> SelectedIndex<T>(this Node<T> node, int value) where T : global::System.Windows.Controls.Primitives.Selector, new()
-    { node.SetProperty(SelectedIndexKey, value); return node; }
+    { node.SetProperty(s_SelectedIndexProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Primitives.Selector.SelectedItem"/>.</summary>
     public static Node<T> SelectedItem<T>(this Node<T> node, object value) where T : global::System.Windows.Controls.Primitives.Selector, new()
-    { node.SetProperty(SelectedItemKey, value); return node; }
+    { node.SetProperty(s_SelectedItemProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Primitives.Selector.SelectedValue"/>.</summary>
     public static Node<T> SelectedValue<T>(this Node<T> node, object value) where T : global::System.Windows.Controls.Primitives.Selector, new()
-    { node.SetProperty(SelectedValueKey, value); return node; }
+    { node.SetProperty(s_SelectedValueProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Primitives.Selector.SelectedValuePath"/>.</summary>
     public static Node<T> SelectedValuePath<T>(this Node<T> node, string value) where T : global::System.Windows.Controls.Primitives.Selector, new()
-    { node.SetProperty(SelectedValuePathKey, value); return node; }
+    { node.SetProperty(s_SelectedValuePathProperty, value); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Controls.Primitives.Selector.SelectionChanged"/>.</summary>
     public static Node<T> OnSelectionChanged<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.Controls.Primitives.Selector, new()
-    { node.SetHandler(SelectionChangedEvent, (global::System.Action<global::System.Windows.Controls.Primitives.Selector, global::System.Windows.Controls.SelectionChangedEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_SelectionChangedEvent, (global::System.Action<global::System.Windows.Controls.Primitives.Selector, global::System.Windows.Controls.SelectionChangedEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Controls.Primitives.Selector.SelectionChanged"/>.</summary>
     public static Node<T> OnSelectionChanged<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Controls.SelectionChangedEventArgs> handler) where T : global::System.Windows.Controls.Primitives.Selector, new()
-    { node.SetHandler(SelectionChangedEvent, (global::System.Action<global::System.Windows.Controls.Primitives.Selector, global::System.Windows.Controls.SelectionChangedEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_SelectionChangedEvent, (global::System.Action<global::System.Windows.Controls.Primitives.Selector, global::System.Windows.Controls.SelectionChangedEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Sets the attached property <see cref="global::System.Windows.Controls.Primitives.Selector.IsSelectedProperty"/> on the node's element.</summary>
     public static Node<T> SelectorIsSelected<T>(this Node<T> node, bool value) where T : global::System.Windows.DependencyObject, new()
-    { node.SetProperty(IsSelectedAttachedKey, value); return node; }
+    { node.SetProperty(s_IsSelectedAttached, value); return node; }
 }
 
 /// <summary>NT Reactor methods of <see cref="global::System.Windows.Controls.Primitives.StatusBar"/> (generated).</summary>
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static class StatusBarReactor
 {
-    internal static readonly global::NT.Reactor.PropertyKey ItemContainerTemplateSelectorKey = WpfKeys.Property<global::System.Windows.Controls.Primitives.StatusBar, global::System.Windows.Controls.ItemContainerTemplateSelector>(global::System.Windows.Controls.Primitives.StatusBar.ItemContainerTemplateSelectorProperty, "ItemContainerTemplateSelector");
-    internal static readonly global::NT.Reactor.PropertyKey UsesItemContainerTemplateKey = WpfKeys.Property<global::System.Windows.Controls.Primitives.StatusBar, bool>(global::System.Windows.Controls.Primitives.StatusBar.UsesItemContainerTemplateProperty, "UsesItemContainerTemplate");
+    internal static readonly global::NT.Reactor.PropertyKey s_ItemContainerTemplateSelectorProperty = WpfKeys.Property<global::System.Windows.Controls.Primitives.StatusBar, global::System.Windows.Controls.ItemContainerTemplateSelector>(global::System.Windows.Controls.Primitives.StatusBar.ItemContainerTemplateSelectorProperty, "ItemContainerTemplateSelector");
+    internal static readonly global::NT.Reactor.PropertyKey s_UsesItemContainerTemplateProperty = WpfKeys.Property<global::System.Windows.Controls.Primitives.StatusBar, bool>(global::System.Windows.Controls.Primitives.StatusBar.UsesItemContainerTemplateProperty, "UsesItemContainerTemplate");
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Primitives.StatusBar.ItemContainerTemplateSelector"/>.</summary>
     public static Node<T> ItemContainerTemplateSelector<T>(this Node<T> node, global::System.Windows.Controls.ItemContainerTemplateSelector value) where T : global::System.Windows.Controls.Primitives.StatusBar, new()
-    { node.SetProperty(ItemContainerTemplateSelectorKey, value); return node; }
+    { node.SetProperty(s_ItemContainerTemplateSelectorProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Primitives.StatusBar.UsesItemContainerTemplate"/>.</summary>
     public static Node<T> UsesItemContainerTemplate<T>(this Node<T> node, bool value = true) where T : global::System.Windows.Controls.Primitives.StatusBar, new()
-    { node.SetProperty(UsesItemContainerTemplateKey, value); return node; }
+    { node.SetProperty(s_UsesItemContainerTemplateProperty, value); return node; }
 }
 
 /// <summary>NT Reactor methods of <see cref="global::System.Windows.Controls.Primitives.TextBoxBase"/> (generated).</summary>
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static class TextBoxBaseReactor
 {
-    internal static readonly global::NT.Reactor.PropertyKey AcceptsReturnKey = WpfKeys.Property<global::System.Windows.Controls.Primitives.TextBoxBase, bool>(global::System.Windows.Controls.Primitives.TextBoxBase.AcceptsReturnProperty, "AcceptsReturn");
-    internal static readonly global::NT.Reactor.PropertyKey AcceptsTabKey = WpfKeys.Property<global::System.Windows.Controls.Primitives.TextBoxBase, bool>(global::System.Windows.Controls.Primitives.TextBoxBase.AcceptsTabProperty, "AcceptsTab");
-    internal static readonly global::NT.Reactor.PropertyKey AutoWordSelectionKey = WpfKeys.Property<global::System.Windows.Controls.Primitives.TextBoxBase, bool>(global::System.Windows.Controls.Primitives.TextBoxBase.AutoWordSelectionProperty, "AutoWordSelection");
-    internal static readonly global::NT.Reactor.PropertyKey CaretBrushKey = WpfKeys.Property<global::System.Windows.Controls.Primitives.TextBoxBase, global::System.Windows.Media.Brush>(global::System.Windows.Controls.Primitives.TextBoxBase.CaretBrushProperty, "CaretBrush");
-    internal static readonly global::NT.Reactor.PropertyKey HorizontalScrollBarVisibilityKey = WpfKeys.Property<global::System.Windows.Controls.Primitives.TextBoxBase, global::System.Windows.Controls.ScrollBarVisibility>(global::System.Windows.Controls.Primitives.TextBoxBase.HorizontalScrollBarVisibilityProperty, "HorizontalScrollBarVisibility");
-    internal static readonly global::NT.Reactor.PropertyKey IsInactiveSelectionHighlightEnabledKey = WpfKeys.Property<global::System.Windows.Controls.Primitives.TextBoxBase, bool>(global::System.Windows.Controls.Primitives.TextBoxBase.IsInactiveSelectionHighlightEnabledProperty, "IsInactiveSelectionHighlightEnabled");
-    internal static readonly global::NT.Reactor.PropertyKey IsReadOnlyKey = WpfKeys.Property<global::System.Windows.Controls.Primitives.TextBoxBase, bool>(global::System.Windows.Controls.Primitives.TextBoxBase.IsReadOnlyProperty, "IsReadOnly");
-    internal static readonly global::NT.Reactor.PropertyKey IsReadOnlyCaretVisibleKey = WpfKeys.Property<global::System.Windows.Controls.Primitives.TextBoxBase, bool>(global::System.Windows.Controls.Primitives.TextBoxBase.IsReadOnlyCaretVisibleProperty, "IsReadOnlyCaretVisible");
-    internal static readonly global::NT.Reactor.PropertyKey IsUndoEnabledKey = WpfKeys.Property<global::System.Windows.Controls.Primitives.TextBoxBase, bool>(global::System.Windows.Controls.Primitives.TextBoxBase.IsUndoEnabledProperty, "IsUndoEnabled");
-    internal static readonly global::NT.Reactor.PropertyKey SelectionBrushKey = WpfKeys.Property<global::System.Windows.Controls.Primitives.TextBoxBase, global::System.Windows.Media.Brush>(global::System.Windows.Controls.Primitives.TextBoxBase.SelectionBrushProperty, "SelectionBrush");
-    internal static readonly global::NT.Reactor.PropertyKey SelectionOpacityKey = WpfKeys.Property<global::System.Windows.Controls.Primitives.TextBoxBase, double>(global::System.Windows.Controls.Primitives.TextBoxBase.SelectionOpacityProperty, "SelectionOpacity");
-    internal static readonly global::NT.Reactor.PropertyKey SelectionTextBrushKey = WpfKeys.Property<global::System.Windows.Controls.Primitives.TextBoxBase, global::System.Windows.Media.Brush>(global::System.Windows.Controls.Primitives.TextBoxBase.SelectionTextBrushProperty, "SelectionTextBrush");
-    internal static readonly global::NT.Reactor.PropertyKey UndoLimitKey = WpfKeys.Property<global::System.Windows.Controls.Primitives.TextBoxBase, int>(global::System.Windows.Controls.Primitives.TextBoxBase.UndoLimitProperty, "UndoLimit");
-    internal static readonly global::NT.Reactor.PropertyKey VerticalScrollBarVisibilityKey = WpfKeys.Property<global::System.Windows.Controls.Primitives.TextBoxBase, global::System.Windows.Controls.ScrollBarVisibility>(global::System.Windows.Controls.Primitives.TextBoxBase.VerticalScrollBarVisibilityProperty, "VerticalScrollBarVisibility");
-    internal static readonly global::NT.Reactor.EventKey SelectionChangedEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.Primitives.TextBoxBase, global::System.Windows.RoutedEventHandler>("SelectionChanged", static (c, h) => c.SelectionChanged += h, static (c, h) => c.SelectionChanged -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.Primitives.TextBoxBase, global::System.Windows.RoutedEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey TextChangedEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.Primitives.TextBoxBase, global::System.Windows.Controls.TextChangedEventHandler>("TextChanged", static (c, h) => c.TextChanged += h, static (c, h) => c.TextChanged -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.Primitives.TextBoxBase, global::System.Windows.Controls.TextChangedEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.PropertyKey s_AcceptsReturnProperty = WpfKeys.Property<global::System.Windows.Controls.Primitives.TextBoxBase, bool>(global::System.Windows.Controls.Primitives.TextBoxBase.AcceptsReturnProperty, "AcceptsReturn");
+    internal static readonly global::NT.Reactor.PropertyKey s_AcceptsTabProperty = WpfKeys.Property<global::System.Windows.Controls.Primitives.TextBoxBase, bool>(global::System.Windows.Controls.Primitives.TextBoxBase.AcceptsTabProperty, "AcceptsTab");
+    internal static readonly global::NT.Reactor.PropertyKey s_AutoWordSelectionProperty = WpfKeys.Property<global::System.Windows.Controls.Primitives.TextBoxBase, bool>(global::System.Windows.Controls.Primitives.TextBoxBase.AutoWordSelectionProperty, "AutoWordSelection");
+    internal static readonly global::NT.Reactor.PropertyKey s_CaretBrushProperty = WpfKeys.Property<global::System.Windows.Controls.Primitives.TextBoxBase, global::System.Windows.Media.Brush>(global::System.Windows.Controls.Primitives.TextBoxBase.CaretBrushProperty, "CaretBrush");
+    internal static readonly global::NT.Reactor.PropertyKey s_HorizontalScrollBarVisibilityProperty = WpfKeys.Property<global::System.Windows.Controls.Primitives.TextBoxBase, global::System.Windows.Controls.ScrollBarVisibility>(global::System.Windows.Controls.Primitives.TextBoxBase.HorizontalScrollBarVisibilityProperty, "HorizontalScrollBarVisibility");
+    internal static readonly global::NT.Reactor.PropertyKey s_IsInactiveSelectionHighlightEnabledProperty = WpfKeys.Property<global::System.Windows.Controls.Primitives.TextBoxBase, bool>(global::System.Windows.Controls.Primitives.TextBoxBase.IsInactiveSelectionHighlightEnabledProperty, "IsInactiveSelectionHighlightEnabled");
+    internal static readonly global::NT.Reactor.PropertyKey s_IsReadOnlyProperty = WpfKeys.Property<global::System.Windows.Controls.Primitives.TextBoxBase, bool>(global::System.Windows.Controls.Primitives.TextBoxBase.IsReadOnlyProperty, "IsReadOnly");
+    internal static readonly global::NT.Reactor.PropertyKey s_IsReadOnlyCaretVisibleProperty = WpfKeys.Property<global::System.Windows.Controls.Primitives.TextBoxBase, bool>(global::System.Windows.Controls.Primitives.TextBoxBase.IsReadOnlyCaretVisibleProperty, "IsReadOnlyCaretVisible");
+    internal static readonly global::NT.Reactor.PropertyKey s_IsUndoEnabledProperty = WpfKeys.Property<global::System.Windows.Controls.Primitives.TextBoxBase, bool>(global::System.Windows.Controls.Primitives.TextBoxBase.IsUndoEnabledProperty, "IsUndoEnabled");
+    internal static readonly global::NT.Reactor.PropertyKey s_SelectionBrushProperty = WpfKeys.Property<global::System.Windows.Controls.Primitives.TextBoxBase, global::System.Windows.Media.Brush>(global::System.Windows.Controls.Primitives.TextBoxBase.SelectionBrushProperty, "SelectionBrush");
+    internal static readonly global::NT.Reactor.PropertyKey s_SelectionOpacityProperty = WpfKeys.Property<global::System.Windows.Controls.Primitives.TextBoxBase, double>(global::System.Windows.Controls.Primitives.TextBoxBase.SelectionOpacityProperty, "SelectionOpacity");
+    internal static readonly global::NT.Reactor.PropertyKey s_SelectionTextBrushProperty = WpfKeys.Property<global::System.Windows.Controls.Primitives.TextBoxBase, global::System.Windows.Media.Brush>(global::System.Windows.Controls.Primitives.TextBoxBase.SelectionTextBrushProperty, "SelectionTextBrush");
+    internal static readonly global::NT.Reactor.PropertyKey s_UndoLimitProperty = WpfKeys.Property<global::System.Windows.Controls.Primitives.TextBoxBase, int>(global::System.Windows.Controls.Primitives.TextBoxBase.UndoLimitProperty, "UndoLimit");
+    internal static readonly global::NT.Reactor.PropertyKey s_VerticalScrollBarVisibilityProperty = WpfKeys.Property<global::System.Windows.Controls.Primitives.TextBoxBase, global::System.Windows.Controls.ScrollBarVisibility>(global::System.Windows.Controls.Primitives.TextBoxBase.VerticalScrollBarVisibilityProperty, "VerticalScrollBarVisibility");
+    internal static readonly global::NT.Reactor.EventKey s_SelectionChangedEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.Primitives.TextBoxBase, global::System.Windows.RoutedEventHandler>("SelectionChanged", static (c, h) => c.SelectionChanged += h, static (c, h) => c.SelectionChanged -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.Primitives.TextBoxBase, global::System.Windows.RoutedEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_TextChangedEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.Primitives.TextBoxBase, global::System.Windows.Controls.TextChangedEventHandler>("TextChanged", static (c, h) => c.TextChanged += h, static (c, h) => c.TextChanged -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.Primitives.TextBoxBase, global::System.Windows.Controls.TextChangedEventArgs>?)sink.Handler)?.Invoke(c, e));
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Primitives.TextBoxBase.AcceptsReturn"/>.</summary>
     public static Node<T> AcceptsReturn<T>(this Node<T> node, bool value = true) where T : global::System.Windows.Controls.Primitives.TextBoxBase, new()
-    { node.SetProperty(AcceptsReturnKey, value); return node; }
+    { node.SetProperty(s_AcceptsReturnProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Primitives.TextBoxBase.AcceptsTab"/>.</summary>
     public static Node<T> AcceptsTab<T>(this Node<T> node, bool value = true) where T : global::System.Windows.Controls.Primitives.TextBoxBase, new()
-    { node.SetProperty(AcceptsTabKey, value); return node; }
+    { node.SetProperty(s_AcceptsTabProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Primitives.TextBoxBase.AutoWordSelection"/>.</summary>
     public static Node<T> AutoWordSelection<T>(this Node<T> node, bool value = true) where T : global::System.Windows.Controls.Primitives.TextBoxBase, new()
-    { node.SetProperty(AutoWordSelectionKey, value); return node; }
+    { node.SetProperty(s_AutoWordSelectionProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Primitives.TextBoxBase.CaretBrush"/>.</summary>
     public static Node<T> CaretBrush<T>(this Node<T> node, global::System.Windows.Media.Brush value) where T : global::System.Windows.Controls.Primitives.TextBoxBase, new()
-    { node.SetProperty(CaretBrushKey, value); return node; }
+    { node.SetProperty(s_CaretBrushProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Primitives.TextBoxBase.HorizontalScrollBarVisibility"/>.</summary>
     public static Node<T> HorizontalScrollBarVisibility<T>(this Node<T> node, global::System.Windows.Controls.ScrollBarVisibility value) where T : global::System.Windows.Controls.Primitives.TextBoxBase, new()
-    { node.SetProperty(HorizontalScrollBarVisibilityKey, value); return node; }
+    { node.SetProperty(s_HorizontalScrollBarVisibilityProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Primitives.TextBoxBase.IsInactiveSelectionHighlightEnabled"/>.</summary>
     public static Node<T> IsInactiveSelectionHighlightEnabled<T>(this Node<T> node, bool value = true) where T : global::System.Windows.Controls.Primitives.TextBoxBase, new()
-    { node.SetProperty(IsInactiveSelectionHighlightEnabledKey, value); return node; }
+    { node.SetProperty(s_IsInactiveSelectionHighlightEnabledProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Primitives.TextBoxBase.IsReadOnly"/>.</summary>
     public static Node<T> IsReadOnly<T>(this Node<T> node, bool value = true) where T : global::System.Windows.Controls.Primitives.TextBoxBase, new()
-    { node.SetProperty(IsReadOnlyKey, value); return node; }
+    { node.SetProperty(s_IsReadOnlyProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Primitives.TextBoxBase.IsReadOnlyCaretVisible"/>.</summary>
     public static Node<T> IsReadOnlyCaretVisible<T>(this Node<T> node, bool value = true) where T : global::System.Windows.Controls.Primitives.TextBoxBase, new()
-    { node.SetProperty(IsReadOnlyCaretVisibleKey, value); return node; }
+    { node.SetProperty(s_IsReadOnlyCaretVisibleProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Primitives.TextBoxBase.IsUndoEnabled"/>.</summary>
     public static Node<T> IsUndoEnabled<T>(this Node<T> node, bool value = true) where T : global::System.Windows.Controls.Primitives.TextBoxBase, new()
-    { node.SetProperty(IsUndoEnabledKey, value); return node; }
+    { node.SetProperty(s_IsUndoEnabledProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Primitives.TextBoxBase.SelectionBrush"/>.</summary>
     public static Node<T> SelectionBrush<T>(this Node<T> node, global::System.Windows.Media.Brush value) where T : global::System.Windows.Controls.Primitives.TextBoxBase, new()
-    { node.SetProperty(SelectionBrushKey, value); return node; }
+    { node.SetProperty(s_SelectionBrushProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Primitives.TextBoxBase.SelectionOpacity"/>.</summary>
     public static Node<T> SelectionOpacity<T>(this Node<T> node, double value) where T : global::System.Windows.Controls.Primitives.TextBoxBase, new()
-    { node.SetProperty(SelectionOpacityKey, value); return node; }
+    { node.SetProperty(s_SelectionOpacityProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Primitives.TextBoxBase.SelectionTextBrush"/>.</summary>
     public static Node<T> SelectionTextBrush<T>(this Node<T> node, global::System.Windows.Media.Brush value) where T : global::System.Windows.Controls.Primitives.TextBoxBase, new()
-    { node.SetProperty(SelectionTextBrushKey, value); return node; }
+    { node.SetProperty(s_SelectionTextBrushProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Primitives.TextBoxBase.UndoLimit"/>.</summary>
     public static Node<T> UndoLimit<T>(this Node<T> node, int value) where T : global::System.Windows.Controls.Primitives.TextBoxBase, new()
-    { node.SetProperty(UndoLimitKey, value); return node; }
+    { node.SetProperty(s_UndoLimitProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Primitives.TextBoxBase.VerticalScrollBarVisibility"/>.</summary>
     public static Node<T> VerticalScrollBarVisibility<T>(this Node<T> node, global::System.Windows.Controls.ScrollBarVisibility value) where T : global::System.Windows.Controls.Primitives.TextBoxBase, new()
-    { node.SetProperty(VerticalScrollBarVisibilityKey, value); return node; }
+    { node.SetProperty(s_VerticalScrollBarVisibilityProperty, value); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Controls.Primitives.TextBoxBase.SelectionChanged"/>.</summary>
     public static Node<T> OnSelectionChanged<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.Controls.Primitives.TextBoxBase, new()
-    { node.SetHandler(SelectionChangedEvent, (global::System.Action<global::System.Windows.Controls.Primitives.TextBoxBase, global::System.Windows.RoutedEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_SelectionChangedEvent, (global::System.Action<global::System.Windows.Controls.Primitives.TextBoxBase, global::System.Windows.RoutedEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Controls.Primitives.TextBoxBase.SelectionChanged"/>.</summary>
     public static Node<T> OnSelectionChanged<T>(this Node<T> node, global::System.Action<T, global::System.Windows.RoutedEventArgs> handler) where T : global::System.Windows.Controls.Primitives.TextBoxBase, new()
-    { node.SetHandler(SelectionChangedEvent, (global::System.Action<global::System.Windows.Controls.Primitives.TextBoxBase, global::System.Windows.RoutedEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_SelectionChangedEvent, (global::System.Action<global::System.Windows.Controls.Primitives.TextBoxBase, global::System.Windows.RoutedEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Controls.Primitives.TextBoxBase.TextChanged"/>.</summary>
     public static Node<T> OnTextChanged<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.Controls.Primitives.TextBoxBase, new()
-    { node.SetHandler(TextChangedEvent, (global::System.Action<global::System.Windows.Controls.Primitives.TextBoxBase, global::System.Windows.Controls.TextChangedEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_TextChangedEvent, (global::System.Action<global::System.Windows.Controls.Primitives.TextBoxBase, global::System.Windows.Controls.TextChangedEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Controls.Primitives.TextBoxBase.TextChanged"/>.</summary>
     public static Node<T> OnTextChanged<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Controls.TextChangedEventArgs> handler) where T : global::System.Windows.Controls.Primitives.TextBoxBase, new()
-    { node.SetHandler(TextChangedEvent, (global::System.Action<global::System.Windows.Controls.Primitives.TextBoxBase, global::System.Windows.Controls.TextChangedEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_TextChangedEvent, (global::System.Action<global::System.Windows.Controls.Primitives.TextBoxBase, global::System.Windows.Controls.TextChangedEventArgs>)((c, e) => handler((T)c, e))); return node; }
 }
 
 /// <summary>NT Reactor methods of <see cref="global::System.Windows.Controls.Primitives.Thumb"/> (generated).</summary>
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static class ThumbReactor
 {
-    internal static readonly global::NT.Reactor.EventKey DragCompletedEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.Primitives.Thumb, global::System.Windows.Controls.Primitives.DragCompletedEventHandler>("DragCompleted", static (c, h) => c.DragCompleted += h, static (c, h) => c.DragCompleted -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.Primitives.Thumb, global::System.Windows.Controls.Primitives.DragCompletedEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey DragDeltaEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.Primitives.Thumb, global::System.Windows.Controls.Primitives.DragDeltaEventHandler>("DragDelta", static (c, h) => c.DragDelta += h, static (c, h) => c.DragDelta -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.Primitives.Thumb, global::System.Windows.Controls.Primitives.DragDeltaEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey DragStartedEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.Primitives.Thumb, global::System.Windows.Controls.Primitives.DragStartedEventHandler>("DragStarted", static (c, h) => c.DragStarted += h, static (c, h) => c.DragStarted -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.Primitives.Thumb, global::System.Windows.Controls.Primitives.DragStartedEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_DragCompletedEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.Primitives.Thumb, global::System.Windows.Controls.Primitives.DragCompletedEventHandler>("DragCompleted", static (c, h) => c.DragCompleted += h, static (c, h) => c.DragCompleted -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.Primitives.Thumb, global::System.Windows.Controls.Primitives.DragCompletedEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_DragDeltaEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.Primitives.Thumb, global::System.Windows.Controls.Primitives.DragDeltaEventHandler>("DragDelta", static (c, h) => c.DragDelta += h, static (c, h) => c.DragDelta -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.Primitives.Thumb, global::System.Windows.Controls.Primitives.DragDeltaEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_DragStartedEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.Primitives.Thumb, global::System.Windows.Controls.Primitives.DragStartedEventHandler>("DragStarted", static (c, h) => c.DragStarted += h, static (c, h) => c.DragStarted -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.Primitives.Thumb, global::System.Windows.Controls.Primitives.DragStartedEventArgs>?)sink.Handler)?.Invoke(c, e));
 
     /// <summary>Handles <see cref="global::System.Windows.Controls.Primitives.Thumb.DragCompleted"/>.</summary>
     public static Node<T> OnDragCompleted<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.Controls.Primitives.Thumb, new()
-    { node.SetHandler(DragCompletedEvent, (global::System.Action<global::System.Windows.Controls.Primitives.Thumb, global::System.Windows.Controls.Primitives.DragCompletedEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_DragCompletedEvent, (global::System.Action<global::System.Windows.Controls.Primitives.Thumb, global::System.Windows.Controls.Primitives.DragCompletedEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Controls.Primitives.Thumb.DragCompleted"/>.</summary>
     public static Node<T> OnDragCompleted<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Controls.Primitives.DragCompletedEventArgs> handler) where T : global::System.Windows.Controls.Primitives.Thumb, new()
-    { node.SetHandler(DragCompletedEvent, (global::System.Action<global::System.Windows.Controls.Primitives.Thumb, global::System.Windows.Controls.Primitives.DragCompletedEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_DragCompletedEvent, (global::System.Action<global::System.Windows.Controls.Primitives.Thumb, global::System.Windows.Controls.Primitives.DragCompletedEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Controls.Primitives.Thumb.DragDelta"/>.</summary>
     public static Node<T> OnDragDelta<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.Controls.Primitives.Thumb, new()
-    { node.SetHandler(DragDeltaEvent, (global::System.Action<global::System.Windows.Controls.Primitives.Thumb, global::System.Windows.Controls.Primitives.DragDeltaEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_DragDeltaEvent, (global::System.Action<global::System.Windows.Controls.Primitives.Thumb, global::System.Windows.Controls.Primitives.DragDeltaEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Controls.Primitives.Thumb.DragDelta"/>.</summary>
     public static Node<T> OnDragDelta<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Controls.Primitives.DragDeltaEventArgs> handler) where T : global::System.Windows.Controls.Primitives.Thumb, new()
-    { node.SetHandler(DragDeltaEvent, (global::System.Action<global::System.Windows.Controls.Primitives.Thumb, global::System.Windows.Controls.Primitives.DragDeltaEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_DragDeltaEvent, (global::System.Action<global::System.Windows.Controls.Primitives.Thumb, global::System.Windows.Controls.Primitives.DragDeltaEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Controls.Primitives.Thumb.DragStarted"/>.</summary>
     public static Node<T> OnDragStarted<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.Controls.Primitives.Thumb, new()
-    { node.SetHandler(DragStartedEvent, (global::System.Action<global::System.Windows.Controls.Primitives.Thumb, global::System.Windows.Controls.Primitives.DragStartedEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_DragStartedEvent, (global::System.Action<global::System.Windows.Controls.Primitives.Thumb, global::System.Windows.Controls.Primitives.DragStartedEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Controls.Primitives.Thumb.DragStarted"/>.</summary>
     public static Node<T> OnDragStarted<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Controls.Primitives.DragStartedEventArgs> handler) where T : global::System.Windows.Controls.Primitives.Thumb, new()
-    { node.SetHandler(DragStartedEvent, (global::System.Action<global::System.Windows.Controls.Primitives.Thumb, global::System.Windows.Controls.Primitives.DragStartedEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_DragStartedEvent, (global::System.Action<global::System.Windows.Controls.Primitives.Thumb, global::System.Windows.Controls.Primitives.DragStartedEventArgs>)((c, e) => handler((T)c, e))); return node; }
 }
 
 /// <summary>NT Reactor methods of <see cref="global::System.Windows.Controls.Primitives.TickBar"/> (generated).</summary>
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static class TickBarReactor
 {
-    internal static readonly global::NT.Reactor.PropertyKey FillKey = WpfKeys.Property<global::System.Windows.Controls.Primitives.TickBar, global::System.Windows.Media.Brush>(global::System.Windows.Controls.Primitives.TickBar.FillProperty, "Fill");
-    internal static readonly global::NT.Reactor.PropertyKey IsDirectionReversedKey = WpfKeys.Property<global::System.Windows.Controls.Primitives.TickBar, bool>(global::System.Windows.Controls.Primitives.TickBar.IsDirectionReversedProperty, "IsDirectionReversed");
-    internal static readonly global::NT.Reactor.PropertyKey IsSelectionRangeEnabledKey = WpfKeys.Property<global::System.Windows.Controls.Primitives.TickBar, bool>(global::System.Windows.Controls.Primitives.TickBar.IsSelectionRangeEnabledProperty, "IsSelectionRangeEnabled");
-    internal static readonly global::NT.Reactor.PropertyKey MaximumKey = WpfKeys.Property<global::System.Windows.Controls.Primitives.TickBar, double>(global::System.Windows.Controls.Primitives.TickBar.MaximumProperty, "Maximum");
-    internal static readonly global::NT.Reactor.PropertyKey MinimumKey = WpfKeys.Property<global::System.Windows.Controls.Primitives.TickBar, double>(global::System.Windows.Controls.Primitives.TickBar.MinimumProperty, "Minimum");
-    internal static readonly global::NT.Reactor.PropertyKey PlacementKey = WpfKeys.Property<global::System.Windows.Controls.Primitives.TickBar, global::System.Windows.Controls.Primitives.TickBarPlacement>(global::System.Windows.Controls.Primitives.TickBar.PlacementProperty, "Placement");
-    internal static readonly global::NT.Reactor.PropertyKey ReservedSpaceKey = WpfKeys.Property<global::System.Windows.Controls.Primitives.TickBar, double>(global::System.Windows.Controls.Primitives.TickBar.ReservedSpaceProperty, "ReservedSpace");
-    internal static readonly global::NT.Reactor.PropertyKey SelectionEndKey = WpfKeys.Property<global::System.Windows.Controls.Primitives.TickBar, double>(global::System.Windows.Controls.Primitives.TickBar.SelectionEndProperty, "SelectionEnd");
-    internal static readonly global::NT.Reactor.PropertyKey SelectionStartKey = WpfKeys.Property<global::System.Windows.Controls.Primitives.TickBar, double>(global::System.Windows.Controls.Primitives.TickBar.SelectionStartProperty, "SelectionStart");
-    internal static readonly global::NT.Reactor.PropertyKey TickFrequencyKey = WpfKeys.Property<global::System.Windows.Controls.Primitives.TickBar, double>(global::System.Windows.Controls.Primitives.TickBar.TickFrequencyProperty, "TickFrequency");
-    internal static readonly global::NT.Reactor.PropertyKey TicksKey = WpfKeys.Property<global::System.Windows.Controls.Primitives.TickBar, global::System.Windows.Media.DoubleCollection>(global::System.Windows.Controls.Primitives.TickBar.TicksProperty, "Ticks");
+    internal static readonly global::NT.Reactor.PropertyKey s_FillProperty = WpfKeys.Property<global::System.Windows.Controls.Primitives.TickBar, global::System.Windows.Media.Brush>(global::System.Windows.Controls.Primitives.TickBar.FillProperty, "Fill");
+    internal static readonly global::NT.Reactor.PropertyKey s_IsDirectionReversedProperty = WpfKeys.Property<global::System.Windows.Controls.Primitives.TickBar, bool>(global::System.Windows.Controls.Primitives.TickBar.IsDirectionReversedProperty, "IsDirectionReversed");
+    internal static readonly global::NT.Reactor.PropertyKey s_IsSelectionRangeEnabledProperty = WpfKeys.Property<global::System.Windows.Controls.Primitives.TickBar, bool>(global::System.Windows.Controls.Primitives.TickBar.IsSelectionRangeEnabledProperty, "IsSelectionRangeEnabled");
+    internal static readonly global::NT.Reactor.PropertyKey s_MaximumProperty = WpfKeys.Property<global::System.Windows.Controls.Primitives.TickBar, double>(global::System.Windows.Controls.Primitives.TickBar.MaximumProperty, "Maximum");
+    internal static readonly global::NT.Reactor.PropertyKey s_MinimumProperty = WpfKeys.Property<global::System.Windows.Controls.Primitives.TickBar, double>(global::System.Windows.Controls.Primitives.TickBar.MinimumProperty, "Minimum");
+    internal static readonly global::NT.Reactor.PropertyKey s_PlacementProperty = WpfKeys.Property<global::System.Windows.Controls.Primitives.TickBar, global::System.Windows.Controls.Primitives.TickBarPlacement>(global::System.Windows.Controls.Primitives.TickBar.PlacementProperty, "Placement");
+    internal static readonly global::NT.Reactor.PropertyKey s_ReservedSpaceProperty = WpfKeys.Property<global::System.Windows.Controls.Primitives.TickBar, double>(global::System.Windows.Controls.Primitives.TickBar.ReservedSpaceProperty, "ReservedSpace");
+    internal static readonly global::NT.Reactor.PropertyKey s_SelectionEndProperty = WpfKeys.Property<global::System.Windows.Controls.Primitives.TickBar, double>(global::System.Windows.Controls.Primitives.TickBar.SelectionEndProperty, "SelectionEnd");
+    internal static readonly global::NT.Reactor.PropertyKey s_SelectionStartProperty = WpfKeys.Property<global::System.Windows.Controls.Primitives.TickBar, double>(global::System.Windows.Controls.Primitives.TickBar.SelectionStartProperty, "SelectionStart");
+    internal static readonly global::NT.Reactor.PropertyKey s_TickFrequencyProperty = WpfKeys.Property<global::System.Windows.Controls.Primitives.TickBar, double>(global::System.Windows.Controls.Primitives.TickBar.TickFrequencyProperty, "TickFrequency");
+    internal static readonly global::NT.Reactor.PropertyKey s_TicksProperty = WpfKeys.Property<global::System.Windows.Controls.Primitives.TickBar, global::System.Windows.Media.DoubleCollection>(global::System.Windows.Controls.Primitives.TickBar.TicksProperty, "Ticks");
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Primitives.TickBar.Fill"/>.</summary>
     public static Node<T> Fill<T>(this Node<T> node, global::System.Windows.Media.Brush value) where T : global::System.Windows.Controls.Primitives.TickBar, new()
-    { node.SetProperty(FillKey, value); return node; }
+    { node.SetProperty(s_FillProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Primitives.TickBar.IsDirectionReversed"/>.</summary>
     public static Node<T> IsDirectionReversed<T>(this Node<T> node, bool value = true) where T : global::System.Windows.Controls.Primitives.TickBar, new()
-    { node.SetProperty(IsDirectionReversedKey, value); return node; }
+    { node.SetProperty(s_IsDirectionReversedProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Primitives.TickBar.IsSelectionRangeEnabled"/>.</summary>
     public static Node<T> IsSelectionRangeEnabled<T>(this Node<T> node, bool value = true) where T : global::System.Windows.Controls.Primitives.TickBar, new()
-    { node.SetProperty(IsSelectionRangeEnabledKey, value); return node; }
+    { node.SetProperty(s_IsSelectionRangeEnabledProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Primitives.TickBar.Maximum"/>.</summary>
     public static Node<T> Maximum<T>(this Node<T> node, double value) where T : global::System.Windows.Controls.Primitives.TickBar, new()
-    { node.SetProperty(MaximumKey, value); return node; }
+    { node.SetProperty(s_MaximumProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Primitives.TickBar.Minimum"/>.</summary>
     public static Node<T> Minimum<T>(this Node<T> node, double value) where T : global::System.Windows.Controls.Primitives.TickBar, new()
-    { node.SetProperty(MinimumKey, value); return node; }
+    { node.SetProperty(s_MinimumProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Primitives.TickBar.Placement"/>.</summary>
     public static Node<T> Placement<T>(this Node<T> node, global::System.Windows.Controls.Primitives.TickBarPlacement value) where T : global::System.Windows.Controls.Primitives.TickBar, new()
-    { node.SetProperty(PlacementKey, value); return node; }
+    { node.SetProperty(s_PlacementProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Primitives.TickBar.ReservedSpace"/>.</summary>
     public static Node<T> ReservedSpace<T>(this Node<T> node, double value) where T : global::System.Windows.Controls.Primitives.TickBar, new()
-    { node.SetProperty(ReservedSpaceKey, value); return node; }
+    { node.SetProperty(s_ReservedSpaceProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Primitives.TickBar.SelectionEnd"/>.</summary>
     public static Node<T> SelectionEnd<T>(this Node<T> node, double value) where T : global::System.Windows.Controls.Primitives.TickBar, new()
-    { node.SetProperty(SelectionEndKey, value); return node; }
+    { node.SetProperty(s_SelectionEndProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Primitives.TickBar.SelectionStart"/>.</summary>
     public static Node<T> SelectionStart<T>(this Node<T> node, double value) where T : global::System.Windows.Controls.Primitives.TickBar, new()
-    { node.SetProperty(SelectionStartKey, value); return node; }
+    { node.SetProperty(s_SelectionStartProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Primitives.TickBar.TickFrequency"/>.</summary>
     public static Node<T> TickFrequency<T>(this Node<T> node, double value) where T : global::System.Windows.Controls.Primitives.TickBar, new()
-    { node.SetProperty(TickFrequencyKey, value); return node; }
+    { node.SetProperty(s_TickFrequencyProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Primitives.TickBar.Ticks"/>.</summary>
     public static Node<T> Ticks<T>(this Node<T> node, global::System.Windows.Media.DoubleCollection value) where T : global::System.Windows.Controls.Primitives.TickBar, new()
-    { node.SetProperty(TicksKey, value); return node; }
+    { node.SetProperty(s_TicksProperty, value); return node; }
 }
 
 /// <summary>NT Reactor methods of <see cref="global::System.Windows.Controls.Primitives.ToggleButton"/> (generated).</summary>
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static class ToggleButtonReactor
 {
-    internal static readonly global::NT.Reactor.PropertyKey IsCheckedKey = WpfKeys.Property<global::System.Windows.Controls.Primitives.ToggleButton, bool?>(global::System.Windows.Controls.Primitives.ToggleButton.IsCheckedProperty, "IsChecked");
-    internal static readonly global::NT.Reactor.PropertyKey IsThreeStateKey = WpfKeys.Property<global::System.Windows.Controls.Primitives.ToggleButton, bool>(global::System.Windows.Controls.Primitives.ToggleButton.IsThreeStateProperty, "IsThreeState");
-    internal static readonly global::NT.Reactor.EventKey CheckedEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.Primitives.ToggleButton, global::System.Windows.RoutedEventHandler>("Checked", static (c, h) => c.Checked += h, static (c, h) => c.Checked -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.Primitives.ToggleButton, global::System.Windows.RoutedEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey IndeterminateEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.Primitives.ToggleButton, global::System.Windows.RoutedEventHandler>("Indeterminate", static (c, h) => c.Indeterminate += h, static (c, h) => c.Indeterminate -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.Primitives.ToggleButton, global::System.Windows.RoutedEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey UncheckedEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.Primitives.ToggleButton, global::System.Windows.RoutedEventHandler>("Unchecked", static (c, h) => c.Unchecked += h, static (c, h) => c.Unchecked -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.Primitives.ToggleButton, global::System.Windows.RoutedEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.PropertyKey s_IsCheckedProperty = WpfKeys.Property<global::System.Windows.Controls.Primitives.ToggleButton, bool?>(global::System.Windows.Controls.Primitives.ToggleButton.IsCheckedProperty, "IsChecked");
+    internal static readonly global::NT.Reactor.PropertyKey s_IsThreeStateProperty = WpfKeys.Property<global::System.Windows.Controls.Primitives.ToggleButton, bool>(global::System.Windows.Controls.Primitives.ToggleButton.IsThreeStateProperty, "IsThreeState");
+    internal static readonly global::NT.Reactor.EventKey s_CheckedEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.Primitives.ToggleButton, global::System.Windows.RoutedEventHandler>("Checked", static (c, h) => c.Checked += h, static (c, h) => c.Checked -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.Primitives.ToggleButton, global::System.Windows.RoutedEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_IndeterminateEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.Primitives.ToggleButton, global::System.Windows.RoutedEventHandler>("Indeterminate", static (c, h) => c.Indeterminate += h, static (c, h) => c.Indeterminate -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.Primitives.ToggleButton, global::System.Windows.RoutedEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_UncheckedEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.Primitives.ToggleButton, global::System.Windows.RoutedEventHandler>("Unchecked", static (c, h) => c.Unchecked += h, static (c, h) => c.Unchecked -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.Primitives.ToggleButton, global::System.Windows.RoutedEventArgs>?)sink.Handler)?.Invoke(c, e));
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Primitives.ToggleButton.IsChecked"/>.</summary>
     public static Node<T> IsChecked<T>(this Node<T> node, bool? value) where T : global::System.Windows.Controls.Primitives.ToggleButton, new()
-    { node.SetProperty(IsCheckedKey, value); return node; }
+    { node.SetProperty(s_IsCheckedProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Primitives.ToggleButton.IsThreeState"/>.</summary>
     public static Node<T> IsThreeState<T>(this Node<T> node, bool value = true) where T : global::System.Windows.Controls.Primitives.ToggleButton, new()
-    { node.SetProperty(IsThreeStateKey, value); return node; }
+    { node.SetProperty(s_IsThreeStateProperty, value); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Controls.Primitives.ToggleButton.Checked"/>.</summary>
     public static Node<T> OnChecked<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.Controls.Primitives.ToggleButton, new()
-    { node.SetHandler(CheckedEvent, (global::System.Action<global::System.Windows.Controls.Primitives.ToggleButton, global::System.Windows.RoutedEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_CheckedEvent, (global::System.Action<global::System.Windows.Controls.Primitives.ToggleButton, global::System.Windows.RoutedEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Controls.Primitives.ToggleButton.Checked"/>.</summary>
     public static Node<T> OnChecked<T>(this Node<T> node, global::System.Action<T, global::System.Windows.RoutedEventArgs> handler) where T : global::System.Windows.Controls.Primitives.ToggleButton, new()
-    { node.SetHandler(CheckedEvent, (global::System.Action<global::System.Windows.Controls.Primitives.ToggleButton, global::System.Windows.RoutedEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_CheckedEvent, (global::System.Action<global::System.Windows.Controls.Primitives.ToggleButton, global::System.Windows.RoutedEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Controls.Primitives.ToggleButton.Indeterminate"/>.</summary>
     public static Node<T> OnIndeterminate<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.Controls.Primitives.ToggleButton, new()
-    { node.SetHandler(IndeterminateEvent, (global::System.Action<global::System.Windows.Controls.Primitives.ToggleButton, global::System.Windows.RoutedEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_IndeterminateEvent, (global::System.Action<global::System.Windows.Controls.Primitives.ToggleButton, global::System.Windows.RoutedEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Controls.Primitives.ToggleButton.Indeterminate"/>.</summary>
     public static Node<T> OnIndeterminate<T>(this Node<T> node, global::System.Action<T, global::System.Windows.RoutedEventArgs> handler) where T : global::System.Windows.Controls.Primitives.ToggleButton, new()
-    { node.SetHandler(IndeterminateEvent, (global::System.Action<global::System.Windows.Controls.Primitives.ToggleButton, global::System.Windows.RoutedEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_IndeterminateEvent, (global::System.Action<global::System.Windows.Controls.Primitives.ToggleButton, global::System.Windows.RoutedEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Controls.Primitives.ToggleButton.Unchecked"/>.</summary>
     public static Node<T> OnUnchecked<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.Controls.Primitives.ToggleButton, new()
-    { node.SetHandler(UncheckedEvent, (global::System.Action<global::System.Windows.Controls.Primitives.ToggleButton, global::System.Windows.RoutedEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_UncheckedEvent, (global::System.Action<global::System.Windows.Controls.Primitives.ToggleButton, global::System.Windows.RoutedEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Controls.Primitives.ToggleButton.Unchecked"/>.</summary>
     public static Node<T> OnUnchecked<T>(this Node<T> node, global::System.Action<T, global::System.Windows.RoutedEventArgs> handler) where T : global::System.Windows.Controls.Primitives.ToggleButton, new()
-    { node.SetHandler(UncheckedEvent, (global::System.Action<global::System.Windows.Controls.Primitives.ToggleButton, global::System.Windows.RoutedEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_UncheckedEvent, (global::System.Action<global::System.Windows.Controls.Primitives.ToggleButton, global::System.Windows.RoutedEventArgs>)((c, e) => handler((T)c, e))); return node; }
 }
 
 /// <summary>NT Reactor methods of <see cref="global::System.Windows.Controls.Primitives.ToolBarOverflowPanel"/> (generated).</summary>
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static class ToolBarOverflowPanelReactor
 {
-    internal static readonly global::NT.Reactor.PropertyKey WrapWidthKey = WpfKeys.Property<global::System.Windows.Controls.Primitives.ToolBarOverflowPanel, double>(global::System.Windows.Controls.Primitives.ToolBarOverflowPanel.WrapWidthProperty, "WrapWidth");
+    internal static readonly global::NT.Reactor.PropertyKey s_WrapWidthProperty = WpfKeys.Property<global::System.Windows.Controls.Primitives.ToolBarOverflowPanel, double>(global::System.Windows.Controls.Primitives.ToolBarOverflowPanel.WrapWidthProperty, "WrapWidth");
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Primitives.ToolBarOverflowPanel.WrapWidth"/>.</summary>
     public static Node<T> WrapWidth<T>(this Node<T> node, double value) where T : global::System.Windows.Controls.Primitives.ToolBarOverflowPanel, new()
-    { node.SetProperty(WrapWidthKey, value); return node; }
+    { node.SetProperty(s_WrapWidthProperty, value); return node; }
 }
 
 /// <summary>NT Reactor methods of <see cref="global::System.Windows.Controls.Primitives.Track"/> (generated).</summary>
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static class TrackReactor
 {
-    internal static readonly global::NT.Reactor.PropertyKey IsDirectionReversedKey = WpfKeys.Property<global::System.Windows.Controls.Primitives.Track, bool>(global::System.Windows.Controls.Primitives.Track.IsDirectionReversedProperty, "IsDirectionReversed");
-    internal static readonly global::NT.Reactor.PropertyKey MaximumKey = WpfKeys.Property<global::System.Windows.Controls.Primitives.Track, double>(global::System.Windows.Controls.Primitives.Track.MaximumProperty, "Maximum");
-    internal static readonly global::NT.Reactor.PropertyKey MinimumKey = WpfKeys.Property<global::System.Windows.Controls.Primitives.Track, double>(global::System.Windows.Controls.Primitives.Track.MinimumProperty, "Minimum");
-    internal static readonly global::NT.Reactor.PropertyKey OrientationKey = WpfKeys.Property<global::System.Windows.Controls.Primitives.Track, global::System.Windows.Controls.Orientation>(global::System.Windows.Controls.Primitives.Track.OrientationProperty, "Orientation");
-    internal static readonly global::NT.Reactor.PropertyKey ValueKey = WpfKeys.Property<global::System.Windows.Controls.Primitives.Track, double>(global::System.Windows.Controls.Primitives.Track.ValueProperty, "Value");
-    internal static readonly global::NT.Reactor.PropertyKey ViewportSizeKey = WpfKeys.Property<global::System.Windows.Controls.Primitives.Track, double>(global::System.Windows.Controls.Primitives.Track.ViewportSizeProperty, "ViewportSize");
+    internal static readonly global::NT.Reactor.PropertyKey s_IsDirectionReversedProperty = WpfKeys.Property<global::System.Windows.Controls.Primitives.Track, bool>(global::System.Windows.Controls.Primitives.Track.IsDirectionReversedProperty, "IsDirectionReversed");
+    internal static readonly global::NT.Reactor.PropertyKey s_MaximumProperty = WpfKeys.Property<global::System.Windows.Controls.Primitives.Track, double>(global::System.Windows.Controls.Primitives.Track.MaximumProperty, "Maximum");
+    internal static readonly global::NT.Reactor.PropertyKey s_MinimumProperty = WpfKeys.Property<global::System.Windows.Controls.Primitives.Track, double>(global::System.Windows.Controls.Primitives.Track.MinimumProperty, "Minimum");
+    internal static readonly global::NT.Reactor.PropertyKey s_OrientationProperty = WpfKeys.Property<global::System.Windows.Controls.Primitives.Track, global::System.Windows.Controls.Orientation>(global::System.Windows.Controls.Primitives.Track.OrientationProperty, "Orientation");
+    internal static readonly global::NT.Reactor.PropertyKey s_ValueProperty = WpfKeys.Property<global::System.Windows.Controls.Primitives.Track, double>(global::System.Windows.Controls.Primitives.Track.ValueProperty, "Value");
+    internal static readonly global::NT.Reactor.PropertyKey s_ViewportSizeProperty = WpfKeys.Property<global::System.Windows.Controls.Primitives.Track, double>(global::System.Windows.Controls.Primitives.Track.ViewportSizeProperty, "ViewportSize");
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Primitives.Track.IsDirectionReversed"/>.</summary>
     public static Node<T> IsDirectionReversed<T>(this Node<T> node, bool value = true) where T : global::System.Windows.Controls.Primitives.Track, new()
-    { node.SetProperty(IsDirectionReversedKey, value); return node; }
+    { node.SetProperty(s_IsDirectionReversedProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Primitives.Track.Maximum"/>.</summary>
     public static Node<T> Maximum<T>(this Node<T> node, double value) where T : global::System.Windows.Controls.Primitives.Track, new()
-    { node.SetProperty(MaximumKey, value); return node; }
+    { node.SetProperty(s_MaximumProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Primitives.Track.Minimum"/>.</summary>
     public static Node<T> Minimum<T>(this Node<T> node, double value) where T : global::System.Windows.Controls.Primitives.Track, new()
-    { node.SetProperty(MinimumKey, value); return node; }
+    { node.SetProperty(s_MinimumProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Primitives.Track.Orientation"/>.</summary>
     public static Node<T> Orientation<T>(this Node<T> node, global::System.Windows.Controls.Orientation value) where T : global::System.Windows.Controls.Primitives.Track, new()
-    { node.SetProperty(OrientationKey, value); return node; }
+    { node.SetProperty(s_OrientationProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Primitives.Track.Value"/>.</summary>
     public static Node<T> Value<T>(this Node<T> node, double value) where T : global::System.Windows.Controls.Primitives.Track, new()
-    { node.SetProperty(ValueKey, value); return node; }
+    { node.SetProperty(s_ValueProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Primitives.Track.ViewportSize"/>.</summary>
     public static Node<T> ViewportSize<T>(this Node<T> node, double value) where T : global::System.Windows.Controls.Primitives.Track, new()
-    { node.SetProperty(ViewportSizeKey, value); return node; }
+    { node.SetProperty(s_ViewportSizeProperty, value); return node; }
 }
 
 /// <summary>NT Reactor methods of <see cref="global::System.Windows.Controls.Primitives.UniformGrid"/> (generated).</summary>
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static class UniformGridReactor
 {
-    internal static readonly global::NT.Reactor.PropertyKey ColumnsKey = WpfKeys.Property<global::System.Windows.Controls.Primitives.UniformGrid, int>(global::System.Windows.Controls.Primitives.UniformGrid.ColumnsProperty, "Columns");
-    internal static readonly global::NT.Reactor.PropertyKey FirstColumnKey = WpfKeys.Property<global::System.Windows.Controls.Primitives.UniformGrid, int>(global::System.Windows.Controls.Primitives.UniformGrid.FirstColumnProperty, "FirstColumn");
-    internal static readonly global::NT.Reactor.PropertyKey RowsKey = WpfKeys.Property<global::System.Windows.Controls.Primitives.UniformGrid, int>(global::System.Windows.Controls.Primitives.UniformGrid.RowsProperty, "Rows");
+    internal static readonly global::NT.Reactor.PropertyKey s_ColumnsProperty = WpfKeys.Property<global::System.Windows.Controls.Primitives.UniformGrid, int>(global::System.Windows.Controls.Primitives.UniformGrid.ColumnsProperty, "Columns");
+    internal static readonly global::NT.Reactor.PropertyKey s_FirstColumnProperty = WpfKeys.Property<global::System.Windows.Controls.Primitives.UniformGrid, int>(global::System.Windows.Controls.Primitives.UniformGrid.FirstColumnProperty, "FirstColumn");
+    internal static readonly global::NT.Reactor.PropertyKey s_RowsProperty = WpfKeys.Property<global::System.Windows.Controls.Primitives.UniformGrid, int>(global::System.Windows.Controls.Primitives.UniformGrid.RowsProperty, "Rows");
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Primitives.UniformGrid.Columns"/>.</summary>
     public static Node<T> Columns<T>(this Node<T> node, int value) where T : global::System.Windows.Controls.Primitives.UniformGrid, new()
-    { node.SetProperty(ColumnsKey, value); return node; }
+    { node.SetProperty(s_ColumnsProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Primitives.UniformGrid.FirstColumn"/>.</summary>
     public static Node<T> FirstColumn<T>(this Node<T> node, int value) where T : global::System.Windows.Controls.Primitives.UniformGrid, new()
-    { node.SetProperty(FirstColumnKey, value); return node; }
+    { node.SetProperty(s_FirstColumnProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Primitives.UniformGrid.Rows"/>.</summary>
     public static Node<T> Rows<T>(this Node<T> node, int value) where T : global::System.Windows.Controls.Primitives.UniformGrid, new()
-    { node.SetProperty(RowsKey, value); return node; }
+    { node.SetProperty(s_RowsProperty, value); return node; }
 }

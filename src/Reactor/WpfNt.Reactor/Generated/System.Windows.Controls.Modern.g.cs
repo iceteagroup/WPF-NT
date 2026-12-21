@@ -12,1269 +12,1269 @@ namespace System.Windows.Controls.Reactor;
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static class AdaptiveTriggerReactor
 {
-    internal static readonly global::NT.Reactor.PropertyKey MinWindowHeightKey = WpfKeys.Property<global::System.Windows.Controls.Modern.AdaptiveTrigger, double>(global::System.Windows.Controls.Modern.AdaptiveTrigger.MinWindowHeightProperty, "MinWindowHeight");
-    internal static readonly global::NT.Reactor.PropertyKey MinWindowWidthKey = WpfKeys.Property<global::System.Windows.Controls.Modern.AdaptiveTrigger, double>(global::System.Windows.Controls.Modern.AdaptiveTrigger.MinWindowWidthProperty, "MinWindowWidth");
+    internal static readonly global::NT.Reactor.PropertyKey s_MinWindowHeightProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.AdaptiveTrigger, double>(global::System.Windows.Controls.Modern.AdaptiveTrigger.MinWindowHeightProperty, "MinWindowHeight");
+    internal static readonly global::NT.Reactor.PropertyKey s_MinWindowWidthProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.AdaptiveTrigger, double>(global::System.Windows.Controls.Modern.AdaptiveTrigger.MinWindowWidthProperty, "MinWindowWidth");
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.AdaptiveTrigger.MinWindowHeight"/>.</summary>
     public static Node<T> MinWindowHeight<T>(this Node<T> node, double value) where T : global::System.Windows.Controls.Modern.AdaptiveTrigger, new()
-    { node.SetProperty(MinWindowHeightKey, value); return node; }
+    { node.SetProperty(s_MinWindowHeightProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.AdaptiveTrigger.MinWindowWidth"/>.</summary>
     public static Node<T> MinWindowWidth<T>(this Node<T> node, double value) where T : global::System.Windows.Controls.Modern.AdaptiveTrigger, new()
-    { node.SetProperty(MinWindowWidthKey, value); return node; }
+    { node.SetProperty(s_MinWindowWidthProperty, value); return node; }
 }
 
 /// <summary>NT Reactor methods of <see cref="global::System.Windows.Controls.Modern.AutoLayout"/> (generated).</summary>
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static class AutoLayoutReactor
 {
-    internal static readonly global::NT.Reactor.PropertyKey BorderBrushKey = WpfKeys.Property<global::System.Windows.Controls.Modern.AutoLayout, global::System.Windows.Media.Brush>(global::System.Windows.Controls.Modern.AutoLayout.BorderBrushProperty, "BorderBrush");
-    internal static readonly global::NT.Reactor.PropertyKey BorderThicknessKey = WpfKeys.Property<global::System.Windows.Controls.Modern.AutoLayout, global::System.Windows.Thickness>(global::System.Windows.Controls.Modern.AutoLayout.BorderThicknessProperty, "BorderThickness");
-    internal static readonly global::NT.Reactor.PropertyKey CornerRadiusKey = WpfKeys.Property<global::System.Windows.Controls.Modern.AutoLayout, global::System.Windows.CornerRadius>(global::System.Windows.Controls.Modern.AutoLayout.CornerRadiusProperty, "CornerRadius");
-    internal static readonly global::NT.Reactor.PropertyKey CounterAxisAlignmentKey = WpfKeys.Property<global::System.Windows.Controls.Modern.AutoLayout, global::System.Windows.Controls.Modern.AutoLayoutAlignment>(global::System.Windows.Controls.Modern.AutoLayout.CounterAxisAlignmentProperty, "CounterAxisAlignment");
-    internal static readonly global::NT.Reactor.PropertyKey JustifyKey = WpfKeys.Property<global::System.Windows.Controls.Modern.AutoLayout, global::System.Windows.Controls.Modern.AutoLayoutJustify>(global::System.Windows.Controls.Modern.AutoLayout.JustifyProperty, "Justify");
-    internal static readonly global::NT.Reactor.PropertyKey OrientationKey = WpfKeys.Property<global::System.Windows.Controls.Modern.AutoLayout, global::System.Windows.Controls.Orientation>(global::System.Windows.Controls.Modern.AutoLayout.OrientationProperty, "Orientation");
-    internal static readonly global::NT.Reactor.PropertyKey PaddingKey = WpfKeys.Property<global::System.Windows.Controls.Modern.AutoLayout, global::System.Windows.Thickness>(global::System.Windows.Controls.Modern.AutoLayout.PaddingProperty, "Padding");
-    internal static readonly global::NT.Reactor.PropertyKey PrimaryAxisAlignmentKey = WpfKeys.Property<global::System.Windows.Controls.Modern.AutoLayout, global::System.Windows.Controls.Modern.AutoLayoutAlignment>(global::System.Windows.Controls.Modern.AutoLayout.PrimaryAxisAlignmentProperty, "PrimaryAxisAlignment");
-    internal static readonly global::NT.Reactor.PropertyKey SpacingKey = WpfKeys.Property<global::System.Windows.Controls.Modern.AutoLayout, double>(global::System.Windows.Controls.Modern.AutoLayout.SpacingProperty, "Spacing");
-    internal static readonly global::NT.Reactor.PropertyKey CounterAlignmentAttachedKey = WpfKeys.Attached<global::System.Windows.Controls.Modern.AutoLayoutAlignment?>(global::System.Windows.Controls.Modern.AutoLayout.CounterAlignmentProperty, "AutoLayout.CounterAlignment");
-    internal static readonly global::NT.Reactor.PropertyKey CounterLengthAttachedKey = WpfKeys.Attached<double>(global::System.Windows.Controls.Modern.AutoLayout.CounterLengthProperty, "AutoLayout.CounterLength");
-    internal static readonly global::NT.Reactor.PropertyKey IsIndependentLayoutAttachedKey = WpfKeys.Attached<bool>(global::System.Windows.Controls.Modern.AutoLayout.IsIndependentLayoutProperty, "AutoLayout.IsIndependentLayout");
-    internal static readonly global::NT.Reactor.PropertyKey PrimaryAlignmentAttachedKey = WpfKeys.Attached<global::System.Windows.Controls.Modern.AutoLayoutSizing>(global::System.Windows.Controls.Modern.AutoLayout.PrimaryAlignmentProperty, "AutoLayout.PrimaryAlignment");
-    internal static readonly global::NT.Reactor.PropertyKey PrimaryLengthAttachedKey = WpfKeys.Attached<double>(global::System.Windows.Controls.Modern.AutoLayout.PrimaryLengthProperty, "AutoLayout.PrimaryLength");
+    internal static readonly global::NT.Reactor.PropertyKey s_BorderBrushProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.AutoLayout, global::System.Windows.Media.Brush>(global::System.Windows.Controls.Modern.AutoLayout.BorderBrushProperty, "BorderBrush");
+    internal static readonly global::NT.Reactor.PropertyKey s_BorderThicknessProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.AutoLayout, global::System.Windows.Thickness>(global::System.Windows.Controls.Modern.AutoLayout.BorderThicknessProperty, "BorderThickness");
+    internal static readonly global::NT.Reactor.PropertyKey s_CornerRadiusProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.AutoLayout, global::System.Windows.CornerRadius>(global::System.Windows.Controls.Modern.AutoLayout.CornerRadiusProperty, "CornerRadius");
+    internal static readonly global::NT.Reactor.PropertyKey s_CounterAxisAlignmentProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.AutoLayout, global::System.Windows.Controls.Modern.AutoLayoutAlignment>(global::System.Windows.Controls.Modern.AutoLayout.CounterAxisAlignmentProperty, "CounterAxisAlignment");
+    internal static readonly global::NT.Reactor.PropertyKey s_JustifyProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.AutoLayout, global::System.Windows.Controls.Modern.AutoLayoutJustify>(global::System.Windows.Controls.Modern.AutoLayout.JustifyProperty, "Justify");
+    internal static readonly global::NT.Reactor.PropertyKey s_OrientationProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.AutoLayout, global::System.Windows.Controls.Orientation>(global::System.Windows.Controls.Modern.AutoLayout.OrientationProperty, "Orientation");
+    internal static readonly global::NT.Reactor.PropertyKey s_PaddingProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.AutoLayout, global::System.Windows.Thickness>(global::System.Windows.Controls.Modern.AutoLayout.PaddingProperty, "Padding");
+    internal static readonly global::NT.Reactor.PropertyKey s_PrimaryAxisAlignmentProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.AutoLayout, global::System.Windows.Controls.Modern.AutoLayoutAlignment>(global::System.Windows.Controls.Modern.AutoLayout.PrimaryAxisAlignmentProperty, "PrimaryAxisAlignment");
+    internal static readonly global::NT.Reactor.PropertyKey s_SpacingProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.AutoLayout, double>(global::System.Windows.Controls.Modern.AutoLayout.SpacingProperty, "Spacing");
+    internal static readonly global::NT.Reactor.PropertyKey s_CounterAlignmentAttached = WpfKeys.Attached<global::System.Windows.Controls.Modern.AutoLayoutAlignment?>(global::System.Windows.Controls.Modern.AutoLayout.CounterAlignmentProperty, "AutoLayout.CounterAlignment");
+    internal static readonly global::NT.Reactor.PropertyKey s_CounterLengthAttached = WpfKeys.Attached<double>(global::System.Windows.Controls.Modern.AutoLayout.CounterLengthProperty, "AutoLayout.CounterLength");
+    internal static readonly global::NT.Reactor.PropertyKey s_IsIndependentLayoutAttached = WpfKeys.Attached<bool>(global::System.Windows.Controls.Modern.AutoLayout.IsIndependentLayoutProperty, "AutoLayout.IsIndependentLayout");
+    internal static readonly global::NT.Reactor.PropertyKey s_PrimaryAlignmentAttached = WpfKeys.Attached<global::System.Windows.Controls.Modern.AutoLayoutSizing>(global::System.Windows.Controls.Modern.AutoLayout.PrimaryAlignmentProperty, "AutoLayout.PrimaryAlignment");
+    internal static readonly global::NT.Reactor.PropertyKey s_PrimaryLengthAttached = WpfKeys.Attached<double>(global::System.Windows.Controls.Modern.AutoLayout.PrimaryLengthProperty, "AutoLayout.PrimaryLength");
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.AutoLayout.BorderBrush"/>.</summary>
     public static Node<T> BorderBrush<T>(this Node<T> node, global::System.Windows.Media.Brush value) where T : global::System.Windows.Controls.Modern.AutoLayout, new()
-    { node.SetProperty(BorderBrushKey, value); return node; }
+    { node.SetProperty(s_BorderBrushProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.AutoLayout.BorderThickness"/>.</summary>
     public static Node<T> BorderThickness<T>(this Node<T> node, global::System.Windows.Thickness value) where T : global::System.Windows.Controls.Modern.AutoLayout, new()
-    { node.SetProperty(BorderThicknessKey, value); return node; }
+    { node.SetProperty(s_BorderThicknessProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.AutoLayout.CornerRadius"/>.</summary>
     public static Node<T> CornerRadius<T>(this Node<T> node, global::System.Windows.CornerRadius value) where T : global::System.Windows.Controls.Modern.AutoLayout, new()
-    { node.SetProperty(CornerRadiusKey, value); return node; }
+    { node.SetProperty(s_CornerRadiusProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.AutoLayout.CounterAxisAlignment"/>.</summary>
     public static Node<T> CounterAxisAlignment<T>(this Node<T> node, global::System.Windows.Controls.Modern.AutoLayoutAlignment value) where T : global::System.Windows.Controls.Modern.AutoLayout, new()
-    { node.SetProperty(CounterAxisAlignmentKey, value); return node; }
+    { node.SetProperty(s_CounterAxisAlignmentProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.AutoLayout.Justify"/>.</summary>
     public static Node<T> Justify<T>(this Node<T> node, global::System.Windows.Controls.Modern.AutoLayoutJustify value) where T : global::System.Windows.Controls.Modern.AutoLayout, new()
-    { node.SetProperty(JustifyKey, value); return node; }
+    { node.SetProperty(s_JustifyProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.AutoLayout.Orientation"/>.</summary>
     public static Node<T> Orientation<T>(this Node<T> node, global::System.Windows.Controls.Orientation value) where T : global::System.Windows.Controls.Modern.AutoLayout, new()
-    { node.SetProperty(OrientationKey, value); return node; }
+    { node.SetProperty(s_OrientationProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.AutoLayout.Padding"/>.</summary>
     public static Node<T> Padding<T>(this Node<T> node, global::System.Windows.Thickness value) where T : global::System.Windows.Controls.Modern.AutoLayout, new()
-    { node.SetProperty(PaddingKey, value); return node; }
+    { node.SetProperty(s_PaddingProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.AutoLayout.PrimaryAxisAlignment"/>.</summary>
     public static Node<T> PrimaryAxisAlignment<T>(this Node<T> node, global::System.Windows.Controls.Modern.AutoLayoutAlignment value) where T : global::System.Windows.Controls.Modern.AutoLayout, new()
-    { node.SetProperty(PrimaryAxisAlignmentKey, value); return node; }
+    { node.SetProperty(s_PrimaryAxisAlignmentProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.AutoLayout.Spacing"/>.</summary>
     public static Node<T> Spacing<T>(this Node<T> node, double value) where T : global::System.Windows.Controls.Modern.AutoLayout, new()
-    { node.SetProperty(SpacingKey, value); return node; }
+    { node.SetProperty(s_SpacingProperty, value); return node; }
 
     /// <summary>Sets the attached property <see cref="global::System.Windows.Controls.Modern.AutoLayout.CounterAlignmentProperty"/> on the node's element.</summary>
     public static Node<T> AutoLayoutCounterAlignment<T>(this Node<T> node, global::System.Windows.Controls.Modern.AutoLayoutAlignment? value) where T : global::System.Windows.UIElement, new()
-    { node.SetProperty(CounterAlignmentAttachedKey, value); return node; }
+    { node.SetProperty(s_CounterAlignmentAttached, value); return node; }
 
     /// <summary>Sets the attached property <see cref="global::System.Windows.Controls.Modern.AutoLayout.CounterLengthProperty"/> on the node's element.</summary>
     public static Node<T> AutoLayoutCounterLength<T>(this Node<T> node, double value) where T : global::System.Windows.UIElement, new()
-    { node.SetProperty(CounterLengthAttachedKey, value); return node; }
+    { node.SetProperty(s_CounterLengthAttached, value); return node; }
 
     /// <summary>Sets the attached property <see cref="global::System.Windows.Controls.Modern.AutoLayout.IsIndependentLayoutProperty"/> on the node's element.</summary>
     public static Node<T> AutoLayoutIsIndependentLayout<T>(this Node<T> node, bool value) where T : global::System.Windows.UIElement, new()
-    { node.SetProperty(IsIndependentLayoutAttachedKey, value); return node; }
+    { node.SetProperty(s_IsIndependentLayoutAttached, value); return node; }
 
     /// <summary>Sets the attached property <see cref="global::System.Windows.Controls.Modern.AutoLayout.PrimaryAlignmentProperty"/> on the node's element.</summary>
     public static Node<T> AutoLayoutPrimaryAlignment<T>(this Node<T> node, global::System.Windows.Controls.Modern.AutoLayoutSizing value) where T : global::System.Windows.UIElement, new()
-    { node.SetProperty(PrimaryAlignmentAttachedKey, value); return node; }
+    { node.SetProperty(s_PrimaryAlignmentAttached, value); return node; }
 
     /// <summary>Sets the attached property <see cref="global::System.Windows.Controls.Modern.AutoLayout.PrimaryLengthProperty"/> on the node's element.</summary>
     public static Node<T> AutoLayoutPrimaryLength<T>(this Node<T> node, double value) where T : global::System.Windows.UIElement, new()
-    { node.SetProperty(PrimaryLengthAttachedKey, value); return node; }
+    { node.SetProperty(s_PrimaryLengthAttached, value); return node; }
 }
 
 /// <summary>NT Reactor methods of <see cref="global::System.Windows.Controls.Modern.AutoSuggestBox"/> (generated).</summary>
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static class AutoSuggestBoxReactor
 {
-    internal static readonly global::NT.Reactor.PropertyKey AutoMaximizeSuggestionAreaKey = WpfKeys.Property<global::System.Windows.Controls.Modern.AutoSuggestBox, bool>(global::System.Windows.Controls.Modern.AutoSuggestBox.AutoMaximizeSuggestionAreaProperty, "AutoMaximizeSuggestionArea");
-    internal static readonly global::NT.Reactor.PropertyKey DisplayMemberPathKey = WpfKeys.Property<global::System.Windows.Controls.Modern.AutoSuggestBox, string>(global::System.Windows.Controls.Modern.AutoSuggestBox.DisplayMemberPathProperty, "DisplayMemberPath");
-    internal static readonly global::NT.Reactor.PropertyKey HeaderKey = WpfKeys.Property<global::System.Windows.Controls.Modern.AutoSuggestBox, object>(global::System.Windows.Controls.Modern.AutoSuggestBox.HeaderProperty, "Header");
-    internal static readonly global::NT.Reactor.PropertyKey HeaderTemplateKey = WpfKeys.Property<global::System.Windows.Controls.Modern.AutoSuggestBox, global::System.Windows.DataTemplate>(global::System.Windows.Controls.Modern.AutoSuggestBox.HeaderTemplateProperty, "HeaderTemplate");
-    internal static readonly global::NT.Reactor.PropertyKey IsSuggestionListOpenKey = WpfKeys.Property<global::System.Windows.Controls.Modern.AutoSuggestBox, bool>(global::System.Windows.Controls.Modern.AutoSuggestBox.IsSuggestionListOpenProperty, "IsSuggestionListOpen");
-    internal static readonly global::NT.Reactor.PropertyKey ItemTemplateKey = WpfKeys.Property<global::System.Windows.Controls.Modern.AutoSuggestBox, global::System.Windows.DataTemplate>(global::System.Windows.Controls.Modern.AutoSuggestBox.ItemTemplateProperty, "ItemTemplate");
-    internal static readonly global::NT.Reactor.PropertyKey ItemTemplateSelectorKey = WpfKeys.Property<global::System.Windows.Controls.Modern.AutoSuggestBox, global::System.Windows.Controls.DataTemplateSelector>(global::System.Windows.Controls.Modern.AutoSuggestBox.ItemTemplateSelectorProperty, "ItemTemplateSelector");
-    internal static readonly global::NT.Reactor.PropertyKey ItemsSourceKey = WpfKeys.Property<global::System.Windows.Controls.Modern.AutoSuggestBox, object>(global::System.Windows.Controls.Modern.AutoSuggestBox.ItemsSourceProperty, "ItemsSource");
-    internal static readonly global::NT.Reactor.PropertyKey MaxSuggestionListHeightKey = WpfKeys.Property<global::System.Windows.Controls.Modern.AutoSuggestBox, double>(global::System.Windows.Controls.Modern.AutoSuggestBox.MaxSuggestionListHeightProperty, "MaxSuggestionListHeight");
-    internal static readonly global::NT.Reactor.PropertyKey PlaceholderTextKey = WpfKeys.Property<global::System.Windows.Controls.Modern.AutoSuggestBox, string>(global::System.Windows.Controls.Modern.AutoSuggestBox.PlaceholderTextProperty, "PlaceholderText");
-    internal static readonly global::NT.Reactor.PropertyKey QueryIconKey = WpfKeys.Property<global::System.Windows.Controls.Modern.AutoSuggestBox, object>(global::System.Windows.Controls.Modern.AutoSuggestBox.QueryIconProperty, "QueryIcon");
-    internal static readonly global::NT.Reactor.PropertyKey TextKey = WpfKeys.Property<global::System.Windows.Controls.Modern.AutoSuggestBox, string>(global::System.Windows.Controls.Modern.AutoSuggestBox.TextProperty, "Text");
-    internal static readonly global::NT.Reactor.PropertyKey TextMemberPathKey = WpfKeys.Property<global::System.Windows.Controls.Modern.AutoSuggestBox, string>(global::System.Windows.Controls.Modern.AutoSuggestBox.TextMemberPathProperty, "TextMemberPath");
-    internal static readonly global::NT.Reactor.PropertyKey UpdateTextOnSelectKey = WpfKeys.Property<global::System.Windows.Controls.Modern.AutoSuggestBox, bool>(global::System.Windows.Controls.Modern.AutoSuggestBox.UpdateTextOnSelectProperty, "UpdateTextOnSelect");
+    internal static readonly global::NT.Reactor.PropertyKey s_AutoMaximizeSuggestionAreaProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.AutoSuggestBox, bool>(global::System.Windows.Controls.Modern.AutoSuggestBox.AutoMaximizeSuggestionAreaProperty, "AutoMaximizeSuggestionArea");
+    internal static readonly global::NT.Reactor.PropertyKey s_DisplayMemberPathProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.AutoSuggestBox, string>(global::System.Windows.Controls.Modern.AutoSuggestBox.DisplayMemberPathProperty, "DisplayMemberPath");
+    internal static readonly global::NT.Reactor.PropertyKey s_HeaderProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.AutoSuggestBox, object>(global::System.Windows.Controls.Modern.AutoSuggestBox.HeaderProperty, "Header");
+    internal static readonly global::NT.Reactor.PropertyKey s_HeaderTemplateProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.AutoSuggestBox, global::System.Windows.DataTemplate>(global::System.Windows.Controls.Modern.AutoSuggestBox.HeaderTemplateProperty, "HeaderTemplate");
+    internal static readonly global::NT.Reactor.PropertyKey s_IsSuggestionListOpenProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.AutoSuggestBox, bool>(global::System.Windows.Controls.Modern.AutoSuggestBox.IsSuggestionListOpenProperty, "IsSuggestionListOpen");
+    internal static readonly global::NT.Reactor.PropertyKey s_ItemTemplateProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.AutoSuggestBox, global::System.Windows.DataTemplate>(global::System.Windows.Controls.Modern.AutoSuggestBox.ItemTemplateProperty, "ItemTemplate");
+    internal static readonly global::NT.Reactor.PropertyKey s_ItemTemplateSelectorProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.AutoSuggestBox, global::System.Windows.Controls.DataTemplateSelector>(global::System.Windows.Controls.Modern.AutoSuggestBox.ItemTemplateSelectorProperty, "ItemTemplateSelector");
+    internal static readonly global::NT.Reactor.PropertyKey s_ItemsSourceProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.AutoSuggestBox, object>(global::System.Windows.Controls.Modern.AutoSuggestBox.ItemsSourceProperty, "ItemsSource");
+    internal static readonly global::NT.Reactor.PropertyKey s_MaxSuggestionListHeightProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.AutoSuggestBox, double>(global::System.Windows.Controls.Modern.AutoSuggestBox.MaxSuggestionListHeightProperty, "MaxSuggestionListHeight");
+    internal static readonly global::NT.Reactor.PropertyKey s_PlaceholderTextProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.AutoSuggestBox, string>(global::System.Windows.Controls.Modern.AutoSuggestBox.PlaceholderTextProperty, "PlaceholderText");
+    internal static readonly global::NT.Reactor.PropertyKey s_QueryIconProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.AutoSuggestBox, object>(global::System.Windows.Controls.Modern.AutoSuggestBox.QueryIconProperty, "QueryIcon");
+    internal static readonly global::NT.Reactor.PropertyKey s_TextProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.AutoSuggestBox, string>(global::System.Windows.Controls.Modern.AutoSuggestBox.TextProperty, "Text");
+    internal static readonly global::NT.Reactor.PropertyKey s_TextMemberPathProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.AutoSuggestBox, string>(global::System.Windows.Controls.Modern.AutoSuggestBox.TextMemberPathProperty, "TextMemberPath");
+    internal static readonly global::NT.Reactor.PropertyKey s_UpdateTextOnSelectProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.AutoSuggestBox, bool>(global::System.Windows.Controls.Modern.AutoSuggestBox.UpdateTextOnSelectProperty, "UpdateTextOnSelect");
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.AutoSuggestBox.AutoMaximizeSuggestionArea"/>.</summary>
     public static Node<T> AutoMaximizeSuggestionArea<T>(this Node<T> node, bool value = true) where T : global::System.Windows.Controls.Modern.AutoSuggestBox, new()
-    { node.SetProperty(AutoMaximizeSuggestionAreaKey, value); return node; }
+    { node.SetProperty(s_AutoMaximizeSuggestionAreaProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.AutoSuggestBox.DisplayMemberPath"/>.</summary>
     public static Node<T> DisplayMemberPath<T>(this Node<T> node, string value) where T : global::System.Windows.Controls.Modern.AutoSuggestBox, new()
-    { node.SetProperty(DisplayMemberPathKey, value); return node; }
+    { node.SetProperty(s_DisplayMemberPathProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.AutoSuggestBox.Header"/>.</summary>
     public static Node<T> Header<T>(this Node<T> node, object value) where T : global::System.Windows.Controls.Modern.AutoSuggestBox, new()
-    { node.SetProperty(HeaderKey, value); return node; }
+    { node.SetProperty(s_HeaderProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.AutoSuggestBox.HeaderTemplate"/>.</summary>
     public static Node<T> HeaderTemplate<T>(this Node<T> node, global::System.Windows.DataTemplate value) where T : global::System.Windows.Controls.Modern.AutoSuggestBox, new()
-    { node.SetProperty(HeaderTemplateKey, value); return node; }
+    { node.SetProperty(s_HeaderTemplateProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.AutoSuggestBox.IsSuggestionListOpen"/>.</summary>
     public static Node<T> IsSuggestionListOpen<T>(this Node<T> node, bool value = true) where T : global::System.Windows.Controls.Modern.AutoSuggestBox, new()
-    { node.SetProperty(IsSuggestionListOpenKey, value); return node; }
+    { node.SetProperty(s_IsSuggestionListOpenProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.AutoSuggestBox.ItemTemplate"/>.</summary>
     public static Node<T> ItemTemplate<T>(this Node<T> node, global::System.Windows.DataTemplate value) where T : global::System.Windows.Controls.Modern.AutoSuggestBox, new()
-    { node.SetProperty(ItemTemplateKey, value); return node; }
+    { node.SetProperty(s_ItemTemplateProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.AutoSuggestBox.ItemTemplateSelector"/>.</summary>
     public static Node<T> ItemTemplateSelector<T>(this Node<T> node, global::System.Windows.Controls.DataTemplateSelector value) where T : global::System.Windows.Controls.Modern.AutoSuggestBox, new()
-    { node.SetProperty(ItemTemplateSelectorKey, value); return node; }
+    { node.SetProperty(s_ItemTemplateSelectorProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.AutoSuggestBox.ItemsSource"/>.</summary>
     public static Node<T> ItemsSource<T>(this Node<T> node, object value) where T : global::System.Windows.Controls.Modern.AutoSuggestBox, new()
-    { node.SetProperty(ItemsSourceKey, value); return node; }
+    { node.SetProperty(s_ItemsSourceProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.AutoSuggestBox.MaxSuggestionListHeight"/>.</summary>
     public static Node<T> MaxSuggestionListHeight<T>(this Node<T> node, double value) where T : global::System.Windows.Controls.Modern.AutoSuggestBox, new()
-    { node.SetProperty(MaxSuggestionListHeightKey, value); return node; }
+    { node.SetProperty(s_MaxSuggestionListHeightProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.AutoSuggestBox.PlaceholderText"/>.</summary>
     public static Node<T> PlaceholderText<T>(this Node<T> node, string value) where T : global::System.Windows.Controls.Modern.AutoSuggestBox, new()
-    { node.SetProperty(PlaceholderTextKey, value); return node; }
+    { node.SetProperty(s_PlaceholderTextProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.AutoSuggestBox.QueryIcon"/>.</summary>
     public static Node<T> QueryIcon<T>(this Node<T> node, object value) where T : global::System.Windows.Controls.Modern.AutoSuggestBox, new()
-    { node.SetProperty(QueryIconKey, value); return node; }
+    { node.SetProperty(s_QueryIconProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.AutoSuggestBox.Text"/>.</summary>
     public static Node<T> Text<T>(this Node<T> node, string value) where T : global::System.Windows.Controls.Modern.AutoSuggestBox, new()
-    { node.SetProperty(TextKey, value); return node; }
+    { node.SetProperty(s_TextProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.AutoSuggestBox.TextMemberPath"/>.</summary>
     public static Node<T> TextMemberPath<T>(this Node<T> node, string value) where T : global::System.Windows.Controls.Modern.AutoSuggestBox, new()
-    { node.SetProperty(TextMemberPathKey, value); return node; }
+    { node.SetProperty(s_TextMemberPathProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.AutoSuggestBox.UpdateTextOnSelect"/>.</summary>
     public static Node<T> UpdateTextOnSelect<T>(this Node<T> node, bool value = true) where T : global::System.Windows.Controls.Modern.AutoSuggestBox, new()
-    { node.SetProperty(UpdateTextOnSelectKey, value); return node; }
+    { node.SetProperty(s_UpdateTextOnSelectProperty, value); return node; }
 }
 
 /// <summary>NT Reactor methods of <see cref="global::System.Windows.Controls.Modern.BitmapIcon"/> (generated).</summary>
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static class BitmapIconReactor
 {
-    internal static readonly global::NT.Reactor.PropertyKey ShowAsMonochromeKey = WpfKeys.Property<global::System.Windows.Controls.Modern.BitmapIcon, bool>(global::System.Windows.Controls.Modern.BitmapIcon.ShowAsMonochromeProperty, "ShowAsMonochrome");
-    internal static readonly global::NT.Reactor.PropertyKey UriSourceKey = WpfKeys.Property<global::System.Windows.Controls.Modern.BitmapIcon, global::System.Uri>(global::System.Windows.Controls.Modern.BitmapIcon.UriSourceProperty, "UriSource");
+    internal static readonly global::NT.Reactor.PropertyKey s_ShowAsMonochromeProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.BitmapIcon, bool>(global::System.Windows.Controls.Modern.BitmapIcon.ShowAsMonochromeProperty, "ShowAsMonochrome");
+    internal static readonly global::NT.Reactor.PropertyKey s_UriSourceProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.BitmapIcon, global::System.Uri>(global::System.Windows.Controls.Modern.BitmapIcon.UriSourceProperty, "UriSource");
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.BitmapIcon.ShowAsMonochrome"/>.</summary>
     public static Node<T> ShowAsMonochrome<T>(this Node<T> node, bool value = true) where T : global::System.Windows.Controls.Modern.BitmapIcon, new()
-    { node.SetProperty(ShowAsMonochromeKey, value); return node; }
+    { node.SetProperty(s_ShowAsMonochromeProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.BitmapIcon.UriSource"/>.</summary>
     public static Node<T> UriSource<T>(this Node<T> node, global::System.Uri value) where T : global::System.Windows.Controls.Modern.BitmapIcon, new()
-    { node.SetProperty(UriSourceKey, value); return node; }
+    { node.SetProperty(s_UriSourceProperty, value); return node; }
 }
 
 /// <summary>NT Reactor methods of <see cref="global::System.Windows.Controls.Modern.ColorPicker"/> (generated).</summary>
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static class ColorPickerReactor
 {
-    internal static readonly global::NT.Reactor.PropertyKey ColorKey = WpfKeys.Property<global::System.Windows.Controls.Modern.ColorPicker, global::System.Windows.Media.Color>(global::System.Windows.Controls.Modern.ColorPicker.ColorProperty, "Color");
-    internal static readonly global::NT.Reactor.PropertyKey ColorRepresentationKey = WpfKeys.Property<global::System.Windows.Controls.Modern.ColorPicker, global::System.Windows.Controls.Modern.ColorRepresentation>(global::System.Windows.Controls.Modern.ColorPicker.ColorRepresentationProperty, "ColorRepresentation");
-    internal static readonly global::NT.Reactor.PropertyKey IsAlphaEnabledKey = WpfKeys.Property<global::System.Windows.Controls.Modern.ColorPicker, bool>(global::System.Windows.Controls.Modern.ColorPicker.IsAlphaEnabledProperty, "IsAlphaEnabled");
-    internal static readonly global::NT.Reactor.PropertyKey IsColorChannelTextInputVisibleKey = WpfKeys.Property<global::System.Windows.Controls.Modern.ColorPicker, bool>(global::System.Windows.Controls.Modern.ColorPicker.IsColorChannelTextInputVisibleProperty, "IsColorChannelTextInputVisible");
-    internal static readonly global::NT.Reactor.PropertyKey IsColorPreviewVisibleKey = WpfKeys.Property<global::System.Windows.Controls.Modern.ColorPicker, bool>(global::System.Windows.Controls.Modern.ColorPicker.IsColorPreviewVisibleProperty, "IsColorPreviewVisible");
-    internal static readonly global::NT.Reactor.PropertyKey IsHexInputVisibleKey = WpfKeys.Property<global::System.Windows.Controls.Modern.ColorPicker, bool>(global::System.Windows.Controls.Modern.ColorPicker.IsHexInputVisibleProperty, "IsHexInputVisible");
-    internal static readonly global::NT.Reactor.EventKey ColorChangedEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.Modern.ColorPicker, global::System.EventHandler<global::System.Windows.Controls.Modern.ColorChangedEventArgs>>("ColorChanged", static (c, h) => c.ColorChanged += h, static (c, h) => c.ColorChanged -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.Modern.ColorPicker, global::System.Windows.Controls.Modern.ColorChangedEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.PropertyKey s_ColorProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.ColorPicker, global::System.Windows.Media.Color>(global::System.Windows.Controls.Modern.ColorPicker.ColorProperty, "Color");
+    internal static readonly global::NT.Reactor.PropertyKey s_ColorRepresentationProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.ColorPicker, global::System.Windows.Controls.Modern.ColorRepresentation>(global::System.Windows.Controls.Modern.ColorPicker.ColorRepresentationProperty, "ColorRepresentation");
+    internal static readonly global::NT.Reactor.PropertyKey s_IsAlphaEnabledProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.ColorPicker, bool>(global::System.Windows.Controls.Modern.ColorPicker.IsAlphaEnabledProperty, "IsAlphaEnabled");
+    internal static readonly global::NT.Reactor.PropertyKey s_IsColorChannelTextInputVisibleProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.ColorPicker, bool>(global::System.Windows.Controls.Modern.ColorPicker.IsColorChannelTextInputVisibleProperty, "IsColorChannelTextInputVisible");
+    internal static readonly global::NT.Reactor.PropertyKey s_IsColorPreviewVisibleProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.ColorPicker, bool>(global::System.Windows.Controls.Modern.ColorPicker.IsColorPreviewVisibleProperty, "IsColorPreviewVisible");
+    internal static readonly global::NT.Reactor.PropertyKey s_IsHexInputVisibleProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.ColorPicker, bool>(global::System.Windows.Controls.Modern.ColorPicker.IsHexInputVisibleProperty, "IsHexInputVisible");
+    internal static readonly global::NT.Reactor.EventKey s_ColorChangedEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.Modern.ColorPicker, global::System.EventHandler<global::System.Windows.Controls.Modern.ColorChangedEventArgs>>("ColorChanged", static (c, h) => c.ColorChanged += h, static (c, h) => c.ColorChanged -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.Modern.ColorPicker, global::System.Windows.Controls.Modern.ColorChangedEventArgs>?)sink.Handler)?.Invoke(c, e));
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.ColorPicker.Color"/>.</summary>
     public static Node<T> Color<T>(this Node<T> node, global::System.Windows.Media.Color value) where T : global::System.Windows.Controls.Modern.ColorPicker, new()
-    { node.SetProperty(ColorKey, value); return node; }
+    { node.SetProperty(s_ColorProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.ColorPicker.ColorRepresentation"/>.</summary>
     public static Node<T> ColorRepresentation<T>(this Node<T> node, global::System.Windows.Controls.Modern.ColorRepresentation value) where T : global::System.Windows.Controls.Modern.ColorPicker, new()
-    { node.SetProperty(ColorRepresentationKey, value); return node; }
+    { node.SetProperty(s_ColorRepresentationProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.ColorPicker.IsAlphaEnabled"/>.</summary>
     public static Node<T> IsAlphaEnabled<T>(this Node<T> node, bool value = true) where T : global::System.Windows.Controls.Modern.ColorPicker, new()
-    { node.SetProperty(IsAlphaEnabledKey, value); return node; }
+    { node.SetProperty(s_IsAlphaEnabledProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.ColorPicker.IsColorChannelTextInputVisible"/>.</summary>
     public static Node<T> IsColorChannelTextInputVisible<T>(this Node<T> node, bool value = true) where T : global::System.Windows.Controls.Modern.ColorPicker, new()
-    { node.SetProperty(IsColorChannelTextInputVisibleKey, value); return node; }
+    { node.SetProperty(s_IsColorChannelTextInputVisibleProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.ColorPicker.IsColorPreviewVisible"/>.</summary>
     public static Node<T> IsColorPreviewVisible<T>(this Node<T> node, bool value = true) where T : global::System.Windows.Controls.Modern.ColorPicker, new()
-    { node.SetProperty(IsColorPreviewVisibleKey, value); return node; }
+    { node.SetProperty(s_IsColorPreviewVisibleProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.ColorPicker.IsHexInputVisible"/>.</summary>
     public static Node<T> IsHexInputVisible<T>(this Node<T> node, bool value = true) where T : global::System.Windows.Controls.Modern.ColorPicker, new()
-    { node.SetProperty(IsHexInputVisibleKey, value); return node; }
+    { node.SetProperty(s_IsHexInputVisibleProperty, value); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Controls.Modern.ColorPicker.ColorChanged"/>.</summary>
     public static Node<T> OnColorChanged<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.Controls.Modern.ColorPicker, new()
-    { node.SetHandler(ColorChangedEvent, (global::System.Action<global::System.Windows.Controls.Modern.ColorPicker, global::System.Windows.Controls.Modern.ColorChangedEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_ColorChangedEvent, (global::System.Action<global::System.Windows.Controls.Modern.ColorPicker, global::System.Windows.Controls.Modern.ColorChangedEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Controls.Modern.ColorPicker.ColorChanged"/>.</summary>
     public static Node<T> OnColorChanged<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Controls.Modern.ColorChangedEventArgs> handler) where T : global::System.Windows.Controls.Modern.ColorPicker, new()
-    { node.SetHandler(ColorChangedEvent, (global::System.Action<global::System.Windows.Controls.Modern.ColorPicker, global::System.Windows.Controls.Modern.ColorChangedEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_ColorChangedEvent, (global::System.Action<global::System.Windows.Controls.Modern.ColorPicker, global::System.Windows.Controls.Modern.ColorChangedEventArgs>)((c, e) => handler((T)c, e))); return node; }
 }
 
 /// <summary>NT Reactor methods of <see cref="global::System.Windows.Controls.Modern.ColorPickerButton"/> (generated).</summary>
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static class ColorPickerButtonReactor
 {
-    internal static readonly global::NT.Reactor.PropertyKey ColorKey = WpfKeys.Property<global::System.Windows.Controls.Modern.ColorPickerButton, global::System.Windows.Media.Color>(global::System.Windows.Controls.Modern.ColorPickerButton.ColorProperty, "Color");
+    internal static readonly global::NT.Reactor.PropertyKey s_ColorProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.ColorPickerButton, global::System.Windows.Media.Color>(global::System.Windows.Controls.Modern.ColorPickerButton.ColorProperty, "Color");
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.ColorPickerButton.Color"/>.</summary>
     public static Node<T> Color<T>(this Node<T> node, global::System.Windows.Media.Color value) where T : global::System.Windows.Controls.Modern.ColorPickerButton, new()
-    { node.SetProperty(ColorKey, value); return node; }
+    { node.SetProperty(s_ColorProperty, value); return node; }
 }
 
 /// <summary>NT Reactor methods of <see cref="global::System.Windows.Controls.Modern.ContentDialog"/> (generated).</summary>
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static class ContentDialogReactor
 {
-    internal static readonly global::NT.Reactor.PropertyKey CloseButtonCommandKey = WpfKeys.Property<global::System.Windows.Controls.Modern.ContentDialog, global::System.Windows.Input.ICommand>(global::System.Windows.Controls.Modern.ContentDialog.CloseButtonCommandProperty, "CloseButtonCommand");
-    internal static readonly global::NT.Reactor.PropertyKey CloseButtonCommandParameterKey = WpfKeys.Property<global::System.Windows.Controls.Modern.ContentDialog, object>(global::System.Windows.Controls.Modern.ContentDialog.CloseButtonCommandParameterProperty, "CloseButtonCommandParameter");
-    internal static readonly global::NT.Reactor.PropertyKey CloseButtonTextKey = WpfKeys.Property<global::System.Windows.Controls.Modern.ContentDialog, string>(global::System.Windows.Controls.Modern.ContentDialog.CloseButtonTextProperty, "CloseButtonText");
-    internal static readonly global::NT.Reactor.PropertyKey ContentKey = WpfKeys.Property<global::System.Windows.Controls.Modern.ContentDialog, object>(global::System.Windows.Controls.Modern.ContentDialog.ContentProperty, "Content");
-    internal static readonly global::NT.Reactor.PropertyKey DefaultButtonKey = WpfKeys.Property<global::System.Windows.Controls.Modern.ContentDialog, global::System.Windows.Controls.Modern.ContentDialogButton>(global::System.Windows.Controls.Modern.ContentDialog.DefaultButtonProperty, "DefaultButton");
-    internal static readonly global::NT.Reactor.PropertyKey FullSizeDesiredKey = WpfKeys.Property<global::System.Windows.Controls.Modern.ContentDialog, bool>(global::System.Windows.Controls.Modern.ContentDialog.FullSizeDesiredProperty, "FullSizeDesired");
-    internal static readonly global::NT.Reactor.PropertyKey IsPrimaryButtonEnabledKey = WpfKeys.Property<global::System.Windows.Controls.Modern.ContentDialog, bool>(global::System.Windows.Controls.Modern.ContentDialog.IsPrimaryButtonEnabledProperty, "IsPrimaryButtonEnabled");
-    internal static readonly global::NT.Reactor.PropertyKey IsSecondaryButtonEnabledKey = WpfKeys.Property<global::System.Windows.Controls.Modern.ContentDialog, bool>(global::System.Windows.Controls.Modern.ContentDialog.IsSecondaryButtonEnabledProperty, "IsSecondaryButtonEnabled");
-    internal static readonly global::NT.Reactor.PropertyKey PrimaryButtonCommandKey = WpfKeys.Property<global::System.Windows.Controls.Modern.ContentDialog, global::System.Windows.Input.ICommand>(global::System.Windows.Controls.Modern.ContentDialog.PrimaryButtonCommandProperty, "PrimaryButtonCommand");
-    internal static readonly global::NT.Reactor.PropertyKey PrimaryButtonCommandParameterKey = WpfKeys.Property<global::System.Windows.Controls.Modern.ContentDialog, object>(global::System.Windows.Controls.Modern.ContentDialog.PrimaryButtonCommandParameterProperty, "PrimaryButtonCommandParameter");
-    internal static readonly global::NT.Reactor.PropertyKey PrimaryButtonTextKey = WpfKeys.Property<global::System.Windows.Controls.Modern.ContentDialog, string>(global::System.Windows.Controls.Modern.ContentDialog.PrimaryButtonTextProperty, "PrimaryButtonText");
-    internal static readonly global::NT.Reactor.PropertyKey SecondaryButtonCommandKey = WpfKeys.Property<global::System.Windows.Controls.Modern.ContentDialog, global::System.Windows.Input.ICommand>(global::System.Windows.Controls.Modern.ContentDialog.SecondaryButtonCommandProperty, "SecondaryButtonCommand");
-    internal static readonly global::NT.Reactor.PropertyKey SecondaryButtonCommandParameterKey = WpfKeys.Property<global::System.Windows.Controls.Modern.ContentDialog, object>(global::System.Windows.Controls.Modern.ContentDialog.SecondaryButtonCommandParameterProperty, "SecondaryButtonCommandParameter");
-    internal static readonly global::NT.Reactor.PropertyKey SecondaryButtonTextKey = WpfKeys.Property<global::System.Windows.Controls.Modern.ContentDialog, string>(global::System.Windows.Controls.Modern.ContentDialog.SecondaryButtonTextProperty, "SecondaryButtonText");
-    internal static readonly global::NT.Reactor.PropertyKey TitleKey = WpfKeys.Property<global::System.Windows.Controls.Modern.ContentDialog, object>(global::System.Windows.Controls.Modern.ContentDialog.TitleProperty, "Title");
-    internal static readonly global::NT.Reactor.EventKey CloseButtonClickEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.Modern.ContentDialog, global::System.EventHandler<global::System.Windows.Controls.Modern.ContentDialogButtonClickEventArgs>>("CloseButtonClick", static (c, h) => c.CloseButtonClick += h, static (c, h) => c.CloseButtonClick -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.Modern.ContentDialog, global::System.Windows.Controls.Modern.ContentDialogButtonClickEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey ClosedEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.Modern.ContentDialog, global::System.EventHandler>("Closed", static (c, h) => c.Closed += h, static (c, h) => c.Closed -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.Modern.ContentDialog, global::System.EventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey ClosingEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.Modern.ContentDialog, global::System.EventHandler<global::System.Windows.Controls.Modern.ContentDialogClosingEventArgs>>("Closing", static (c, h) => c.Closing += h, static (c, h) => c.Closing -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.Modern.ContentDialog, global::System.Windows.Controls.Modern.ContentDialogClosingEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey OpenedEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.Modern.ContentDialog, global::System.EventHandler>("Opened", static (c, h) => c.Opened += h, static (c, h) => c.Opened -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.Modern.ContentDialog, global::System.EventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey PrimaryButtonClickEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.Modern.ContentDialog, global::System.EventHandler<global::System.Windows.Controls.Modern.ContentDialogButtonClickEventArgs>>("PrimaryButtonClick", static (c, h) => c.PrimaryButtonClick += h, static (c, h) => c.PrimaryButtonClick -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.Modern.ContentDialog, global::System.Windows.Controls.Modern.ContentDialogButtonClickEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey SecondaryButtonClickEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.Modern.ContentDialog, global::System.EventHandler<global::System.Windows.Controls.Modern.ContentDialogButtonClickEventArgs>>("SecondaryButtonClick", static (c, h) => c.SecondaryButtonClick += h, static (c, h) => c.SecondaryButtonClick -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.Modern.ContentDialog, global::System.Windows.Controls.Modern.ContentDialogButtonClickEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.PropertyKey s_CloseButtonCommandProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.ContentDialog, global::System.Windows.Input.ICommand>(global::System.Windows.Controls.Modern.ContentDialog.CloseButtonCommandProperty, "CloseButtonCommand");
+    internal static readonly global::NT.Reactor.PropertyKey s_CloseButtonCommandParameterProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.ContentDialog, object>(global::System.Windows.Controls.Modern.ContentDialog.CloseButtonCommandParameterProperty, "CloseButtonCommandParameter");
+    internal static readonly global::NT.Reactor.PropertyKey s_CloseButtonTextProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.ContentDialog, string>(global::System.Windows.Controls.Modern.ContentDialog.CloseButtonTextProperty, "CloseButtonText");
+    internal static readonly global::NT.Reactor.PropertyKey s_ContentProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.ContentDialog, object>(global::System.Windows.Controls.Modern.ContentDialog.ContentProperty, "Content");
+    internal static readonly global::NT.Reactor.PropertyKey s_DefaultButtonProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.ContentDialog, global::System.Windows.Controls.Modern.ContentDialogButton>(global::System.Windows.Controls.Modern.ContentDialog.DefaultButtonProperty, "DefaultButton");
+    internal static readonly global::NT.Reactor.PropertyKey s_FullSizeDesiredProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.ContentDialog, bool>(global::System.Windows.Controls.Modern.ContentDialog.FullSizeDesiredProperty, "FullSizeDesired");
+    internal static readonly global::NT.Reactor.PropertyKey s_IsPrimaryButtonEnabledProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.ContentDialog, bool>(global::System.Windows.Controls.Modern.ContentDialog.IsPrimaryButtonEnabledProperty, "IsPrimaryButtonEnabled");
+    internal static readonly global::NT.Reactor.PropertyKey s_IsSecondaryButtonEnabledProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.ContentDialog, bool>(global::System.Windows.Controls.Modern.ContentDialog.IsSecondaryButtonEnabledProperty, "IsSecondaryButtonEnabled");
+    internal static readonly global::NT.Reactor.PropertyKey s_PrimaryButtonCommandProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.ContentDialog, global::System.Windows.Input.ICommand>(global::System.Windows.Controls.Modern.ContentDialog.PrimaryButtonCommandProperty, "PrimaryButtonCommand");
+    internal static readonly global::NT.Reactor.PropertyKey s_PrimaryButtonCommandParameterProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.ContentDialog, object>(global::System.Windows.Controls.Modern.ContentDialog.PrimaryButtonCommandParameterProperty, "PrimaryButtonCommandParameter");
+    internal static readonly global::NT.Reactor.PropertyKey s_PrimaryButtonTextProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.ContentDialog, string>(global::System.Windows.Controls.Modern.ContentDialog.PrimaryButtonTextProperty, "PrimaryButtonText");
+    internal static readonly global::NT.Reactor.PropertyKey s_SecondaryButtonCommandProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.ContentDialog, global::System.Windows.Input.ICommand>(global::System.Windows.Controls.Modern.ContentDialog.SecondaryButtonCommandProperty, "SecondaryButtonCommand");
+    internal static readonly global::NT.Reactor.PropertyKey s_SecondaryButtonCommandParameterProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.ContentDialog, object>(global::System.Windows.Controls.Modern.ContentDialog.SecondaryButtonCommandParameterProperty, "SecondaryButtonCommandParameter");
+    internal static readonly global::NT.Reactor.PropertyKey s_SecondaryButtonTextProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.ContentDialog, string>(global::System.Windows.Controls.Modern.ContentDialog.SecondaryButtonTextProperty, "SecondaryButtonText");
+    internal static readonly global::NT.Reactor.PropertyKey s_TitleProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.ContentDialog, object>(global::System.Windows.Controls.Modern.ContentDialog.TitleProperty, "Title");
+    internal static readonly global::NT.Reactor.EventKey s_CloseButtonClickEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.Modern.ContentDialog, global::System.EventHandler<global::System.Windows.Controls.Modern.ContentDialogButtonClickEventArgs>>("CloseButtonClick", static (c, h) => c.CloseButtonClick += h, static (c, h) => c.CloseButtonClick -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.Modern.ContentDialog, global::System.Windows.Controls.Modern.ContentDialogButtonClickEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_ClosedEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.Modern.ContentDialog, global::System.EventHandler>("Closed", static (c, h) => c.Closed += h, static (c, h) => c.Closed -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.Modern.ContentDialog, global::System.EventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_ClosingEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.Modern.ContentDialog, global::System.EventHandler<global::System.Windows.Controls.Modern.ContentDialogClosingEventArgs>>("Closing", static (c, h) => c.Closing += h, static (c, h) => c.Closing -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.Modern.ContentDialog, global::System.Windows.Controls.Modern.ContentDialogClosingEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_OpenedEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.Modern.ContentDialog, global::System.EventHandler>("Opened", static (c, h) => c.Opened += h, static (c, h) => c.Opened -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.Modern.ContentDialog, global::System.EventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_PrimaryButtonClickEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.Modern.ContentDialog, global::System.EventHandler<global::System.Windows.Controls.Modern.ContentDialogButtonClickEventArgs>>("PrimaryButtonClick", static (c, h) => c.PrimaryButtonClick += h, static (c, h) => c.PrimaryButtonClick -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.Modern.ContentDialog, global::System.Windows.Controls.Modern.ContentDialogButtonClickEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_SecondaryButtonClickEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.Modern.ContentDialog, global::System.EventHandler<global::System.Windows.Controls.Modern.ContentDialogButtonClickEventArgs>>("SecondaryButtonClick", static (c, h) => c.SecondaryButtonClick += h, static (c, h) => c.SecondaryButtonClick -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.Modern.ContentDialog, global::System.Windows.Controls.Modern.ContentDialogButtonClickEventArgs>?)sink.Handler)?.Invoke(c, e));
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.ContentDialog.CloseButtonCommand"/>.</summary>
     public static Node<T> CloseButtonCommand<T>(this Node<T> node, global::System.Windows.Input.ICommand value) where T : global::System.Windows.Controls.Modern.ContentDialog, new()
-    { node.SetProperty(CloseButtonCommandKey, value); return node; }
+    { node.SetProperty(s_CloseButtonCommandProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.ContentDialog.CloseButtonCommandParameter"/>.</summary>
     public static Node<T> CloseButtonCommandParameter<T>(this Node<T> node, object value) where T : global::System.Windows.Controls.Modern.ContentDialog, new()
-    { node.SetProperty(CloseButtonCommandParameterKey, value); return node; }
+    { node.SetProperty(s_CloseButtonCommandParameterProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.ContentDialog.CloseButtonText"/>.</summary>
     public static Node<T> CloseButtonText<T>(this Node<T> node, string value) where T : global::System.Windows.Controls.Modern.ContentDialog, new()
-    { node.SetProperty(CloseButtonTextKey, value); return node; }
+    { node.SetProperty(s_CloseButtonTextProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.ContentDialog.Content"/>.</summary>
     public static Node<T> Content<T>(this Node<T> node, object value) where T : global::System.Windows.Controls.Modern.ContentDialog, new()
-    { node.SetProperty(ContentKey, value); return node; }
+    { node.SetProperty(s_ContentProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.ContentDialog.DefaultButton"/>.</summary>
     public static Node<T> DefaultButton<T>(this Node<T> node, global::System.Windows.Controls.Modern.ContentDialogButton value) where T : global::System.Windows.Controls.Modern.ContentDialog, new()
-    { node.SetProperty(DefaultButtonKey, value); return node; }
+    { node.SetProperty(s_DefaultButtonProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.ContentDialog.FullSizeDesired"/>.</summary>
     public static Node<T> FullSizeDesired<T>(this Node<T> node, bool value = true) where T : global::System.Windows.Controls.Modern.ContentDialog, new()
-    { node.SetProperty(FullSizeDesiredKey, value); return node; }
+    { node.SetProperty(s_FullSizeDesiredProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.ContentDialog.IsPrimaryButtonEnabled"/>.</summary>
     public static Node<T> IsPrimaryButtonEnabled<T>(this Node<T> node, bool value = true) where T : global::System.Windows.Controls.Modern.ContentDialog, new()
-    { node.SetProperty(IsPrimaryButtonEnabledKey, value); return node; }
+    { node.SetProperty(s_IsPrimaryButtonEnabledProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.ContentDialog.IsSecondaryButtonEnabled"/>.</summary>
     public static Node<T> IsSecondaryButtonEnabled<T>(this Node<T> node, bool value = true) where T : global::System.Windows.Controls.Modern.ContentDialog, new()
-    { node.SetProperty(IsSecondaryButtonEnabledKey, value); return node; }
+    { node.SetProperty(s_IsSecondaryButtonEnabledProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.ContentDialog.PrimaryButtonCommand"/>.</summary>
     public static Node<T> PrimaryButtonCommand<T>(this Node<T> node, global::System.Windows.Input.ICommand value) where T : global::System.Windows.Controls.Modern.ContentDialog, new()
-    { node.SetProperty(PrimaryButtonCommandKey, value); return node; }
+    { node.SetProperty(s_PrimaryButtonCommandProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.ContentDialog.PrimaryButtonCommandParameter"/>.</summary>
     public static Node<T> PrimaryButtonCommandParameter<T>(this Node<T> node, object value) where T : global::System.Windows.Controls.Modern.ContentDialog, new()
-    { node.SetProperty(PrimaryButtonCommandParameterKey, value); return node; }
+    { node.SetProperty(s_PrimaryButtonCommandParameterProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.ContentDialog.PrimaryButtonText"/>.</summary>
     public static Node<T> PrimaryButtonText<T>(this Node<T> node, string value) where T : global::System.Windows.Controls.Modern.ContentDialog, new()
-    { node.SetProperty(PrimaryButtonTextKey, value); return node; }
+    { node.SetProperty(s_PrimaryButtonTextProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.ContentDialog.SecondaryButtonCommand"/>.</summary>
     public static Node<T> SecondaryButtonCommand<T>(this Node<T> node, global::System.Windows.Input.ICommand value) where T : global::System.Windows.Controls.Modern.ContentDialog, new()
-    { node.SetProperty(SecondaryButtonCommandKey, value); return node; }
+    { node.SetProperty(s_SecondaryButtonCommandProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.ContentDialog.SecondaryButtonCommandParameter"/>.</summary>
     public static Node<T> SecondaryButtonCommandParameter<T>(this Node<T> node, object value) where T : global::System.Windows.Controls.Modern.ContentDialog, new()
-    { node.SetProperty(SecondaryButtonCommandParameterKey, value); return node; }
+    { node.SetProperty(s_SecondaryButtonCommandParameterProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.ContentDialog.SecondaryButtonText"/>.</summary>
     public static Node<T> SecondaryButtonText<T>(this Node<T> node, string value) where T : global::System.Windows.Controls.Modern.ContentDialog, new()
-    { node.SetProperty(SecondaryButtonTextKey, value); return node; }
+    { node.SetProperty(s_SecondaryButtonTextProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.ContentDialog.Title"/>.</summary>
     public static Node<T> Title<T>(this Node<T> node, object value) where T : global::System.Windows.Controls.Modern.ContentDialog, new()
-    { node.SetProperty(TitleKey, value); return node; }
+    { node.SetProperty(s_TitleProperty, value); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Controls.Modern.ContentDialog.CloseButtonClick"/>.</summary>
     public static Node<T> OnCloseButtonClick<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.Controls.Modern.ContentDialog, new()
-    { node.SetHandler(CloseButtonClickEvent, (global::System.Action<global::System.Windows.Controls.Modern.ContentDialog, global::System.Windows.Controls.Modern.ContentDialogButtonClickEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_CloseButtonClickEvent, (global::System.Action<global::System.Windows.Controls.Modern.ContentDialog, global::System.Windows.Controls.Modern.ContentDialogButtonClickEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Controls.Modern.ContentDialog.CloseButtonClick"/>.</summary>
     public static Node<T> OnCloseButtonClick<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Controls.Modern.ContentDialogButtonClickEventArgs> handler) where T : global::System.Windows.Controls.Modern.ContentDialog, new()
-    { node.SetHandler(CloseButtonClickEvent, (global::System.Action<global::System.Windows.Controls.Modern.ContentDialog, global::System.Windows.Controls.Modern.ContentDialogButtonClickEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_CloseButtonClickEvent, (global::System.Action<global::System.Windows.Controls.Modern.ContentDialog, global::System.Windows.Controls.Modern.ContentDialogButtonClickEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Controls.Modern.ContentDialog.Closed"/>.</summary>
     public static Node<T> OnClosed<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.Controls.Modern.ContentDialog, new()
-    { node.SetHandler(ClosedEvent, (global::System.Action<global::System.Windows.Controls.Modern.ContentDialog, global::System.EventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_ClosedEvent, (global::System.Action<global::System.Windows.Controls.Modern.ContentDialog, global::System.EventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Controls.Modern.ContentDialog.Closed"/>.</summary>
     public static Node<T> OnClosed<T>(this Node<T> node, global::System.Action<T, global::System.EventArgs> handler) where T : global::System.Windows.Controls.Modern.ContentDialog, new()
-    { node.SetHandler(ClosedEvent, (global::System.Action<global::System.Windows.Controls.Modern.ContentDialog, global::System.EventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_ClosedEvent, (global::System.Action<global::System.Windows.Controls.Modern.ContentDialog, global::System.EventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Controls.Modern.ContentDialog.Closing"/>.</summary>
     public static Node<T> OnClosing<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.Controls.Modern.ContentDialog, new()
-    { node.SetHandler(ClosingEvent, (global::System.Action<global::System.Windows.Controls.Modern.ContentDialog, global::System.Windows.Controls.Modern.ContentDialogClosingEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_ClosingEvent, (global::System.Action<global::System.Windows.Controls.Modern.ContentDialog, global::System.Windows.Controls.Modern.ContentDialogClosingEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Controls.Modern.ContentDialog.Closing"/>.</summary>
     public static Node<T> OnClosing<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Controls.Modern.ContentDialogClosingEventArgs> handler) where T : global::System.Windows.Controls.Modern.ContentDialog, new()
-    { node.SetHandler(ClosingEvent, (global::System.Action<global::System.Windows.Controls.Modern.ContentDialog, global::System.Windows.Controls.Modern.ContentDialogClosingEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_ClosingEvent, (global::System.Action<global::System.Windows.Controls.Modern.ContentDialog, global::System.Windows.Controls.Modern.ContentDialogClosingEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Controls.Modern.ContentDialog.Opened"/>.</summary>
     public static Node<T> OnOpened<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.Controls.Modern.ContentDialog, new()
-    { node.SetHandler(OpenedEvent, (global::System.Action<global::System.Windows.Controls.Modern.ContentDialog, global::System.EventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_OpenedEvent, (global::System.Action<global::System.Windows.Controls.Modern.ContentDialog, global::System.EventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Controls.Modern.ContentDialog.Opened"/>.</summary>
     public static Node<T> OnOpened<T>(this Node<T> node, global::System.Action<T, global::System.EventArgs> handler) where T : global::System.Windows.Controls.Modern.ContentDialog, new()
-    { node.SetHandler(OpenedEvent, (global::System.Action<global::System.Windows.Controls.Modern.ContentDialog, global::System.EventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_OpenedEvent, (global::System.Action<global::System.Windows.Controls.Modern.ContentDialog, global::System.EventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Controls.Modern.ContentDialog.PrimaryButtonClick"/>.</summary>
     public static Node<T> OnPrimaryButtonClick<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.Controls.Modern.ContentDialog, new()
-    { node.SetHandler(PrimaryButtonClickEvent, (global::System.Action<global::System.Windows.Controls.Modern.ContentDialog, global::System.Windows.Controls.Modern.ContentDialogButtonClickEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_PrimaryButtonClickEvent, (global::System.Action<global::System.Windows.Controls.Modern.ContentDialog, global::System.Windows.Controls.Modern.ContentDialogButtonClickEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Controls.Modern.ContentDialog.PrimaryButtonClick"/>.</summary>
     public static Node<T> OnPrimaryButtonClick<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Controls.Modern.ContentDialogButtonClickEventArgs> handler) where T : global::System.Windows.Controls.Modern.ContentDialog, new()
-    { node.SetHandler(PrimaryButtonClickEvent, (global::System.Action<global::System.Windows.Controls.Modern.ContentDialog, global::System.Windows.Controls.Modern.ContentDialogButtonClickEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_PrimaryButtonClickEvent, (global::System.Action<global::System.Windows.Controls.Modern.ContentDialog, global::System.Windows.Controls.Modern.ContentDialogButtonClickEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Controls.Modern.ContentDialog.SecondaryButtonClick"/>.</summary>
     public static Node<T> OnSecondaryButtonClick<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.Controls.Modern.ContentDialog, new()
-    { node.SetHandler(SecondaryButtonClickEvent, (global::System.Action<global::System.Windows.Controls.Modern.ContentDialog, global::System.Windows.Controls.Modern.ContentDialogButtonClickEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_SecondaryButtonClickEvent, (global::System.Action<global::System.Windows.Controls.Modern.ContentDialog, global::System.Windows.Controls.Modern.ContentDialogButtonClickEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Controls.Modern.ContentDialog.SecondaryButtonClick"/>.</summary>
     public static Node<T> OnSecondaryButtonClick<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Controls.Modern.ContentDialogButtonClickEventArgs> handler) where T : global::System.Windows.Controls.Modern.ContentDialog, new()
-    { node.SetHandler(SecondaryButtonClickEvent, (global::System.Action<global::System.Windows.Controls.Modern.ContentDialog, global::System.Windows.Controls.Modern.ContentDialogButtonClickEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_SecondaryButtonClickEvent, (global::System.Action<global::System.Windows.Controls.Modern.ContentDialog, global::System.Windows.Controls.Modern.ContentDialogButtonClickEventArgs>)((c, e) => handler((T)c, e))); return node; }
 }
 
 /// <summary>NT Reactor methods of <see cref="global::System.Windows.Controls.Modern.Flyout"/> (generated).</summary>
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static class FlyoutReactor
 {
-    internal static readonly global::NT.Reactor.PropertyKey ContentKey = WpfKeys.Property<global::System.Windows.Controls.Modern.Flyout, object>(global::System.Windows.Controls.Modern.Flyout.ContentProperty, "Content");
+    internal static readonly global::NT.Reactor.PropertyKey s_ContentProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.Flyout, object>(global::System.Windows.Controls.Modern.Flyout.ContentProperty, "Content");
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.Flyout.Content"/>.</summary>
     public static Node<T> Content<T>(this Node<T> node, object value) where T : global::System.Windows.Controls.Modern.Flyout, new()
-    { node.SetProperty(ContentKey, value); return node; }
+    { node.SetProperty(s_ContentProperty, value); return node; }
 }
 
 /// <summary>NT Reactor methods of <see cref="global::System.Windows.Controls.Modern.FlyoutBase"/> (generated).</summary>
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static class FlyoutBaseReactor
 {
-    internal static readonly global::NT.Reactor.PropertyKey PlacementKey = WpfKeys.Property<global::System.Windows.Controls.Modern.FlyoutBase, global::System.Windows.Controls.Modern.FlyoutPlacementMode>(global::System.Windows.Controls.Modern.FlyoutBase.PlacementProperty, "Placement");
-    internal static readonly global::NT.Reactor.EventKey ClosedEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.Modern.FlyoutBase, global::System.EventHandler>("Closed", static (c, h) => c.Closed += h, static (c, h) => c.Closed -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.Modern.FlyoutBase, global::System.EventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey ClosingEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.Modern.FlyoutBase, global::System.EventHandler<global::System.ComponentModel.CancelEventArgs>>("Closing", static (c, h) => c.Closing += h, static (c, h) => c.Closing -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.Modern.FlyoutBase, global::System.ComponentModel.CancelEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey OpenedEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.Modern.FlyoutBase, global::System.EventHandler>("Opened", static (c, h) => c.Opened += h, static (c, h) => c.Opened -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.Modern.FlyoutBase, global::System.EventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey OpeningEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.Modern.FlyoutBase, global::System.EventHandler>("Opening", static (c, h) => c.Opening += h, static (c, h) => c.Opening -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.Modern.FlyoutBase, global::System.EventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.PropertyKey s_PlacementProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.FlyoutBase, global::System.Windows.Controls.Modern.FlyoutPlacementMode>(global::System.Windows.Controls.Modern.FlyoutBase.PlacementProperty, "Placement");
+    internal static readonly global::NT.Reactor.EventKey s_ClosedEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.Modern.FlyoutBase, global::System.EventHandler>("Closed", static (c, h) => c.Closed += h, static (c, h) => c.Closed -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.Modern.FlyoutBase, global::System.EventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_ClosingEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.Modern.FlyoutBase, global::System.EventHandler<global::System.ComponentModel.CancelEventArgs>>("Closing", static (c, h) => c.Closing += h, static (c, h) => c.Closing -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.Modern.FlyoutBase, global::System.ComponentModel.CancelEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_OpenedEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.Modern.FlyoutBase, global::System.EventHandler>("Opened", static (c, h) => c.Opened += h, static (c, h) => c.Opened -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.Modern.FlyoutBase, global::System.EventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_OpeningEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.Modern.FlyoutBase, global::System.EventHandler>("Opening", static (c, h) => c.Opening += h, static (c, h) => c.Opening -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.Modern.FlyoutBase, global::System.EventArgs>?)sink.Handler)?.Invoke(c, e));
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.FlyoutBase.Placement"/>.</summary>
     public static Node<T> Placement<T>(this Node<T> node, global::System.Windows.Controls.Modern.FlyoutPlacementMode value) where T : global::System.Windows.Controls.Modern.FlyoutBase, new()
-    { node.SetProperty(PlacementKey, value); return node; }
+    { node.SetProperty(s_PlacementProperty, value); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Controls.Modern.FlyoutBase.Closed"/>.</summary>
     public static Node<T> OnClosed<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.Controls.Modern.FlyoutBase, new()
-    { node.SetHandler(ClosedEvent, (global::System.Action<global::System.Windows.Controls.Modern.FlyoutBase, global::System.EventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_ClosedEvent, (global::System.Action<global::System.Windows.Controls.Modern.FlyoutBase, global::System.EventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Controls.Modern.FlyoutBase.Closed"/>.</summary>
     public static Node<T> OnClosed<T>(this Node<T> node, global::System.Action<T, global::System.EventArgs> handler) where T : global::System.Windows.Controls.Modern.FlyoutBase, new()
-    { node.SetHandler(ClosedEvent, (global::System.Action<global::System.Windows.Controls.Modern.FlyoutBase, global::System.EventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_ClosedEvent, (global::System.Action<global::System.Windows.Controls.Modern.FlyoutBase, global::System.EventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Controls.Modern.FlyoutBase.Closing"/>.</summary>
     public static Node<T> OnClosing<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.Controls.Modern.FlyoutBase, new()
-    { node.SetHandler(ClosingEvent, (global::System.Action<global::System.Windows.Controls.Modern.FlyoutBase, global::System.ComponentModel.CancelEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_ClosingEvent, (global::System.Action<global::System.Windows.Controls.Modern.FlyoutBase, global::System.ComponentModel.CancelEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Controls.Modern.FlyoutBase.Closing"/>.</summary>
     public static Node<T> OnClosing<T>(this Node<T> node, global::System.Action<T, global::System.ComponentModel.CancelEventArgs> handler) where T : global::System.Windows.Controls.Modern.FlyoutBase, new()
-    { node.SetHandler(ClosingEvent, (global::System.Action<global::System.Windows.Controls.Modern.FlyoutBase, global::System.ComponentModel.CancelEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_ClosingEvent, (global::System.Action<global::System.Windows.Controls.Modern.FlyoutBase, global::System.ComponentModel.CancelEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Controls.Modern.FlyoutBase.Opened"/>.</summary>
     public static Node<T> OnOpened<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.Controls.Modern.FlyoutBase, new()
-    { node.SetHandler(OpenedEvent, (global::System.Action<global::System.Windows.Controls.Modern.FlyoutBase, global::System.EventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_OpenedEvent, (global::System.Action<global::System.Windows.Controls.Modern.FlyoutBase, global::System.EventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Controls.Modern.FlyoutBase.Opened"/>.</summary>
     public static Node<T> OnOpened<T>(this Node<T> node, global::System.Action<T, global::System.EventArgs> handler) where T : global::System.Windows.Controls.Modern.FlyoutBase, new()
-    { node.SetHandler(OpenedEvent, (global::System.Action<global::System.Windows.Controls.Modern.FlyoutBase, global::System.EventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_OpenedEvent, (global::System.Action<global::System.Windows.Controls.Modern.FlyoutBase, global::System.EventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Controls.Modern.FlyoutBase.Opening"/>.</summary>
     public static Node<T> OnOpening<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.Controls.Modern.FlyoutBase, new()
-    { node.SetHandler(OpeningEvent, (global::System.Action<global::System.Windows.Controls.Modern.FlyoutBase, global::System.EventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_OpeningEvent, (global::System.Action<global::System.Windows.Controls.Modern.FlyoutBase, global::System.EventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Controls.Modern.FlyoutBase.Opening"/>.</summary>
     public static Node<T> OnOpening<T>(this Node<T> node, global::System.Action<T, global::System.EventArgs> handler) where T : global::System.Windows.Controls.Modern.FlyoutBase, new()
-    { node.SetHandler(OpeningEvent, (global::System.Action<global::System.Windows.Controls.Modern.FlyoutBase, global::System.EventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_OpeningEvent, (global::System.Action<global::System.Windows.Controls.Modern.FlyoutBase, global::System.EventArgs>)((c, e) => handler((T)c, e))); return node; }
 }
 
 /// <summary>NT Reactor methods of <see cref="global::System.Windows.Controls.Modern.FontIcon"/> (generated).</summary>
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static class FontIconReactor
 {
-    internal static readonly global::NT.Reactor.PropertyKey FontFamilyKey = WpfKeys.Property<global::System.Windows.Controls.Modern.FontIcon, global::System.Windows.Media.FontFamily>(global::System.Windows.Controls.Modern.FontIcon.FontFamilyProperty, "FontFamily");
-    internal static readonly global::NT.Reactor.PropertyKey FontSizeKey = WpfKeys.Property<global::System.Windows.Controls.Modern.FontIcon, double>(global::System.Windows.Controls.Modern.FontIcon.FontSizeProperty, "FontSize");
-    internal static readonly global::NT.Reactor.PropertyKey GlyphKey = WpfKeys.Property<global::System.Windows.Controls.Modern.FontIcon, string>(global::System.Windows.Controls.Modern.FontIcon.GlyphProperty, "Glyph");
+    internal static readonly global::NT.Reactor.PropertyKey s_FontFamilyProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.FontIcon, global::System.Windows.Media.FontFamily>(global::System.Windows.Controls.Modern.FontIcon.FontFamilyProperty, "FontFamily");
+    internal static readonly global::NT.Reactor.PropertyKey s_FontSizeProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.FontIcon, double>(global::System.Windows.Controls.Modern.FontIcon.FontSizeProperty, "FontSize");
+    internal static readonly global::NT.Reactor.PropertyKey s_GlyphProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.FontIcon, string>(global::System.Windows.Controls.Modern.FontIcon.GlyphProperty, "Glyph");
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.FontIcon.FontFamily"/>.</summary>
     public static Node<T> FontFamily<T>(this Node<T> node, global::System.Windows.Media.FontFamily value) where T : global::System.Windows.Controls.Modern.FontIcon, new()
-    { node.SetProperty(FontFamilyKey, value); return node; }
+    { node.SetProperty(s_FontFamilyProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.FontIcon.FontSize"/>.</summary>
     public static Node<T> FontSize<T>(this Node<T> node, double value) where T : global::System.Windows.Controls.Modern.FontIcon, new()
-    { node.SetProperty(FontSizeKey, value); return node; }
+    { node.SetProperty(s_FontSizeProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.FontIcon.Glyph"/>.</summary>
     public static Node<T> Glyph<T>(this Node<T> node, string value) where T : global::System.Windows.Controls.Modern.FontIcon, new()
-    { node.SetProperty(GlyphKey, value); return node; }
+    { node.SetProperty(s_GlyphProperty, value); return node; }
 }
 
 /// <summary>NT Reactor methods of <see cref="global::System.Windows.Controls.Modern.IconElement"/> (generated).</summary>
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static class IconElementReactor
 {
-    internal static readonly global::NT.Reactor.PropertyKey ForegroundKey = WpfKeys.Property<global::System.Windows.Controls.Modern.IconElement, global::System.Windows.Media.Brush>(global::System.Windows.Controls.Modern.IconElement.ForegroundProperty, "Foreground");
+    internal static readonly global::NT.Reactor.PropertyKey s_ForegroundProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.IconElement, global::System.Windows.Media.Brush>(global::System.Windows.Controls.Modern.IconElement.ForegroundProperty, "Foreground");
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.IconElement.Foreground"/>.</summary>
     public static Node<T> Foreground<T>(this Node<T> node, global::System.Windows.Media.Brush value) where T : global::System.Windows.Controls.Modern.IconElement, new()
-    { node.SetProperty(ForegroundKey, value); return node; }
+    { node.SetProperty(s_ForegroundProperty, value); return node; }
 }
 
 /// <summary>NT Reactor methods of <see cref="global::System.Windows.Controls.Modern.ImageIcon"/> (generated).</summary>
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static class ImageIconReactor
 {
-    internal static readonly global::NT.Reactor.PropertyKey SourceKey = WpfKeys.Property<global::System.Windows.Controls.Modern.ImageIcon, global::System.Windows.Media.ImageSource>(global::System.Windows.Controls.Modern.ImageIcon.SourceProperty, "Source");
+    internal static readonly global::NT.Reactor.PropertyKey s_SourceProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.ImageIcon, global::System.Windows.Media.ImageSource>(global::System.Windows.Controls.Modern.ImageIcon.SourceProperty, "Source");
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.ImageIcon.Source"/>.</summary>
     public static Node<T> Source<T>(this Node<T> node, global::System.Windows.Media.ImageSource value) where T : global::System.Windows.Controls.Modern.ImageIcon, new()
-    { node.SetProperty(SourceKey, value); return node; }
+    { node.SetProperty(s_SourceProperty, value); return node; }
 }
 
 /// <summary>NT Reactor methods of <see cref="global::System.Windows.Controls.Modern.InfoBar"/> (generated).</summary>
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static class InfoBarReactor
 {
-    internal static readonly global::NT.Reactor.PropertyKey ContentKey = WpfKeys.Property<global::System.Windows.Controls.Modern.InfoBar, object>(global::System.Windows.Controls.Modern.InfoBar.ContentProperty, "Content");
-    internal static readonly global::NT.Reactor.PropertyKey IsClosableKey = WpfKeys.Property<global::System.Windows.Controls.Modern.InfoBar, bool>(global::System.Windows.Controls.Modern.InfoBar.IsClosableProperty, "IsClosable");
-    internal static readonly global::NT.Reactor.PropertyKey IsIconVisibleKey = WpfKeys.Property<global::System.Windows.Controls.Modern.InfoBar, bool>(global::System.Windows.Controls.Modern.InfoBar.IsIconVisibleProperty, "IsIconVisible");
-    internal static readonly global::NT.Reactor.PropertyKey IsOpenKey = WpfKeys.Property<global::System.Windows.Controls.Modern.InfoBar, bool>(global::System.Windows.Controls.Modern.InfoBar.IsOpenProperty, "IsOpen");
-    internal static readonly global::NT.Reactor.PropertyKey MessageKey = WpfKeys.Property<global::System.Windows.Controls.Modern.InfoBar, string>(global::System.Windows.Controls.Modern.InfoBar.MessageProperty, "Message");
-    internal static readonly global::NT.Reactor.PropertyKey SeverityKey = WpfKeys.Property<global::System.Windows.Controls.Modern.InfoBar, global::System.Windows.Controls.Modern.InfoBarSeverity>(global::System.Windows.Controls.Modern.InfoBar.SeverityProperty, "Severity");
-    internal static readonly global::NT.Reactor.PropertyKey TitleKey = WpfKeys.Property<global::System.Windows.Controls.Modern.InfoBar, string>(global::System.Windows.Controls.Modern.InfoBar.TitleProperty, "Title");
-    internal static readonly global::NT.Reactor.EventKey CloseButtonClickEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.Modern.InfoBar, global::System.EventHandler>("CloseButtonClick", static (c, h) => c.CloseButtonClick += h, static (c, h) => c.CloseButtonClick -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.Modern.InfoBar, global::System.EventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey ClosedEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.Modern.InfoBar, global::System.EventHandler>("Closed", static (c, h) => c.Closed += h, static (c, h) => c.Closed -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.Modern.InfoBar, global::System.EventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey ClosingEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.Modern.InfoBar, global::System.EventHandler<global::System.Windows.Controls.Modern.InfoBarClosingEventArgs>>("Closing", static (c, h) => c.Closing += h, static (c, h) => c.Closing -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.Modern.InfoBar, global::System.Windows.Controls.Modern.InfoBarClosingEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.PropertyKey s_ContentProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.InfoBar, object>(global::System.Windows.Controls.Modern.InfoBar.ContentProperty, "Content");
+    internal static readonly global::NT.Reactor.PropertyKey s_IsClosableProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.InfoBar, bool>(global::System.Windows.Controls.Modern.InfoBar.IsClosableProperty, "IsClosable");
+    internal static readonly global::NT.Reactor.PropertyKey s_IsIconVisibleProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.InfoBar, bool>(global::System.Windows.Controls.Modern.InfoBar.IsIconVisibleProperty, "IsIconVisible");
+    internal static readonly global::NT.Reactor.PropertyKey s_IsOpenProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.InfoBar, bool>(global::System.Windows.Controls.Modern.InfoBar.IsOpenProperty, "IsOpen");
+    internal static readonly global::NT.Reactor.PropertyKey s_MessageProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.InfoBar, string>(global::System.Windows.Controls.Modern.InfoBar.MessageProperty, "Message");
+    internal static readonly global::NT.Reactor.PropertyKey s_SeverityProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.InfoBar, global::System.Windows.Controls.Modern.InfoBarSeverity>(global::System.Windows.Controls.Modern.InfoBar.SeverityProperty, "Severity");
+    internal static readonly global::NT.Reactor.PropertyKey s_TitleProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.InfoBar, string>(global::System.Windows.Controls.Modern.InfoBar.TitleProperty, "Title");
+    internal static readonly global::NT.Reactor.EventKey s_CloseButtonClickEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.Modern.InfoBar, global::System.EventHandler>("CloseButtonClick", static (c, h) => c.CloseButtonClick += h, static (c, h) => c.CloseButtonClick -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.Modern.InfoBar, global::System.EventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_ClosedEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.Modern.InfoBar, global::System.EventHandler>("Closed", static (c, h) => c.Closed += h, static (c, h) => c.Closed -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.Modern.InfoBar, global::System.EventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_ClosingEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.Modern.InfoBar, global::System.EventHandler<global::System.Windows.Controls.Modern.InfoBarClosingEventArgs>>("Closing", static (c, h) => c.Closing += h, static (c, h) => c.Closing -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.Modern.InfoBar, global::System.Windows.Controls.Modern.InfoBarClosingEventArgs>?)sink.Handler)?.Invoke(c, e));
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.InfoBar.Content"/>.</summary>
     public static Node<T> Content<T>(this Node<T> node, object value) where T : global::System.Windows.Controls.Modern.InfoBar, new()
-    { node.SetProperty(ContentKey, value); return node; }
+    { node.SetProperty(s_ContentProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.InfoBar.IsClosable"/>.</summary>
     public static Node<T> IsClosable<T>(this Node<T> node, bool value = true) where T : global::System.Windows.Controls.Modern.InfoBar, new()
-    { node.SetProperty(IsClosableKey, value); return node; }
+    { node.SetProperty(s_IsClosableProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.InfoBar.IsIconVisible"/>.</summary>
     public static Node<T> IsIconVisible<T>(this Node<T> node, bool value = true) where T : global::System.Windows.Controls.Modern.InfoBar, new()
-    { node.SetProperty(IsIconVisibleKey, value); return node; }
+    { node.SetProperty(s_IsIconVisibleProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.InfoBar.IsOpen"/>.</summary>
     public static Node<T> IsOpen<T>(this Node<T> node, bool value = true) where T : global::System.Windows.Controls.Modern.InfoBar, new()
-    { node.SetProperty(IsOpenKey, value); return node; }
+    { node.SetProperty(s_IsOpenProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.InfoBar.Message"/>.</summary>
     public static Node<T> Message<T>(this Node<T> node, string value) where T : global::System.Windows.Controls.Modern.InfoBar, new()
-    { node.SetProperty(MessageKey, value); return node; }
+    { node.SetProperty(s_MessageProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.InfoBar.Severity"/>.</summary>
     public static Node<T> Severity<T>(this Node<T> node, global::System.Windows.Controls.Modern.InfoBarSeverity value) where T : global::System.Windows.Controls.Modern.InfoBar, new()
-    { node.SetProperty(SeverityKey, value); return node; }
+    { node.SetProperty(s_SeverityProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.InfoBar.Title"/>.</summary>
     public static Node<T> Title<T>(this Node<T> node, string value) where T : global::System.Windows.Controls.Modern.InfoBar, new()
-    { node.SetProperty(TitleKey, value); return node; }
+    { node.SetProperty(s_TitleProperty, value); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Controls.Modern.InfoBar.CloseButtonClick"/>.</summary>
     public static Node<T> OnCloseButtonClick<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.Controls.Modern.InfoBar, new()
-    { node.SetHandler(CloseButtonClickEvent, (global::System.Action<global::System.Windows.Controls.Modern.InfoBar, global::System.EventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_CloseButtonClickEvent, (global::System.Action<global::System.Windows.Controls.Modern.InfoBar, global::System.EventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Controls.Modern.InfoBar.CloseButtonClick"/>.</summary>
     public static Node<T> OnCloseButtonClick<T>(this Node<T> node, global::System.Action<T, global::System.EventArgs> handler) where T : global::System.Windows.Controls.Modern.InfoBar, new()
-    { node.SetHandler(CloseButtonClickEvent, (global::System.Action<global::System.Windows.Controls.Modern.InfoBar, global::System.EventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_CloseButtonClickEvent, (global::System.Action<global::System.Windows.Controls.Modern.InfoBar, global::System.EventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Controls.Modern.InfoBar.Closed"/>.</summary>
     public static Node<T> OnClosed<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.Controls.Modern.InfoBar, new()
-    { node.SetHandler(ClosedEvent, (global::System.Action<global::System.Windows.Controls.Modern.InfoBar, global::System.EventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_ClosedEvent, (global::System.Action<global::System.Windows.Controls.Modern.InfoBar, global::System.EventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Controls.Modern.InfoBar.Closed"/>.</summary>
     public static Node<T> OnClosed<T>(this Node<T> node, global::System.Action<T, global::System.EventArgs> handler) where T : global::System.Windows.Controls.Modern.InfoBar, new()
-    { node.SetHandler(ClosedEvent, (global::System.Action<global::System.Windows.Controls.Modern.InfoBar, global::System.EventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_ClosedEvent, (global::System.Action<global::System.Windows.Controls.Modern.InfoBar, global::System.EventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Controls.Modern.InfoBar.Closing"/>.</summary>
     public static Node<T> OnClosing<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.Controls.Modern.InfoBar, new()
-    { node.SetHandler(ClosingEvent, (global::System.Action<global::System.Windows.Controls.Modern.InfoBar, global::System.Windows.Controls.Modern.InfoBarClosingEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_ClosingEvent, (global::System.Action<global::System.Windows.Controls.Modern.InfoBar, global::System.Windows.Controls.Modern.InfoBarClosingEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Controls.Modern.InfoBar.Closing"/>.</summary>
     public static Node<T> OnClosing<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Controls.Modern.InfoBarClosingEventArgs> handler) where T : global::System.Windows.Controls.Modern.InfoBar, new()
-    { node.SetHandler(ClosingEvent, (global::System.Action<global::System.Windows.Controls.Modern.InfoBar, global::System.Windows.Controls.Modern.InfoBarClosingEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_ClosingEvent, (global::System.Action<global::System.Windows.Controls.Modern.InfoBar, global::System.Windows.Controls.Modern.InfoBarClosingEventArgs>)((c, e) => handler((T)c, e))); return node; }
 }
 
 /// <summary>NT Reactor methods of <see cref="global::System.Windows.Controls.Modern.MenuFlyoutItem"/> (generated).</summary>
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static class MenuFlyoutItemReactor
 {
-    internal static readonly global::NT.Reactor.PropertyKey CommandKey = WpfKeys.Property<global::System.Windows.Controls.Modern.MenuFlyoutItem, global::System.Windows.Input.ICommand>(global::System.Windows.Controls.Modern.MenuFlyoutItem.CommandProperty, "Command");
-    internal static readonly global::NT.Reactor.PropertyKey CommandParameterKey = WpfKeys.Property<global::System.Windows.Controls.Modern.MenuFlyoutItem, object>(global::System.Windows.Controls.Modern.MenuFlyoutItem.CommandParameterProperty, "CommandParameter");
-    internal static readonly global::NT.Reactor.PropertyKey IconKey = WpfKeys.Property<global::System.Windows.Controls.Modern.MenuFlyoutItem, object>(global::System.Windows.Controls.Modern.MenuFlyoutItem.IconProperty, "Icon");
-    internal static readonly global::NT.Reactor.PropertyKey KeyboardAcceleratorTextOverrideKey = WpfKeys.Property<global::System.Windows.Controls.Modern.MenuFlyoutItem, string>(global::System.Windows.Controls.Modern.MenuFlyoutItem.KeyboardAcceleratorTextOverrideProperty, "KeyboardAcceleratorTextOverride");
-    internal static readonly global::NT.Reactor.PropertyKey TextKey = WpfKeys.Property<global::System.Windows.Controls.Modern.MenuFlyoutItem, string>(global::System.Windows.Controls.Modern.MenuFlyoutItem.TextProperty, "Text");
-    internal static readonly global::NT.Reactor.EventKey ClickEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.Modern.MenuFlyoutItem, global::System.Windows.RoutedEventHandler>("Click", static (c, h) => c.Click += h, static (c, h) => c.Click -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.Modern.MenuFlyoutItem, global::System.Windows.RoutedEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.PropertyKey s_CommandProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.MenuFlyoutItem, global::System.Windows.Input.ICommand>(global::System.Windows.Controls.Modern.MenuFlyoutItem.CommandProperty, "Command");
+    internal static readonly global::NT.Reactor.PropertyKey s_CommandParameterProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.MenuFlyoutItem, object>(global::System.Windows.Controls.Modern.MenuFlyoutItem.CommandParameterProperty, "CommandParameter");
+    internal static readonly global::NT.Reactor.PropertyKey s_IconProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.MenuFlyoutItem, object>(global::System.Windows.Controls.Modern.MenuFlyoutItem.IconProperty, "Icon");
+    internal static readonly global::NT.Reactor.PropertyKey s_KeyboardAcceleratorTextOverrideProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.MenuFlyoutItem, string>(global::System.Windows.Controls.Modern.MenuFlyoutItem.KeyboardAcceleratorTextOverrideProperty, "KeyboardAcceleratorTextOverride");
+    internal static readonly global::NT.Reactor.PropertyKey s_TextProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.MenuFlyoutItem, string>(global::System.Windows.Controls.Modern.MenuFlyoutItem.TextProperty, "Text");
+    internal static readonly global::NT.Reactor.EventKey s_ClickEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.Modern.MenuFlyoutItem, global::System.Windows.RoutedEventHandler>("Click", static (c, h) => c.Click += h, static (c, h) => c.Click -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.Modern.MenuFlyoutItem, global::System.Windows.RoutedEventArgs>?)sink.Handler)?.Invoke(c, e));
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.MenuFlyoutItem.Command"/>.</summary>
     public static Node<T> Command<T>(this Node<T> node, global::System.Windows.Input.ICommand value) where T : global::System.Windows.Controls.Modern.MenuFlyoutItem, new()
-    { node.SetProperty(CommandKey, value); return node; }
+    { node.SetProperty(s_CommandProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.MenuFlyoutItem.CommandParameter"/>.</summary>
     public static Node<T> CommandParameter<T>(this Node<T> node, object value) where T : global::System.Windows.Controls.Modern.MenuFlyoutItem, new()
-    { node.SetProperty(CommandParameterKey, value); return node; }
+    { node.SetProperty(s_CommandParameterProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.MenuFlyoutItem.Icon"/>.</summary>
     public static Node<T> Icon<T>(this Node<T> node, object value) where T : global::System.Windows.Controls.Modern.MenuFlyoutItem, new()
-    { node.SetProperty(IconKey, value); return node; }
+    { node.SetProperty(s_IconProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.MenuFlyoutItem.KeyboardAcceleratorTextOverride"/>.</summary>
     public static Node<T> KeyboardAcceleratorTextOverride<T>(this Node<T> node, string value) where T : global::System.Windows.Controls.Modern.MenuFlyoutItem, new()
-    { node.SetProperty(KeyboardAcceleratorTextOverrideKey, value); return node; }
+    { node.SetProperty(s_KeyboardAcceleratorTextOverrideProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.MenuFlyoutItem.Text"/>.</summary>
     public static Node<T> Text<T>(this Node<T> node, string value) where T : global::System.Windows.Controls.Modern.MenuFlyoutItem, new()
-    { node.SetProperty(TextKey, value); return node; }
+    { node.SetProperty(s_TextProperty, value); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Controls.Modern.MenuFlyoutItem.Click"/>.</summary>
     public static Node<T> OnClick<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.Controls.Modern.MenuFlyoutItem, new()
-    { node.SetHandler(ClickEvent, (global::System.Action<global::System.Windows.Controls.Modern.MenuFlyoutItem, global::System.Windows.RoutedEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_ClickEvent, (global::System.Action<global::System.Windows.Controls.Modern.MenuFlyoutItem, global::System.Windows.RoutedEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Controls.Modern.MenuFlyoutItem.Click"/>.</summary>
     public static Node<T> OnClick<T>(this Node<T> node, global::System.Action<T, global::System.Windows.RoutedEventArgs> handler) where T : global::System.Windows.Controls.Modern.MenuFlyoutItem, new()
-    { node.SetHandler(ClickEvent, (global::System.Action<global::System.Windows.Controls.Modern.MenuFlyoutItem, global::System.Windows.RoutedEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_ClickEvent, (global::System.Action<global::System.Windows.Controls.Modern.MenuFlyoutItem, global::System.Windows.RoutedEventArgs>)((c, e) => handler((T)c, e))); return node; }
 }
 
 /// <summary>NT Reactor methods of <see cref="global::System.Windows.Controls.Modern.MenuFlyoutSubItem"/> (generated).</summary>
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static class MenuFlyoutSubItemReactor
 {
-    internal static readonly global::NT.Reactor.PropertyKey IconKey = WpfKeys.Property<global::System.Windows.Controls.Modern.MenuFlyoutSubItem, object>(global::System.Windows.Controls.Modern.MenuFlyoutSubItem.IconProperty, "Icon");
-    internal static readonly global::NT.Reactor.PropertyKey TextKey = WpfKeys.Property<global::System.Windows.Controls.Modern.MenuFlyoutSubItem, string>(global::System.Windows.Controls.Modern.MenuFlyoutSubItem.TextProperty, "Text");
+    internal static readonly global::NT.Reactor.PropertyKey s_IconProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.MenuFlyoutSubItem, object>(global::System.Windows.Controls.Modern.MenuFlyoutSubItem.IconProperty, "Icon");
+    internal static readonly global::NT.Reactor.PropertyKey s_TextProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.MenuFlyoutSubItem, string>(global::System.Windows.Controls.Modern.MenuFlyoutSubItem.TextProperty, "Text");
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.MenuFlyoutSubItem.Icon"/>.</summary>
     public static Node<T> Icon<T>(this Node<T> node, object value) where T : global::System.Windows.Controls.Modern.MenuFlyoutSubItem, new()
-    { node.SetProperty(IconKey, value); return node; }
+    { node.SetProperty(s_IconProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.MenuFlyoutSubItem.Text"/>.</summary>
     public static Node<T> Text<T>(this Node<T> node, string value) where T : global::System.Windows.Controls.Modern.MenuFlyoutSubItem, new()
-    { node.SetProperty(TextKey, value); return node; }
+    { node.SetProperty(s_TextProperty, value); return node; }
 }
 
 /// <summary>NT Reactor methods of <see cref="global::System.Windows.Controls.Modern.NavigationBar"/> (generated).</summary>
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static class NavigationBarReactor
 {
-    internal static readonly global::NT.Reactor.PropertyKey BackButtonVisibilityKey = WpfKeys.Property<global::System.Windows.Controls.Modern.NavigationBar, global::System.Windows.Controls.Modern.NavigationBarBackButtonVisibility>(global::System.Windows.Controls.Modern.NavigationBar.BackButtonVisibilityProperty, "BackButtonVisibility");
-    internal static readonly global::NT.Reactor.PropertyKey ContentKey = WpfKeys.Property<global::System.Windows.Controls.Modern.NavigationBar, object>(global::System.Windows.Controls.Modern.NavigationBar.ContentProperty, "Content");
-    internal static readonly global::NT.Reactor.PropertyKey SizeKey = WpfKeys.Property<global::System.Windows.Controls.Modern.NavigationBar, global::System.Windows.Controls.Modern.NavigationBarSize>(global::System.Windows.Controls.Modern.NavigationBar.SizeProperty, "Size");
-    internal static readonly global::NT.Reactor.PropertyKey TitleKey = WpfKeys.Property<global::System.Windows.Controls.Modern.NavigationBar, object>(global::System.Windows.Controls.Modern.NavigationBar.TitleProperty, "Title");
-    internal static readonly global::NT.Reactor.EventKey BackRequestedEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.Modern.NavigationBar, global::System.EventHandler<global::System.ComponentModel.CancelEventArgs>>("BackRequested", static (c, h) => c.BackRequested += h, static (c, h) => c.BackRequested -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.Modern.NavigationBar, global::System.ComponentModel.CancelEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.PropertyKey s_BackButtonVisibilityProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.NavigationBar, global::System.Windows.Controls.Modern.NavigationBarBackButtonVisibility>(global::System.Windows.Controls.Modern.NavigationBar.BackButtonVisibilityProperty, "BackButtonVisibility");
+    internal static readonly global::NT.Reactor.PropertyKey s_ContentProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.NavigationBar, object>(global::System.Windows.Controls.Modern.NavigationBar.ContentProperty, "Content");
+    internal static readonly global::NT.Reactor.PropertyKey s_SizeProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.NavigationBar, global::System.Windows.Controls.Modern.NavigationBarSize>(global::System.Windows.Controls.Modern.NavigationBar.SizeProperty, "Size");
+    internal static readonly global::NT.Reactor.PropertyKey s_TitleProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.NavigationBar, object>(global::System.Windows.Controls.Modern.NavigationBar.TitleProperty, "Title");
+    internal static readonly global::NT.Reactor.EventKey s_BackRequestedEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.Modern.NavigationBar, global::System.EventHandler<global::System.ComponentModel.CancelEventArgs>>("BackRequested", static (c, h) => c.BackRequested += h, static (c, h) => c.BackRequested -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.Modern.NavigationBar, global::System.ComponentModel.CancelEventArgs>?)sink.Handler)?.Invoke(c, e));
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.NavigationBar.BackButtonVisibility"/>.</summary>
     public static Node<T> BackButtonVisibility<T>(this Node<T> node, global::System.Windows.Controls.Modern.NavigationBarBackButtonVisibility value) where T : global::System.Windows.Controls.Modern.NavigationBar, new()
-    { node.SetProperty(BackButtonVisibilityKey, value); return node; }
+    { node.SetProperty(s_BackButtonVisibilityProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.NavigationBar.Content"/>.</summary>
     public static Node<T> Content<T>(this Node<T> node, object value) where T : global::System.Windows.Controls.Modern.NavigationBar, new()
-    { node.SetProperty(ContentKey, value); return node; }
+    { node.SetProperty(s_ContentProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.NavigationBar.Size"/>.</summary>
     public static Node<T> Size<T>(this Node<T> node, global::System.Windows.Controls.Modern.NavigationBarSize value) where T : global::System.Windows.Controls.Modern.NavigationBar, new()
-    { node.SetProperty(SizeKey, value); return node; }
+    { node.SetProperty(s_SizeProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.NavigationBar.Title"/>.</summary>
     public static Node<T> Title<T>(this Node<T> node, object value) where T : global::System.Windows.Controls.Modern.NavigationBar, new()
-    { node.SetProperty(TitleKey, value); return node; }
+    { node.SetProperty(s_TitleProperty, value); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Controls.Modern.NavigationBar.BackRequested"/>.</summary>
     public static Node<T> OnBackRequested<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.Controls.Modern.NavigationBar, new()
-    { node.SetHandler(BackRequestedEvent, (global::System.Action<global::System.Windows.Controls.Modern.NavigationBar, global::System.ComponentModel.CancelEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_BackRequestedEvent, (global::System.Action<global::System.Windows.Controls.Modern.NavigationBar, global::System.ComponentModel.CancelEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Controls.Modern.NavigationBar.BackRequested"/>.</summary>
     public static Node<T> OnBackRequested<T>(this Node<T> node, global::System.Action<T, global::System.ComponentModel.CancelEventArgs> handler) where T : global::System.Windows.Controls.Modern.NavigationBar, new()
-    { node.SetHandler(BackRequestedEvent, (global::System.Action<global::System.Windows.Controls.Modern.NavigationBar, global::System.ComponentModel.CancelEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_BackRequestedEvent, (global::System.Action<global::System.Windows.Controls.Modern.NavigationBar, global::System.ComponentModel.CancelEventArgs>)((c, e) => handler((T)c, e))); return node; }
 }
 
 /// <summary>NT Reactor methods of <see cref="global::System.Windows.Controls.Modern.NavigationItemBase"/> (generated).</summary>
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static class NavigationItemBaseReactor
 {
-    internal static readonly global::NT.Reactor.PropertyKey BadgeKey = WpfKeys.Property<global::System.Windows.Controls.Modern.NavigationItemBase, object>(global::System.Windows.Controls.Modern.NavigationItemBase.BadgeProperty, "Badge");
-    internal static readonly global::NT.Reactor.PropertyKey ContentKey = WpfKeys.Property<global::System.Windows.Controls.Modern.NavigationItemBase, object>(global::System.Windows.Controls.Modern.NavigationItemBase.ContentProperty, "Content");
-    internal static readonly global::NT.Reactor.PropertyKey ContentTemplateKey = WpfKeys.Property<global::System.Windows.Controls.Modern.NavigationItemBase, global::System.Windows.DataTemplate>(global::System.Windows.Controls.Modern.NavigationItemBase.ContentTemplateProperty, "ContentTemplate");
-    internal static readonly global::NT.Reactor.PropertyKey IconKey = WpfKeys.Property<global::System.Windows.Controls.Modern.NavigationItemBase, object>(global::System.Windows.Controls.Modern.NavigationItemBase.IconProperty, "Icon");
-    internal static readonly global::NT.Reactor.PropertyKey IsSelectedKey = WpfKeys.Property<global::System.Windows.Controls.Modern.NavigationItemBase, bool>(global::System.Windows.Controls.Modern.NavigationItemBase.IsSelectedProperty, "IsSelected");
+    internal static readonly global::NT.Reactor.PropertyKey s_BadgeProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.NavigationItemBase, object>(global::System.Windows.Controls.Modern.NavigationItemBase.BadgeProperty, "Badge");
+    internal static readonly global::NT.Reactor.PropertyKey s_ContentProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.NavigationItemBase, object>(global::System.Windows.Controls.Modern.NavigationItemBase.ContentProperty, "Content");
+    internal static readonly global::NT.Reactor.PropertyKey s_ContentTemplateProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.NavigationItemBase, global::System.Windows.DataTemplate>(global::System.Windows.Controls.Modern.NavigationItemBase.ContentTemplateProperty, "ContentTemplate");
+    internal static readonly global::NT.Reactor.PropertyKey s_IconProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.NavigationItemBase, object>(global::System.Windows.Controls.Modern.NavigationItemBase.IconProperty, "Icon");
+    internal static readonly global::NT.Reactor.PropertyKey s_IsSelectedProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.NavigationItemBase, bool>(global::System.Windows.Controls.Modern.NavigationItemBase.IsSelectedProperty, "IsSelected");
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.NavigationItemBase.Badge"/>.</summary>
     public static Node<T> Badge<T>(this Node<T> node, object value) where T : global::System.Windows.Controls.Modern.NavigationItemBase, new()
-    { node.SetProperty(BadgeKey, value); return node; }
+    { node.SetProperty(s_BadgeProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.NavigationItemBase.Content"/>.</summary>
     public static Node<T> Content<T>(this Node<T> node, object value) where T : global::System.Windows.Controls.Modern.NavigationItemBase, new()
-    { node.SetProperty(ContentKey, value); return node; }
+    { node.SetProperty(s_ContentProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.NavigationItemBase.ContentTemplate"/>.</summary>
     public static Node<T> ContentTemplate<T>(this Node<T> node, global::System.Windows.DataTemplate value) where T : global::System.Windows.Controls.Modern.NavigationItemBase, new()
-    { node.SetProperty(ContentTemplateKey, value); return node; }
+    { node.SetProperty(s_ContentTemplateProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.NavigationItemBase.Icon"/>.</summary>
     public static Node<T> Icon<T>(this Node<T> node, object value) where T : global::System.Windows.Controls.Modern.NavigationItemBase, new()
-    { node.SetProperty(IconKey, value); return node; }
+    { node.SetProperty(s_IconProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.NavigationItemBase.IsSelected"/>.</summary>
     public static Node<T> IsSelected<T>(this Node<T> node, bool value = true) where T : global::System.Windows.Controls.Modern.NavigationItemBase, new()
-    { node.SetProperty(IsSelectedKey, value); return node; }
+    { node.SetProperty(s_IsSelectedProperty, value); return node; }
 }
 
 /// <summary>NT Reactor methods of <see cref="global::System.Windows.Controls.Modern.NavigationShell"/> (generated).</summary>
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static class NavigationShellReactor
 {
-    internal static readonly global::NT.Reactor.PropertyKey CompactModeThresholdWidthKey = WpfKeys.Property<global::System.Windows.Controls.Modern.NavigationShell, double>(global::System.Windows.Controls.Modern.NavigationShell.CompactModeThresholdWidthProperty, "CompactModeThresholdWidth");
-    internal static readonly global::NT.Reactor.PropertyKey ContentKey = WpfKeys.Property<global::System.Windows.Controls.Modern.NavigationShell, object>(global::System.Windows.Controls.Modern.NavigationShell.ContentProperty, "Content");
-    internal static readonly global::NT.Reactor.PropertyKey DisplayModeKey = WpfKeys.Property<global::System.Windows.Controls.Modern.NavigationShell, global::System.Windows.Controls.Modern.NavigationShellDisplayMode>(global::System.Windows.Controls.Modern.NavigationShell.DisplayModeProperty, "DisplayMode");
-    internal static readonly global::NT.Reactor.PropertyKey ExpandedModeThresholdWidthKey = WpfKeys.Property<global::System.Windows.Controls.Modern.NavigationShell, double>(global::System.Windows.Controls.Modern.NavigationShell.ExpandedModeThresholdWidthProperty, "ExpandedModeThresholdWidth");
-    internal static readonly global::NT.Reactor.PropertyKey FloatingActionButtonKey = WpfKeys.Property<global::System.Windows.Controls.Modern.NavigationShell, object>(global::System.Windows.Controls.Modern.NavigationShell.FloatingActionButtonProperty, "FloatingActionButton");
-    internal static readonly global::NT.Reactor.PropertyKey HeaderKey = WpfKeys.Property<global::System.Windows.Controls.Modern.NavigationShell, object>(global::System.Windows.Controls.Modern.NavigationShell.HeaderProperty, "Header");
-    internal static readonly global::NT.Reactor.PropertyKey IsBackButtonVisibleKey = WpfKeys.Property<global::System.Windows.Controls.Modern.NavigationShell, global::System.Windows.Controls.Modern.NavigationShellBackButtonVisibility>(global::System.Windows.Controls.Modern.NavigationShell.IsBackButtonVisibleProperty, "IsBackButtonVisible");
-    internal static readonly global::NT.Reactor.PropertyKey IsPaneOpenKey = WpfKeys.Property<global::System.Windows.Controls.Modern.NavigationShell, bool>(global::System.Windows.Controls.Modern.NavigationShell.IsPaneOpenProperty, "IsPaneOpen");
-    internal static readonly global::NT.Reactor.PropertyKey IsSettingsVisibleKey = WpfKeys.Property<global::System.Windows.Controls.Modern.NavigationShell, bool>(global::System.Windows.Controls.Modern.NavigationShell.IsSettingsVisibleProperty, "IsSettingsVisible");
-    internal static readonly global::NT.Reactor.PropertyKey MenuItemContainerStyleKey = WpfKeys.Clr<global::System.Windows.Controls.Modern.NavigationShell, global::System.Windows.Style>("MenuItemContainerStyle", static c => c.MenuItemContainerStyle, static (c, v) => c.MenuItemContainerStyle = v, null);
-    internal static readonly global::NT.Reactor.PropertyKey MenuItemTemplateKey = WpfKeys.Clr<global::System.Windows.Controls.Modern.NavigationShell, global::System.Windows.DataTemplate>("MenuItemTemplate", static c => c.MenuItemTemplate, static (c, v) => c.MenuItemTemplate = v, null);
-    internal static readonly global::NT.Reactor.PropertyKey MenuItemsSourceKey = WpfKeys.Clr<global::System.Windows.Controls.Modern.NavigationShell, global::System.Collections.IEnumerable>("MenuItemsSource", static c => c.MenuItemsSource, static (c, v) => c.MenuItemsSource = v, null);
-    internal static readonly global::NT.Reactor.PropertyKey OpenPaneLengthKey = WpfKeys.Property<global::System.Windows.Controls.Modern.NavigationShell, double>(global::System.Windows.Controls.Modern.NavigationShell.OpenPaneLengthProperty, "OpenPaneLength");
-    internal static readonly global::NT.Reactor.PropertyKey PaneHeaderKey = WpfKeys.Property<global::System.Windows.Controls.Modern.NavigationShell, object>(global::System.Windows.Controls.Modern.NavigationShell.PaneHeaderProperty, "PaneHeader");
-    internal static readonly global::NT.Reactor.PropertyKey SelectedItemKey = WpfKeys.Property<global::System.Windows.Controls.Modern.NavigationShell, object>(global::System.Windows.Controls.Modern.NavigationShell.SelectedItemProperty, "SelectedItem");
-    internal static readonly global::NT.Reactor.EventKey BackRequestedEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.Modern.NavigationShell, global::System.EventHandler<global::System.Windows.Controls.Modern.NavigationShellBackRequestedEventArgs>>("BackRequested", static (c, h) => c.BackRequested += h, static (c, h) => c.BackRequested -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.Modern.NavigationShell, global::System.Windows.Controls.Modern.NavigationShellBackRequestedEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey ItemInvokedEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.Modern.NavigationShell, global::System.EventHandler<global::System.Windows.Controls.Modern.NavigationShellItemInvokedEventArgs>>("ItemInvoked", static (c, h) => c.ItemInvoked += h, static (c, h) => c.ItemInvoked -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.Modern.NavigationShell, global::System.Windows.Controls.Modern.NavigationShellItemInvokedEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey SelectionChangedEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.Modern.NavigationShell, global::System.EventHandler<global::System.Windows.Controls.Modern.NavigationShellSelectionChangedEventArgs>>("SelectionChanged", static (c, h) => c.SelectionChanged += h, static (c, h) => c.SelectionChanged -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.Modern.NavigationShell, global::System.Windows.Controls.Modern.NavigationShellSelectionChangedEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.PropertyKey s_CompactModeThresholdWidthProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.NavigationShell, double>(global::System.Windows.Controls.Modern.NavigationShell.CompactModeThresholdWidthProperty, "CompactModeThresholdWidth");
+    internal static readonly global::NT.Reactor.PropertyKey s_ContentProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.NavigationShell, object>(global::System.Windows.Controls.Modern.NavigationShell.ContentProperty, "Content");
+    internal static readonly global::NT.Reactor.PropertyKey s_DisplayModeProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.NavigationShell, global::System.Windows.Controls.Modern.NavigationShellDisplayMode>(global::System.Windows.Controls.Modern.NavigationShell.DisplayModeProperty, "DisplayMode");
+    internal static readonly global::NT.Reactor.PropertyKey s_ExpandedModeThresholdWidthProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.NavigationShell, double>(global::System.Windows.Controls.Modern.NavigationShell.ExpandedModeThresholdWidthProperty, "ExpandedModeThresholdWidth");
+    internal static readonly global::NT.Reactor.PropertyKey s_FloatingActionButtonProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.NavigationShell, object>(global::System.Windows.Controls.Modern.NavigationShell.FloatingActionButtonProperty, "FloatingActionButton");
+    internal static readonly global::NT.Reactor.PropertyKey s_HeaderProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.NavigationShell, object>(global::System.Windows.Controls.Modern.NavigationShell.HeaderProperty, "Header");
+    internal static readonly global::NT.Reactor.PropertyKey s_IsBackButtonVisibleProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.NavigationShell, global::System.Windows.Controls.Modern.NavigationShellBackButtonVisibility>(global::System.Windows.Controls.Modern.NavigationShell.IsBackButtonVisibleProperty, "IsBackButtonVisible");
+    internal static readonly global::NT.Reactor.PropertyKey s_IsPaneOpenProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.NavigationShell, bool>(global::System.Windows.Controls.Modern.NavigationShell.IsPaneOpenProperty, "IsPaneOpen");
+    internal static readonly global::NT.Reactor.PropertyKey s_IsSettingsVisibleProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.NavigationShell, bool>(global::System.Windows.Controls.Modern.NavigationShell.IsSettingsVisibleProperty, "IsSettingsVisible");
+    internal static readonly global::NT.Reactor.PropertyKey s_MenuItemContainerStyleProperty = WpfKeys.Clr<global::System.Windows.Controls.Modern.NavigationShell, global::System.Windows.Style>("MenuItemContainerStyle", static c => c.MenuItemContainerStyle, static (c, v) => c.MenuItemContainerStyle = v, null);
+    internal static readonly global::NT.Reactor.PropertyKey s_MenuItemTemplateProperty = WpfKeys.Clr<global::System.Windows.Controls.Modern.NavigationShell, global::System.Windows.DataTemplate>("MenuItemTemplate", static c => c.MenuItemTemplate, static (c, v) => c.MenuItemTemplate = v, null);
+    internal static readonly global::NT.Reactor.PropertyKey s_MenuItemsSourceProperty = WpfKeys.Clr<global::System.Windows.Controls.Modern.NavigationShell, global::System.Collections.IEnumerable>("MenuItemsSource", static c => c.MenuItemsSource, static (c, v) => c.MenuItemsSource = v, null);
+    internal static readonly global::NT.Reactor.PropertyKey s_OpenPaneLengthProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.NavigationShell, double>(global::System.Windows.Controls.Modern.NavigationShell.OpenPaneLengthProperty, "OpenPaneLength");
+    internal static readonly global::NT.Reactor.PropertyKey s_PaneHeaderProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.NavigationShell, object>(global::System.Windows.Controls.Modern.NavigationShell.PaneHeaderProperty, "PaneHeader");
+    internal static readonly global::NT.Reactor.PropertyKey s_SelectedItemProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.NavigationShell, object>(global::System.Windows.Controls.Modern.NavigationShell.SelectedItemProperty, "SelectedItem");
+    internal static readonly global::NT.Reactor.EventKey s_BackRequestedEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.Modern.NavigationShell, global::System.EventHandler<global::System.Windows.Controls.Modern.NavigationShellBackRequestedEventArgs>>("BackRequested", static (c, h) => c.BackRequested += h, static (c, h) => c.BackRequested -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.Modern.NavigationShell, global::System.Windows.Controls.Modern.NavigationShellBackRequestedEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_ItemInvokedEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.Modern.NavigationShell, global::System.EventHandler<global::System.Windows.Controls.Modern.NavigationShellItemInvokedEventArgs>>("ItemInvoked", static (c, h) => c.ItemInvoked += h, static (c, h) => c.ItemInvoked -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.Modern.NavigationShell, global::System.Windows.Controls.Modern.NavigationShellItemInvokedEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_SelectionChangedEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.Modern.NavigationShell, global::System.EventHandler<global::System.Windows.Controls.Modern.NavigationShellSelectionChangedEventArgs>>("SelectionChanged", static (c, h) => c.SelectionChanged += h, static (c, h) => c.SelectionChanged -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.Modern.NavigationShell, global::System.Windows.Controls.Modern.NavigationShellSelectionChangedEventArgs>?)sink.Handler)?.Invoke(c, e));
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.NavigationShell.CompactModeThresholdWidth"/>.</summary>
     public static Node<T> CompactModeThresholdWidth<T>(this Node<T> node, double value) where T : global::System.Windows.Controls.Modern.NavigationShell, new()
-    { node.SetProperty(CompactModeThresholdWidthKey, value); return node; }
+    { node.SetProperty(s_CompactModeThresholdWidthProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.NavigationShell.Content"/>.</summary>
     public static Node<T> Content<T>(this Node<T> node, object value) where T : global::System.Windows.Controls.Modern.NavigationShell, new()
-    { node.SetProperty(ContentKey, value); return node; }
+    { node.SetProperty(s_ContentProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.NavigationShell.DisplayMode"/>.</summary>
     public static Node<T> DisplayMode<T>(this Node<T> node, global::System.Windows.Controls.Modern.NavigationShellDisplayMode value) where T : global::System.Windows.Controls.Modern.NavigationShell, new()
-    { node.SetProperty(DisplayModeKey, value); return node; }
+    { node.SetProperty(s_DisplayModeProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.NavigationShell.ExpandedModeThresholdWidth"/>.</summary>
     public static Node<T> ExpandedModeThresholdWidth<T>(this Node<T> node, double value) where T : global::System.Windows.Controls.Modern.NavigationShell, new()
-    { node.SetProperty(ExpandedModeThresholdWidthKey, value); return node; }
+    { node.SetProperty(s_ExpandedModeThresholdWidthProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.NavigationShell.FloatingActionButton"/>.</summary>
     public static Node<T> FloatingActionButton<T>(this Node<T> node, object value) where T : global::System.Windows.Controls.Modern.NavigationShell, new()
-    { node.SetProperty(FloatingActionButtonKey, value); return node; }
+    { node.SetProperty(s_FloatingActionButtonProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.NavigationShell.Header"/>.</summary>
     public static Node<T> Header<T>(this Node<T> node, object value) where T : global::System.Windows.Controls.Modern.NavigationShell, new()
-    { node.SetProperty(HeaderKey, value); return node; }
+    { node.SetProperty(s_HeaderProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.NavigationShell.IsBackButtonVisible"/>.</summary>
     public static Node<T> IsBackButtonVisible<T>(this Node<T> node, global::System.Windows.Controls.Modern.NavigationShellBackButtonVisibility value) where T : global::System.Windows.Controls.Modern.NavigationShell, new()
-    { node.SetProperty(IsBackButtonVisibleKey, value); return node; }
+    { node.SetProperty(s_IsBackButtonVisibleProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.NavigationShell.IsPaneOpen"/>.</summary>
     public static Node<T> IsPaneOpen<T>(this Node<T> node, bool value = true) where T : global::System.Windows.Controls.Modern.NavigationShell, new()
-    { node.SetProperty(IsPaneOpenKey, value); return node; }
+    { node.SetProperty(s_IsPaneOpenProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.NavigationShell.IsSettingsVisible"/>.</summary>
     public static Node<T> IsSettingsVisible<T>(this Node<T> node, bool value = true) where T : global::System.Windows.Controls.Modern.NavigationShell, new()
-    { node.SetProperty(IsSettingsVisibleKey, value); return node; }
+    { node.SetProperty(s_IsSettingsVisibleProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.NavigationShell.MenuItemContainerStyle"/>.</summary>
     public static Node<T> MenuItemContainerStyle<T>(this Node<T> node, global::System.Windows.Style value) where T : global::System.Windows.Controls.Modern.NavigationShell, new()
-    { node.SetProperty(MenuItemContainerStyleKey, value); return node; }
+    { node.SetProperty(s_MenuItemContainerStyleProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.NavigationShell.MenuItemTemplate"/>.</summary>
     public static Node<T> MenuItemTemplate<T>(this Node<T> node, global::System.Windows.DataTemplate value) where T : global::System.Windows.Controls.Modern.NavigationShell, new()
-    { node.SetProperty(MenuItemTemplateKey, value); return node; }
+    { node.SetProperty(s_MenuItemTemplateProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.NavigationShell.MenuItemsSource"/>.</summary>
     public static Node<T> MenuItemsSource<T>(this Node<T> node, global::System.Collections.IEnumerable value) where T : global::System.Windows.Controls.Modern.NavigationShell, new()
-    { node.SetProperty(MenuItemsSourceKey, value); return node; }
+    { node.SetProperty(s_MenuItemsSourceProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.NavigationShell.OpenPaneLength"/>.</summary>
     public static Node<T> OpenPaneLength<T>(this Node<T> node, double value) where T : global::System.Windows.Controls.Modern.NavigationShell, new()
-    { node.SetProperty(OpenPaneLengthKey, value); return node; }
+    { node.SetProperty(s_OpenPaneLengthProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.NavigationShell.PaneHeader"/>.</summary>
     public static Node<T> PaneHeader<T>(this Node<T> node, object value) where T : global::System.Windows.Controls.Modern.NavigationShell, new()
-    { node.SetProperty(PaneHeaderKey, value); return node; }
+    { node.SetProperty(s_PaneHeaderProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.NavigationShell.SelectedItem"/>.</summary>
     public static Node<T> SelectedItem<T>(this Node<T> node, object value) where T : global::System.Windows.Controls.Modern.NavigationShell, new()
-    { node.SetProperty(SelectedItemKey, value); return node; }
+    { node.SetProperty(s_SelectedItemProperty, value); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Controls.Modern.NavigationShell.BackRequested"/>.</summary>
     public static Node<T> OnBackRequested<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.Controls.Modern.NavigationShell, new()
-    { node.SetHandler(BackRequestedEvent, (global::System.Action<global::System.Windows.Controls.Modern.NavigationShell, global::System.Windows.Controls.Modern.NavigationShellBackRequestedEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_BackRequestedEvent, (global::System.Action<global::System.Windows.Controls.Modern.NavigationShell, global::System.Windows.Controls.Modern.NavigationShellBackRequestedEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Controls.Modern.NavigationShell.BackRequested"/>.</summary>
     public static Node<T> OnBackRequested<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Controls.Modern.NavigationShellBackRequestedEventArgs> handler) where T : global::System.Windows.Controls.Modern.NavigationShell, new()
-    { node.SetHandler(BackRequestedEvent, (global::System.Action<global::System.Windows.Controls.Modern.NavigationShell, global::System.Windows.Controls.Modern.NavigationShellBackRequestedEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_BackRequestedEvent, (global::System.Action<global::System.Windows.Controls.Modern.NavigationShell, global::System.Windows.Controls.Modern.NavigationShellBackRequestedEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Controls.Modern.NavigationShell.ItemInvoked"/>.</summary>
     public static Node<T> OnItemInvoked<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.Controls.Modern.NavigationShell, new()
-    { node.SetHandler(ItemInvokedEvent, (global::System.Action<global::System.Windows.Controls.Modern.NavigationShell, global::System.Windows.Controls.Modern.NavigationShellItemInvokedEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_ItemInvokedEvent, (global::System.Action<global::System.Windows.Controls.Modern.NavigationShell, global::System.Windows.Controls.Modern.NavigationShellItemInvokedEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Controls.Modern.NavigationShell.ItemInvoked"/>.</summary>
     public static Node<T> OnItemInvoked<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Controls.Modern.NavigationShellItemInvokedEventArgs> handler) where T : global::System.Windows.Controls.Modern.NavigationShell, new()
-    { node.SetHandler(ItemInvokedEvent, (global::System.Action<global::System.Windows.Controls.Modern.NavigationShell, global::System.Windows.Controls.Modern.NavigationShellItemInvokedEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_ItemInvokedEvent, (global::System.Action<global::System.Windows.Controls.Modern.NavigationShell, global::System.Windows.Controls.Modern.NavigationShellItemInvokedEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Controls.Modern.NavigationShell.SelectionChanged"/>.</summary>
     public static Node<T> OnSelectionChanged<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.Controls.Modern.NavigationShell, new()
-    { node.SetHandler(SelectionChangedEvent, (global::System.Action<global::System.Windows.Controls.Modern.NavigationShell, global::System.Windows.Controls.Modern.NavigationShellSelectionChangedEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_SelectionChangedEvent, (global::System.Action<global::System.Windows.Controls.Modern.NavigationShell, global::System.Windows.Controls.Modern.NavigationShellSelectionChangedEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Controls.Modern.NavigationShell.SelectionChanged"/>.</summary>
     public static Node<T> OnSelectionChanged<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Controls.Modern.NavigationShellSelectionChangedEventArgs> handler) where T : global::System.Windows.Controls.Modern.NavigationShell, new()
-    { node.SetHandler(SelectionChangedEvent, (global::System.Action<global::System.Windows.Controls.Modern.NavigationShell, global::System.Windows.Controls.Modern.NavigationShellSelectionChangedEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_SelectionChangedEvent, (global::System.Action<global::System.Windows.Controls.Modern.NavigationShell, global::System.Windows.Controls.Modern.NavigationShellSelectionChangedEventArgs>)((c, e) => handler((T)c, e))); return node; }
 }
 
 /// <summary>NT Reactor methods of <see cref="global::System.Windows.Controls.Modern.NavigationShellItem"/> (generated).</summary>
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static class NavigationShellItemReactor
 {
-    internal static readonly global::NT.Reactor.PropertyKey PageTypeKey = WpfKeys.Property<global::System.Windows.Controls.Modern.NavigationShellItem, global::System.Type>(global::System.Windows.Controls.Modern.NavigationShellItem.PageTypeProperty, "PageType");
-    internal static readonly global::NT.Reactor.PropertyKey SectionContentKey = WpfKeys.Property<global::System.Windows.Controls.Modern.NavigationShellItem, object>(global::System.Windows.Controls.Modern.NavigationShellItem.SectionContentProperty, "SectionContent");
-    internal static readonly global::NT.Reactor.PropertyKey SourceKey = WpfKeys.Property<global::System.Windows.Controls.Modern.NavigationShellItem, global::System.Uri>(global::System.Windows.Controls.Modern.NavigationShellItem.SourceProperty, "Source");
+    internal static readonly global::NT.Reactor.PropertyKey s_PageTypeProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.NavigationShellItem, global::System.Type>(global::System.Windows.Controls.Modern.NavigationShellItem.PageTypeProperty, "PageType");
+    internal static readonly global::NT.Reactor.PropertyKey s_SectionContentProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.NavigationShellItem, object>(global::System.Windows.Controls.Modern.NavigationShellItem.SectionContentProperty, "SectionContent");
+    internal static readonly global::NT.Reactor.PropertyKey s_SourceProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.NavigationShellItem, global::System.Uri>(global::System.Windows.Controls.Modern.NavigationShellItem.SourceProperty, "Source");
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.NavigationShellItem.PageType"/>.</summary>
     public static Node<T> PageType<T>(this Node<T> node, global::System.Type value) where T : global::System.Windows.Controls.Modern.NavigationShellItem, new()
-    { node.SetProperty(PageTypeKey, value); return node; }
+    { node.SetProperty(s_PageTypeProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.NavigationShellItem.SectionContent"/>.</summary>
     public static Node<T> SectionContent<T>(this Node<T> node, object value) where T : global::System.Windows.Controls.Modern.NavigationShellItem, new()
-    { node.SetProperty(SectionContentKey, value); return node; }
+    { node.SetProperty(s_SectionContentProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.NavigationShellItem.Source"/>.</summary>
     public static Node<T> Source<T>(this Node<T> node, global::System.Uri value) where T : global::System.Windows.Controls.Modern.NavigationShellItem, new()
-    { node.SetProperty(SourceKey, value); return node; }
+    { node.SetProperty(s_SourceProperty, value); return node; }
 }
 
 /// <summary>NT Reactor methods of <see cref="global::System.Windows.Controls.Modern.NumericUpDown"/> (generated).</summary>
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static class NumericUpDownReactor
 {
-    internal static readonly global::NT.Reactor.PropertyKey FormatStringKey = WpfKeys.Property<global::System.Windows.Controls.Modern.NumericUpDown, string>(global::System.Windows.Controls.Modern.NumericUpDown.FormatStringProperty, "FormatString");
-    internal static readonly global::NT.Reactor.PropertyKey HeaderKey = WpfKeys.Property<global::System.Windows.Controls.Modern.NumericUpDown, object>(global::System.Windows.Controls.Modern.NumericUpDown.HeaderProperty, "Header");
-    internal static readonly global::NT.Reactor.PropertyKey IncrementKey = WpfKeys.Property<global::System.Windows.Controls.Modern.NumericUpDown, double>(global::System.Windows.Controls.Modern.NumericUpDown.IncrementProperty, "Increment");
-    internal static readonly global::NT.Reactor.PropertyKey IsReadOnlyKey = WpfKeys.Property<global::System.Windows.Controls.Modern.NumericUpDown, bool>(global::System.Windows.Controls.Modern.NumericUpDown.IsReadOnlyProperty, "IsReadOnly");
-    internal static readonly global::NT.Reactor.PropertyKey LargeIncrementKey = WpfKeys.Property<global::System.Windows.Controls.Modern.NumericUpDown, double>(global::System.Windows.Controls.Modern.NumericUpDown.LargeIncrementProperty, "LargeIncrement");
-    internal static readonly global::NT.Reactor.PropertyKey MaximumKey = WpfKeys.Property<global::System.Windows.Controls.Modern.NumericUpDown, double>(global::System.Windows.Controls.Modern.NumericUpDown.MaximumProperty, "Maximum");
-    internal static readonly global::NT.Reactor.PropertyKey MinimumKey = WpfKeys.Property<global::System.Windows.Controls.Modern.NumericUpDown, double>(global::System.Windows.Controls.Modern.NumericUpDown.MinimumProperty, "Minimum");
-    internal static readonly global::NT.Reactor.PropertyKey PlaceholderTextKey = WpfKeys.Property<global::System.Windows.Controls.Modern.NumericUpDown, string>(global::System.Windows.Controls.Modern.NumericUpDown.PlaceholderTextProperty, "PlaceholderText");
-    internal static readonly global::NT.Reactor.PropertyKey SpinButtonPlacementKey = WpfKeys.Property<global::System.Windows.Controls.Modern.NumericUpDown, global::System.Windows.Controls.Modern.SpinButtonPlacement>(global::System.Windows.Controls.Modern.NumericUpDown.SpinButtonPlacementProperty, "SpinButtonPlacement");
-    internal static readonly global::NT.Reactor.PropertyKey ValueKey = WpfKeys.Property<global::System.Windows.Controls.Modern.NumericUpDown, double>(global::System.Windows.Controls.Modern.NumericUpDown.ValueProperty, "Value");
-    internal static readonly global::NT.Reactor.EventKey ValueChangedEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.Modern.NumericUpDown, global::System.Windows.RoutedPropertyChangedEventHandler<double>>("ValueChanged", static (c, h) => c.ValueChanged += h, static (c, h) => c.ValueChanged -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.Modern.NumericUpDown, global::System.Windows.RoutedPropertyChangedEventArgs<double>>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.PropertyKey s_FormatStringProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.NumericUpDown, string>(global::System.Windows.Controls.Modern.NumericUpDown.FormatStringProperty, "FormatString");
+    internal static readonly global::NT.Reactor.PropertyKey s_HeaderProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.NumericUpDown, object>(global::System.Windows.Controls.Modern.NumericUpDown.HeaderProperty, "Header");
+    internal static readonly global::NT.Reactor.PropertyKey s_IncrementProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.NumericUpDown, double>(global::System.Windows.Controls.Modern.NumericUpDown.IncrementProperty, "Increment");
+    internal static readonly global::NT.Reactor.PropertyKey s_IsReadOnlyProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.NumericUpDown, bool>(global::System.Windows.Controls.Modern.NumericUpDown.IsReadOnlyProperty, "IsReadOnly");
+    internal static readonly global::NT.Reactor.PropertyKey s_LargeIncrementProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.NumericUpDown, double>(global::System.Windows.Controls.Modern.NumericUpDown.LargeIncrementProperty, "LargeIncrement");
+    internal static readonly global::NT.Reactor.PropertyKey s_MaximumProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.NumericUpDown, double>(global::System.Windows.Controls.Modern.NumericUpDown.MaximumProperty, "Maximum");
+    internal static readonly global::NT.Reactor.PropertyKey s_MinimumProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.NumericUpDown, double>(global::System.Windows.Controls.Modern.NumericUpDown.MinimumProperty, "Minimum");
+    internal static readonly global::NT.Reactor.PropertyKey s_PlaceholderTextProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.NumericUpDown, string>(global::System.Windows.Controls.Modern.NumericUpDown.PlaceholderTextProperty, "PlaceholderText");
+    internal static readonly global::NT.Reactor.PropertyKey s_SpinButtonPlacementProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.NumericUpDown, global::System.Windows.Controls.Modern.SpinButtonPlacement>(global::System.Windows.Controls.Modern.NumericUpDown.SpinButtonPlacementProperty, "SpinButtonPlacement");
+    internal static readonly global::NT.Reactor.PropertyKey s_ValueProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.NumericUpDown, double>(global::System.Windows.Controls.Modern.NumericUpDown.ValueProperty, "Value");
+    internal static readonly global::NT.Reactor.EventKey s_ValueChangedEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.Modern.NumericUpDown, global::System.Windows.RoutedPropertyChangedEventHandler<double>>("ValueChanged", static (c, h) => c.ValueChanged += h, static (c, h) => c.ValueChanged -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.Modern.NumericUpDown, global::System.Windows.RoutedPropertyChangedEventArgs<double>>?)sink.Handler)?.Invoke(c, e));
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.NumericUpDown.FormatString"/>.</summary>
     public static Node<T> FormatString<T>(this Node<T> node, string value) where T : global::System.Windows.Controls.Modern.NumericUpDown, new()
-    { node.SetProperty(FormatStringKey, value); return node; }
+    { node.SetProperty(s_FormatStringProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.NumericUpDown.Header"/>.</summary>
     public static Node<T> Header<T>(this Node<T> node, object value) where T : global::System.Windows.Controls.Modern.NumericUpDown, new()
-    { node.SetProperty(HeaderKey, value); return node; }
+    { node.SetProperty(s_HeaderProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.NumericUpDown.Increment"/>.</summary>
     public static Node<T> Increment<T>(this Node<T> node, double value) where T : global::System.Windows.Controls.Modern.NumericUpDown, new()
-    { node.SetProperty(IncrementKey, value); return node; }
+    { node.SetProperty(s_IncrementProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.NumericUpDown.IsReadOnly"/>.</summary>
     public static Node<T> IsReadOnly<T>(this Node<T> node, bool value = true) where T : global::System.Windows.Controls.Modern.NumericUpDown, new()
-    { node.SetProperty(IsReadOnlyKey, value); return node; }
+    { node.SetProperty(s_IsReadOnlyProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.NumericUpDown.LargeIncrement"/>.</summary>
     public static Node<T> LargeIncrement<T>(this Node<T> node, double value) where T : global::System.Windows.Controls.Modern.NumericUpDown, new()
-    { node.SetProperty(LargeIncrementKey, value); return node; }
+    { node.SetProperty(s_LargeIncrementProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.NumericUpDown.Maximum"/>.</summary>
     public static Node<T> Maximum<T>(this Node<T> node, double value) where T : global::System.Windows.Controls.Modern.NumericUpDown, new()
-    { node.SetProperty(MaximumKey, value); return node; }
+    { node.SetProperty(s_MaximumProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.NumericUpDown.Minimum"/>.</summary>
     public static Node<T> Minimum<T>(this Node<T> node, double value) where T : global::System.Windows.Controls.Modern.NumericUpDown, new()
-    { node.SetProperty(MinimumKey, value); return node; }
+    { node.SetProperty(s_MinimumProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.NumericUpDown.PlaceholderText"/>.</summary>
     public static Node<T> PlaceholderText<T>(this Node<T> node, string value) where T : global::System.Windows.Controls.Modern.NumericUpDown, new()
-    { node.SetProperty(PlaceholderTextKey, value); return node; }
+    { node.SetProperty(s_PlaceholderTextProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.NumericUpDown.SpinButtonPlacement"/>.</summary>
     public static Node<T> SpinButtonPlacement<T>(this Node<T> node, global::System.Windows.Controls.Modern.SpinButtonPlacement value) where T : global::System.Windows.Controls.Modern.NumericUpDown, new()
-    { node.SetProperty(SpinButtonPlacementKey, value); return node; }
+    { node.SetProperty(s_SpinButtonPlacementProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.NumericUpDown.Value"/>.</summary>
     public static Node<T> Value<T>(this Node<T> node, double value) where T : global::System.Windows.Controls.Modern.NumericUpDown, new()
-    { node.SetProperty(ValueKey, value); return node; }
+    { node.SetProperty(s_ValueProperty, value); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Controls.Modern.NumericUpDown.ValueChanged"/>.</summary>
     public static Node<T> OnValueChanged<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.Controls.Modern.NumericUpDown, new()
-    { node.SetHandler(ValueChangedEvent, (global::System.Action<global::System.Windows.Controls.Modern.NumericUpDown, global::System.Windows.RoutedPropertyChangedEventArgs<double>>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_ValueChangedEvent, (global::System.Action<global::System.Windows.Controls.Modern.NumericUpDown, global::System.Windows.RoutedPropertyChangedEventArgs<double>>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Controls.Modern.NumericUpDown.ValueChanged"/>.</summary>
     public static Node<T> OnValueChanged<T>(this Node<T> node, global::System.Action<T, global::System.Windows.RoutedPropertyChangedEventArgs<double>> handler) where T : global::System.Windows.Controls.Modern.NumericUpDown, new()
-    { node.SetHandler(ValueChangedEvent, (global::System.Action<global::System.Windows.Controls.Modern.NumericUpDown, global::System.Windows.RoutedPropertyChangedEventArgs<double>>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_ValueChangedEvent, (global::System.Action<global::System.Windows.Controls.Modern.NumericUpDown, global::System.Windows.RoutedPropertyChangedEventArgs<double>>)((c, e) => handler((T)c, e))); return node; }
 }
 
 /// <summary>NT Reactor methods of <see cref="global::System.Windows.Controls.Modern.PathIcon"/> (generated).</summary>
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static class PathIconReactor
 {
-    internal static readonly global::NT.Reactor.PropertyKey DataKey = WpfKeys.Property<global::System.Windows.Controls.Modern.PathIcon, global::System.Windows.Media.Geometry>(global::System.Windows.Controls.Modern.PathIcon.DataProperty, "Data");
+    internal static readonly global::NT.Reactor.PropertyKey s_DataProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.PathIcon, global::System.Windows.Media.Geometry>(global::System.Windows.Controls.Modern.PathIcon.DataProperty, "Data");
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.PathIcon.Data"/>.</summary>
     public static Node<T> Data<T>(this Node<T> node, global::System.Windows.Media.Geometry value) where T : global::System.Windows.Controls.Modern.PathIcon, new()
-    { node.SetProperty(DataKey, value); return node; }
+    { node.SetProperty(s_DataProperty, value); return node; }
 }
 
 /// <summary>NT Reactor methods of <see cref="global::System.Windows.Controls.Modern.PersonPicture"/> (generated).</summary>
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static class PersonPictureReactor
 {
-    internal static readonly global::NT.Reactor.PropertyKey BadgeNumberKey = WpfKeys.Property<global::System.Windows.Controls.Modern.PersonPicture, int>(global::System.Windows.Controls.Modern.PersonPicture.BadgeNumberProperty, "BadgeNumber");
-    internal static readonly global::NT.Reactor.PropertyKey BadgeTextKey = WpfKeys.Property<global::System.Windows.Controls.Modern.PersonPicture, string>(global::System.Windows.Controls.Modern.PersonPicture.BadgeTextProperty, "BadgeText");
-    internal static readonly global::NT.Reactor.PropertyKey DisplayNameKey = WpfKeys.Property<global::System.Windows.Controls.Modern.PersonPicture, string>(global::System.Windows.Controls.Modern.PersonPicture.DisplayNameProperty, "DisplayName");
-    internal static readonly global::NT.Reactor.PropertyKey InitialsKey = WpfKeys.Property<global::System.Windows.Controls.Modern.PersonPicture, string>(global::System.Windows.Controls.Modern.PersonPicture.InitialsProperty, "Initials");
-    internal static readonly global::NT.Reactor.PropertyKey IsGroupKey = WpfKeys.Property<global::System.Windows.Controls.Modern.PersonPicture, bool>(global::System.Windows.Controls.Modern.PersonPicture.IsGroupProperty, "IsGroup");
-    internal static readonly global::NT.Reactor.PropertyKey ProfilePictureKey = WpfKeys.Property<global::System.Windows.Controls.Modern.PersonPicture, global::System.Windows.Media.ImageSource>(global::System.Windows.Controls.Modern.PersonPicture.ProfilePictureProperty, "ProfilePicture");
+    internal static readonly global::NT.Reactor.PropertyKey s_BadgeNumberProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.PersonPicture, int>(global::System.Windows.Controls.Modern.PersonPicture.BadgeNumberProperty, "BadgeNumber");
+    internal static readonly global::NT.Reactor.PropertyKey s_BadgeTextProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.PersonPicture, string>(global::System.Windows.Controls.Modern.PersonPicture.BadgeTextProperty, "BadgeText");
+    internal static readonly global::NT.Reactor.PropertyKey s_DisplayNameProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.PersonPicture, string>(global::System.Windows.Controls.Modern.PersonPicture.DisplayNameProperty, "DisplayName");
+    internal static readonly global::NT.Reactor.PropertyKey s_InitialsProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.PersonPicture, string>(global::System.Windows.Controls.Modern.PersonPicture.InitialsProperty, "Initials");
+    internal static readonly global::NT.Reactor.PropertyKey s_IsGroupProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.PersonPicture, bool>(global::System.Windows.Controls.Modern.PersonPicture.IsGroupProperty, "IsGroup");
+    internal static readonly global::NT.Reactor.PropertyKey s_ProfilePictureProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.PersonPicture, global::System.Windows.Media.ImageSource>(global::System.Windows.Controls.Modern.PersonPicture.ProfilePictureProperty, "ProfilePicture");
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.PersonPicture.BadgeNumber"/>.</summary>
     public static Node<T> BadgeNumber<T>(this Node<T> node, int value) where T : global::System.Windows.Controls.Modern.PersonPicture, new()
-    { node.SetProperty(BadgeNumberKey, value); return node; }
+    { node.SetProperty(s_BadgeNumberProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.PersonPicture.BadgeText"/>.</summary>
     public static Node<T> BadgeText<T>(this Node<T> node, string value) where T : global::System.Windows.Controls.Modern.PersonPicture, new()
-    { node.SetProperty(BadgeTextKey, value); return node; }
+    { node.SetProperty(s_BadgeTextProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.PersonPicture.DisplayName"/>.</summary>
     public static Node<T> DisplayName<T>(this Node<T> node, string value) where T : global::System.Windows.Controls.Modern.PersonPicture, new()
-    { node.SetProperty(DisplayNameKey, value); return node; }
+    { node.SetProperty(s_DisplayNameProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.PersonPicture.Initials"/>.</summary>
     public static Node<T> Initials<T>(this Node<T> node, string value) where T : global::System.Windows.Controls.Modern.PersonPicture, new()
-    { node.SetProperty(InitialsKey, value); return node; }
+    { node.SetProperty(s_InitialsProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.PersonPicture.IsGroup"/>.</summary>
     public static Node<T> IsGroup<T>(this Node<T> node, bool value = true) where T : global::System.Windows.Controls.Modern.PersonPicture, new()
-    { node.SetProperty(IsGroupKey, value); return node; }
+    { node.SetProperty(s_IsGroupProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.PersonPicture.ProfilePicture"/>.</summary>
     public static Node<T> ProfilePicture<T>(this Node<T> node, global::System.Windows.Media.ImageSource value) where T : global::System.Windows.Controls.Modern.PersonPicture, new()
-    { node.SetProperty(ProfilePictureKey, value); return node; }
+    { node.SetProperty(s_ProfilePictureProperty, value); return node; }
 }
 
 /// <summary>NT Reactor methods of <see cref="global::System.Windows.Controls.Modern.ProgressRing"/> (generated).</summary>
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static class ProgressRingReactor
 {
-    internal static readonly global::NT.Reactor.PropertyKey IsActiveKey = WpfKeys.Property<global::System.Windows.Controls.Modern.ProgressRing, bool>(global::System.Windows.Controls.Modern.ProgressRing.IsActiveProperty, "IsActive");
-    internal static readonly global::NT.Reactor.PropertyKey IsIndeterminateKey = WpfKeys.Property<global::System.Windows.Controls.Modern.ProgressRing, bool>(global::System.Windows.Controls.Modern.ProgressRing.IsIndeterminateProperty, "IsIndeterminate");
-    internal static readonly global::NT.Reactor.PropertyKey MaximumKey = WpfKeys.Property<global::System.Windows.Controls.Modern.ProgressRing, double>(global::System.Windows.Controls.Modern.ProgressRing.MaximumProperty, "Maximum");
-    internal static readonly global::NT.Reactor.PropertyKey MinimumKey = WpfKeys.Property<global::System.Windows.Controls.Modern.ProgressRing, double>(global::System.Windows.Controls.Modern.ProgressRing.MinimumProperty, "Minimum");
-    internal static readonly global::NT.Reactor.PropertyKey ValueKey = WpfKeys.Property<global::System.Windows.Controls.Modern.ProgressRing, double>(global::System.Windows.Controls.Modern.ProgressRing.ValueProperty, "Value");
+    internal static readonly global::NT.Reactor.PropertyKey s_IsActiveProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.ProgressRing, bool>(global::System.Windows.Controls.Modern.ProgressRing.IsActiveProperty, "IsActive");
+    internal static readonly global::NT.Reactor.PropertyKey s_IsIndeterminateProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.ProgressRing, bool>(global::System.Windows.Controls.Modern.ProgressRing.IsIndeterminateProperty, "IsIndeterminate");
+    internal static readonly global::NT.Reactor.PropertyKey s_MaximumProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.ProgressRing, double>(global::System.Windows.Controls.Modern.ProgressRing.MaximumProperty, "Maximum");
+    internal static readonly global::NT.Reactor.PropertyKey s_MinimumProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.ProgressRing, double>(global::System.Windows.Controls.Modern.ProgressRing.MinimumProperty, "Minimum");
+    internal static readonly global::NT.Reactor.PropertyKey s_ValueProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.ProgressRing, double>(global::System.Windows.Controls.Modern.ProgressRing.ValueProperty, "Value");
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.ProgressRing.IsActive"/>.</summary>
     public static Node<T> IsActive<T>(this Node<T> node, bool value = true) where T : global::System.Windows.Controls.Modern.ProgressRing, new()
-    { node.SetProperty(IsActiveKey, value); return node; }
+    { node.SetProperty(s_IsActiveProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.ProgressRing.IsIndeterminate"/>.</summary>
     public static Node<T> IsIndeterminate<T>(this Node<T> node, bool value = true) where T : global::System.Windows.Controls.Modern.ProgressRing, new()
-    { node.SetProperty(IsIndeterminateKey, value); return node; }
+    { node.SetProperty(s_IsIndeterminateProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.ProgressRing.Maximum"/>.</summary>
     public static Node<T> Maximum<T>(this Node<T> node, double value) where T : global::System.Windows.Controls.Modern.ProgressRing, new()
-    { node.SetProperty(MaximumKey, value); return node; }
+    { node.SetProperty(s_MaximumProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.ProgressRing.Minimum"/>.</summary>
     public static Node<T> Minimum<T>(this Node<T> node, double value) where T : global::System.Windows.Controls.Modern.ProgressRing, new()
-    { node.SetProperty(MinimumKey, value); return node; }
+    { node.SetProperty(s_MinimumProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.ProgressRing.Value"/>.</summary>
     public static Node<T> Value<T>(this Node<T> node, double value) where T : global::System.Windows.Controls.Modern.ProgressRing, new()
-    { node.SetProperty(ValueKey, value); return node; }
+    { node.SetProperty(s_ValueProperty, value); return node; }
 }
 
 /// <summary>NT Reactor methods of <see cref="global::System.Windows.Controls.Modern.RadioMenuFlyoutItem"/> (generated).</summary>
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static class RadioMenuFlyoutItemReactor
 {
-    internal static readonly global::NT.Reactor.PropertyKey GroupNameKey = WpfKeys.Property<global::System.Windows.Controls.Modern.RadioMenuFlyoutItem, string>(global::System.Windows.Controls.Modern.RadioMenuFlyoutItem.GroupNameProperty, "GroupName");
+    internal static readonly global::NT.Reactor.PropertyKey s_GroupNameProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.RadioMenuFlyoutItem, string>(global::System.Windows.Controls.Modern.RadioMenuFlyoutItem.GroupNameProperty, "GroupName");
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.RadioMenuFlyoutItem.GroupName"/>.</summary>
     public static Node<T> GroupName<T>(this Node<T> node, string value) where T : global::System.Windows.Controls.Modern.RadioMenuFlyoutItem, new()
-    { node.SetProperty(GroupNameKey, value); return node; }
+    { node.SetProperty(s_GroupNameProperty, value); return node; }
 }
 
 /// <summary>NT Reactor methods of <see cref="global::System.Windows.Controls.Modern.RatingControl"/> (generated).</summary>
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static class RatingControlReactor
 {
-    internal static readonly global::NT.Reactor.PropertyKey CaptionKey = WpfKeys.Property<global::System.Windows.Controls.Modern.RatingControl, string>(global::System.Windows.Controls.Modern.RatingControl.CaptionProperty, "Caption");
-    internal static readonly global::NT.Reactor.PropertyKey IsClearEnabledKey = WpfKeys.Property<global::System.Windows.Controls.Modern.RatingControl, bool>(global::System.Windows.Controls.Modern.RatingControl.IsClearEnabledProperty, "IsClearEnabled");
-    internal static readonly global::NT.Reactor.PropertyKey IsReadOnlyKey = WpfKeys.Property<global::System.Windows.Controls.Modern.RatingControl, bool>(global::System.Windows.Controls.Modern.RatingControl.IsReadOnlyProperty, "IsReadOnly");
-    internal static readonly global::NT.Reactor.PropertyKey ItemSizeKey = WpfKeys.Property<global::System.Windows.Controls.Modern.RatingControl, double>(global::System.Windows.Controls.Modern.RatingControl.ItemSizeProperty, "ItemSize");
-    internal static readonly global::NT.Reactor.PropertyKey MaxRatingKey = WpfKeys.Property<global::System.Windows.Controls.Modern.RatingControl, int>(global::System.Windows.Controls.Modern.RatingControl.MaxRatingProperty, "MaxRating");
-    internal static readonly global::NT.Reactor.PropertyKey PlaceholderValueKey = WpfKeys.Property<global::System.Windows.Controls.Modern.RatingControl, double>(global::System.Windows.Controls.Modern.RatingControl.PlaceholderValueProperty, "PlaceholderValue");
-    internal static readonly global::NT.Reactor.PropertyKey ValueKey = WpfKeys.Property<global::System.Windows.Controls.Modern.RatingControl, double>(global::System.Windows.Controls.Modern.RatingControl.ValueProperty, "Value");
-    internal static readonly global::NT.Reactor.EventKey ValueChangedEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.Modern.RatingControl, global::System.Windows.RoutedPropertyChangedEventHandler<double>>("ValueChanged", static (c, h) => c.ValueChanged += h, static (c, h) => c.ValueChanged -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.Modern.RatingControl, global::System.Windows.RoutedPropertyChangedEventArgs<double>>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.PropertyKey s_CaptionProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.RatingControl, string>(global::System.Windows.Controls.Modern.RatingControl.CaptionProperty, "Caption");
+    internal static readonly global::NT.Reactor.PropertyKey s_IsClearEnabledProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.RatingControl, bool>(global::System.Windows.Controls.Modern.RatingControl.IsClearEnabledProperty, "IsClearEnabled");
+    internal static readonly global::NT.Reactor.PropertyKey s_IsReadOnlyProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.RatingControl, bool>(global::System.Windows.Controls.Modern.RatingControl.IsReadOnlyProperty, "IsReadOnly");
+    internal static readonly global::NT.Reactor.PropertyKey s_ItemSizeProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.RatingControl, double>(global::System.Windows.Controls.Modern.RatingControl.ItemSizeProperty, "ItemSize");
+    internal static readonly global::NT.Reactor.PropertyKey s_MaxRatingProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.RatingControl, int>(global::System.Windows.Controls.Modern.RatingControl.MaxRatingProperty, "MaxRating");
+    internal static readonly global::NT.Reactor.PropertyKey s_PlaceholderValueProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.RatingControl, double>(global::System.Windows.Controls.Modern.RatingControl.PlaceholderValueProperty, "PlaceholderValue");
+    internal static readonly global::NT.Reactor.PropertyKey s_ValueProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.RatingControl, double>(global::System.Windows.Controls.Modern.RatingControl.ValueProperty, "Value");
+    internal static readonly global::NT.Reactor.EventKey s_ValueChangedEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.Modern.RatingControl, global::System.Windows.RoutedPropertyChangedEventHandler<double>>("ValueChanged", static (c, h) => c.ValueChanged += h, static (c, h) => c.ValueChanged -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.Modern.RatingControl, global::System.Windows.RoutedPropertyChangedEventArgs<double>>?)sink.Handler)?.Invoke(c, e));
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.RatingControl.Caption"/>.</summary>
     public static Node<T> Caption<T>(this Node<T> node, string value) where T : global::System.Windows.Controls.Modern.RatingControl, new()
-    { node.SetProperty(CaptionKey, value); return node; }
+    { node.SetProperty(s_CaptionProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.RatingControl.IsClearEnabled"/>.</summary>
     public static Node<T> IsClearEnabled<T>(this Node<T> node, bool value = true) where T : global::System.Windows.Controls.Modern.RatingControl, new()
-    { node.SetProperty(IsClearEnabledKey, value); return node; }
+    { node.SetProperty(s_IsClearEnabledProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.RatingControl.IsReadOnly"/>.</summary>
     public static Node<T> IsReadOnly<T>(this Node<T> node, bool value = true) where T : global::System.Windows.Controls.Modern.RatingControl, new()
-    { node.SetProperty(IsReadOnlyKey, value); return node; }
+    { node.SetProperty(s_IsReadOnlyProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.RatingControl.ItemSize"/>.</summary>
     public static Node<T> ItemSize<T>(this Node<T> node, double value) where T : global::System.Windows.Controls.Modern.RatingControl, new()
-    { node.SetProperty(ItemSizeKey, value); return node; }
+    { node.SetProperty(s_ItemSizeProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.RatingControl.MaxRating"/>.</summary>
     public static Node<T> MaxRating<T>(this Node<T> node, int value) where T : global::System.Windows.Controls.Modern.RatingControl, new()
-    { node.SetProperty(MaxRatingKey, value); return node; }
+    { node.SetProperty(s_MaxRatingProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.RatingControl.PlaceholderValue"/>.</summary>
     public static Node<T> PlaceholderValue<T>(this Node<T> node, double value) where T : global::System.Windows.Controls.Modern.RatingControl, new()
-    { node.SetProperty(PlaceholderValueKey, value); return node; }
+    { node.SetProperty(s_PlaceholderValueProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.RatingControl.Value"/>.</summary>
     public static Node<T> Value<T>(this Node<T> node, double value) where T : global::System.Windows.Controls.Modern.RatingControl, new()
-    { node.SetProperty(ValueKey, value); return node; }
+    { node.SetProperty(s_ValueProperty, value); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Controls.Modern.RatingControl.ValueChanged"/>.</summary>
     public static Node<T> OnValueChanged<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.Controls.Modern.RatingControl, new()
-    { node.SetHandler(ValueChangedEvent, (global::System.Action<global::System.Windows.Controls.Modern.RatingControl, global::System.Windows.RoutedPropertyChangedEventArgs<double>>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_ValueChangedEvent, (global::System.Action<global::System.Windows.Controls.Modern.RatingControl, global::System.Windows.RoutedPropertyChangedEventArgs<double>>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Controls.Modern.RatingControl.ValueChanged"/>.</summary>
     public static Node<T> OnValueChanged<T>(this Node<T> node, global::System.Action<T, global::System.Windows.RoutedPropertyChangedEventArgs<double>> handler) where T : global::System.Windows.Controls.Modern.RatingControl, new()
-    { node.SetHandler(ValueChangedEvent, (global::System.Action<global::System.Windows.Controls.Modern.RatingControl, global::System.Windows.RoutedPropertyChangedEventArgs<double>>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_ValueChangedEvent, (global::System.Action<global::System.Windows.Controls.Modern.RatingControl, global::System.Windows.RoutedPropertyChangedEventArgs<double>>)((c, e) => handler((T)c, e))); return node; }
 }
 
 /// <summary>NT Reactor methods of <see cref="global::System.Windows.Controls.Modern.Snackbar"/> (generated).</summary>
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static class SnackbarReactor
 {
-    internal static readonly global::NT.Reactor.PropertyKey ActionTextKey = WpfKeys.Clr<global::System.Windows.Controls.Modern.Snackbar, string>("ActionText", static c => c.ActionText, static (c, v) => c.ActionText = v, null);
-    internal static readonly global::NT.Reactor.PropertyKey DurationKey = WpfKeys.Clr<global::System.Windows.Controls.Modern.Snackbar, global::System.TimeSpan?>("Duration", static c => c.Duration, static (c, v) => c.Duration = v, null);
-    internal static readonly global::NT.Reactor.PropertyKey MessageKey = WpfKeys.Clr<global::System.Windows.Controls.Modern.Snackbar, string>("Message", static c => c.Message, static (c, v) => c.Message = v, null);
-    internal static readonly global::NT.Reactor.EventKey ClosedEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.Modern.Snackbar, global::System.EventHandler>("Closed", static (c, h) => c.Closed += h, static (c, h) => c.Closed -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.Modern.Snackbar, global::System.EventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.PropertyKey s_ActionTextProperty = WpfKeys.Clr<global::System.Windows.Controls.Modern.Snackbar, string>("ActionText", static c => c.ActionText, static (c, v) => c.ActionText = v, null);
+    internal static readonly global::NT.Reactor.PropertyKey s_DurationProperty = WpfKeys.Clr<global::System.Windows.Controls.Modern.Snackbar, global::System.TimeSpan?>("Duration", static c => c.Duration, static (c, v) => c.Duration = v, null);
+    internal static readonly global::NT.Reactor.PropertyKey s_MessageProperty = WpfKeys.Clr<global::System.Windows.Controls.Modern.Snackbar, string>("Message", static c => c.Message, static (c, v) => c.Message = v, null);
+    internal static readonly global::NT.Reactor.EventKey s_ClosedEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.Modern.Snackbar, global::System.EventHandler>("Closed", static (c, h) => c.Closed += h, static (c, h) => c.Closed -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.Modern.Snackbar, global::System.EventArgs>?)sink.Handler)?.Invoke(c, e));
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.Snackbar.ActionText"/>.</summary>
     public static Node<T> ActionText<T>(this Node<T> node, string value) where T : global::System.Windows.Controls.Modern.Snackbar, new()
-    { node.SetProperty(ActionTextKey, value); return node; }
+    { node.SetProperty(s_ActionTextProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.Snackbar.Duration"/>.</summary>
     public static Node<T> Duration<T>(this Node<T> node, global::System.TimeSpan? value) where T : global::System.Windows.Controls.Modern.Snackbar, new()
-    { node.SetProperty(DurationKey, value); return node; }
+    { node.SetProperty(s_DurationProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.Snackbar.Message"/>.</summary>
     public static Node<T> Message<T>(this Node<T> node, string value) where T : global::System.Windows.Controls.Modern.Snackbar, new()
-    { node.SetProperty(MessageKey, value); return node; }
+    { node.SetProperty(s_MessageProperty, value); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Controls.Modern.Snackbar.Closed"/>.</summary>
     public static Node<T> OnClosed<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.Controls.Modern.Snackbar, new()
-    { node.SetHandler(ClosedEvent, (global::System.Action<global::System.Windows.Controls.Modern.Snackbar, global::System.EventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_ClosedEvent, (global::System.Action<global::System.Windows.Controls.Modern.Snackbar, global::System.EventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Controls.Modern.Snackbar.Closed"/>.</summary>
     public static Node<T> OnClosed<T>(this Node<T> node, global::System.Action<T, global::System.EventArgs> handler) where T : global::System.Windows.Controls.Modern.Snackbar, new()
-    { node.SetHandler(ClosedEvent, (global::System.Action<global::System.Windows.Controls.Modern.Snackbar, global::System.EventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_ClosedEvent, (global::System.Action<global::System.Windows.Controls.Modern.Snackbar, global::System.EventArgs>)((c, e) => handler((T)c, e))); return node; }
 }
 
 /// <summary>NT Reactor methods of <see cref="global::System.Windows.Controls.Modern.SplitView"/> (generated).</summary>
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static class SplitViewReactor
 {
-    internal static readonly global::NT.Reactor.PropertyKey CompactPaneLengthKey = WpfKeys.Property<global::System.Windows.Controls.Modern.SplitView, double>(global::System.Windows.Controls.Modern.SplitView.CompactPaneLengthProperty, "CompactPaneLength");
-    internal static readonly global::NT.Reactor.PropertyKey ContentKey = WpfKeys.Property<global::System.Windows.Controls.Modern.SplitView, object>(global::System.Windows.Controls.Modern.SplitView.ContentProperty, "Content");
-    internal static readonly global::NT.Reactor.PropertyKey DisplayModeKey = WpfKeys.Property<global::System.Windows.Controls.Modern.SplitView, global::System.Windows.Controls.Modern.SplitViewDisplayMode>(global::System.Windows.Controls.Modern.SplitView.DisplayModeProperty, "DisplayMode");
-    internal static readonly global::NT.Reactor.PropertyKey IsPaneOpenKey = WpfKeys.Property<global::System.Windows.Controls.Modern.SplitView, bool>(global::System.Windows.Controls.Modern.SplitView.IsPaneOpenProperty, "IsPaneOpen");
-    internal static readonly global::NT.Reactor.PropertyKey OpenPaneLengthKey = WpfKeys.Property<global::System.Windows.Controls.Modern.SplitView, double>(global::System.Windows.Controls.Modern.SplitView.OpenPaneLengthProperty, "OpenPaneLength");
-    internal static readonly global::NT.Reactor.PropertyKey PaneKey = WpfKeys.Property<global::System.Windows.Controls.Modern.SplitView, object>(global::System.Windows.Controls.Modern.SplitView.PaneProperty, "Pane");
-    internal static readonly global::NT.Reactor.PropertyKey PaneBackgroundKey = WpfKeys.Property<global::System.Windows.Controls.Modern.SplitView, global::System.Windows.Media.Brush>(global::System.Windows.Controls.Modern.SplitView.PaneBackgroundProperty, "PaneBackground");
-    internal static readonly global::NT.Reactor.PropertyKey PanePlacementKey = WpfKeys.Property<global::System.Windows.Controls.Modern.SplitView, global::System.Windows.Controls.Modern.SplitViewPanePlacement>(global::System.Windows.Controls.Modern.SplitView.PanePlacementProperty, "PanePlacement");
-    internal static readonly global::NT.Reactor.EventKey PaneClosedEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.Modern.SplitView, global::System.EventHandler>("PaneClosed", static (c, h) => c.PaneClosed += h, static (c, h) => c.PaneClosed -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.Modern.SplitView, global::System.EventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey PaneClosingEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.Modern.SplitView, global::System.EventHandler<global::System.Windows.Controls.Modern.SplitViewPaneClosingEventArgs>>("PaneClosing", static (c, h) => c.PaneClosing += h, static (c, h) => c.PaneClosing -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.Modern.SplitView, global::System.Windows.Controls.Modern.SplitViewPaneClosingEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey PaneOpenedEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.Modern.SplitView, global::System.EventHandler>("PaneOpened", static (c, h) => c.PaneOpened += h, static (c, h) => c.PaneOpened -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.Modern.SplitView, global::System.EventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey PaneOpeningEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.Modern.SplitView, global::System.EventHandler>("PaneOpening", static (c, h) => c.PaneOpening += h, static (c, h) => c.PaneOpening -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.Modern.SplitView, global::System.EventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.PropertyKey s_CompactPaneLengthProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.SplitView, double>(global::System.Windows.Controls.Modern.SplitView.CompactPaneLengthProperty, "CompactPaneLength");
+    internal static readonly global::NT.Reactor.PropertyKey s_ContentProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.SplitView, object>(global::System.Windows.Controls.Modern.SplitView.ContentProperty, "Content");
+    internal static readonly global::NT.Reactor.PropertyKey s_DisplayModeProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.SplitView, global::System.Windows.Controls.Modern.SplitViewDisplayMode>(global::System.Windows.Controls.Modern.SplitView.DisplayModeProperty, "DisplayMode");
+    internal static readonly global::NT.Reactor.PropertyKey s_IsPaneOpenProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.SplitView, bool>(global::System.Windows.Controls.Modern.SplitView.IsPaneOpenProperty, "IsPaneOpen");
+    internal static readonly global::NT.Reactor.PropertyKey s_OpenPaneLengthProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.SplitView, double>(global::System.Windows.Controls.Modern.SplitView.OpenPaneLengthProperty, "OpenPaneLength");
+    internal static readonly global::NT.Reactor.PropertyKey s_PaneProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.SplitView, object>(global::System.Windows.Controls.Modern.SplitView.PaneProperty, "Pane");
+    internal static readonly global::NT.Reactor.PropertyKey s_PaneBackgroundProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.SplitView, global::System.Windows.Media.Brush>(global::System.Windows.Controls.Modern.SplitView.PaneBackgroundProperty, "PaneBackground");
+    internal static readonly global::NT.Reactor.PropertyKey s_PanePlacementProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.SplitView, global::System.Windows.Controls.Modern.SplitViewPanePlacement>(global::System.Windows.Controls.Modern.SplitView.PanePlacementProperty, "PanePlacement");
+    internal static readonly global::NT.Reactor.EventKey s_PaneClosedEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.Modern.SplitView, global::System.EventHandler>("PaneClosed", static (c, h) => c.PaneClosed += h, static (c, h) => c.PaneClosed -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.Modern.SplitView, global::System.EventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_PaneClosingEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.Modern.SplitView, global::System.EventHandler<global::System.Windows.Controls.Modern.SplitViewPaneClosingEventArgs>>("PaneClosing", static (c, h) => c.PaneClosing += h, static (c, h) => c.PaneClosing -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.Modern.SplitView, global::System.Windows.Controls.Modern.SplitViewPaneClosingEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_PaneOpenedEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.Modern.SplitView, global::System.EventHandler>("PaneOpened", static (c, h) => c.PaneOpened += h, static (c, h) => c.PaneOpened -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.Modern.SplitView, global::System.EventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_PaneOpeningEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.Modern.SplitView, global::System.EventHandler>("PaneOpening", static (c, h) => c.PaneOpening += h, static (c, h) => c.PaneOpening -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.Modern.SplitView, global::System.EventArgs>?)sink.Handler)?.Invoke(c, e));
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.SplitView.CompactPaneLength"/>.</summary>
     public static Node<T> CompactPaneLength<T>(this Node<T> node, double value) where T : global::System.Windows.Controls.Modern.SplitView, new()
-    { node.SetProperty(CompactPaneLengthKey, value); return node; }
+    { node.SetProperty(s_CompactPaneLengthProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.SplitView.Content"/>.</summary>
     public static Node<T> Content<T>(this Node<T> node, object value) where T : global::System.Windows.Controls.Modern.SplitView, new()
-    { node.SetProperty(ContentKey, value); return node; }
+    { node.SetProperty(s_ContentProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.SplitView.DisplayMode"/>.</summary>
     public static Node<T> DisplayMode<T>(this Node<T> node, global::System.Windows.Controls.Modern.SplitViewDisplayMode value) where T : global::System.Windows.Controls.Modern.SplitView, new()
-    { node.SetProperty(DisplayModeKey, value); return node; }
+    { node.SetProperty(s_DisplayModeProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.SplitView.IsPaneOpen"/>.</summary>
     public static Node<T> IsPaneOpen<T>(this Node<T> node, bool value = true) where T : global::System.Windows.Controls.Modern.SplitView, new()
-    { node.SetProperty(IsPaneOpenKey, value); return node; }
+    { node.SetProperty(s_IsPaneOpenProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.SplitView.OpenPaneLength"/>.</summary>
     public static Node<T> OpenPaneLength<T>(this Node<T> node, double value) where T : global::System.Windows.Controls.Modern.SplitView, new()
-    { node.SetProperty(OpenPaneLengthKey, value); return node; }
+    { node.SetProperty(s_OpenPaneLengthProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.SplitView.Pane"/>.</summary>
     public static Node<T> Pane<T>(this Node<T> node, object value) where T : global::System.Windows.Controls.Modern.SplitView, new()
-    { node.SetProperty(PaneKey, value); return node; }
+    { node.SetProperty(s_PaneProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.SplitView.PaneBackground"/>.</summary>
     public static Node<T> PaneBackground<T>(this Node<T> node, global::System.Windows.Media.Brush value) where T : global::System.Windows.Controls.Modern.SplitView, new()
-    { node.SetProperty(PaneBackgroundKey, value); return node; }
+    { node.SetProperty(s_PaneBackgroundProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.SplitView.PanePlacement"/>.</summary>
     public static Node<T> PanePlacement<T>(this Node<T> node, global::System.Windows.Controls.Modern.SplitViewPanePlacement value) where T : global::System.Windows.Controls.Modern.SplitView, new()
-    { node.SetProperty(PanePlacementKey, value); return node; }
+    { node.SetProperty(s_PanePlacementProperty, value); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Controls.Modern.SplitView.PaneClosed"/>.</summary>
     public static Node<T> OnPaneClosed<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.Controls.Modern.SplitView, new()
-    { node.SetHandler(PaneClosedEvent, (global::System.Action<global::System.Windows.Controls.Modern.SplitView, global::System.EventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_PaneClosedEvent, (global::System.Action<global::System.Windows.Controls.Modern.SplitView, global::System.EventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Controls.Modern.SplitView.PaneClosed"/>.</summary>
     public static Node<T> OnPaneClosed<T>(this Node<T> node, global::System.Action<T, global::System.EventArgs> handler) where T : global::System.Windows.Controls.Modern.SplitView, new()
-    { node.SetHandler(PaneClosedEvent, (global::System.Action<global::System.Windows.Controls.Modern.SplitView, global::System.EventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_PaneClosedEvent, (global::System.Action<global::System.Windows.Controls.Modern.SplitView, global::System.EventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Controls.Modern.SplitView.PaneClosing"/>.</summary>
     public static Node<T> OnPaneClosing<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.Controls.Modern.SplitView, new()
-    { node.SetHandler(PaneClosingEvent, (global::System.Action<global::System.Windows.Controls.Modern.SplitView, global::System.Windows.Controls.Modern.SplitViewPaneClosingEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_PaneClosingEvent, (global::System.Action<global::System.Windows.Controls.Modern.SplitView, global::System.Windows.Controls.Modern.SplitViewPaneClosingEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Controls.Modern.SplitView.PaneClosing"/>.</summary>
     public static Node<T> OnPaneClosing<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Controls.Modern.SplitViewPaneClosingEventArgs> handler) where T : global::System.Windows.Controls.Modern.SplitView, new()
-    { node.SetHandler(PaneClosingEvent, (global::System.Action<global::System.Windows.Controls.Modern.SplitView, global::System.Windows.Controls.Modern.SplitViewPaneClosingEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_PaneClosingEvent, (global::System.Action<global::System.Windows.Controls.Modern.SplitView, global::System.Windows.Controls.Modern.SplitViewPaneClosingEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Controls.Modern.SplitView.PaneOpened"/>.</summary>
     public static Node<T> OnPaneOpened<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.Controls.Modern.SplitView, new()
-    { node.SetHandler(PaneOpenedEvent, (global::System.Action<global::System.Windows.Controls.Modern.SplitView, global::System.EventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_PaneOpenedEvent, (global::System.Action<global::System.Windows.Controls.Modern.SplitView, global::System.EventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Controls.Modern.SplitView.PaneOpened"/>.</summary>
     public static Node<T> OnPaneOpened<T>(this Node<T> node, global::System.Action<T, global::System.EventArgs> handler) where T : global::System.Windows.Controls.Modern.SplitView, new()
-    { node.SetHandler(PaneOpenedEvent, (global::System.Action<global::System.Windows.Controls.Modern.SplitView, global::System.EventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_PaneOpenedEvent, (global::System.Action<global::System.Windows.Controls.Modern.SplitView, global::System.EventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Controls.Modern.SplitView.PaneOpening"/>.</summary>
     public static Node<T> OnPaneOpening<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.Controls.Modern.SplitView, new()
-    { node.SetHandler(PaneOpeningEvent, (global::System.Action<global::System.Windows.Controls.Modern.SplitView, global::System.EventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_PaneOpeningEvent, (global::System.Action<global::System.Windows.Controls.Modern.SplitView, global::System.EventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Controls.Modern.SplitView.PaneOpening"/>.</summary>
     public static Node<T> OnPaneOpening<T>(this Node<T> node, global::System.Action<T, global::System.EventArgs> handler) where T : global::System.Windows.Controls.Modern.SplitView, new()
-    { node.SetHandler(PaneOpeningEvent, (global::System.Action<global::System.Windows.Controls.Modern.SplitView, global::System.EventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_PaneOpeningEvent, (global::System.Action<global::System.Windows.Controls.Modern.SplitView, global::System.EventArgs>)((c, e) => handler((T)c, e))); return node; }
 }
 
 /// <summary>NT Reactor methods of <see cref="global::System.Windows.Controls.Modern.StateTrigger"/> (generated).</summary>
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static class StateTriggerReactor
 {
-    internal static readonly global::NT.Reactor.PropertyKey IsActiveKey = WpfKeys.Property<global::System.Windows.Controls.Modern.StateTrigger, bool>(global::System.Windows.Controls.Modern.StateTrigger.IsActiveProperty, "IsActive");
+    internal static readonly global::NT.Reactor.PropertyKey s_IsActiveProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.StateTrigger, bool>(global::System.Windows.Controls.Modern.StateTrigger.IsActiveProperty, "IsActive");
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.StateTrigger.IsActive"/>.</summary>
     public static Node<T> IsActive<T>(this Node<T> node, bool value = true) where T : global::System.Windows.Controls.Modern.StateTrigger, new()
-    { node.SetProperty(IsActiveKey, value); return node; }
+    { node.SetProperty(s_IsActiveProperty, value); return node; }
 }
 
 /// <summary>NT Reactor methods of <see cref="global::System.Windows.Controls.Modern.SymbolIcon"/> (generated).</summary>
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static class SymbolIconReactor
 {
-    internal static readonly global::NT.Reactor.PropertyKey SymbolKey = WpfKeys.Property<global::System.Windows.Controls.Modern.SymbolIcon, global::System.Windows.Controls.Modern.Symbol>(global::System.Windows.Controls.Modern.SymbolIcon.SymbolProperty, "Symbol");
+    internal static readonly global::NT.Reactor.PropertyKey s_SymbolProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.SymbolIcon, global::System.Windows.Controls.Modern.Symbol>(global::System.Windows.Controls.Modern.SymbolIcon.SymbolProperty, "Symbol");
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.SymbolIcon.Symbol"/>.</summary>
     public static Node<T> Symbol<T>(this Node<T> node, global::System.Windows.Controls.Modern.Symbol value) where T : global::System.Windows.Controls.Modern.SymbolIcon, new()
-    { node.SetProperty(SymbolKey, value); return node; }
+    { node.SetProperty(s_SymbolProperty, value); return node; }
 }
 
 /// <summary>NT Reactor methods of <see cref="global::System.Windows.Controls.Modern.TabBar"/> (generated).</summary>
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static class TabBarReactor
 {
-    internal static readonly global::NT.Reactor.PropertyKey PlacementKey = WpfKeys.Property<global::System.Windows.Controls.Modern.TabBar, global::System.Windows.Controls.Modern.TabBarPlacement>(global::System.Windows.Controls.Modern.TabBar.PlacementProperty, "Placement");
-    internal static readonly global::NT.Reactor.PropertyKey TabStyleKey = WpfKeys.Property<global::System.Windows.Controls.Modern.TabBar, global::System.Windows.Controls.Modern.TabBarTabStyle>(global::System.Windows.Controls.Modern.TabBar.TabStyleProperty, "TabStyle");
+    internal static readonly global::NT.Reactor.PropertyKey s_PlacementProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.TabBar, global::System.Windows.Controls.Modern.TabBarPlacement>(global::System.Windows.Controls.Modern.TabBar.PlacementProperty, "Placement");
+    internal static readonly global::NT.Reactor.PropertyKey s_TabStyleProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.TabBar, global::System.Windows.Controls.Modern.TabBarTabStyle>(global::System.Windows.Controls.Modern.TabBar.TabStyleProperty, "TabStyle");
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.TabBar.Placement"/>.</summary>
     public static Node<T> Placement<T>(this Node<T> node, global::System.Windows.Controls.Modern.TabBarPlacement value) where T : global::System.Windows.Controls.Modern.TabBar, new()
-    { node.SetProperty(PlacementKey, value); return node; }
+    { node.SetProperty(s_PlacementProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.TabBar.TabStyle"/>.</summary>
     public static Node<T> TabStyle<T>(this Node<T> node, global::System.Windows.Controls.Modern.TabBarTabStyle value) where T : global::System.Windows.Controls.Modern.TabBar, new()
-    { node.SetProperty(TabStyleKey, value); return node; }
+    { node.SetProperty(s_TabStyleProperty, value); return node; }
 }
 
 /// <summary>NT Reactor methods of <see cref="global::System.Windows.Controls.Modern.ToggleMenuFlyoutItem"/> (generated).</summary>
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static class ToggleMenuFlyoutItemReactor
 {
-    internal static readonly global::NT.Reactor.PropertyKey IsCheckedKey = WpfKeys.Property<global::System.Windows.Controls.Modern.ToggleMenuFlyoutItem, bool>(global::System.Windows.Controls.Modern.ToggleMenuFlyoutItem.IsCheckedProperty, "IsChecked");
+    internal static readonly global::NT.Reactor.PropertyKey s_IsCheckedProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.ToggleMenuFlyoutItem, bool>(global::System.Windows.Controls.Modern.ToggleMenuFlyoutItem.IsCheckedProperty, "IsChecked");
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.ToggleMenuFlyoutItem.IsChecked"/>.</summary>
     public static Node<T> IsChecked<T>(this Node<T> node, bool value = true) where T : global::System.Windows.Controls.Modern.ToggleMenuFlyoutItem, new()
-    { node.SetProperty(IsCheckedKey, value); return node; }
+    { node.SetProperty(s_IsCheckedProperty, value); return node; }
 }
 
 /// <summary>NT Reactor methods of <see cref="global::System.Windows.Controls.Modern.ToggleSwitch"/> (generated).</summary>
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static class ToggleSwitchReactor
 {
-    internal static readonly global::NT.Reactor.PropertyKey HeaderKey = WpfKeys.Property<global::System.Windows.Controls.Modern.ToggleSwitch, object>(global::System.Windows.Controls.Modern.ToggleSwitch.HeaderProperty, "Header");
-    internal static readonly global::NT.Reactor.PropertyKey IsOnKey = WpfKeys.Property<global::System.Windows.Controls.Modern.ToggleSwitch, bool>(global::System.Windows.Controls.Modern.ToggleSwitch.IsOnProperty, "IsOn");
-    internal static readonly global::NT.Reactor.PropertyKey OffContentKey = WpfKeys.Property<global::System.Windows.Controls.Modern.ToggleSwitch, object>(global::System.Windows.Controls.Modern.ToggleSwitch.OffContentProperty, "OffContent");
-    internal static readonly global::NT.Reactor.PropertyKey OnContentKey = WpfKeys.Property<global::System.Windows.Controls.Modern.ToggleSwitch, object>(global::System.Windows.Controls.Modern.ToggleSwitch.OnContentProperty, "OnContent");
-    internal static readonly global::NT.Reactor.EventKey ToggledEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.Modern.ToggleSwitch, global::System.Windows.RoutedEventHandler>("Toggled", static (c, h) => c.Toggled += h, static (c, h) => c.Toggled -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.Modern.ToggleSwitch, global::System.Windows.RoutedEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.PropertyKey s_HeaderProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.ToggleSwitch, object>(global::System.Windows.Controls.Modern.ToggleSwitch.HeaderProperty, "Header");
+    internal static readonly global::NT.Reactor.PropertyKey s_IsOnProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.ToggleSwitch, bool>(global::System.Windows.Controls.Modern.ToggleSwitch.IsOnProperty, "IsOn");
+    internal static readonly global::NT.Reactor.PropertyKey s_OffContentProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.ToggleSwitch, object>(global::System.Windows.Controls.Modern.ToggleSwitch.OffContentProperty, "OffContent");
+    internal static readonly global::NT.Reactor.PropertyKey s_OnContentProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.ToggleSwitch, object>(global::System.Windows.Controls.Modern.ToggleSwitch.OnContentProperty, "OnContent");
+    internal static readonly global::NT.Reactor.EventKey s_ToggledEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.Modern.ToggleSwitch, global::System.Windows.RoutedEventHandler>("Toggled", static (c, h) => c.Toggled += h, static (c, h) => c.Toggled -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.Modern.ToggleSwitch, global::System.Windows.RoutedEventArgs>?)sink.Handler)?.Invoke(c, e));
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.ToggleSwitch.Header"/>.</summary>
     public static Node<T> Header<T>(this Node<T> node, object value) where T : global::System.Windows.Controls.Modern.ToggleSwitch, new()
-    { node.SetProperty(HeaderKey, value); return node; }
+    { node.SetProperty(s_HeaderProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.ToggleSwitch.IsOn"/>.</summary>
     public static Node<T> IsOn<T>(this Node<T> node, bool value = true) where T : global::System.Windows.Controls.Modern.ToggleSwitch, new()
-    { node.SetProperty(IsOnKey, value); return node; }
+    { node.SetProperty(s_IsOnProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.ToggleSwitch.OffContent"/>.</summary>
     public static Node<T> OffContent<T>(this Node<T> node, object value) where T : global::System.Windows.Controls.Modern.ToggleSwitch, new()
-    { node.SetProperty(OffContentKey, value); return node; }
+    { node.SetProperty(s_OffContentProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.ToggleSwitch.OnContent"/>.</summary>
     public static Node<T> OnContent<T>(this Node<T> node, object value) where T : global::System.Windows.Controls.Modern.ToggleSwitch, new()
-    { node.SetProperty(OnContentKey, value); return node; }
+    { node.SetProperty(s_OnContentProperty, value); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Controls.Modern.ToggleSwitch.Toggled"/>.</summary>
     public static Node<T> OnToggled<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.Controls.Modern.ToggleSwitch, new()
-    { node.SetHandler(ToggledEvent, (global::System.Action<global::System.Windows.Controls.Modern.ToggleSwitch, global::System.Windows.RoutedEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_ToggledEvent, (global::System.Action<global::System.Windows.Controls.Modern.ToggleSwitch, global::System.Windows.RoutedEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Controls.Modern.ToggleSwitch.Toggled"/>.</summary>
     public static Node<T> OnToggled<T>(this Node<T> node, global::System.Action<T, global::System.Windows.RoutedEventArgs> handler) where T : global::System.Windows.Controls.Modern.ToggleSwitch, new()
-    { node.SetHandler(ToggledEvent, (global::System.Action<global::System.Windows.Controls.Modern.ToggleSwitch, global::System.Windows.RoutedEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_ToggledEvent, (global::System.Action<global::System.Windows.Controls.Modern.ToggleSwitch, global::System.Windows.RoutedEventArgs>)((c, e) => handler((T)c, e))); return node; }
 }
 
 /// <summary>NT Reactor methods of <see cref="global::System.Windows.Controls.Modern.TransitioningContentControl"/> (generated).</summary>
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static class TransitioningContentControlReactor
 {
-    internal static readonly global::NT.Reactor.PropertyKey DurationKey = WpfKeys.Property<global::System.Windows.Controls.Modern.TransitioningContentControl, global::System.TimeSpan>(global::System.Windows.Controls.Modern.TransitioningContentControl.DurationProperty, "Duration");
-    internal static readonly global::NT.Reactor.PropertyKey EnterAnimationKey = WpfKeys.Property<global::System.Windows.Controls.Modern.TransitioningContentControl, global::System.Windows.Controls.MotionAnimation>(global::System.Windows.Controls.Modern.TransitioningContentControl.EnterAnimationProperty, "EnterAnimation");
-    internal static readonly global::NT.Reactor.PropertyKey ExitAnimationKey = WpfKeys.Property<global::System.Windows.Controls.Modern.TransitioningContentControl, global::System.Windows.Controls.MotionAnimation>(global::System.Windows.Controls.Modern.TransitioningContentControl.ExitAnimationProperty, "ExitAnimation");
-    internal static readonly global::NT.Reactor.PropertyKey TransitionKey = WpfKeys.Property<global::System.Windows.Controls.Modern.TransitioningContentControl, global::System.Windows.Controls.Modern.ContentTransition>(global::System.Windows.Controls.Modern.TransitioningContentControl.TransitionProperty, "Transition");
-    internal static readonly global::NT.Reactor.EventKey TransitionCompletedEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.Modern.TransitioningContentControl, global::System.EventHandler>("TransitionCompleted", static (c, h) => c.TransitionCompleted += h, static (c, h) => c.TransitionCompleted -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.Modern.TransitioningContentControl, global::System.EventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.PropertyKey s_DurationProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.TransitioningContentControl, global::System.TimeSpan>(global::System.Windows.Controls.Modern.TransitioningContentControl.DurationProperty, "Duration");
+    internal static readonly global::NT.Reactor.PropertyKey s_EnterAnimationProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.TransitioningContentControl, global::System.Windows.Controls.MotionAnimation>(global::System.Windows.Controls.Modern.TransitioningContentControl.EnterAnimationProperty, "EnterAnimation");
+    internal static readonly global::NT.Reactor.PropertyKey s_ExitAnimationProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.TransitioningContentControl, global::System.Windows.Controls.MotionAnimation>(global::System.Windows.Controls.Modern.TransitioningContentControl.ExitAnimationProperty, "ExitAnimation");
+    internal static readonly global::NT.Reactor.PropertyKey s_TransitionProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.TransitioningContentControl, global::System.Windows.Controls.Modern.ContentTransition>(global::System.Windows.Controls.Modern.TransitioningContentControl.TransitionProperty, "Transition");
+    internal static readonly global::NT.Reactor.EventKey s_TransitionCompletedEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.Modern.TransitioningContentControl, global::System.EventHandler>("TransitionCompleted", static (c, h) => c.TransitionCompleted += h, static (c, h) => c.TransitionCompleted -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.Modern.TransitioningContentControl, global::System.EventArgs>?)sink.Handler)?.Invoke(c, e));
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.TransitioningContentControl.Duration"/>.</summary>
     public static Node<T> Duration<T>(this Node<T> node, global::System.TimeSpan value) where T : global::System.Windows.Controls.Modern.TransitioningContentControl, new()
-    { node.SetProperty(DurationKey, value); return node; }
+    { node.SetProperty(s_DurationProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.TransitioningContentControl.EnterAnimation"/>.</summary>
     public static Node<T> EnterAnimation<T>(this Node<T> node, global::System.Windows.Controls.MotionAnimation value) where T : global::System.Windows.Controls.Modern.TransitioningContentControl, new()
-    { node.SetProperty(EnterAnimationKey, value); return node; }
+    { node.SetProperty(s_EnterAnimationProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.TransitioningContentControl.ExitAnimation"/>.</summary>
     public static Node<T> ExitAnimation<T>(this Node<T> node, global::System.Windows.Controls.MotionAnimation value) where T : global::System.Windows.Controls.Modern.TransitioningContentControl, new()
-    { node.SetProperty(ExitAnimationKey, value); return node; }
+    { node.SetProperty(s_ExitAnimationProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.TransitioningContentControl.Transition"/>.</summary>
     public static Node<T> Transition<T>(this Node<T> node, global::System.Windows.Controls.Modern.ContentTransition value) where T : global::System.Windows.Controls.Modern.TransitioningContentControl, new()
-    { node.SetProperty(TransitionKey, value); return node; }
+    { node.SetProperty(s_TransitionProperty, value); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Controls.Modern.TransitioningContentControl.TransitionCompleted"/>.</summary>
     public static Node<T> OnTransitionCompleted<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.Controls.Modern.TransitioningContentControl, new()
-    { node.SetHandler(TransitionCompletedEvent, (global::System.Action<global::System.Windows.Controls.Modern.TransitioningContentControl, global::System.EventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_TransitionCompletedEvent, (global::System.Action<global::System.Windows.Controls.Modern.TransitioningContentControl, global::System.EventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Controls.Modern.TransitioningContentControl.TransitionCompleted"/>.</summary>
     public static Node<T> OnTransitionCompleted<T>(this Node<T> node, global::System.Action<T, global::System.EventArgs> handler) where T : global::System.Windows.Controls.Modern.TransitioningContentControl, new()
-    { node.SetHandler(TransitionCompletedEvent, (global::System.Action<global::System.Windows.Controls.Modern.TransitioningContentControl, global::System.EventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_TransitionCompletedEvent, (global::System.Action<global::System.Windows.Controls.Modern.TransitioningContentControl, global::System.EventArgs>)((c, e) => handler((T)c, e))); return node; }
 }
 
 /// <summary>NT Reactor methods of <see cref="global::System.Windows.Controls.Modern.VisualControl"/> (generated).</summary>
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static class VisualControlReactor
 {
-    internal static readonly global::NT.Reactor.PropertyKey CommandKey = WpfKeys.Property<global::System.Windows.Controls.Modern.VisualControl, global::System.Windows.Input.ICommand>(global::System.Windows.Controls.Modern.VisualControl.CommandProperty, "Command");
-    internal static readonly global::NT.Reactor.PropertyKey CommandParameterKey = WpfKeys.Property<global::System.Windows.Controls.Modern.VisualControl, object>(global::System.Windows.Controls.Modern.VisualControl.CommandParameterProperty, "CommandParameter");
-    internal static readonly global::NT.Reactor.EventKey ClickEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.Modern.VisualControl, global::System.EventHandler>("Click", static (c, h) => c.Click += h, static (c, h) => c.Click -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.Modern.VisualControl, global::System.EventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.PropertyKey s_CommandProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.VisualControl, global::System.Windows.Input.ICommand>(global::System.Windows.Controls.Modern.VisualControl.CommandProperty, "Command");
+    internal static readonly global::NT.Reactor.PropertyKey s_CommandParameterProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.VisualControl, object>(global::System.Windows.Controls.Modern.VisualControl.CommandParameterProperty, "CommandParameter");
+    internal static readonly global::NT.Reactor.EventKey s_ClickEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.Modern.VisualControl, global::System.EventHandler>("Click", static (c, h) => c.Click += h, static (c, h) => c.Click -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.Modern.VisualControl, global::System.EventArgs>?)sink.Handler)?.Invoke(c, e));
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.VisualControl.Command"/>.</summary>
     public static Node<T> Command<T>(this Node<T> node, global::System.Windows.Input.ICommand value) where T : global::System.Windows.Controls.Modern.VisualControl, new()
-    { node.SetProperty(CommandKey, value); return node; }
+    { node.SetProperty(s_CommandProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.VisualControl.CommandParameter"/>.</summary>
     public static Node<T> CommandParameter<T>(this Node<T> node, object value) where T : global::System.Windows.Controls.Modern.VisualControl, new()
-    { node.SetProperty(CommandParameterKey, value); return node; }
+    { node.SetProperty(s_CommandParameterProperty, value); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Controls.Modern.VisualControl.Click"/>.</summary>
     public static Node<T> OnClick<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.Controls.Modern.VisualControl, new()
-    { node.SetHandler(ClickEvent, (global::System.Action<global::System.Windows.Controls.Modern.VisualControl, global::System.EventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_ClickEvent, (global::System.Action<global::System.Windows.Controls.Modern.VisualControl, global::System.EventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Controls.Modern.VisualControl.Click"/>.</summary>
     public static Node<T> OnClick<T>(this Node<T> node, global::System.Action<T, global::System.EventArgs> handler) where T : global::System.Windows.Controls.Modern.VisualControl, new()
-    { node.SetHandler(ClickEvent, (global::System.Action<global::System.Windows.Controls.Modern.VisualControl, global::System.EventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_ClickEvent, (global::System.Action<global::System.Windows.Controls.Modern.VisualControl, global::System.EventArgs>)((c, e) => handler((T)c, e))); return node; }
 }
 
 /// <summary>NT Reactor methods of <see cref="global::System.Windows.Controls.Modern.WindowNotificationManager"/> (generated).</summary>
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static class WindowNotificationManagerReactor
 {
-    internal static readonly global::NT.Reactor.PropertyKey MaxItemsKey = WpfKeys.Property<global::System.Windows.Controls.Modern.WindowNotificationManager, int>(global::System.Windows.Controls.Modern.WindowNotificationManager.MaxItemsProperty, "MaxItems");
-    internal static readonly global::NT.Reactor.PropertyKey PositionKey = WpfKeys.Property<global::System.Windows.Controls.Modern.WindowNotificationManager, global::System.Windows.Controls.Modern.NotificationPosition>(global::System.Windows.Controls.Modern.WindowNotificationManager.PositionProperty, "Position");
+    internal static readonly global::NT.Reactor.PropertyKey s_MaxItemsProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.WindowNotificationManager, int>(global::System.Windows.Controls.Modern.WindowNotificationManager.MaxItemsProperty, "MaxItems");
+    internal static readonly global::NT.Reactor.PropertyKey s_PositionProperty = WpfKeys.Property<global::System.Windows.Controls.Modern.WindowNotificationManager, global::System.Windows.Controls.Modern.NotificationPosition>(global::System.Windows.Controls.Modern.WindowNotificationManager.PositionProperty, "Position");
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.WindowNotificationManager.MaxItems"/>.</summary>
     public static Node<global::System.Windows.Controls.Modern.WindowNotificationManager> MaxItems(this Node<global::System.Windows.Controls.Modern.WindowNotificationManager> node, int value)
-    { node.SetProperty(MaxItemsKey, value); return node; }
+    { node.SetProperty(s_MaxItemsProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.WindowNotificationManager.Position"/>.</summary>
     public static Node<global::System.Windows.Controls.Modern.WindowNotificationManager> Position(this Node<global::System.Windows.Controls.Modern.WindowNotificationManager> node, global::System.Windows.Controls.Modern.NotificationPosition value)
-    { node.SetProperty(PositionKey, value); return node; }
+    { node.SetProperty(s_PositionProperty, value); return node; }
 }

@@ -12,1364 +12,1364 @@ namespace System.Windows.Controls.Reactor;
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static class FrameworkElementReactor
 {
-    internal static readonly global::NT.Reactor.PropertyKey BindingGroupKey = WpfKeys.Property<global::System.Windows.FrameworkElement, global::System.Windows.Data.BindingGroup>(global::System.Windows.FrameworkElement.BindingGroupProperty, "BindingGroup");
-    internal static readonly global::NT.Reactor.PropertyKey CursorKey = WpfKeys.Property<global::System.Windows.FrameworkElement, global::System.Windows.Input.Cursor>(global::System.Windows.FrameworkElement.CursorProperty, "Cursor");
-    internal static readonly global::NT.Reactor.PropertyKey DataContextKey = WpfKeys.Property<global::System.Windows.FrameworkElement, object>(global::System.Windows.FrameworkElement.DataContextProperty, "DataContext");
-    internal static readonly global::NT.Reactor.PropertyKey FlowDirectionKey = WpfKeys.Property<global::System.Windows.FrameworkElement, global::System.Windows.FlowDirection>(global::System.Windows.FrameworkElement.FlowDirectionProperty, "FlowDirection");
-    internal static readonly global::NT.Reactor.PropertyKey FocusVisualStyleKey = WpfKeys.Property<global::System.Windows.FrameworkElement, global::System.Windows.Style>(global::System.Windows.FrameworkElement.FocusVisualStyleProperty, "FocusVisualStyle");
-    internal static readonly global::NT.Reactor.PropertyKey ForceCursorKey = WpfKeys.Property<global::System.Windows.FrameworkElement, bool>(global::System.Windows.FrameworkElement.ForceCursorProperty, "ForceCursor");
-    internal static readonly global::NT.Reactor.PropertyKey HeightKey = WpfKeys.Property<global::System.Windows.FrameworkElement, double>(global::System.Windows.FrameworkElement.HeightProperty, "Height");
-    internal static readonly global::NT.Reactor.PropertyKey HorizontalAlignmentKey = WpfKeys.Property<global::System.Windows.FrameworkElement, global::System.Windows.HorizontalAlignment>(global::System.Windows.FrameworkElement.HorizontalAlignmentProperty, "HorizontalAlignment");
-    internal static readonly global::NT.Reactor.PropertyKey InputScopeKey = WpfKeys.Property<global::System.Windows.FrameworkElement, global::System.Windows.Input.InputScope>(global::System.Windows.FrameworkElement.InputScopeProperty, "InputScope");
-    internal static readonly global::NT.Reactor.PropertyKey LanguageKey = WpfKeys.Property<global::System.Windows.FrameworkElement, global::System.Windows.Markup.XmlLanguage>(global::System.Windows.FrameworkElement.LanguageProperty, "Language");
-    internal static readonly global::NT.Reactor.PropertyKey LayoutTransformKey = WpfKeys.Property<global::System.Windows.FrameworkElement, global::System.Windows.Media.Transform>(global::System.Windows.FrameworkElement.LayoutTransformProperty, "LayoutTransform");
-    internal static readonly global::NT.Reactor.PropertyKey MarginKey = WpfKeys.Property<global::System.Windows.FrameworkElement, global::System.Windows.Thickness>(global::System.Windows.FrameworkElement.MarginProperty, "Margin");
-    internal static readonly global::NT.Reactor.PropertyKey MaxHeightKey = WpfKeys.Property<global::System.Windows.FrameworkElement, double>(global::System.Windows.FrameworkElement.MaxHeightProperty, "MaxHeight");
-    internal static readonly global::NT.Reactor.PropertyKey MaxWidthKey = WpfKeys.Property<global::System.Windows.FrameworkElement, double>(global::System.Windows.FrameworkElement.MaxWidthProperty, "MaxWidth");
-    internal static readonly global::NT.Reactor.PropertyKey MinHeightKey = WpfKeys.Property<global::System.Windows.FrameworkElement, double>(global::System.Windows.FrameworkElement.MinHeightProperty, "MinHeight");
-    internal static readonly global::NT.Reactor.PropertyKey MinWidthKey = WpfKeys.Property<global::System.Windows.FrameworkElement, double>(global::System.Windows.FrameworkElement.MinWidthProperty, "MinWidth");
-    internal static readonly global::NT.Reactor.PropertyKey NameKey = WpfKeys.Property<global::System.Windows.FrameworkElement, string>(global::System.Windows.FrameworkElement.NameProperty, "Name");
-    internal static readonly global::NT.Reactor.PropertyKey OverridesDefaultStyleKey = WpfKeys.Property<global::System.Windows.FrameworkElement, bool>(global::System.Windows.FrameworkElement.OverridesDefaultStyleProperty, "OverridesDefaultStyle");
-    internal static readonly global::NT.Reactor.PropertyKey ResourcesKey = WpfKeys.Clr<global::System.Windows.FrameworkElement, global::System.Windows.ResourceDictionary>("Resources", static c => c.Resources, static (c, v) => c.Resources = v, null);
-    internal static readonly global::NT.Reactor.PropertyKey StyleKey = WpfKeys.Property<global::System.Windows.FrameworkElement, global::System.Windows.Style>(global::System.Windows.FrameworkElement.StyleProperty, "Style");
-    internal static readonly global::NT.Reactor.PropertyKey TagKey = WpfKeys.Property<global::System.Windows.FrameworkElement, object>(global::System.Windows.FrameworkElement.TagProperty, "Tag");
-    internal static readonly global::NT.Reactor.PropertyKey ToolTipKey = WpfKeys.Property<global::System.Windows.FrameworkElement, object>(global::System.Windows.FrameworkElement.ToolTipProperty, "ToolTip");
-    internal static readonly global::NT.Reactor.PropertyKey UseLayoutRoundingKey = WpfKeys.Property<global::System.Windows.FrameworkElement, bool>(global::System.Windows.FrameworkElement.UseLayoutRoundingProperty, "UseLayoutRounding");
-    internal static readonly global::NT.Reactor.PropertyKey VerticalAlignmentKey = WpfKeys.Property<global::System.Windows.FrameworkElement, global::System.Windows.VerticalAlignment>(global::System.Windows.FrameworkElement.VerticalAlignmentProperty, "VerticalAlignment");
-    internal static readonly global::NT.Reactor.PropertyKey WidthKey = WpfKeys.Property<global::System.Windows.FrameworkElement, double>(global::System.Windows.FrameworkElement.WidthProperty, "Width");
-    internal static readonly global::NT.Reactor.EventKey ContextMenuClosingEvent = new global::NT.Reactor.EventKey<global::System.Windows.FrameworkElement, global::System.Windows.Controls.ContextMenuEventHandler>("ContextMenuClosing", static (c, h) => c.ContextMenuClosing += h, static (c, h) => c.ContextMenuClosing -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.FrameworkElement, global::System.Windows.Controls.ContextMenuEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey ContextMenuOpeningEvent = new global::NT.Reactor.EventKey<global::System.Windows.FrameworkElement, global::System.Windows.Controls.ContextMenuEventHandler>("ContextMenuOpening", static (c, h) => c.ContextMenuOpening += h, static (c, h) => c.ContextMenuOpening -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.FrameworkElement, global::System.Windows.Controls.ContextMenuEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey DataContextChangedEvent = new global::NT.Reactor.EventKey<global::System.Windows.FrameworkElement, global::System.Windows.DependencyPropertyChangedEventHandler>("DataContextChanged", static (c, h) => c.DataContextChanged += h, static (c, h) => c.DataContextChanged -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.FrameworkElement, global::System.Windows.DependencyPropertyChangedEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey InitializedEvent = new global::NT.Reactor.EventKey<global::System.Windows.FrameworkElement, global::System.EventHandler>("Initialized", static (c, h) => c.Initialized += h, static (c, h) => c.Initialized -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.FrameworkElement, global::System.EventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey LoadedEvent = new global::NT.Reactor.EventKey<global::System.Windows.FrameworkElement, global::System.Windows.RoutedEventHandler>("Loaded", static (c, h) => c.Loaded += h, static (c, h) => c.Loaded -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.FrameworkElement, global::System.Windows.RoutedEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey RequestBringIntoViewEvent = new global::NT.Reactor.EventKey<global::System.Windows.FrameworkElement, global::System.Windows.RequestBringIntoViewEventHandler>("RequestBringIntoView", static (c, h) => c.RequestBringIntoView += h, static (c, h) => c.RequestBringIntoView -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.FrameworkElement, global::System.Windows.RequestBringIntoViewEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey SizeChangedEvent = new global::NT.Reactor.EventKey<global::System.Windows.FrameworkElement, global::System.Windows.SizeChangedEventHandler>("SizeChanged", static (c, h) => c.SizeChanged += h, static (c, h) => c.SizeChanged -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.FrameworkElement, global::System.Windows.SizeChangedEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey SourceUpdatedEvent = new global::NT.Reactor.EventKey<global::System.Windows.FrameworkElement, global::System.EventHandler<global::System.Windows.Data.DataTransferEventArgs>>("SourceUpdated", static (c, h) => c.SourceUpdated += h, static (c, h) => c.SourceUpdated -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.FrameworkElement, global::System.Windows.Data.DataTransferEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey TargetUpdatedEvent = new global::NT.Reactor.EventKey<global::System.Windows.FrameworkElement, global::System.EventHandler<global::System.Windows.Data.DataTransferEventArgs>>("TargetUpdated", static (c, h) => c.TargetUpdated += h, static (c, h) => c.TargetUpdated -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.FrameworkElement, global::System.Windows.Data.DataTransferEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey ToolTipClosingEvent = new global::NT.Reactor.EventKey<global::System.Windows.FrameworkElement, global::System.Windows.Controls.ToolTipEventHandler>("ToolTipClosing", static (c, h) => c.ToolTipClosing += h, static (c, h) => c.ToolTipClosing -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.FrameworkElement, global::System.Windows.Controls.ToolTipEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey ToolTipOpeningEvent = new global::NT.Reactor.EventKey<global::System.Windows.FrameworkElement, global::System.Windows.Controls.ToolTipEventHandler>("ToolTipOpening", static (c, h) => c.ToolTipOpening += h, static (c, h) => c.ToolTipOpening -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.FrameworkElement, global::System.Windows.Controls.ToolTipEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey UnloadedEvent = new global::NT.Reactor.EventKey<global::System.Windows.FrameworkElement, global::System.Windows.RoutedEventHandler>("Unloaded", static (c, h) => c.Unloaded += h, static (c, h) => c.Unloaded -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.FrameworkElement, global::System.Windows.RoutedEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.PropertyKey FlowDirectionAttachedKey = WpfKeys.Attached<global::System.Windows.FlowDirection>(global::System.Windows.FrameworkElement.FlowDirectionProperty, "FrameworkElement.FlowDirection");
+    internal static readonly global::NT.Reactor.PropertyKey s_BindingGroupProperty = WpfKeys.Property<global::System.Windows.FrameworkElement, global::System.Windows.Data.BindingGroup>(global::System.Windows.FrameworkElement.BindingGroupProperty, "BindingGroup");
+    internal static readonly global::NT.Reactor.PropertyKey s_CursorProperty = WpfKeys.Property<global::System.Windows.FrameworkElement, global::System.Windows.Input.Cursor>(global::System.Windows.FrameworkElement.CursorProperty, "Cursor");
+    internal static readonly global::NT.Reactor.PropertyKey s_DataContextProperty = WpfKeys.Property<global::System.Windows.FrameworkElement, object>(global::System.Windows.FrameworkElement.DataContextProperty, "DataContext");
+    internal static readonly global::NT.Reactor.PropertyKey s_FlowDirectionProperty = WpfKeys.Property<global::System.Windows.FrameworkElement, global::System.Windows.FlowDirection>(global::System.Windows.FrameworkElement.FlowDirectionProperty, "FlowDirection");
+    internal static readonly global::NT.Reactor.PropertyKey s_FocusVisualStyleProperty = WpfKeys.Property<global::System.Windows.FrameworkElement, global::System.Windows.Style>(global::System.Windows.FrameworkElement.FocusVisualStyleProperty, "FocusVisualStyle");
+    internal static readonly global::NT.Reactor.PropertyKey s_ForceCursorProperty = WpfKeys.Property<global::System.Windows.FrameworkElement, bool>(global::System.Windows.FrameworkElement.ForceCursorProperty, "ForceCursor");
+    internal static readonly global::NT.Reactor.PropertyKey s_HeightProperty = WpfKeys.Property<global::System.Windows.FrameworkElement, double>(global::System.Windows.FrameworkElement.HeightProperty, "Height");
+    internal static readonly global::NT.Reactor.PropertyKey s_HorizontalAlignmentProperty = WpfKeys.Property<global::System.Windows.FrameworkElement, global::System.Windows.HorizontalAlignment>(global::System.Windows.FrameworkElement.HorizontalAlignmentProperty, "HorizontalAlignment");
+    internal static readonly global::NT.Reactor.PropertyKey s_InputScopeProperty = WpfKeys.Property<global::System.Windows.FrameworkElement, global::System.Windows.Input.InputScope>(global::System.Windows.FrameworkElement.InputScopeProperty, "InputScope");
+    internal static readonly global::NT.Reactor.PropertyKey s_LanguageProperty = WpfKeys.Property<global::System.Windows.FrameworkElement, global::System.Windows.Markup.XmlLanguage>(global::System.Windows.FrameworkElement.LanguageProperty, "Language");
+    internal static readonly global::NT.Reactor.PropertyKey s_LayoutTransformProperty = WpfKeys.Property<global::System.Windows.FrameworkElement, global::System.Windows.Media.Transform>(global::System.Windows.FrameworkElement.LayoutTransformProperty, "LayoutTransform");
+    internal static readonly global::NT.Reactor.PropertyKey s_MarginProperty = WpfKeys.Property<global::System.Windows.FrameworkElement, global::System.Windows.Thickness>(global::System.Windows.FrameworkElement.MarginProperty, "Margin");
+    internal static readonly global::NT.Reactor.PropertyKey s_MaxHeightProperty = WpfKeys.Property<global::System.Windows.FrameworkElement, double>(global::System.Windows.FrameworkElement.MaxHeightProperty, "MaxHeight");
+    internal static readonly global::NT.Reactor.PropertyKey s_MaxWidthProperty = WpfKeys.Property<global::System.Windows.FrameworkElement, double>(global::System.Windows.FrameworkElement.MaxWidthProperty, "MaxWidth");
+    internal static readonly global::NT.Reactor.PropertyKey s_MinHeightProperty = WpfKeys.Property<global::System.Windows.FrameworkElement, double>(global::System.Windows.FrameworkElement.MinHeightProperty, "MinHeight");
+    internal static readonly global::NT.Reactor.PropertyKey s_MinWidthProperty = WpfKeys.Property<global::System.Windows.FrameworkElement, double>(global::System.Windows.FrameworkElement.MinWidthProperty, "MinWidth");
+    internal static readonly global::NT.Reactor.PropertyKey s_NameProperty = WpfKeys.Property<global::System.Windows.FrameworkElement, string>(global::System.Windows.FrameworkElement.NameProperty, "Name");
+    internal static readonly global::NT.Reactor.PropertyKey s_OverridesDefaultStyleProperty = WpfKeys.Property<global::System.Windows.FrameworkElement, bool>(global::System.Windows.FrameworkElement.OverridesDefaultStyleProperty, "OverridesDefaultStyle");
+    internal static readonly global::NT.Reactor.PropertyKey s_ResourcesProperty = WpfKeys.Clr<global::System.Windows.FrameworkElement, global::System.Windows.ResourceDictionary>("Resources", static c => c.Resources, static (c, v) => c.Resources = v, null);
+    internal static readonly global::NT.Reactor.PropertyKey s_StyleProperty = WpfKeys.Property<global::System.Windows.FrameworkElement, global::System.Windows.Style>(global::System.Windows.FrameworkElement.StyleProperty, "Style");
+    internal static readonly global::NT.Reactor.PropertyKey s_TagProperty = WpfKeys.Property<global::System.Windows.FrameworkElement, object>(global::System.Windows.FrameworkElement.TagProperty, "Tag");
+    internal static readonly global::NT.Reactor.PropertyKey s_ToolTipProperty = WpfKeys.Property<global::System.Windows.FrameworkElement, object>(global::System.Windows.FrameworkElement.ToolTipProperty, "ToolTip");
+    internal static readonly global::NT.Reactor.PropertyKey s_UseLayoutRoundingProperty = WpfKeys.Property<global::System.Windows.FrameworkElement, bool>(global::System.Windows.FrameworkElement.UseLayoutRoundingProperty, "UseLayoutRounding");
+    internal static readonly global::NT.Reactor.PropertyKey s_VerticalAlignmentProperty = WpfKeys.Property<global::System.Windows.FrameworkElement, global::System.Windows.VerticalAlignment>(global::System.Windows.FrameworkElement.VerticalAlignmentProperty, "VerticalAlignment");
+    internal static readonly global::NT.Reactor.PropertyKey s_WidthProperty = WpfKeys.Property<global::System.Windows.FrameworkElement, double>(global::System.Windows.FrameworkElement.WidthProperty, "Width");
+    internal static readonly global::NT.Reactor.EventKey s_ContextMenuClosingEvent = new global::NT.Reactor.EventKey<global::System.Windows.FrameworkElement, global::System.Windows.Controls.ContextMenuEventHandler>("ContextMenuClosing", static (c, h) => c.ContextMenuClosing += h, static (c, h) => c.ContextMenuClosing -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.FrameworkElement, global::System.Windows.Controls.ContextMenuEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_ContextMenuOpeningEvent = new global::NT.Reactor.EventKey<global::System.Windows.FrameworkElement, global::System.Windows.Controls.ContextMenuEventHandler>("ContextMenuOpening", static (c, h) => c.ContextMenuOpening += h, static (c, h) => c.ContextMenuOpening -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.FrameworkElement, global::System.Windows.Controls.ContextMenuEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_DataContextChangedEvent = new global::NT.Reactor.EventKey<global::System.Windows.FrameworkElement, global::System.Windows.DependencyPropertyChangedEventHandler>("DataContextChanged", static (c, h) => c.DataContextChanged += h, static (c, h) => c.DataContextChanged -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.FrameworkElement, global::System.Windows.DependencyPropertyChangedEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_InitializedEvent = new global::NT.Reactor.EventKey<global::System.Windows.FrameworkElement, global::System.EventHandler>("Initialized", static (c, h) => c.Initialized += h, static (c, h) => c.Initialized -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.FrameworkElement, global::System.EventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_LoadedEvent = new global::NT.Reactor.EventKey<global::System.Windows.FrameworkElement, global::System.Windows.RoutedEventHandler>("Loaded", static (c, h) => c.Loaded += h, static (c, h) => c.Loaded -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.FrameworkElement, global::System.Windows.RoutedEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_RequestBringIntoViewEvent = new global::NT.Reactor.EventKey<global::System.Windows.FrameworkElement, global::System.Windows.RequestBringIntoViewEventHandler>("RequestBringIntoView", static (c, h) => c.RequestBringIntoView += h, static (c, h) => c.RequestBringIntoView -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.FrameworkElement, global::System.Windows.RequestBringIntoViewEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_SizeChangedEvent = new global::NT.Reactor.EventKey<global::System.Windows.FrameworkElement, global::System.Windows.SizeChangedEventHandler>("SizeChanged", static (c, h) => c.SizeChanged += h, static (c, h) => c.SizeChanged -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.FrameworkElement, global::System.Windows.SizeChangedEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_SourceUpdatedEvent = new global::NT.Reactor.EventKey<global::System.Windows.FrameworkElement, global::System.EventHandler<global::System.Windows.Data.DataTransferEventArgs>>("SourceUpdated", static (c, h) => c.SourceUpdated += h, static (c, h) => c.SourceUpdated -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.FrameworkElement, global::System.Windows.Data.DataTransferEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_TargetUpdatedEvent = new global::NT.Reactor.EventKey<global::System.Windows.FrameworkElement, global::System.EventHandler<global::System.Windows.Data.DataTransferEventArgs>>("TargetUpdated", static (c, h) => c.TargetUpdated += h, static (c, h) => c.TargetUpdated -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.FrameworkElement, global::System.Windows.Data.DataTransferEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_ToolTipClosingEvent = new global::NT.Reactor.EventKey<global::System.Windows.FrameworkElement, global::System.Windows.Controls.ToolTipEventHandler>("ToolTipClosing", static (c, h) => c.ToolTipClosing += h, static (c, h) => c.ToolTipClosing -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.FrameworkElement, global::System.Windows.Controls.ToolTipEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_ToolTipOpeningEvent = new global::NT.Reactor.EventKey<global::System.Windows.FrameworkElement, global::System.Windows.Controls.ToolTipEventHandler>("ToolTipOpening", static (c, h) => c.ToolTipOpening += h, static (c, h) => c.ToolTipOpening -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.FrameworkElement, global::System.Windows.Controls.ToolTipEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_UnloadedEvent = new global::NT.Reactor.EventKey<global::System.Windows.FrameworkElement, global::System.Windows.RoutedEventHandler>("Unloaded", static (c, h) => c.Unloaded += h, static (c, h) => c.Unloaded -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.FrameworkElement, global::System.Windows.RoutedEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.PropertyKey s_FlowDirectionAttached = WpfKeys.Attached<global::System.Windows.FlowDirection>(global::System.Windows.FrameworkElement.FlowDirectionProperty, "FrameworkElement.FlowDirection");
 
     /// <summary>Sets <see cref="global::System.Windows.FrameworkElement.BindingGroup"/>.</summary>
     public static Node<T> BindingGroup<T>(this Node<T> node, global::System.Windows.Data.BindingGroup value) where T : global::System.Windows.FrameworkElement, new()
-    { node.SetProperty(BindingGroupKey, value); return node; }
+    { node.SetProperty(s_BindingGroupProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.FrameworkElement.Cursor"/>.</summary>
     public static Node<T> Cursor<T>(this Node<T> node, global::System.Windows.Input.Cursor value) where T : global::System.Windows.FrameworkElement, new()
-    { node.SetProperty(CursorKey, value); return node; }
+    { node.SetProperty(s_CursorProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.FrameworkElement.DataContext"/>.</summary>
     public static Node<T> DataContext<T>(this Node<T> node, object value) where T : global::System.Windows.FrameworkElement, new()
-    { node.SetProperty(DataContextKey, value); return node; }
+    { node.SetProperty(s_DataContextProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.FrameworkElement.FlowDirection"/>.</summary>
     public static Node<T> FlowDirection<T>(this Node<T> node, global::System.Windows.FlowDirection value) where T : global::System.Windows.FrameworkElement, new()
-    { node.SetProperty(FlowDirectionKey, value); return node; }
+    { node.SetProperty(s_FlowDirectionProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.FrameworkElement.FocusVisualStyle"/>.</summary>
     public static Node<T> FocusVisualStyle<T>(this Node<T> node, global::System.Windows.Style value) where T : global::System.Windows.FrameworkElement, new()
-    { node.SetProperty(FocusVisualStyleKey, value); return node; }
+    { node.SetProperty(s_FocusVisualStyleProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.FrameworkElement.ForceCursor"/>.</summary>
     public static Node<T> ForceCursor<T>(this Node<T> node, bool value = true) where T : global::System.Windows.FrameworkElement, new()
-    { node.SetProperty(ForceCursorKey, value); return node; }
+    { node.SetProperty(s_ForceCursorProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.FrameworkElement.Height"/>.</summary>
     public static Node<T> Height<T>(this Node<T> node, double value) where T : global::System.Windows.FrameworkElement, new()
-    { node.SetProperty(HeightKey, value); return node; }
+    { node.SetProperty(s_HeightProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.FrameworkElement.HorizontalAlignment"/>.</summary>
     public static Node<T> HorizontalAlignment<T>(this Node<T> node, global::System.Windows.HorizontalAlignment value) where T : global::System.Windows.FrameworkElement, new()
-    { node.SetProperty(HorizontalAlignmentKey, value); return node; }
+    { node.SetProperty(s_HorizontalAlignmentProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.FrameworkElement.InputScope"/>.</summary>
     public static Node<T> InputScope<T>(this Node<T> node, global::System.Windows.Input.InputScope value) where T : global::System.Windows.FrameworkElement, new()
-    { node.SetProperty(InputScopeKey, value); return node; }
+    { node.SetProperty(s_InputScopeProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.FrameworkElement.Language"/>.</summary>
     public static Node<T> Language<T>(this Node<T> node, global::System.Windows.Markup.XmlLanguage value) where T : global::System.Windows.FrameworkElement, new()
-    { node.SetProperty(LanguageKey, value); return node; }
+    { node.SetProperty(s_LanguageProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.FrameworkElement.LayoutTransform"/>.</summary>
     public static Node<T> LayoutTransform<T>(this Node<T> node, global::System.Windows.Media.Transform value) where T : global::System.Windows.FrameworkElement, new()
-    { node.SetProperty(LayoutTransformKey, value); return node; }
+    { node.SetProperty(s_LayoutTransformProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.FrameworkElement.Margin"/>.</summary>
     public static Node<T> Margin<T>(this Node<T> node, global::System.Windows.Thickness value) where T : global::System.Windows.FrameworkElement, new()
-    { node.SetProperty(MarginKey, value); return node; }
+    { node.SetProperty(s_MarginProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.FrameworkElement.MaxHeight"/>.</summary>
     public static Node<T> MaxHeight<T>(this Node<T> node, double value) where T : global::System.Windows.FrameworkElement, new()
-    { node.SetProperty(MaxHeightKey, value); return node; }
+    { node.SetProperty(s_MaxHeightProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.FrameworkElement.MaxWidth"/>.</summary>
     public static Node<T> MaxWidth<T>(this Node<T> node, double value) where T : global::System.Windows.FrameworkElement, new()
-    { node.SetProperty(MaxWidthKey, value); return node; }
+    { node.SetProperty(s_MaxWidthProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.FrameworkElement.MinHeight"/>.</summary>
     public static Node<T> MinHeight<T>(this Node<T> node, double value) where T : global::System.Windows.FrameworkElement, new()
-    { node.SetProperty(MinHeightKey, value); return node; }
+    { node.SetProperty(s_MinHeightProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.FrameworkElement.MinWidth"/>.</summary>
     public static Node<T> MinWidth<T>(this Node<T> node, double value) where T : global::System.Windows.FrameworkElement, new()
-    { node.SetProperty(MinWidthKey, value); return node; }
+    { node.SetProperty(s_MinWidthProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.FrameworkElement.Name"/>.</summary>
     public static Node<T> Name<T>(this Node<T> node, string value) where T : global::System.Windows.FrameworkElement, new()
-    { node.SetProperty(NameKey, value); return node; }
+    { node.SetProperty(s_NameProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.FrameworkElement.OverridesDefaultStyle"/>.</summary>
     public static Node<T> OverridesDefaultStyle<T>(this Node<T> node, bool value = true) where T : global::System.Windows.FrameworkElement, new()
-    { node.SetProperty(OverridesDefaultStyleKey, value); return node; }
+    { node.SetProperty(s_OverridesDefaultStyleProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.FrameworkElement.Resources"/>.</summary>
     public static Node<T> Resources<T>(this Node<T> node, global::System.Windows.ResourceDictionary value) where T : global::System.Windows.FrameworkElement, new()
-    { node.SetProperty(ResourcesKey, value); return node; }
+    { node.SetProperty(s_ResourcesProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.FrameworkElement.Style"/>.</summary>
     public static Node<T> Style<T>(this Node<T> node, global::System.Windows.Style value) where T : global::System.Windows.FrameworkElement, new()
-    { node.SetProperty(StyleKey, value); return node; }
+    { node.SetProperty(s_StyleProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.FrameworkElement.Tag"/>.</summary>
     public static Node<T> Tag<T>(this Node<T> node, object value) where T : global::System.Windows.FrameworkElement, new()
-    { node.SetProperty(TagKey, value); return node; }
+    { node.SetProperty(s_TagProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.FrameworkElement.ToolTip"/>.</summary>
     public static Node<T> ToolTip<T>(this Node<T> node, object value) where T : global::System.Windows.FrameworkElement, new()
-    { node.SetProperty(ToolTipKey, value); return node; }
+    { node.SetProperty(s_ToolTipProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.FrameworkElement.UseLayoutRounding"/>.</summary>
     public static Node<T> UseLayoutRounding<T>(this Node<T> node, bool value = true) where T : global::System.Windows.FrameworkElement, new()
-    { node.SetProperty(UseLayoutRoundingKey, value); return node; }
+    { node.SetProperty(s_UseLayoutRoundingProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.FrameworkElement.VerticalAlignment"/>.</summary>
     public static Node<T> VerticalAlignment<T>(this Node<T> node, global::System.Windows.VerticalAlignment value) where T : global::System.Windows.FrameworkElement, new()
-    { node.SetProperty(VerticalAlignmentKey, value); return node; }
+    { node.SetProperty(s_VerticalAlignmentProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.FrameworkElement.Width"/>.</summary>
     public static Node<T> Width<T>(this Node<T> node, double value) where T : global::System.Windows.FrameworkElement, new()
-    { node.SetProperty(WidthKey, value); return node; }
+    { node.SetProperty(s_WidthProperty, value); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.FrameworkElement.ContextMenuClosing"/>.</summary>
     public static Node<T> OnContextMenuClosing<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.FrameworkElement, new()
-    { node.SetHandler(ContextMenuClosingEvent, (global::System.Action<global::System.Windows.FrameworkElement, global::System.Windows.Controls.ContextMenuEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_ContextMenuClosingEvent, (global::System.Action<global::System.Windows.FrameworkElement, global::System.Windows.Controls.ContextMenuEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.FrameworkElement.ContextMenuClosing"/>.</summary>
     public static Node<T> OnContextMenuClosing<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Controls.ContextMenuEventArgs> handler) where T : global::System.Windows.FrameworkElement, new()
-    { node.SetHandler(ContextMenuClosingEvent, (global::System.Action<global::System.Windows.FrameworkElement, global::System.Windows.Controls.ContextMenuEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_ContextMenuClosingEvent, (global::System.Action<global::System.Windows.FrameworkElement, global::System.Windows.Controls.ContextMenuEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.FrameworkElement.ContextMenuOpening"/>.</summary>
     public static Node<T> OnContextMenuOpening<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.FrameworkElement, new()
-    { node.SetHandler(ContextMenuOpeningEvent, (global::System.Action<global::System.Windows.FrameworkElement, global::System.Windows.Controls.ContextMenuEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_ContextMenuOpeningEvent, (global::System.Action<global::System.Windows.FrameworkElement, global::System.Windows.Controls.ContextMenuEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.FrameworkElement.ContextMenuOpening"/>.</summary>
     public static Node<T> OnContextMenuOpening<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Controls.ContextMenuEventArgs> handler) where T : global::System.Windows.FrameworkElement, new()
-    { node.SetHandler(ContextMenuOpeningEvent, (global::System.Action<global::System.Windows.FrameworkElement, global::System.Windows.Controls.ContextMenuEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_ContextMenuOpeningEvent, (global::System.Action<global::System.Windows.FrameworkElement, global::System.Windows.Controls.ContextMenuEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.FrameworkElement.DataContextChanged"/>.</summary>
     public static Node<T> OnDataContextChanged<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.FrameworkElement, new()
-    { node.SetHandler(DataContextChangedEvent, (global::System.Action<global::System.Windows.FrameworkElement, global::System.Windows.DependencyPropertyChangedEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_DataContextChangedEvent, (global::System.Action<global::System.Windows.FrameworkElement, global::System.Windows.DependencyPropertyChangedEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.FrameworkElement.DataContextChanged"/>.</summary>
     public static Node<T> OnDataContextChanged<T>(this Node<T> node, global::System.Action<T, global::System.Windows.DependencyPropertyChangedEventArgs> handler) where T : global::System.Windows.FrameworkElement, new()
-    { node.SetHandler(DataContextChangedEvent, (global::System.Action<global::System.Windows.FrameworkElement, global::System.Windows.DependencyPropertyChangedEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_DataContextChangedEvent, (global::System.Action<global::System.Windows.FrameworkElement, global::System.Windows.DependencyPropertyChangedEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.FrameworkElement.Initialized"/>.</summary>
     public static Node<T> OnInitialized<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.FrameworkElement, new()
-    { node.SetHandler(InitializedEvent, (global::System.Action<global::System.Windows.FrameworkElement, global::System.EventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_InitializedEvent, (global::System.Action<global::System.Windows.FrameworkElement, global::System.EventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.FrameworkElement.Initialized"/>.</summary>
     public static Node<T> OnInitialized<T>(this Node<T> node, global::System.Action<T, global::System.EventArgs> handler) where T : global::System.Windows.FrameworkElement, new()
-    { node.SetHandler(InitializedEvent, (global::System.Action<global::System.Windows.FrameworkElement, global::System.EventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_InitializedEvent, (global::System.Action<global::System.Windows.FrameworkElement, global::System.EventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.FrameworkElement.Loaded"/>.</summary>
     public static Node<T> OnLoaded<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.FrameworkElement, new()
-    { node.SetHandler(LoadedEvent, (global::System.Action<global::System.Windows.FrameworkElement, global::System.Windows.RoutedEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_LoadedEvent, (global::System.Action<global::System.Windows.FrameworkElement, global::System.Windows.RoutedEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.FrameworkElement.Loaded"/>.</summary>
     public static Node<T> OnLoaded<T>(this Node<T> node, global::System.Action<T, global::System.Windows.RoutedEventArgs> handler) where T : global::System.Windows.FrameworkElement, new()
-    { node.SetHandler(LoadedEvent, (global::System.Action<global::System.Windows.FrameworkElement, global::System.Windows.RoutedEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_LoadedEvent, (global::System.Action<global::System.Windows.FrameworkElement, global::System.Windows.RoutedEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.FrameworkElement.RequestBringIntoView"/>.</summary>
     public static Node<T> OnRequestBringIntoView<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.FrameworkElement, new()
-    { node.SetHandler(RequestBringIntoViewEvent, (global::System.Action<global::System.Windows.FrameworkElement, global::System.Windows.RequestBringIntoViewEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_RequestBringIntoViewEvent, (global::System.Action<global::System.Windows.FrameworkElement, global::System.Windows.RequestBringIntoViewEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.FrameworkElement.RequestBringIntoView"/>.</summary>
     public static Node<T> OnRequestBringIntoView<T>(this Node<T> node, global::System.Action<T, global::System.Windows.RequestBringIntoViewEventArgs> handler) where T : global::System.Windows.FrameworkElement, new()
-    { node.SetHandler(RequestBringIntoViewEvent, (global::System.Action<global::System.Windows.FrameworkElement, global::System.Windows.RequestBringIntoViewEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_RequestBringIntoViewEvent, (global::System.Action<global::System.Windows.FrameworkElement, global::System.Windows.RequestBringIntoViewEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.FrameworkElement.SizeChanged"/>.</summary>
     public static Node<T> OnSizeChanged<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.FrameworkElement, new()
-    { node.SetHandler(SizeChangedEvent, (global::System.Action<global::System.Windows.FrameworkElement, global::System.Windows.SizeChangedEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_SizeChangedEvent, (global::System.Action<global::System.Windows.FrameworkElement, global::System.Windows.SizeChangedEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.FrameworkElement.SizeChanged"/>.</summary>
     public static Node<T> OnSizeChanged<T>(this Node<T> node, global::System.Action<T, global::System.Windows.SizeChangedEventArgs> handler) where T : global::System.Windows.FrameworkElement, new()
-    { node.SetHandler(SizeChangedEvent, (global::System.Action<global::System.Windows.FrameworkElement, global::System.Windows.SizeChangedEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_SizeChangedEvent, (global::System.Action<global::System.Windows.FrameworkElement, global::System.Windows.SizeChangedEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.FrameworkElement.SourceUpdated"/>.</summary>
     public static Node<T> OnSourceUpdated<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.FrameworkElement, new()
-    { node.SetHandler(SourceUpdatedEvent, (global::System.Action<global::System.Windows.FrameworkElement, global::System.Windows.Data.DataTransferEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_SourceUpdatedEvent, (global::System.Action<global::System.Windows.FrameworkElement, global::System.Windows.Data.DataTransferEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.FrameworkElement.SourceUpdated"/>.</summary>
     public static Node<T> OnSourceUpdated<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Data.DataTransferEventArgs> handler) where T : global::System.Windows.FrameworkElement, new()
-    { node.SetHandler(SourceUpdatedEvent, (global::System.Action<global::System.Windows.FrameworkElement, global::System.Windows.Data.DataTransferEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_SourceUpdatedEvent, (global::System.Action<global::System.Windows.FrameworkElement, global::System.Windows.Data.DataTransferEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.FrameworkElement.TargetUpdated"/>.</summary>
     public static Node<T> OnTargetUpdated<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.FrameworkElement, new()
-    { node.SetHandler(TargetUpdatedEvent, (global::System.Action<global::System.Windows.FrameworkElement, global::System.Windows.Data.DataTransferEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_TargetUpdatedEvent, (global::System.Action<global::System.Windows.FrameworkElement, global::System.Windows.Data.DataTransferEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.FrameworkElement.TargetUpdated"/>.</summary>
     public static Node<T> OnTargetUpdated<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Data.DataTransferEventArgs> handler) where T : global::System.Windows.FrameworkElement, new()
-    { node.SetHandler(TargetUpdatedEvent, (global::System.Action<global::System.Windows.FrameworkElement, global::System.Windows.Data.DataTransferEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_TargetUpdatedEvent, (global::System.Action<global::System.Windows.FrameworkElement, global::System.Windows.Data.DataTransferEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.FrameworkElement.ToolTipClosing"/>.</summary>
     public static Node<T> OnToolTipClosing<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.FrameworkElement, new()
-    { node.SetHandler(ToolTipClosingEvent, (global::System.Action<global::System.Windows.FrameworkElement, global::System.Windows.Controls.ToolTipEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_ToolTipClosingEvent, (global::System.Action<global::System.Windows.FrameworkElement, global::System.Windows.Controls.ToolTipEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.FrameworkElement.ToolTipClosing"/>.</summary>
     public static Node<T> OnToolTipClosing<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Controls.ToolTipEventArgs> handler) where T : global::System.Windows.FrameworkElement, new()
-    { node.SetHandler(ToolTipClosingEvent, (global::System.Action<global::System.Windows.FrameworkElement, global::System.Windows.Controls.ToolTipEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_ToolTipClosingEvent, (global::System.Action<global::System.Windows.FrameworkElement, global::System.Windows.Controls.ToolTipEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.FrameworkElement.ToolTipOpening"/>.</summary>
     public static Node<T> OnToolTipOpening<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.FrameworkElement, new()
-    { node.SetHandler(ToolTipOpeningEvent, (global::System.Action<global::System.Windows.FrameworkElement, global::System.Windows.Controls.ToolTipEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_ToolTipOpeningEvent, (global::System.Action<global::System.Windows.FrameworkElement, global::System.Windows.Controls.ToolTipEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.FrameworkElement.ToolTipOpening"/>.</summary>
     public static Node<T> OnToolTipOpening<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Controls.ToolTipEventArgs> handler) where T : global::System.Windows.FrameworkElement, new()
-    { node.SetHandler(ToolTipOpeningEvent, (global::System.Action<global::System.Windows.FrameworkElement, global::System.Windows.Controls.ToolTipEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_ToolTipOpeningEvent, (global::System.Action<global::System.Windows.FrameworkElement, global::System.Windows.Controls.ToolTipEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.FrameworkElement.Unloaded"/>.</summary>
     public static Node<T> OnUnloaded<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.FrameworkElement, new()
-    { node.SetHandler(UnloadedEvent, (global::System.Action<global::System.Windows.FrameworkElement, global::System.Windows.RoutedEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_UnloadedEvent, (global::System.Action<global::System.Windows.FrameworkElement, global::System.Windows.RoutedEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.FrameworkElement.Unloaded"/>.</summary>
     public static Node<T> OnUnloaded<T>(this Node<T> node, global::System.Action<T, global::System.Windows.RoutedEventArgs> handler) where T : global::System.Windows.FrameworkElement, new()
-    { node.SetHandler(UnloadedEvent, (global::System.Action<global::System.Windows.FrameworkElement, global::System.Windows.RoutedEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_UnloadedEvent, (global::System.Action<global::System.Windows.FrameworkElement, global::System.Windows.RoutedEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Sets the attached property <see cref="global::System.Windows.FrameworkElement.FlowDirectionProperty"/> on the node's element.</summary>
     public static Node<T> FrameworkElementFlowDirection<T>(this Node<T> node, global::System.Windows.FlowDirection value) where T : global::System.Windows.DependencyObject, new()
-    { node.SetProperty(FlowDirectionAttachedKey, value); return node; }
+    { node.SetProperty(s_FlowDirectionAttached, value); return node; }
 }
 
 /// <summary>NT Reactor methods of <see cref="global::System.Windows.UIElement"/> (generated).</summary>
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static class UIElementReactor
 {
-    internal static readonly global::NT.Reactor.PropertyKey AllowDropKey = WpfKeys.Property<global::System.Windows.UIElement, bool>(global::System.Windows.UIElement.AllowDropProperty, "AllowDrop");
-    internal static readonly global::NT.Reactor.PropertyKey CacheModeKey = WpfKeys.Property<global::System.Windows.UIElement, global::System.Windows.Media.CacheMode>(global::System.Windows.UIElement.CacheModeProperty, "CacheMode");
-    internal static readonly global::NT.Reactor.PropertyKey ClipKey = WpfKeys.Property<global::System.Windows.UIElement, global::System.Windows.Media.Geometry>(global::System.Windows.UIElement.ClipProperty, "Clip");
-    internal static readonly global::NT.Reactor.PropertyKey ClipToBoundsKey = WpfKeys.Property<global::System.Windows.UIElement, bool>(global::System.Windows.UIElement.ClipToBoundsProperty, "ClipToBounds");
-    internal static readonly global::NT.Reactor.PropertyKey EffectKey = WpfKeys.Property<global::System.Windows.UIElement, global::System.Windows.Media.Effects.Effect>(global::System.Windows.UIElement.EffectProperty, "Effect");
-    internal static readonly global::NT.Reactor.PropertyKey FocusableKey = WpfKeys.Property<global::System.Windows.UIElement, bool>(global::System.Windows.UIElement.FocusableProperty, "Focusable");
-    internal static readonly global::NT.Reactor.PropertyKey IsEnabledKey = WpfKeys.Property<global::System.Windows.UIElement, bool>(global::System.Windows.UIElement.IsEnabledProperty, "IsEnabled");
-    internal static readonly global::NT.Reactor.PropertyKey IsHitTestVisibleKey = WpfKeys.Property<global::System.Windows.UIElement, bool>(global::System.Windows.UIElement.IsHitTestVisibleProperty, "IsHitTestVisible");
-    internal static readonly global::NT.Reactor.PropertyKey IsManipulationEnabledKey = WpfKeys.Property<global::System.Windows.UIElement, bool>(global::System.Windows.UIElement.IsManipulationEnabledProperty, "IsManipulationEnabled");
-    internal static readonly global::NT.Reactor.PropertyKey OpacityKey = WpfKeys.Property<global::System.Windows.UIElement, double>(global::System.Windows.UIElement.OpacityProperty, "Opacity");
-    internal static readonly global::NT.Reactor.PropertyKey OpacityMaskKey = WpfKeys.Property<global::System.Windows.UIElement, global::System.Windows.Media.Brush>(global::System.Windows.UIElement.OpacityMaskProperty, "OpacityMask");
-    internal static readonly global::NT.Reactor.PropertyKey RenderSizeKey = WpfKeys.Clr<global::System.Windows.UIElement, global::System.Windows.Size>("RenderSize", static c => c.RenderSize, static (c, v) => c.RenderSize = v, null);
-    internal static readonly global::NT.Reactor.PropertyKey RenderTransformKey = WpfKeys.Property<global::System.Windows.UIElement, global::System.Windows.Media.Transform>(global::System.Windows.UIElement.RenderTransformProperty, "RenderTransform");
-    internal static readonly global::NT.Reactor.PropertyKey RenderTransformOriginKey = WpfKeys.Property<global::System.Windows.UIElement, global::System.Windows.Point>(global::System.Windows.UIElement.RenderTransformOriginProperty, "RenderTransformOrigin");
-    internal static readonly global::NT.Reactor.PropertyKey SnapsToDevicePixelsKey = WpfKeys.Property<global::System.Windows.UIElement, bool>(global::System.Windows.UIElement.SnapsToDevicePixelsProperty, "SnapsToDevicePixels");
-    internal static readonly global::NT.Reactor.PropertyKey UidKey = WpfKeys.Property<global::System.Windows.UIElement, string>(global::System.Windows.UIElement.UidProperty, "Uid");
-    internal static readonly global::NT.Reactor.PropertyKey VisibilityKey = WpfKeys.Property<global::System.Windows.UIElement, global::System.Windows.Visibility>(global::System.Windows.UIElement.VisibilityProperty, "Visibility");
-    internal static readonly global::NT.Reactor.EventKey DragEnterEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.DragEventHandler>("DragEnter", static (c, h) => c.DragEnter += h, static (c, h) => c.DragEnter -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.DragEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey DragLeaveEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.DragEventHandler>("DragLeave", static (c, h) => c.DragLeave += h, static (c, h) => c.DragLeave -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.DragEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey DragOverEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.DragEventHandler>("DragOver", static (c, h) => c.DragOver += h, static (c, h) => c.DragOver -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.DragEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey DropEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.DragEventHandler>("Drop", static (c, h) => c.Drop += h, static (c, h) => c.Drop -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.DragEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey FocusableChangedEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.DependencyPropertyChangedEventHandler>("FocusableChanged", static (c, h) => c.FocusableChanged += h, static (c, h) => c.FocusableChanged -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.DependencyPropertyChangedEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey GiveFeedbackEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.GiveFeedbackEventHandler>("GiveFeedback", static (c, h) => c.GiveFeedback += h, static (c, h) => c.GiveFeedback -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.GiveFeedbackEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey GotFocusEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.RoutedEventHandler>("GotFocus", static (c, h) => c.GotFocus += h, static (c, h) => c.GotFocus -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.RoutedEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey GotKeyboardFocusEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.KeyboardFocusChangedEventHandler>("GotKeyboardFocus", static (c, h) => c.GotKeyboardFocus += h, static (c, h) => c.GotKeyboardFocus -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.KeyboardFocusChangedEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey GotMouseCaptureEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.MouseEventHandler>("GotMouseCapture", static (c, h) => c.GotMouseCapture += h, static (c, h) => c.GotMouseCapture -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey GotStylusCaptureEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventHandler>("GotStylusCapture", static (c, h) => c.GotStylusCapture += h, static (c, h) => c.GotStylusCapture -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey GotTouchCaptureEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.EventHandler<global::System.Windows.Input.TouchEventArgs>>("GotTouchCapture", static (c, h) => c.GotTouchCapture += h, static (c, h) => c.GotTouchCapture -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.TouchEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey IsEnabledChangedEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.DependencyPropertyChangedEventHandler>("IsEnabledChanged", static (c, h) => c.IsEnabledChanged += h, static (c, h) => c.IsEnabledChanged -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.DependencyPropertyChangedEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey IsHitTestVisibleChangedEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.DependencyPropertyChangedEventHandler>("IsHitTestVisibleChanged", static (c, h) => c.IsHitTestVisibleChanged += h, static (c, h) => c.IsHitTestVisibleChanged -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.DependencyPropertyChangedEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey IsKeyboardFocusWithinChangedEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.DependencyPropertyChangedEventHandler>("IsKeyboardFocusWithinChanged", static (c, h) => c.IsKeyboardFocusWithinChanged += h, static (c, h) => c.IsKeyboardFocusWithinChanged -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.DependencyPropertyChangedEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey IsKeyboardFocusedChangedEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.DependencyPropertyChangedEventHandler>("IsKeyboardFocusedChanged", static (c, h) => c.IsKeyboardFocusedChanged += h, static (c, h) => c.IsKeyboardFocusedChanged -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.DependencyPropertyChangedEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey IsMouseCaptureWithinChangedEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.DependencyPropertyChangedEventHandler>("IsMouseCaptureWithinChanged", static (c, h) => c.IsMouseCaptureWithinChanged += h, static (c, h) => c.IsMouseCaptureWithinChanged -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.DependencyPropertyChangedEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey IsMouseCapturedChangedEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.DependencyPropertyChangedEventHandler>("IsMouseCapturedChanged", static (c, h) => c.IsMouseCapturedChanged += h, static (c, h) => c.IsMouseCapturedChanged -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.DependencyPropertyChangedEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey IsMouseDirectlyOverChangedEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.DependencyPropertyChangedEventHandler>("IsMouseDirectlyOverChanged", static (c, h) => c.IsMouseDirectlyOverChanged += h, static (c, h) => c.IsMouseDirectlyOverChanged -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.DependencyPropertyChangedEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey IsStylusCaptureWithinChangedEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.DependencyPropertyChangedEventHandler>("IsStylusCaptureWithinChanged", static (c, h) => c.IsStylusCaptureWithinChanged += h, static (c, h) => c.IsStylusCaptureWithinChanged -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.DependencyPropertyChangedEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey IsStylusCapturedChangedEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.DependencyPropertyChangedEventHandler>("IsStylusCapturedChanged", static (c, h) => c.IsStylusCapturedChanged += h, static (c, h) => c.IsStylusCapturedChanged -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.DependencyPropertyChangedEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey IsStylusDirectlyOverChangedEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.DependencyPropertyChangedEventHandler>("IsStylusDirectlyOverChanged", static (c, h) => c.IsStylusDirectlyOverChanged += h, static (c, h) => c.IsStylusDirectlyOverChanged -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.DependencyPropertyChangedEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey IsVisibleChangedEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.DependencyPropertyChangedEventHandler>("IsVisibleChanged", static (c, h) => c.IsVisibleChanged += h, static (c, h) => c.IsVisibleChanged -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.DependencyPropertyChangedEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey KeyDownEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.KeyEventHandler>("KeyDown", static (c, h) => c.KeyDown += h, static (c, h) => c.KeyDown -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.KeyEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey KeyUpEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.KeyEventHandler>("KeyUp", static (c, h) => c.KeyUp += h, static (c, h) => c.KeyUp -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.KeyEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey LayoutUpdatedEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.EventHandler>("LayoutUpdated", static (c, h) => c.LayoutUpdated += h, static (c, h) => c.LayoutUpdated -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.EventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey LostFocusEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.RoutedEventHandler>("LostFocus", static (c, h) => c.LostFocus += h, static (c, h) => c.LostFocus -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.RoutedEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey LostKeyboardFocusEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.KeyboardFocusChangedEventHandler>("LostKeyboardFocus", static (c, h) => c.LostKeyboardFocus += h, static (c, h) => c.LostKeyboardFocus -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.KeyboardFocusChangedEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey LostMouseCaptureEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.MouseEventHandler>("LostMouseCapture", static (c, h) => c.LostMouseCapture += h, static (c, h) => c.LostMouseCapture -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey LostStylusCaptureEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventHandler>("LostStylusCapture", static (c, h) => c.LostStylusCapture += h, static (c, h) => c.LostStylusCapture -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey LostTouchCaptureEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.EventHandler<global::System.Windows.Input.TouchEventArgs>>("LostTouchCapture", static (c, h) => c.LostTouchCapture += h, static (c, h) => c.LostTouchCapture -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.TouchEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey ManipulationBoundaryFeedbackEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.EventHandler<global::System.Windows.Input.ManipulationBoundaryFeedbackEventArgs>>("ManipulationBoundaryFeedback", static (c, h) => c.ManipulationBoundaryFeedback += h, static (c, h) => c.ManipulationBoundaryFeedback -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.ManipulationBoundaryFeedbackEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey ManipulationCompletedEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.EventHandler<global::System.Windows.Input.ManipulationCompletedEventArgs>>("ManipulationCompleted", static (c, h) => c.ManipulationCompleted += h, static (c, h) => c.ManipulationCompleted -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.ManipulationCompletedEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey ManipulationDeltaEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.EventHandler<global::System.Windows.Input.ManipulationDeltaEventArgs>>("ManipulationDelta", static (c, h) => c.ManipulationDelta += h, static (c, h) => c.ManipulationDelta -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.ManipulationDeltaEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey ManipulationInertiaStartingEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.EventHandler<global::System.Windows.Input.ManipulationInertiaStartingEventArgs>>("ManipulationInertiaStarting", static (c, h) => c.ManipulationInertiaStarting += h, static (c, h) => c.ManipulationInertiaStarting -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.ManipulationInertiaStartingEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey ManipulationStartedEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.EventHandler<global::System.Windows.Input.ManipulationStartedEventArgs>>("ManipulationStarted", static (c, h) => c.ManipulationStarted += h, static (c, h) => c.ManipulationStarted -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.ManipulationStartedEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey ManipulationStartingEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.EventHandler<global::System.Windows.Input.ManipulationStartingEventArgs>>("ManipulationStarting", static (c, h) => c.ManipulationStarting += h, static (c, h) => c.ManipulationStarting -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.ManipulationStartingEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey MouseDownEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.MouseButtonEventHandler>("MouseDown", static (c, h) => c.MouseDown += h, static (c, h) => c.MouseDown -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseButtonEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey MouseEnterEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.MouseEventHandler>("MouseEnter", static (c, h) => c.MouseEnter += h, static (c, h) => c.MouseEnter -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey MouseLeaveEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.MouseEventHandler>("MouseLeave", static (c, h) => c.MouseLeave += h, static (c, h) => c.MouseLeave -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey MouseLeftButtonDownEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.MouseButtonEventHandler>("MouseLeftButtonDown", static (c, h) => c.MouseLeftButtonDown += h, static (c, h) => c.MouseLeftButtonDown -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseButtonEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey MouseLeftButtonUpEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.MouseButtonEventHandler>("MouseLeftButtonUp", static (c, h) => c.MouseLeftButtonUp += h, static (c, h) => c.MouseLeftButtonUp -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseButtonEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey MouseMoveEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.MouseEventHandler>("MouseMove", static (c, h) => c.MouseMove += h, static (c, h) => c.MouseMove -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey MouseRightButtonDownEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.MouseButtonEventHandler>("MouseRightButtonDown", static (c, h) => c.MouseRightButtonDown += h, static (c, h) => c.MouseRightButtonDown -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseButtonEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey MouseRightButtonUpEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.MouseButtonEventHandler>("MouseRightButtonUp", static (c, h) => c.MouseRightButtonUp += h, static (c, h) => c.MouseRightButtonUp -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseButtonEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey MouseUpEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.MouseButtonEventHandler>("MouseUp", static (c, h) => c.MouseUp += h, static (c, h) => c.MouseUp -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseButtonEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey MouseWheelEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.MouseWheelEventHandler>("MouseWheel", static (c, h) => c.MouseWheel += h, static (c, h) => c.MouseWheel -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseWheelEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey PreviewDragEnterEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.DragEventHandler>("PreviewDragEnter", static (c, h) => c.PreviewDragEnter += h, static (c, h) => c.PreviewDragEnter -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.DragEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey PreviewDragLeaveEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.DragEventHandler>("PreviewDragLeave", static (c, h) => c.PreviewDragLeave += h, static (c, h) => c.PreviewDragLeave -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.DragEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey PreviewDragOverEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.DragEventHandler>("PreviewDragOver", static (c, h) => c.PreviewDragOver += h, static (c, h) => c.PreviewDragOver -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.DragEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey PreviewDropEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.DragEventHandler>("PreviewDrop", static (c, h) => c.PreviewDrop += h, static (c, h) => c.PreviewDrop -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.DragEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey PreviewGiveFeedbackEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.GiveFeedbackEventHandler>("PreviewGiveFeedback", static (c, h) => c.PreviewGiveFeedback += h, static (c, h) => c.PreviewGiveFeedback -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.GiveFeedbackEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey PreviewGotKeyboardFocusEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.KeyboardFocusChangedEventHandler>("PreviewGotKeyboardFocus", static (c, h) => c.PreviewGotKeyboardFocus += h, static (c, h) => c.PreviewGotKeyboardFocus -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.KeyboardFocusChangedEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey PreviewKeyDownEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.KeyEventHandler>("PreviewKeyDown", static (c, h) => c.PreviewKeyDown += h, static (c, h) => c.PreviewKeyDown -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.KeyEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey PreviewKeyUpEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.KeyEventHandler>("PreviewKeyUp", static (c, h) => c.PreviewKeyUp += h, static (c, h) => c.PreviewKeyUp -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.KeyEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey PreviewLostKeyboardFocusEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.KeyboardFocusChangedEventHandler>("PreviewLostKeyboardFocus", static (c, h) => c.PreviewLostKeyboardFocus += h, static (c, h) => c.PreviewLostKeyboardFocus -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.KeyboardFocusChangedEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey PreviewMouseDownEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.MouseButtonEventHandler>("PreviewMouseDown", static (c, h) => c.PreviewMouseDown += h, static (c, h) => c.PreviewMouseDown -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseButtonEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey PreviewMouseLeftButtonDownEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.MouseButtonEventHandler>("PreviewMouseLeftButtonDown", static (c, h) => c.PreviewMouseLeftButtonDown += h, static (c, h) => c.PreviewMouseLeftButtonDown -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseButtonEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey PreviewMouseLeftButtonUpEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.MouseButtonEventHandler>("PreviewMouseLeftButtonUp", static (c, h) => c.PreviewMouseLeftButtonUp += h, static (c, h) => c.PreviewMouseLeftButtonUp -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseButtonEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey PreviewMouseMoveEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.MouseEventHandler>("PreviewMouseMove", static (c, h) => c.PreviewMouseMove += h, static (c, h) => c.PreviewMouseMove -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey PreviewMouseRightButtonDownEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.MouseButtonEventHandler>("PreviewMouseRightButtonDown", static (c, h) => c.PreviewMouseRightButtonDown += h, static (c, h) => c.PreviewMouseRightButtonDown -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseButtonEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey PreviewMouseRightButtonUpEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.MouseButtonEventHandler>("PreviewMouseRightButtonUp", static (c, h) => c.PreviewMouseRightButtonUp += h, static (c, h) => c.PreviewMouseRightButtonUp -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseButtonEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey PreviewMouseUpEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.MouseButtonEventHandler>("PreviewMouseUp", static (c, h) => c.PreviewMouseUp += h, static (c, h) => c.PreviewMouseUp -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseButtonEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey PreviewMouseWheelEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.MouseWheelEventHandler>("PreviewMouseWheel", static (c, h) => c.PreviewMouseWheel += h, static (c, h) => c.PreviewMouseWheel -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseWheelEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey PreviewQueryContinueDragEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.QueryContinueDragEventHandler>("PreviewQueryContinueDrag", static (c, h) => c.PreviewQueryContinueDrag += h, static (c, h) => c.PreviewQueryContinueDrag -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.QueryContinueDragEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey PreviewStylusButtonDownEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.StylusButtonEventHandler>("PreviewStylusButtonDown", static (c, h) => c.PreviewStylusButtonDown += h, static (c, h) => c.PreviewStylusButtonDown -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusButtonEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey PreviewStylusButtonUpEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.StylusButtonEventHandler>("PreviewStylusButtonUp", static (c, h) => c.PreviewStylusButtonUp += h, static (c, h) => c.PreviewStylusButtonUp -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusButtonEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey PreviewStylusDownEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.StylusDownEventHandler>("PreviewStylusDown", static (c, h) => c.PreviewStylusDown += h, static (c, h) => c.PreviewStylusDown -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusDownEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey PreviewStylusInAirMoveEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventHandler>("PreviewStylusInAirMove", static (c, h) => c.PreviewStylusInAirMove += h, static (c, h) => c.PreviewStylusInAirMove -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey PreviewStylusInRangeEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventHandler>("PreviewStylusInRange", static (c, h) => c.PreviewStylusInRange += h, static (c, h) => c.PreviewStylusInRange -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey PreviewStylusMoveEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventHandler>("PreviewStylusMove", static (c, h) => c.PreviewStylusMove += h, static (c, h) => c.PreviewStylusMove -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey PreviewStylusOutOfRangeEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventHandler>("PreviewStylusOutOfRange", static (c, h) => c.PreviewStylusOutOfRange += h, static (c, h) => c.PreviewStylusOutOfRange -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey PreviewStylusSystemGestureEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.StylusSystemGestureEventHandler>("PreviewStylusSystemGesture", static (c, h) => c.PreviewStylusSystemGesture += h, static (c, h) => c.PreviewStylusSystemGesture -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusSystemGestureEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey PreviewStylusUpEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventHandler>("PreviewStylusUp", static (c, h) => c.PreviewStylusUp += h, static (c, h) => c.PreviewStylusUp -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey PreviewTextInputEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.TextCompositionEventHandler>("PreviewTextInput", static (c, h) => c.PreviewTextInput += h, static (c, h) => c.PreviewTextInput -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.TextCompositionEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey PreviewTouchDownEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.EventHandler<global::System.Windows.Input.TouchEventArgs>>("PreviewTouchDown", static (c, h) => c.PreviewTouchDown += h, static (c, h) => c.PreviewTouchDown -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.TouchEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey PreviewTouchMoveEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.EventHandler<global::System.Windows.Input.TouchEventArgs>>("PreviewTouchMove", static (c, h) => c.PreviewTouchMove += h, static (c, h) => c.PreviewTouchMove -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.TouchEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey PreviewTouchUpEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.EventHandler<global::System.Windows.Input.TouchEventArgs>>("PreviewTouchUp", static (c, h) => c.PreviewTouchUp += h, static (c, h) => c.PreviewTouchUp -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.TouchEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey QueryContinueDragEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.QueryContinueDragEventHandler>("QueryContinueDrag", static (c, h) => c.QueryContinueDrag += h, static (c, h) => c.QueryContinueDrag -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.QueryContinueDragEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey QueryCursorEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.QueryCursorEventHandler>("QueryCursor", static (c, h) => c.QueryCursor += h, static (c, h) => c.QueryCursor -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.QueryCursorEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey StylusButtonDownEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.StylusButtonEventHandler>("StylusButtonDown", static (c, h) => c.StylusButtonDown += h, static (c, h) => c.StylusButtonDown -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusButtonEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey StylusButtonUpEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.StylusButtonEventHandler>("StylusButtonUp", static (c, h) => c.StylusButtonUp += h, static (c, h) => c.StylusButtonUp -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusButtonEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey StylusDownEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.StylusDownEventHandler>("StylusDown", static (c, h) => c.StylusDown += h, static (c, h) => c.StylusDown -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusDownEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey StylusEnterEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventHandler>("StylusEnter", static (c, h) => c.StylusEnter += h, static (c, h) => c.StylusEnter -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey StylusInAirMoveEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventHandler>("StylusInAirMove", static (c, h) => c.StylusInAirMove += h, static (c, h) => c.StylusInAirMove -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey StylusInRangeEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventHandler>("StylusInRange", static (c, h) => c.StylusInRange += h, static (c, h) => c.StylusInRange -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey StylusLeaveEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventHandler>("StylusLeave", static (c, h) => c.StylusLeave += h, static (c, h) => c.StylusLeave -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey StylusMoveEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventHandler>("StylusMove", static (c, h) => c.StylusMove += h, static (c, h) => c.StylusMove -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey StylusOutOfRangeEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventHandler>("StylusOutOfRange", static (c, h) => c.StylusOutOfRange += h, static (c, h) => c.StylusOutOfRange -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey StylusSystemGestureEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.StylusSystemGestureEventHandler>("StylusSystemGesture", static (c, h) => c.StylusSystemGesture += h, static (c, h) => c.StylusSystemGesture -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusSystemGestureEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey StylusUpEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventHandler>("StylusUp", static (c, h) => c.StylusUp += h, static (c, h) => c.StylusUp -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey TextInputEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.TextCompositionEventHandler>("TextInput", static (c, h) => c.TextInput += h, static (c, h) => c.TextInput -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.TextCompositionEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey TouchDownEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.EventHandler<global::System.Windows.Input.TouchEventArgs>>("TouchDown", static (c, h) => c.TouchDown += h, static (c, h) => c.TouchDown -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.TouchEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey TouchEnterEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.EventHandler<global::System.Windows.Input.TouchEventArgs>>("TouchEnter", static (c, h) => c.TouchEnter += h, static (c, h) => c.TouchEnter -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.TouchEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey TouchLeaveEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.EventHandler<global::System.Windows.Input.TouchEventArgs>>("TouchLeave", static (c, h) => c.TouchLeave += h, static (c, h) => c.TouchLeave -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.TouchEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey TouchMoveEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.EventHandler<global::System.Windows.Input.TouchEventArgs>>("TouchMove", static (c, h) => c.TouchMove += h, static (c, h) => c.TouchMove -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.TouchEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey TouchUpEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.EventHandler<global::System.Windows.Input.TouchEventArgs>>("TouchUp", static (c, h) => c.TouchUp += h, static (c, h) => c.TouchUp -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.TouchEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.PropertyKey s_AllowDropProperty = WpfKeys.Property<global::System.Windows.UIElement, bool>(global::System.Windows.UIElement.AllowDropProperty, "AllowDrop");
+    internal static readonly global::NT.Reactor.PropertyKey s_CacheModeProperty = WpfKeys.Property<global::System.Windows.UIElement, global::System.Windows.Media.CacheMode>(global::System.Windows.UIElement.CacheModeProperty, "CacheMode");
+    internal static readonly global::NT.Reactor.PropertyKey s_ClipProperty = WpfKeys.Property<global::System.Windows.UIElement, global::System.Windows.Media.Geometry>(global::System.Windows.UIElement.ClipProperty, "Clip");
+    internal static readonly global::NT.Reactor.PropertyKey s_ClipToBoundsProperty = WpfKeys.Property<global::System.Windows.UIElement, bool>(global::System.Windows.UIElement.ClipToBoundsProperty, "ClipToBounds");
+    internal static readonly global::NT.Reactor.PropertyKey s_EffectProperty = WpfKeys.Property<global::System.Windows.UIElement, global::System.Windows.Media.Effects.Effect>(global::System.Windows.UIElement.EffectProperty, "Effect");
+    internal static readonly global::NT.Reactor.PropertyKey s_FocusableProperty = WpfKeys.Property<global::System.Windows.UIElement, bool>(global::System.Windows.UIElement.FocusableProperty, "Focusable");
+    internal static readonly global::NT.Reactor.PropertyKey s_IsEnabledProperty = WpfKeys.Property<global::System.Windows.UIElement, bool>(global::System.Windows.UIElement.IsEnabledProperty, "IsEnabled");
+    internal static readonly global::NT.Reactor.PropertyKey s_IsHitTestVisibleProperty = WpfKeys.Property<global::System.Windows.UIElement, bool>(global::System.Windows.UIElement.IsHitTestVisibleProperty, "IsHitTestVisible");
+    internal static readonly global::NT.Reactor.PropertyKey s_IsManipulationEnabledProperty = WpfKeys.Property<global::System.Windows.UIElement, bool>(global::System.Windows.UIElement.IsManipulationEnabledProperty, "IsManipulationEnabled");
+    internal static readonly global::NT.Reactor.PropertyKey s_OpacityProperty = WpfKeys.Property<global::System.Windows.UIElement, double>(global::System.Windows.UIElement.OpacityProperty, "Opacity");
+    internal static readonly global::NT.Reactor.PropertyKey s_OpacityMaskProperty = WpfKeys.Property<global::System.Windows.UIElement, global::System.Windows.Media.Brush>(global::System.Windows.UIElement.OpacityMaskProperty, "OpacityMask");
+    internal static readonly global::NT.Reactor.PropertyKey s_RenderSizeProperty = WpfKeys.Clr<global::System.Windows.UIElement, global::System.Windows.Size>("RenderSize", static c => c.RenderSize, static (c, v) => c.RenderSize = v, null);
+    internal static readonly global::NT.Reactor.PropertyKey s_RenderTransformProperty = WpfKeys.Property<global::System.Windows.UIElement, global::System.Windows.Media.Transform>(global::System.Windows.UIElement.RenderTransformProperty, "RenderTransform");
+    internal static readonly global::NT.Reactor.PropertyKey s_RenderTransformOriginProperty = WpfKeys.Property<global::System.Windows.UIElement, global::System.Windows.Point>(global::System.Windows.UIElement.RenderTransformOriginProperty, "RenderTransformOrigin");
+    internal static readonly global::NT.Reactor.PropertyKey s_SnapsToDevicePixelsProperty = WpfKeys.Property<global::System.Windows.UIElement, bool>(global::System.Windows.UIElement.SnapsToDevicePixelsProperty, "SnapsToDevicePixels");
+    internal static readonly global::NT.Reactor.PropertyKey s_UidProperty = WpfKeys.Property<global::System.Windows.UIElement, string>(global::System.Windows.UIElement.UidProperty, "Uid");
+    internal static readonly global::NT.Reactor.PropertyKey s_VisibilityProperty = WpfKeys.Property<global::System.Windows.UIElement, global::System.Windows.Visibility>(global::System.Windows.UIElement.VisibilityProperty, "Visibility");
+    internal static readonly global::NT.Reactor.EventKey s_DragEnterEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.DragEventHandler>("DragEnter", static (c, h) => c.DragEnter += h, static (c, h) => c.DragEnter -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.DragEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_DragLeaveEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.DragEventHandler>("DragLeave", static (c, h) => c.DragLeave += h, static (c, h) => c.DragLeave -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.DragEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_DragOverEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.DragEventHandler>("DragOver", static (c, h) => c.DragOver += h, static (c, h) => c.DragOver -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.DragEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_DropEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.DragEventHandler>("Drop", static (c, h) => c.Drop += h, static (c, h) => c.Drop -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.DragEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_FocusableChangedEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.DependencyPropertyChangedEventHandler>("FocusableChanged", static (c, h) => c.FocusableChanged += h, static (c, h) => c.FocusableChanged -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.DependencyPropertyChangedEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_GiveFeedbackEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.GiveFeedbackEventHandler>("GiveFeedback", static (c, h) => c.GiveFeedback += h, static (c, h) => c.GiveFeedback -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.GiveFeedbackEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_GotFocusEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.RoutedEventHandler>("GotFocus", static (c, h) => c.GotFocus += h, static (c, h) => c.GotFocus -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.RoutedEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_GotKeyboardFocusEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.KeyboardFocusChangedEventHandler>("GotKeyboardFocus", static (c, h) => c.GotKeyboardFocus += h, static (c, h) => c.GotKeyboardFocus -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.KeyboardFocusChangedEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_GotMouseCaptureEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.MouseEventHandler>("GotMouseCapture", static (c, h) => c.GotMouseCapture += h, static (c, h) => c.GotMouseCapture -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_GotStylusCaptureEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventHandler>("GotStylusCapture", static (c, h) => c.GotStylusCapture += h, static (c, h) => c.GotStylusCapture -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_GotTouchCaptureEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.EventHandler<global::System.Windows.Input.TouchEventArgs>>("GotTouchCapture", static (c, h) => c.GotTouchCapture += h, static (c, h) => c.GotTouchCapture -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.TouchEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_IsEnabledChangedEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.DependencyPropertyChangedEventHandler>("IsEnabledChanged", static (c, h) => c.IsEnabledChanged += h, static (c, h) => c.IsEnabledChanged -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.DependencyPropertyChangedEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_IsHitTestVisibleChangedEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.DependencyPropertyChangedEventHandler>("IsHitTestVisibleChanged", static (c, h) => c.IsHitTestVisibleChanged += h, static (c, h) => c.IsHitTestVisibleChanged -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.DependencyPropertyChangedEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_IsKeyboardFocusWithinChangedEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.DependencyPropertyChangedEventHandler>("IsKeyboardFocusWithinChanged", static (c, h) => c.IsKeyboardFocusWithinChanged += h, static (c, h) => c.IsKeyboardFocusWithinChanged -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.DependencyPropertyChangedEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_IsKeyboardFocusedChangedEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.DependencyPropertyChangedEventHandler>("IsKeyboardFocusedChanged", static (c, h) => c.IsKeyboardFocusedChanged += h, static (c, h) => c.IsKeyboardFocusedChanged -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.DependencyPropertyChangedEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_IsMouseCaptureWithinChangedEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.DependencyPropertyChangedEventHandler>("IsMouseCaptureWithinChanged", static (c, h) => c.IsMouseCaptureWithinChanged += h, static (c, h) => c.IsMouseCaptureWithinChanged -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.DependencyPropertyChangedEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_IsMouseCapturedChangedEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.DependencyPropertyChangedEventHandler>("IsMouseCapturedChanged", static (c, h) => c.IsMouseCapturedChanged += h, static (c, h) => c.IsMouseCapturedChanged -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.DependencyPropertyChangedEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_IsMouseDirectlyOverChangedEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.DependencyPropertyChangedEventHandler>("IsMouseDirectlyOverChanged", static (c, h) => c.IsMouseDirectlyOverChanged += h, static (c, h) => c.IsMouseDirectlyOverChanged -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.DependencyPropertyChangedEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_IsStylusCaptureWithinChangedEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.DependencyPropertyChangedEventHandler>("IsStylusCaptureWithinChanged", static (c, h) => c.IsStylusCaptureWithinChanged += h, static (c, h) => c.IsStylusCaptureWithinChanged -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.DependencyPropertyChangedEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_IsStylusCapturedChangedEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.DependencyPropertyChangedEventHandler>("IsStylusCapturedChanged", static (c, h) => c.IsStylusCapturedChanged += h, static (c, h) => c.IsStylusCapturedChanged -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.DependencyPropertyChangedEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_IsStylusDirectlyOverChangedEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.DependencyPropertyChangedEventHandler>("IsStylusDirectlyOverChanged", static (c, h) => c.IsStylusDirectlyOverChanged += h, static (c, h) => c.IsStylusDirectlyOverChanged -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.DependencyPropertyChangedEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_IsVisibleChangedEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.DependencyPropertyChangedEventHandler>("IsVisibleChanged", static (c, h) => c.IsVisibleChanged += h, static (c, h) => c.IsVisibleChanged -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.DependencyPropertyChangedEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_KeyDownEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.KeyEventHandler>("KeyDown", static (c, h) => c.KeyDown += h, static (c, h) => c.KeyDown -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.KeyEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_KeyUpEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.KeyEventHandler>("KeyUp", static (c, h) => c.KeyUp += h, static (c, h) => c.KeyUp -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.KeyEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_LayoutUpdatedEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.EventHandler>("LayoutUpdated", static (c, h) => c.LayoutUpdated += h, static (c, h) => c.LayoutUpdated -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.EventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_LostFocusEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.RoutedEventHandler>("LostFocus", static (c, h) => c.LostFocus += h, static (c, h) => c.LostFocus -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.RoutedEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_LostKeyboardFocusEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.KeyboardFocusChangedEventHandler>("LostKeyboardFocus", static (c, h) => c.LostKeyboardFocus += h, static (c, h) => c.LostKeyboardFocus -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.KeyboardFocusChangedEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_LostMouseCaptureEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.MouseEventHandler>("LostMouseCapture", static (c, h) => c.LostMouseCapture += h, static (c, h) => c.LostMouseCapture -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_LostStylusCaptureEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventHandler>("LostStylusCapture", static (c, h) => c.LostStylusCapture += h, static (c, h) => c.LostStylusCapture -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_LostTouchCaptureEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.EventHandler<global::System.Windows.Input.TouchEventArgs>>("LostTouchCapture", static (c, h) => c.LostTouchCapture += h, static (c, h) => c.LostTouchCapture -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.TouchEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_ManipulationBoundaryFeedbackEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.EventHandler<global::System.Windows.Input.ManipulationBoundaryFeedbackEventArgs>>("ManipulationBoundaryFeedback", static (c, h) => c.ManipulationBoundaryFeedback += h, static (c, h) => c.ManipulationBoundaryFeedback -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.ManipulationBoundaryFeedbackEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_ManipulationCompletedEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.EventHandler<global::System.Windows.Input.ManipulationCompletedEventArgs>>("ManipulationCompleted", static (c, h) => c.ManipulationCompleted += h, static (c, h) => c.ManipulationCompleted -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.ManipulationCompletedEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_ManipulationDeltaEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.EventHandler<global::System.Windows.Input.ManipulationDeltaEventArgs>>("ManipulationDelta", static (c, h) => c.ManipulationDelta += h, static (c, h) => c.ManipulationDelta -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.ManipulationDeltaEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_ManipulationInertiaStartingEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.EventHandler<global::System.Windows.Input.ManipulationInertiaStartingEventArgs>>("ManipulationInertiaStarting", static (c, h) => c.ManipulationInertiaStarting += h, static (c, h) => c.ManipulationInertiaStarting -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.ManipulationInertiaStartingEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_ManipulationStartedEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.EventHandler<global::System.Windows.Input.ManipulationStartedEventArgs>>("ManipulationStarted", static (c, h) => c.ManipulationStarted += h, static (c, h) => c.ManipulationStarted -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.ManipulationStartedEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_ManipulationStartingEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.EventHandler<global::System.Windows.Input.ManipulationStartingEventArgs>>("ManipulationStarting", static (c, h) => c.ManipulationStarting += h, static (c, h) => c.ManipulationStarting -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.ManipulationStartingEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_MouseDownEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.MouseButtonEventHandler>("MouseDown", static (c, h) => c.MouseDown += h, static (c, h) => c.MouseDown -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseButtonEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_MouseEnterEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.MouseEventHandler>("MouseEnter", static (c, h) => c.MouseEnter += h, static (c, h) => c.MouseEnter -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_MouseLeaveEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.MouseEventHandler>("MouseLeave", static (c, h) => c.MouseLeave += h, static (c, h) => c.MouseLeave -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_MouseLeftButtonDownEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.MouseButtonEventHandler>("MouseLeftButtonDown", static (c, h) => c.MouseLeftButtonDown += h, static (c, h) => c.MouseLeftButtonDown -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseButtonEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_MouseLeftButtonUpEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.MouseButtonEventHandler>("MouseLeftButtonUp", static (c, h) => c.MouseLeftButtonUp += h, static (c, h) => c.MouseLeftButtonUp -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseButtonEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_MouseMoveEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.MouseEventHandler>("MouseMove", static (c, h) => c.MouseMove += h, static (c, h) => c.MouseMove -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_MouseRightButtonDownEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.MouseButtonEventHandler>("MouseRightButtonDown", static (c, h) => c.MouseRightButtonDown += h, static (c, h) => c.MouseRightButtonDown -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseButtonEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_MouseRightButtonUpEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.MouseButtonEventHandler>("MouseRightButtonUp", static (c, h) => c.MouseRightButtonUp += h, static (c, h) => c.MouseRightButtonUp -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseButtonEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_MouseUpEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.MouseButtonEventHandler>("MouseUp", static (c, h) => c.MouseUp += h, static (c, h) => c.MouseUp -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseButtonEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_MouseWheelEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.MouseWheelEventHandler>("MouseWheel", static (c, h) => c.MouseWheel += h, static (c, h) => c.MouseWheel -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseWheelEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_PreviewDragEnterEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.DragEventHandler>("PreviewDragEnter", static (c, h) => c.PreviewDragEnter += h, static (c, h) => c.PreviewDragEnter -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.DragEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_PreviewDragLeaveEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.DragEventHandler>("PreviewDragLeave", static (c, h) => c.PreviewDragLeave += h, static (c, h) => c.PreviewDragLeave -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.DragEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_PreviewDragOverEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.DragEventHandler>("PreviewDragOver", static (c, h) => c.PreviewDragOver += h, static (c, h) => c.PreviewDragOver -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.DragEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_PreviewDropEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.DragEventHandler>("PreviewDrop", static (c, h) => c.PreviewDrop += h, static (c, h) => c.PreviewDrop -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.DragEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_PreviewGiveFeedbackEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.GiveFeedbackEventHandler>("PreviewGiveFeedback", static (c, h) => c.PreviewGiveFeedback += h, static (c, h) => c.PreviewGiveFeedback -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.GiveFeedbackEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_PreviewGotKeyboardFocusEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.KeyboardFocusChangedEventHandler>("PreviewGotKeyboardFocus", static (c, h) => c.PreviewGotKeyboardFocus += h, static (c, h) => c.PreviewGotKeyboardFocus -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.KeyboardFocusChangedEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_PreviewKeyDownEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.KeyEventHandler>("PreviewKeyDown", static (c, h) => c.PreviewKeyDown += h, static (c, h) => c.PreviewKeyDown -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.KeyEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_PreviewKeyUpEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.KeyEventHandler>("PreviewKeyUp", static (c, h) => c.PreviewKeyUp += h, static (c, h) => c.PreviewKeyUp -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.KeyEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_PreviewLostKeyboardFocusEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.KeyboardFocusChangedEventHandler>("PreviewLostKeyboardFocus", static (c, h) => c.PreviewLostKeyboardFocus += h, static (c, h) => c.PreviewLostKeyboardFocus -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.KeyboardFocusChangedEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_PreviewMouseDownEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.MouseButtonEventHandler>("PreviewMouseDown", static (c, h) => c.PreviewMouseDown += h, static (c, h) => c.PreviewMouseDown -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseButtonEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_PreviewMouseLeftButtonDownEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.MouseButtonEventHandler>("PreviewMouseLeftButtonDown", static (c, h) => c.PreviewMouseLeftButtonDown += h, static (c, h) => c.PreviewMouseLeftButtonDown -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseButtonEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_PreviewMouseLeftButtonUpEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.MouseButtonEventHandler>("PreviewMouseLeftButtonUp", static (c, h) => c.PreviewMouseLeftButtonUp += h, static (c, h) => c.PreviewMouseLeftButtonUp -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseButtonEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_PreviewMouseMoveEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.MouseEventHandler>("PreviewMouseMove", static (c, h) => c.PreviewMouseMove += h, static (c, h) => c.PreviewMouseMove -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_PreviewMouseRightButtonDownEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.MouseButtonEventHandler>("PreviewMouseRightButtonDown", static (c, h) => c.PreviewMouseRightButtonDown += h, static (c, h) => c.PreviewMouseRightButtonDown -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseButtonEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_PreviewMouseRightButtonUpEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.MouseButtonEventHandler>("PreviewMouseRightButtonUp", static (c, h) => c.PreviewMouseRightButtonUp += h, static (c, h) => c.PreviewMouseRightButtonUp -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseButtonEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_PreviewMouseUpEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.MouseButtonEventHandler>("PreviewMouseUp", static (c, h) => c.PreviewMouseUp += h, static (c, h) => c.PreviewMouseUp -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseButtonEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_PreviewMouseWheelEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.MouseWheelEventHandler>("PreviewMouseWheel", static (c, h) => c.PreviewMouseWheel += h, static (c, h) => c.PreviewMouseWheel -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseWheelEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_PreviewQueryContinueDragEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.QueryContinueDragEventHandler>("PreviewQueryContinueDrag", static (c, h) => c.PreviewQueryContinueDrag += h, static (c, h) => c.PreviewQueryContinueDrag -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.QueryContinueDragEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_PreviewStylusButtonDownEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.StylusButtonEventHandler>("PreviewStylusButtonDown", static (c, h) => c.PreviewStylusButtonDown += h, static (c, h) => c.PreviewStylusButtonDown -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusButtonEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_PreviewStylusButtonUpEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.StylusButtonEventHandler>("PreviewStylusButtonUp", static (c, h) => c.PreviewStylusButtonUp += h, static (c, h) => c.PreviewStylusButtonUp -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusButtonEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_PreviewStylusDownEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.StylusDownEventHandler>("PreviewStylusDown", static (c, h) => c.PreviewStylusDown += h, static (c, h) => c.PreviewStylusDown -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusDownEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_PreviewStylusInAirMoveEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventHandler>("PreviewStylusInAirMove", static (c, h) => c.PreviewStylusInAirMove += h, static (c, h) => c.PreviewStylusInAirMove -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_PreviewStylusInRangeEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventHandler>("PreviewStylusInRange", static (c, h) => c.PreviewStylusInRange += h, static (c, h) => c.PreviewStylusInRange -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_PreviewStylusMoveEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventHandler>("PreviewStylusMove", static (c, h) => c.PreviewStylusMove += h, static (c, h) => c.PreviewStylusMove -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_PreviewStylusOutOfRangeEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventHandler>("PreviewStylusOutOfRange", static (c, h) => c.PreviewStylusOutOfRange += h, static (c, h) => c.PreviewStylusOutOfRange -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_PreviewStylusSystemGestureEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.StylusSystemGestureEventHandler>("PreviewStylusSystemGesture", static (c, h) => c.PreviewStylusSystemGesture += h, static (c, h) => c.PreviewStylusSystemGesture -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusSystemGestureEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_PreviewStylusUpEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventHandler>("PreviewStylusUp", static (c, h) => c.PreviewStylusUp += h, static (c, h) => c.PreviewStylusUp -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_PreviewTextInputEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.TextCompositionEventHandler>("PreviewTextInput", static (c, h) => c.PreviewTextInput += h, static (c, h) => c.PreviewTextInput -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.TextCompositionEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_PreviewTouchDownEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.EventHandler<global::System.Windows.Input.TouchEventArgs>>("PreviewTouchDown", static (c, h) => c.PreviewTouchDown += h, static (c, h) => c.PreviewTouchDown -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.TouchEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_PreviewTouchMoveEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.EventHandler<global::System.Windows.Input.TouchEventArgs>>("PreviewTouchMove", static (c, h) => c.PreviewTouchMove += h, static (c, h) => c.PreviewTouchMove -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.TouchEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_PreviewTouchUpEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.EventHandler<global::System.Windows.Input.TouchEventArgs>>("PreviewTouchUp", static (c, h) => c.PreviewTouchUp += h, static (c, h) => c.PreviewTouchUp -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.TouchEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_QueryContinueDragEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.QueryContinueDragEventHandler>("QueryContinueDrag", static (c, h) => c.QueryContinueDrag += h, static (c, h) => c.QueryContinueDrag -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.QueryContinueDragEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_QueryCursorEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.QueryCursorEventHandler>("QueryCursor", static (c, h) => c.QueryCursor += h, static (c, h) => c.QueryCursor -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.QueryCursorEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_StylusButtonDownEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.StylusButtonEventHandler>("StylusButtonDown", static (c, h) => c.StylusButtonDown += h, static (c, h) => c.StylusButtonDown -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusButtonEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_StylusButtonUpEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.StylusButtonEventHandler>("StylusButtonUp", static (c, h) => c.StylusButtonUp += h, static (c, h) => c.StylusButtonUp -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusButtonEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_StylusDownEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.StylusDownEventHandler>("StylusDown", static (c, h) => c.StylusDown += h, static (c, h) => c.StylusDown -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusDownEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_StylusEnterEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventHandler>("StylusEnter", static (c, h) => c.StylusEnter += h, static (c, h) => c.StylusEnter -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_StylusInAirMoveEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventHandler>("StylusInAirMove", static (c, h) => c.StylusInAirMove += h, static (c, h) => c.StylusInAirMove -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_StylusInRangeEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventHandler>("StylusInRange", static (c, h) => c.StylusInRange += h, static (c, h) => c.StylusInRange -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_StylusLeaveEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventHandler>("StylusLeave", static (c, h) => c.StylusLeave += h, static (c, h) => c.StylusLeave -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_StylusMoveEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventHandler>("StylusMove", static (c, h) => c.StylusMove += h, static (c, h) => c.StylusMove -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_StylusOutOfRangeEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventHandler>("StylusOutOfRange", static (c, h) => c.StylusOutOfRange += h, static (c, h) => c.StylusOutOfRange -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_StylusSystemGestureEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.StylusSystemGestureEventHandler>("StylusSystemGesture", static (c, h) => c.StylusSystemGesture += h, static (c, h) => c.StylusSystemGesture -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusSystemGestureEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_StylusUpEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventHandler>("StylusUp", static (c, h) => c.StylusUp += h, static (c, h) => c.StylusUp -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_TextInputEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.Windows.Input.TextCompositionEventHandler>("TextInput", static (c, h) => c.TextInput += h, static (c, h) => c.TextInput -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.TextCompositionEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_TouchDownEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.EventHandler<global::System.Windows.Input.TouchEventArgs>>("TouchDown", static (c, h) => c.TouchDown += h, static (c, h) => c.TouchDown -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.TouchEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_TouchEnterEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.EventHandler<global::System.Windows.Input.TouchEventArgs>>("TouchEnter", static (c, h) => c.TouchEnter += h, static (c, h) => c.TouchEnter -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.TouchEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_TouchLeaveEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.EventHandler<global::System.Windows.Input.TouchEventArgs>>("TouchLeave", static (c, h) => c.TouchLeave += h, static (c, h) => c.TouchLeave -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.TouchEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_TouchMoveEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.EventHandler<global::System.Windows.Input.TouchEventArgs>>("TouchMove", static (c, h) => c.TouchMove += h, static (c, h) => c.TouchMove -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.TouchEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_TouchUpEvent = new global::NT.Reactor.EventKey<global::System.Windows.UIElement, global::System.EventHandler<global::System.Windows.Input.TouchEventArgs>>("TouchUp", static (c, h) => c.TouchUp += h, static (c, h) => c.TouchUp -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.TouchEventArgs>?)sink.Handler)?.Invoke(c, e));
 
     /// <summary>Sets <see cref="global::System.Windows.UIElement.AllowDrop"/>.</summary>
     public static Node<T> AllowDrop<T>(this Node<T> node, bool value = true) where T : global::System.Windows.UIElement, new()
-    { node.SetProperty(AllowDropKey, value); return node; }
+    { node.SetProperty(s_AllowDropProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.UIElement.CacheMode"/>.</summary>
     public static Node<T> CacheMode<T>(this Node<T> node, global::System.Windows.Media.CacheMode value) where T : global::System.Windows.UIElement, new()
-    { node.SetProperty(CacheModeKey, value); return node; }
+    { node.SetProperty(s_CacheModeProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.UIElement.Clip"/>.</summary>
     public static Node<T> Clip<T>(this Node<T> node, global::System.Windows.Media.Geometry value) where T : global::System.Windows.UIElement, new()
-    { node.SetProperty(ClipKey, value); return node; }
+    { node.SetProperty(s_ClipProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.UIElement.ClipToBounds"/>.</summary>
     public static Node<T> ClipToBounds<T>(this Node<T> node, bool value = true) where T : global::System.Windows.UIElement, new()
-    { node.SetProperty(ClipToBoundsKey, value); return node; }
+    { node.SetProperty(s_ClipToBoundsProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.UIElement.Effect"/>.</summary>
     public static Node<T> Effect<T>(this Node<T> node, global::System.Windows.Media.Effects.Effect value) where T : global::System.Windows.UIElement, new()
-    { node.SetProperty(EffectKey, value); return node; }
+    { node.SetProperty(s_EffectProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.UIElement.Focusable"/>.</summary>
     public static Node<T> Focusable<T>(this Node<T> node, bool value = true) where T : global::System.Windows.UIElement, new()
-    { node.SetProperty(FocusableKey, value); return node; }
+    { node.SetProperty(s_FocusableProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.UIElement.IsEnabled"/>.</summary>
     public static Node<T> IsEnabled<T>(this Node<T> node, bool value = true) where T : global::System.Windows.UIElement, new()
-    { node.SetProperty(IsEnabledKey, value); return node; }
+    { node.SetProperty(s_IsEnabledProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.UIElement.IsHitTestVisible"/>.</summary>
     public static Node<T> IsHitTestVisible<T>(this Node<T> node, bool value = true) where T : global::System.Windows.UIElement, new()
-    { node.SetProperty(IsHitTestVisibleKey, value); return node; }
+    { node.SetProperty(s_IsHitTestVisibleProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.UIElement.IsManipulationEnabled"/>.</summary>
     public static Node<T> IsManipulationEnabled<T>(this Node<T> node, bool value = true) where T : global::System.Windows.UIElement, new()
-    { node.SetProperty(IsManipulationEnabledKey, value); return node; }
+    { node.SetProperty(s_IsManipulationEnabledProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.UIElement.Opacity"/>.</summary>
     public static Node<T> Opacity<T>(this Node<T> node, double value) where T : global::System.Windows.UIElement, new()
-    { node.SetProperty(OpacityKey, value); return node; }
+    { node.SetProperty(s_OpacityProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.UIElement.OpacityMask"/>.</summary>
     public static Node<T> OpacityMask<T>(this Node<T> node, global::System.Windows.Media.Brush value) where T : global::System.Windows.UIElement, new()
-    { node.SetProperty(OpacityMaskKey, value); return node; }
+    { node.SetProperty(s_OpacityMaskProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.UIElement.RenderSize"/>.</summary>
     public static Node<T> RenderSize<T>(this Node<T> node, global::System.Windows.Size value) where T : global::System.Windows.UIElement, new()
-    { node.SetProperty(RenderSizeKey, value); return node; }
+    { node.SetProperty(s_RenderSizeProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.UIElement.RenderTransform"/>.</summary>
     public static Node<T> RenderTransform<T>(this Node<T> node, global::System.Windows.Media.Transform value) where T : global::System.Windows.UIElement, new()
-    { node.SetProperty(RenderTransformKey, value); return node; }
+    { node.SetProperty(s_RenderTransformProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.UIElement.RenderTransformOrigin"/>.</summary>
     public static Node<T> RenderTransformOrigin<T>(this Node<T> node, global::System.Windows.Point value) where T : global::System.Windows.UIElement, new()
-    { node.SetProperty(RenderTransformOriginKey, value); return node; }
+    { node.SetProperty(s_RenderTransformOriginProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.UIElement.SnapsToDevicePixels"/>.</summary>
     public static Node<T> SnapsToDevicePixels<T>(this Node<T> node, bool value = true) where T : global::System.Windows.UIElement, new()
-    { node.SetProperty(SnapsToDevicePixelsKey, value); return node; }
+    { node.SetProperty(s_SnapsToDevicePixelsProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.UIElement.Uid"/>.</summary>
     public static Node<T> Uid<T>(this Node<T> node, string value) where T : global::System.Windows.UIElement, new()
-    { node.SetProperty(UidKey, value); return node; }
+    { node.SetProperty(s_UidProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.UIElement.Visibility"/>.</summary>
     public static Node<T> Visibility<T>(this Node<T> node, global::System.Windows.Visibility value) where T : global::System.Windows.UIElement, new()
-    { node.SetProperty(VisibilityKey, value); return node; }
+    { node.SetProperty(s_VisibilityProperty, value); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.DragEnter"/>.</summary>
     public static Node<T> OnDragEnter<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(DragEnterEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.DragEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_DragEnterEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.DragEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.DragEnter"/>.</summary>
     public static Node<T> OnDragEnter<T>(this Node<T> node, global::System.Action<T, global::System.Windows.DragEventArgs> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(DragEnterEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.DragEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_DragEnterEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.DragEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.DragLeave"/>.</summary>
     public static Node<T> OnDragLeave<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(DragLeaveEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.DragEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_DragLeaveEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.DragEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.DragLeave"/>.</summary>
     public static Node<T> OnDragLeave<T>(this Node<T> node, global::System.Action<T, global::System.Windows.DragEventArgs> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(DragLeaveEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.DragEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_DragLeaveEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.DragEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.DragOver"/>.</summary>
     public static Node<T> OnDragOver<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(DragOverEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.DragEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_DragOverEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.DragEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.DragOver"/>.</summary>
     public static Node<T> OnDragOver<T>(this Node<T> node, global::System.Action<T, global::System.Windows.DragEventArgs> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(DragOverEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.DragEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_DragOverEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.DragEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.Drop"/>.</summary>
     public static Node<T> OnDrop<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(DropEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.DragEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_DropEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.DragEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.Drop"/>.</summary>
     public static Node<T> OnDrop<T>(this Node<T> node, global::System.Action<T, global::System.Windows.DragEventArgs> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(DropEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.DragEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_DropEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.DragEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.FocusableChanged"/>.</summary>
     public static Node<T> OnFocusableChanged<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(FocusableChangedEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.DependencyPropertyChangedEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_FocusableChangedEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.DependencyPropertyChangedEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.FocusableChanged"/>.</summary>
     public static Node<T> OnFocusableChanged<T>(this Node<T> node, global::System.Action<T, global::System.Windows.DependencyPropertyChangedEventArgs> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(FocusableChangedEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.DependencyPropertyChangedEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_FocusableChangedEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.DependencyPropertyChangedEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.GiveFeedback"/>.</summary>
     public static Node<T> OnGiveFeedback<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(GiveFeedbackEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.GiveFeedbackEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_GiveFeedbackEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.GiveFeedbackEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.GiveFeedback"/>.</summary>
     public static Node<T> OnGiveFeedback<T>(this Node<T> node, global::System.Action<T, global::System.Windows.GiveFeedbackEventArgs> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(GiveFeedbackEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.GiveFeedbackEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_GiveFeedbackEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.GiveFeedbackEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.GotFocus"/>.</summary>
     public static Node<T> OnGotFocus<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(GotFocusEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.RoutedEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_GotFocusEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.RoutedEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.GotFocus"/>.</summary>
     public static Node<T> OnGotFocus<T>(this Node<T> node, global::System.Action<T, global::System.Windows.RoutedEventArgs> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(GotFocusEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.RoutedEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_GotFocusEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.RoutedEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.GotKeyboardFocus"/>.</summary>
     public static Node<T> OnGotKeyboardFocus<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(GotKeyboardFocusEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.KeyboardFocusChangedEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_GotKeyboardFocusEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.KeyboardFocusChangedEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.GotKeyboardFocus"/>.</summary>
     public static Node<T> OnGotKeyboardFocus<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Input.KeyboardFocusChangedEventArgs> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(GotKeyboardFocusEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.KeyboardFocusChangedEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_GotKeyboardFocusEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.KeyboardFocusChangedEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.GotMouseCapture"/>.</summary>
     public static Node<T> OnGotMouseCapture<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(GotMouseCaptureEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_GotMouseCaptureEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.GotMouseCapture"/>.</summary>
     public static Node<T> OnGotMouseCapture<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Input.MouseEventArgs> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(GotMouseCaptureEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_GotMouseCaptureEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.GotStylusCapture"/>.</summary>
     public static Node<T> OnGotStylusCapture<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(GotStylusCaptureEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_GotStylusCaptureEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.GotStylusCapture"/>.</summary>
     public static Node<T> OnGotStylusCapture<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Input.StylusEventArgs> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(GotStylusCaptureEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_GotStylusCaptureEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.GotTouchCapture"/>.</summary>
     public static Node<T> OnGotTouchCapture<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(GotTouchCaptureEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.TouchEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_GotTouchCaptureEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.TouchEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.GotTouchCapture"/>.</summary>
     public static Node<T> OnGotTouchCapture<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Input.TouchEventArgs> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(GotTouchCaptureEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.TouchEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_GotTouchCaptureEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.TouchEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.IsEnabledChanged"/>.</summary>
     public static Node<T> OnIsEnabledChanged<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(IsEnabledChangedEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.DependencyPropertyChangedEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_IsEnabledChangedEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.DependencyPropertyChangedEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.IsEnabledChanged"/>.</summary>
     public static Node<T> OnIsEnabledChanged<T>(this Node<T> node, global::System.Action<T, global::System.Windows.DependencyPropertyChangedEventArgs> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(IsEnabledChangedEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.DependencyPropertyChangedEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_IsEnabledChangedEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.DependencyPropertyChangedEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.IsHitTestVisibleChanged"/>.</summary>
     public static Node<T> OnIsHitTestVisibleChanged<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(IsHitTestVisibleChangedEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.DependencyPropertyChangedEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_IsHitTestVisibleChangedEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.DependencyPropertyChangedEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.IsHitTestVisibleChanged"/>.</summary>
     public static Node<T> OnIsHitTestVisibleChanged<T>(this Node<T> node, global::System.Action<T, global::System.Windows.DependencyPropertyChangedEventArgs> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(IsHitTestVisibleChangedEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.DependencyPropertyChangedEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_IsHitTestVisibleChangedEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.DependencyPropertyChangedEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.IsKeyboardFocusWithinChanged"/>.</summary>
     public static Node<T> OnIsKeyboardFocusWithinChanged<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(IsKeyboardFocusWithinChangedEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.DependencyPropertyChangedEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_IsKeyboardFocusWithinChangedEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.DependencyPropertyChangedEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.IsKeyboardFocusWithinChanged"/>.</summary>
     public static Node<T> OnIsKeyboardFocusWithinChanged<T>(this Node<T> node, global::System.Action<T, global::System.Windows.DependencyPropertyChangedEventArgs> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(IsKeyboardFocusWithinChangedEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.DependencyPropertyChangedEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_IsKeyboardFocusWithinChangedEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.DependencyPropertyChangedEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.IsKeyboardFocusedChanged"/>.</summary>
     public static Node<T> OnIsKeyboardFocusedChanged<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(IsKeyboardFocusedChangedEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.DependencyPropertyChangedEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_IsKeyboardFocusedChangedEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.DependencyPropertyChangedEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.IsKeyboardFocusedChanged"/>.</summary>
     public static Node<T> OnIsKeyboardFocusedChanged<T>(this Node<T> node, global::System.Action<T, global::System.Windows.DependencyPropertyChangedEventArgs> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(IsKeyboardFocusedChangedEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.DependencyPropertyChangedEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_IsKeyboardFocusedChangedEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.DependencyPropertyChangedEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.IsMouseCaptureWithinChanged"/>.</summary>
     public static Node<T> OnIsMouseCaptureWithinChanged<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(IsMouseCaptureWithinChangedEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.DependencyPropertyChangedEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_IsMouseCaptureWithinChangedEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.DependencyPropertyChangedEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.IsMouseCaptureWithinChanged"/>.</summary>
     public static Node<T> OnIsMouseCaptureWithinChanged<T>(this Node<T> node, global::System.Action<T, global::System.Windows.DependencyPropertyChangedEventArgs> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(IsMouseCaptureWithinChangedEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.DependencyPropertyChangedEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_IsMouseCaptureWithinChangedEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.DependencyPropertyChangedEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.IsMouseCapturedChanged"/>.</summary>
     public static Node<T> OnIsMouseCapturedChanged<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(IsMouseCapturedChangedEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.DependencyPropertyChangedEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_IsMouseCapturedChangedEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.DependencyPropertyChangedEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.IsMouseCapturedChanged"/>.</summary>
     public static Node<T> OnIsMouseCapturedChanged<T>(this Node<T> node, global::System.Action<T, global::System.Windows.DependencyPropertyChangedEventArgs> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(IsMouseCapturedChangedEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.DependencyPropertyChangedEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_IsMouseCapturedChangedEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.DependencyPropertyChangedEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.IsMouseDirectlyOverChanged"/>.</summary>
     public static Node<T> OnIsMouseDirectlyOverChanged<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(IsMouseDirectlyOverChangedEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.DependencyPropertyChangedEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_IsMouseDirectlyOverChangedEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.DependencyPropertyChangedEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.IsMouseDirectlyOverChanged"/>.</summary>
     public static Node<T> OnIsMouseDirectlyOverChanged<T>(this Node<T> node, global::System.Action<T, global::System.Windows.DependencyPropertyChangedEventArgs> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(IsMouseDirectlyOverChangedEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.DependencyPropertyChangedEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_IsMouseDirectlyOverChangedEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.DependencyPropertyChangedEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.IsStylusCaptureWithinChanged"/>.</summary>
     public static Node<T> OnIsStylusCaptureWithinChanged<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(IsStylusCaptureWithinChangedEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.DependencyPropertyChangedEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_IsStylusCaptureWithinChangedEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.DependencyPropertyChangedEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.IsStylusCaptureWithinChanged"/>.</summary>
     public static Node<T> OnIsStylusCaptureWithinChanged<T>(this Node<T> node, global::System.Action<T, global::System.Windows.DependencyPropertyChangedEventArgs> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(IsStylusCaptureWithinChangedEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.DependencyPropertyChangedEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_IsStylusCaptureWithinChangedEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.DependencyPropertyChangedEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.IsStylusCapturedChanged"/>.</summary>
     public static Node<T> OnIsStylusCapturedChanged<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(IsStylusCapturedChangedEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.DependencyPropertyChangedEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_IsStylusCapturedChangedEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.DependencyPropertyChangedEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.IsStylusCapturedChanged"/>.</summary>
     public static Node<T> OnIsStylusCapturedChanged<T>(this Node<T> node, global::System.Action<T, global::System.Windows.DependencyPropertyChangedEventArgs> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(IsStylusCapturedChangedEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.DependencyPropertyChangedEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_IsStylusCapturedChangedEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.DependencyPropertyChangedEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.IsStylusDirectlyOverChanged"/>.</summary>
     public static Node<T> OnIsStylusDirectlyOverChanged<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(IsStylusDirectlyOverChangedEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.DependencyPropertyChangedEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_IsStylusDirectlyOverChangedEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.DependencyPropertyChangedEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.IsStylusDirectlyOverChanged"/>.</summary>
     public static Node<T> OnIsStylusDirectlyOverChanged<T>(this Node<T> node, global::System.Action<T, global::System.Windows.DependencyPropertyChangedEventArgs> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(IsStylusDirectlyOverChangedEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.DependencyPropertyChangedEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_IsStylusDirectlyOverChangedEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.DependencyPropertyChangedEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.IsVisibleChanged"/>.</summary>
     public static Node<T> OnIsVisibleChanged<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(IsVisibleChangedEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.DependencyPropertyChangedEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_IsVisibleChangedEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.DependencyPropertyChangedEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.IsVisibleChanged"/>.</summary>
     public static Node<T> OnIsVisibleChanged<T>(this Node<T> node, global::System.Action<T, global::System.Windows.DependencyPropertyChangedEventArgs> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(IsVisibleChangedEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.DependencyPropertyChangedEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_IsVisibleChangedEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.DependencyPropertyChangedEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.KeyDown"/>.</summary>
     public static Node<T> OnKeyDown<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(KeyDownEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.KeyEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_KeyDownEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.KeyEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.KeyDown"/>.</summary>
     public static Node<T> OnKeyDown<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Input.KeyEventArgs> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(KeyDownEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.KeyEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_KeyDownEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.KeyEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.KeyUp"/>.</summary>
     public static Node<T> OnKeyUp<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(KeyUpEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.KeyEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_KeyUpEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.KeyEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.KeyUp"/>.</summary>
     public static Node<T> OnKeyUp<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Input.KeyEventArgs> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(KeyUpEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.KeyEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_KeyUpEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.KeyEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.LayoutUpdated"/>.</summary>
     public static Node<T> OnLayoutUpdated<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(LayoutUpdatedEvent, (global::System.Action<global::System.Windows.UIElement, global::System.EventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_LayoutUpdatedEvent, (global::System.Action<global::System.Windows.UIElement, global::System.EventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.LayoutUpdated"/>.</summary>
     public static Node<T> OnLayoutUpdated<T>(this Node<T> node, global::System.Action<T, global::System.EventArgs> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(LayoutUpdatedEvent, (global::System.Action<global::System.Windows.UIElement, global::System.EventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_LayoutUpdatedEvent, (global::System.Action<global::System.Windows.UIElement, global::System.EventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.LostFocus"/>.</summary>
     public static Node<T> OnLostFocus<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(LostFocusEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.RoutedEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_LostFocusEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.RoutedEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.LostFocus"/>.</summary>
     public static Node<T> OnLostFocus<T>(this Node<T> node, global::System.Action<T, global::System.Windows.RoutedEventArgs> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(LostFocusEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.RoutedEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_LostFocusEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.RoutedEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.LostKeyboardFocus"/>.</summary>
     public static Node<T> OnLostKeyboardFocus<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(LostKeyboardFocusEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.KeyboardFocusChangedEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_LostKeyboardFocusEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.KeyboardFocusChangedEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.LostKeyboardFocus"/>.</summary>
     public static Node<T> OnLostKeyboardFocus<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Input.KeyboardFocusChangedEventArgs> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(LostKeyboardFocusEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.KeyboardFocusChangedEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_LostKeyboardFocusEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.KeyboardFocusChangedEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.LostMouseCapture"/>.</summary>
     public static Node<T> OnLostMouseCapture<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(LostMouseCaptureEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_LostMouseCaptureEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.LostMouseCapture"/>.</summary>
     public static Node<T> OnLostMouseCapture<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Input.MouseEventArgs> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(LostMouseCaptureEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_LostMouseCaptureEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.LostStylusCapture"/>.</summary>
     public static Node<T> OnLostStylusCapture<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(LostStylusCaptureEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_LostStylusCaptureEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.LostStylusCapture"/>.</summary>
     public static Node<T> OnLostStylusCapture<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Input.StylusEventArgs> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(LostStylusCaptureEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_LostStylusCaptureEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.LostTouchCapture"/>.</summary>
     public static Node<T> OnLostTouchCapture<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(LostTouchCaptureEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.TouchEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_LostTouchCaptureEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.TouchEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.LostTouchCapture"/>.</summary>
     public static Node<T> OnLostTouchCapture<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Input.TouchEventArgs> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(LostTouchCaptureEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.TouchEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_LostTouchCaptureEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.TouchEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.ManipulationBoundaryFeedback"/>.</summary>
     public static Node<T> OnManipulationBoundaryFeedback<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(ManipulationBoundaryFeedbackEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.ManipulationBoundaryFeedbackEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_ManipulationBoundaryFeedbackEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.ManipulationBoundaryFeedbackEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.ManipulationBoundaryFeedback"/>.</summary>
     public static Node<T> OnManipulationBoundaryFeedback<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Input.ManipulationBoundaryFeedbackEventArgs> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(ManipulationBoundaryFeedbackEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.ManipulationBoundaryFeedbackEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_ManipulationBoundaryFeedbackEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.ManipulationBoundaryFeedbackEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.ManipulationCompleted"/>.</summary>
     public static Node<T> OnManipulationCompleted<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(ManipulationCompletedEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.ManipulationCompletedEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_ManipulationCompletedEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.ManipulationCompletedEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.ManipulationCompleted"/>.</summary>
     public static Node<T> OnManipulationCompleted<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Input.ManipulationCompletedEventArgs> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(ManipulationCompletedEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.ManipulationCompletedEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_ManipulationCompletedEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.ManipulationCompletedEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.ManipulationDelta"/>.</summary>
     public static Node<T> OnManipulationDelta<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(ManipulationDeltaEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.ManipulationDeltaEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_ManipulationDeltaEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.ManipulationDeltaEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.ManipulationDelta"/>.</summary>
     public static Node<T> OnManipulationDelta<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Input.ManipulationDeltaEventArgs> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(ManipulationDeltaEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.ManipulationDeltaEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_ManipulationDeltaEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.ManipulationDeltaEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.ManipulationInertiaStarting"/>.</summary>
     public static Node<T> OnManipulationInertiaStarting<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(ManipulationInertiaStartingEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.ManipulationInertiaStartingEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_ManipulationInertiaStartingEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.ManipulationInertiaStartingEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.ManipulationInertiaStarting"/>.</summary>
     public static Node<T> OnManipulationInertiaStarting<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Input.ManipulationInertiaStartingEventArgs> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(ManipulationInertiaStartingEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.ManipulationInertiaStartingEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_ManipulationInertiaStartingEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.ManipulationInertiaStartingEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.ManipulationStarted"/>.</summary>
     public static Node<T> OnManipulationStarted<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(ManipulationStartedEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.ManipulationStartedEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_ManipulationStartedEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.ManipulationStartedEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.ManipulationStarted"/>.</summary>
     public static Node<T> OnManipulationStarted<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Input.ManipulationStartedEventArgs> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(ManipulationStartedEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.ManipulationStartedEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_ManipulationStartedEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.ManipulationStartedEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.ManipulationStarting"/>.</summary>
     public static Node<T> OnManipulationStarting<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(ManipulationStartingEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.ManipulationStartingEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_ManipulationStartingEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.ManipulationStartingEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.ManipulationStarting"/>.</summary>
     public static Node<T> OnManipulationStarting<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Input.ManipulationStartingEventArgs> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(ManipulationStartingEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.ManipulationStartingEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_ManipulationStartingEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.ManipulationStartingEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.MouseDown"/>.</summary>
     public static Node<T> OnMouseDown<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(MouseDownEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseButtonEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_MouseDownEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseButtonEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.MouseDown"/>.</summary>
     public static Node<T> OnMouseDown<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Input.MouseButtonEventArgs> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(MouseDownEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseButtonEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_MouseDownEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseButtonEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.MouseEnter"/>.</summary>
     public static Node<T> OnMouseEnter<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(MouseEnterEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_MouseEnterEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.MouseEnter"/>.</summary>
     public static Node<T> OnMouseEnter<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Input.MouseEventArgs> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(MouseEnterEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_MouseEnterEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.MouseLeave"/>.</summary>
     public static Node<T> OnMouseLeave<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(MouseLeaveEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_MouseLeaveEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.MouseLeave"/>.</summary>
     public static Node<T> OnMouseLeave<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Input.MouseEventArgs> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(MouseLeaveEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_MouseLeaveEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.MouseLeftButtonDown"/>.</summary>
     public static Node<T> OnMouseLeftButtonDown<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(MouseLeftButtonDownEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseButtonEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_MouseLeftButtonDownEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseButtonEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.MouseLeftButtonDown"/>.</summary>
     public static Node<T> OnMouseLeftButtonDown<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Input.MouseButtonEventArgs> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(MouseLeftButtonDownEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseButtonEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_MouseLeftButtonDownEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseButtonEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.MouseLeftButtonUp"/>.</summary>
     public static Node<T> OnMouseLeftButtonUp<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(MouseLeftButtonUpEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseButtonEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_MouseLeftButtonUpEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseButtonEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.MouseLeftButtonUp"/>.</summary>
     public static Node<T> OnMouseLeftButtonUp<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Input.MouseButtonEventArgs> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(MouseLeftButtonUpEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseButtonEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_MouseLeftButtonUpEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseButtonEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.MouseMove"/>.</summary>
     public static Node<T> OnMouseMove<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(MouseMoveEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_MouseMoveEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.MouseMove"/>.</summary>
     public static Node<T> OnMouseMove<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Input.MouseEventArgs> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(MouseMoveEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_MouseMoveEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.MouseRightButtonDown"/>.</summary>
     public static Node<T> OnMouseRightButtonDown<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(MouseRightButtonDownEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseButtonEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_MouseRightButtonDownEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseButtonEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.MouseRightButtonDown"/>.</summary>
     public static Node<T> OnMouseRightButtonDown<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Input.MouseButtonEventArgs> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(MouseRightButtonDownEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseButtonEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_MouseRightButtonDownEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseButtonEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.MouseRightButtonUp"/>.</summary>
     public static Node<T> OnMouseRightButtonUp<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(MouseRightButtonUpEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseButtonEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_MouseRightButtonUpEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseButtonEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.MouseRightButtonUp"/>.</summary>
     public static Node<T> OnMouseRightButtonUp<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Input.MouseButtonEventArgs> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(MouseRightButtonUpEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseButtonEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_MouseRightButtonUpEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseButtonEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.MouseUp"/>.</summary>
     public static Node<T> OnMouseUp<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(MouseUpEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseButtonEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_MouseUpEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseButtonEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.MouseUp"/>.</summary>
     public static Node<T> OnMouseUp<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Input.MouseButtonEventArgs> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(MouseUpEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseButtonEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_MouseUpEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseButtonEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.MouseWheel"/>.</summary>
     public static Node<T> OnMouseWheel<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(MouseWheelEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseWheelEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_MouseWheelEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseWheelEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.MouseWheel"/>.</summary>
     public static Node<T> OnMouseWheel<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Input.MouseWheelEventArgs> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(MouseWheelEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseWheelEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_MouseWheelEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseWheelEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.PreviewDragEnter"/>.</summary>
     public static Node<T> OnPreviewDragEnter<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(PreviewDragEnterEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.DragEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_PreviewDragEnterEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.DragEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.PreviewDragEnter"/>.</summary>
     public static Node<T> OnPreviewDragEnter<T>(this Node<T> node, global::System.Action<T, global::System.Windows.DragEventArgs> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(PreviewDragEnterEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.DragEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_PreviewDragEnterEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.DragEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.PreviewDragLeave"/>.</summary>
     public static Node<T> OnPreviewDragLeave<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(PreviewDragLeaveEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.DragEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_PreviewDragLeaveEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.DragEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.PreviewDragLeave"/>.</summary>
     public static Node<T> OnPreviewDragLeave<T>(this Node<T> node, global::System.Action<T, global::System.Windows.DragEventArgs> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(PreviewDragLeaveEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.DragEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_PreviewDragLeaveEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.DragEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.PreviewDragOver"/>.</summary>
     public static Node<T> OnPreviewDragOver<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(PreviewDragOverEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.DragEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_PreviewDragOverEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.DragEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.PreviewDragOver"/>.</summary>
     public static Node<T> OnPreviewDragOver<T>(this Node<T> node, global::System.Action<T, global::System.Windows.DragEventArgs> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(PreviewDragOverEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.DragEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_PreviewDragOverEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.DragEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.PreviewDrop"/>.</summary>
     public static Node<T> OnPreviewDrop<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(PreviewDropEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.DragEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_PreviewDropEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.DragEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.PreviewDrop"/>.</summary>
     public static Node<T> OnPreviewDrop<T>(this Node<T> node, global::System.Action<T, global::System.Windows.DragEventArgs> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(PreviewDropEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.DragEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_PreviewDropEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.DragEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.PreviewGiveFeedback"/>.</summary>
     public static Node<T> OnPreviewGiveFeedback<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(PreviewGiveFeedbackEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.GiveFeedbackEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_PreviewGiveFeedbackEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.GiveFeedbackEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.PreviewGiveFeedback"/>.</summary>
     public static Node<T> OnPreviewGiveFeedback<T>(this Node<T> node, global::System.Action<T, global::System.Windows.GiveFeedbackEventArgs> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(PreviewGiveFeedbackEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.GiveFeedbackEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_PreviewGiveFeedbackEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.GiveFeedbackEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.PreviewGotKeyboardFocus"/>.</summary>
     public static Node<T> OnPreviewGotKeyboardFocus<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(PreviewGotKeyboardFocusEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.KeyboardFocusChangedEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_PreviewGotKeyboardFocusEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.KeyboardFocusChangedEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.PreviewGotKeyboardFocus"/>.</summary>
     public static Node<T> OnPreviewGotKeyboardFocus<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Input.KeyboardFocusChangedEventArgs> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(PreviewGotKeyboardFocusEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.KeyboardFocusChangedEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_PreviewGotKeyboardFocusEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.KeyboardFocusChangedEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.PreviewKeyDown"/>.</summary>
     public static Node<T> OnPreviewKeyDown<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(PreviewKeyDownEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.KeyEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_PreviewKeyDownEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.KeyEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.PreviewKeyDown"/>.</summary>
     public static Node<T> OnPreviewKeyDown<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Input.KeyEventArgs> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(PreviewKeyDownEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.KeyEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_PreviewKeyDownEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.KeyEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.PreviewKeyUp"/>.</summary>
     public static Node<T> OnPreviewKeyUp<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(PreviewKeyUpEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.KeyEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_PreviewKeyUpEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.KeyEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.PreviewKeyUp"/>.</summary>
     public static Node<T> OnPreviewKeyUp<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Input.KeyEventArgs> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(PreviewKeyUpEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.KeyEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_PreviewKeyUpEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.KeyEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.PreviewLostKeyboardFocus"/>.</summary>
     public static Node<T> OnPreviewLostKeyboardFocus<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(PreviewLostKeyboardFocusEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.KeyboardFocusChangedEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_PreviewLostKeyboardFocusEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.KeyboardFocusChangedEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.PreviewLostKeyboardFocus"/>.</summary>
     public static Node<T> OnPreviewLostKeyboardFocus<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Input.KeyboardFocusChangedEventArgs> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(PreviewLostKeyboardFocusEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.KeyboardFocusChangedEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_PreviewLostKeyboardFocusEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.KeyboardFocusChangedEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.PreviewMouseDown"/>.</summary>
     public static Node<T> OnPreviewMouseDown<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(PreviewMouseDownEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseButtonEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_PreviewMouseDownEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseButtonEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.PreviewMouseDown"/>.</summary>
     public static Node<T> OnPreviewMouseDown<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Input.MouseButtonEventArgs> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(PreviewMouseDownEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseButtonEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_PreviewMouseDownEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseButtonEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.PreviewMouseLeftButtonDown"/>.</summary>
     public static Node<T> OnPreviewMouseLeftButtonDown<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(PreviewMouseLeftButtonDownEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseButtonEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_PreviewMouseLeftButtonDownEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseButtonEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.PreviewMouseLeftButtonDown"/>.</summary>
     public static Node<T> OnPreviewMouseLeftButtonDown<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Input.MouseButtonEventArgs> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(PreviewMouseLeftButtonDownEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseButtonEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_PreviewMouseLeftButtonDownEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseButtonEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.PreviewMouseLeftButtonUp"/>.</summary>
     public static Node<T> OnPreviewMouseLeftButtonUp<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(PreviewMouseLeftButtonUpEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseButtonEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_PreviewMouseLeftButtonUpEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseButtonEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.PreviewMouseLeftButtonUp"/>.</summary>
     public static Node<T> OnPreviewMouseLeftButtonUp<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Input.MouseButtonEventArgs> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(PreviewMouseLeftButtonUpEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseButtonEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_PreviewMouseLeftButtonUpEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseButtonEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.PreviewMouseMove"/>.</summary>
     public static Node<T> OnPreviewMouseMove<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(PreviewMouseMoveEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_PreviewMouseMoveEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.PreviewMouseMove"/>.</summary>
     public static Node<T> OnPreviewMouseMove<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Input.MouseEventArgs> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(PreviewMouseMoveEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_PreviewMouseMoveEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.PreviewMouseRightButtonDown"/>.</summary>
     public static Node<T> OnPreviewMouseRightButtonDown<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(PreviewMouseRightButtonDownEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseButtonEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_PreviewMouseRightButtonDownEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseButtonEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.PreviewMouseRightButtonDown"/>.</summary>
     public static Node<T> OnPreviewMouseRightButtonDown<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Input.MouseButtonEventArgs> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(PreviewMouseRightButtonDownEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseButtonEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_PreviewMouseRightButtonDownEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseButtonEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.PreviewMouseRightButtonUp"/>.</summary>
     public static Node<T> OnPreviewMouseRightButtonUp<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(PreviewMouseRightButtonUpEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseButtonEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_PreviewMouseRightButtonUpEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseButtonEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.PreviewMouseRightButtonUp"/>.</summary>
     public static Node<T> OnPreviewMouseRightButtonUp<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Input.MouseButtonEventArgs> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(PreviewMouseRightButtonUpEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseButtonEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_PreviewMouseRightButtonUpEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseButtonEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.PreviewMouseUp"/>.</summary>
     public static Node<T> OnPreviewMouseUp<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(PreviewMouseUpEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseButtonEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_PreviewMouseUpEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseButtonEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.PreviewMouseUp"/>.</summary>
     public static Node<T> OnPreviewMouseUp<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Input.MouseButtonEventArgs> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(PreviewMouseUpEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseButtonEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_PreviewMouseUpEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseButtonEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.PreviewMouseWheel"/>.</summary>
     public static Node<T> OnPreviewMouseWheel<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(PreviewMouseWheelEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseWheelEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_PreviewMouseWheelEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseWheelEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.PreviewMouseWheel"/>.</summary>
     public static Node<T> OnPreviewMouseWheel<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Input.MouseWheelEventArgs> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(PreviewMouseWheelEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseWheelEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_PreviewMouseWheelEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.MouseWheelEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.PreviewQueryContinueDrag"/>.</summary>
     public static Node<T> OnPreviewQueryContinueDrag<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(PreviewQueryContinueDragEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.QueryContinueDragEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_PreviewQueryContinueDragEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.QueryContinueDragEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.PreviewQueryContinueDrag"/>.</summary>
     public static Node<T> OnPreviewQueryContinueDrag<T>(this Node<T> node, global::System.Action<T, global::System.Windows.QueryContinueDragEventArgs> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(PreviewQueryContinueDragEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.QueryContinueDragEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_PreviewQueryContinueDragEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.QueryContinueDragEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.PreviewStylusButtonDown"/>.</summary>
     public static Node<T> OnPreviewStylusButtonDown<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(PreviewStylusButtonDownEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusButtonEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_PreviewStylusButtonDownEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusButtonEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.PreviewStylusButtonDown"/>.</summary>
     public static Node<T> OnPreviewStylusButtonDown<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Input.StylusButtonEventArgs> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(PreviewStylusButtonDownEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusButtonEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_PreviewStylusButtonDownEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusButtonEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.PreviewStylusButtonUp"/>.</summary>
     public static Node<T> OnPreviewStylusButtonUp<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(PreviewStylusButtonUpEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusButtonEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_PreviewStylusButtonUpEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusButtonEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.PreviewStylusButtonUp"/>.</summary>
     public static Node<T> OnPreviewStylusButtonUp<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Input.StylusButtonEventArgs> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(PreviewStylusButtonUpEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusButtonEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_PreviewStylusButtonUpEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusButtonEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.PreviewStylusDown"/>.</summary>
     public static Node<T> OnPreviewStylusDown<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(PreviewStylusDownEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusDownEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_PreviewStylusDownEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusDownEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.PreviewStylusDown"/>.</summary>
     public static Node<T> OnPreviewStylusDown<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Input.StylusDownEventArgs> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(PreviewStylusDownEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusDownEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_PreviewStylusDownEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusDownEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.PreviewStylusInAirMove"/>.</summary>
     public static Node<T> OnPreviewStylusInAirMove<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(PreviewStylusInAirMoveEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_PreviewStylusInAirMoveEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.PreviewStylusInAirMove"/>.</summary>
     public static Node<T> OnPreviewStylusInAirMove<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Input.StylusEventArgs> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(PreviewStylusInAirMoveEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_PreviewStylusInAirMoveEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.PreviewStylusInRange"/>.</summary>
     public static Node<T> OnPreviewStylusInRange<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(PreviewStylusInRangeEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_PreviewStylusInRangeEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.PreviewStylusInRange"/>.</summary>
     public static Node<T> OnPreviewStylusInRange<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Input.StylusEventArgs> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(PreviewStylusInRangeEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_PreviewStylusInRangeEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.PreviewStylusMove"/>.</summary>
     public static Node<T> OnPreviewStylusMove<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(PreviewStylusMoveEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_PreviewStylusMoveEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.PreviewStylusMove"/>.</summary>
     public static Node<T> OnPreviewStylusMove<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Input.StylusEventArgs> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(PreviewStylusMoveEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_PreviewStylusMoveEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.PreviewStylusOutOfRange"/>.</summary>
     public static Node<T> OnPreviewStylusOutOfRange<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(PreviewStylusOutOfRangeEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_PreviewStylusOutOfRangeEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.PreviewStylusOutOfRange"/>.</summary>
     public static Node<T> OnPreviewStylusOutOfRange<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Input.StylusEventArgs> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(PreviewStylusOutOfRangeEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_PreviewStylusOutOfRangeEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.PreviewStylusSystemGesture"/>.</summary>
     public static Node<T> OnPreviewStylusSystemGesture<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(PreviewStylusSystemGestureEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusSystemGestureEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_PreviewStylusSystemGestureEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusSystemGestureEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.PreviewStylusSystemGesture"/>.</summary>
     public static Node<T> OnPreviewStylusSystemGesture<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Input.StylusSystemGestureEventArgs> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(PreviewStylusSystemGestureEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusSystemGestureEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_PreviewStylusSystemGestureEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusSystemGestureEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.PreviewStylusUp"/>.</summary>
     public static Node<T> OnPreviewStylusUp<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(PreviewStylusUpEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_PreviewStylusUpEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.PreviewStylusUp"/>.</summary>
     public static Node<T> OnPreviewStylusUp<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Input.StylusEventArgs> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(PreviewStylusUpEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_PreviewStylusUpEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.PreviewTextInput"/>.</summary>
     public static Node<T> OnPreviewTextInput<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(PreviewTextInputEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.TextCompositionEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_PreviewTextInputEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.TextCompositionEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.PreviewTextInput"/>.</summary>
     public static Node<T> OnPreviewTextInput<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Input.TextCompositionEventArgs> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(PreviewTextInputEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.TextCompositionEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_PreviewTextInputEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.TextCompositionEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.PreviewTouchDown"/>.</summary>
     public static Node<T> OnPreviewTouchDown<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(PreviewTouchDownEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.TouchEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_PreviewTouchDownEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.TouchEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.PreviewTouchDown"/>.</summary>
     public static Node<T> OnPreviewTouchDown<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Input.TouchEventArgs> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(PreviewTouchDownEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.TouchEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_PreviewTouchDownEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.TouchEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.PreviewTouchMove"/>.</summary>
     public static Node<T> OnPreviewTouchMove<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(PreviewTouchMoveEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.TouchEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_PreviewTouchMoveEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.TouchEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.PreviewTouchMove"/>.</summary>
     public static Node<T> OnPreviewTouchMove<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Input.TouchEventArgs> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(PreviewTouchMoveEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.TouchEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_PreviewTouchMoveEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.TouchEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.PreviewTouchUp"/>.</summary>
     public static Node<T> OnPreviewTouchUp<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(PreviewTouchUpEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.TouchEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_PreviewTouchUpEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.TouchEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.PreviewTouchUp"/>.</summary>
     public static Node<T> OnPreviewTouchUp<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Input.TouchEventArgs> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(PreviewTouchUpEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.TouchEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_PreviewTouchUpEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.TouchEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.QueryContinueDrag"/>.</summary>
     public static Node<T> OnQueryContinueDrag<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(QueryContinueDragEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.QueryContinueDragEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_QueryContinueDragEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.QueryContinueDragEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.QueryContinueDrag"/>.</summary>
     public static Node<T> OnQueryContinueDrag<T>(this Node<T> node, global::System.Action<T, global::System.Windows.QueryContinueDragEventArgs> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(QueryContinueDragEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.QueryContinueDragEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_QueryContinueDragEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.QueryContinueDragEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.QueryCursor"/>.</summary>
     public static Node<T> OnQueryCursor<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(QueryCursorEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.QueryCursorEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_QueryCursorEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.QueryCursorEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.QueryCursor"/>.</summary>
     public static Node<T> OnQueryCursor<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Input.QueryCursorEventArgs> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(QueryCursorEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.QueryCursorEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_QueryCursorEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.QueryCursorEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.StylusButtonDown"/>.</summary>
     public static Node<T> OnStylusButtonDown<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(StylusButtonDownEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusButtonEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_StylusButtonDownEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusButtonEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.StylusButtonDown"/>.</summary>
     public static Node<T> OnStylusButtonDown<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Input.StylusButtonEventArgs> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(StylusButtonDownEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusButtonEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_StylusButtonDownEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusButtonEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.StylusButtonUp"/>.</summary>
     public static Node<T> OnStylusButtonUp<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(StylusButtonUpEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusButtonEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_StylusButtonUpEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusButtonEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.StylusButtonUp"/>.</summary>
     public static Node<T> OnStylusButtonUp<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Input.StylusButtonEventArgs> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(StylusButtonUpEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusButtonEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_StylusButtonUpEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusButtonEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.StylusDown"/>.</summary>
     public static Node<T> OnStylusDown<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(StylusDownEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusDownEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_StylusDownEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusDownEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.StylusDown"/>.</summary>
     public static Node<T> OnStylusDown<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Input.StylusDownEventArgs> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(StylusDownEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusDownEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_StylusDownEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusDownEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.StylusEnter"/>.</summary>
     public static Node<T> OnStylusEnter<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(StylusEnterEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_StylusEnterEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.StylusEnter"/>.</summary>
     public static Node<T> OnStylusEnter<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Input.StylusEventArgs> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(StylusEnterEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_StylusEnterEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.StylusInAirMove"/>.</summary>
     public static Node<T> OnStylusInAirMove<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(StylusInAirMoveEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_StylusInAirMoveEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.StylusInAirMove"/>.</summary>
     public static Node<T> OnStylusInAirMove<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Input.StylusEventArgs> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(StylusInAirMoveEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_StylusInAirMoveEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.StylusInRange"/>.</summary>
     public static Node<T> OnStylusInRange<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(StylusInRangeEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_StylusInRangeEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.StylusInRange"/>.</summary>
     public static Node<T> OnStylusInRange<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Input.StylusEventArgs> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(StylusInRangeEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_StylusInRangeEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.StylusLeave"/>.</summary>
     public static Node<T> OnStylusLeave<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(StylusLeaveEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_StylusLeaveEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.StylusLeave"/>.</summary>
     public static Node<T> OnStylusLeave<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Input.StylusEventArgs> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(StylusLeaveEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_StylusLeaveEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.StylusMove"/>.</summary>
     public static Node<T> OnStylusMove<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(StylusMoveEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_StylusMoveEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.StylusMove"/>.</summary>
     public static Node<T> OnStylusMove<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Input.StylusEventArgs> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(StylusMoveEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_StylusMoveEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.StylusOutOfRange"/>.</summary>
     public static Node<T> OnStylusOutOfRange<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(StylusOutOfRangeEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_StylusOutOfRangeEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.StylusOutOfRange"/>.</summary>
     public static Node<T> OnStylusOutOfRange<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Input.StylusEventArgs> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(StylusOutOfRangeEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_StylusOutOfRangeEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.StylusSystemGesture"/>.</summary>
     public static Node<T> OnStylusSystemGesture<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(StylusSystemGestureEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusSystemGestureEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_StylusSystemGestureEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusSystemGestureEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.StylusSystemGesture"/>.</summary>
     public static Node<T> OnStylusSystemGesture<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Input.StylusSystemGestureEventArgs> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(StylusSystemGestureEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusSystemGestureEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_StylusSystemGestureEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusSystemGestureEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.StylusUp"/>.</summary>
     public static Node<T> OnStylusUp<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(StylusUpEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_StylusUpEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.StylusUp"/>.</summary>
     public static Node<T> OnStylusUp<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Input.StylusEventArgs> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(StylusUpEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_StylusUpEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.StylusEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.TextInput"/>.</summary>
     public static Node<T> OnTextInput<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(TextInputEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.TextCompositionEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_TextInputEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.TextCompositionEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.TextInput"/>.</summary>
     public static Node<T> OnTextInput<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Input.TextCompositionEventArgs> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(TextInputEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.TextCompositionEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_TextInputEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.TextCompositionEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.TouchDown"/>.</summary>
     public static Node<T> OnTouchDown<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(TouchDownEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.TouchEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_TouchDownEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.TouchEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.TouchDown"/>.</summary>
     public static Node<T> OnTouchDown<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Input.TouchEventArgs> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(TouchDownEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.TouchEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_TouchDownEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.TouchEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.TouchEnter"/>.</summary>
     public static Node<T> OnTouchEnter<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(TouchEnterEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.TouchEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_TouchEnterEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.TouchEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.TouchEnter"/>.</summary>
     public static Node<T> OnTouchEnter<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Input.TouchEventArgs> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(TouchEnterEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.TouchEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_TouchEnterEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.TouchEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.TouchLeave"/>.</summary>
     public static Node<T> OnTouchLeave<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(TouchLeaveEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.TouchEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_TouchLeaveEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.TouchEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.TouchLeave"/>.</summary>
     public static Node<T> OnTouchLeave<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Input.TouchEventArgs> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(TouchLeaveEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.TouchEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_TouchLeaveEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.TouchEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.TouchMove"/>.</summary>
     public static Node<T> OnTouchMove<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(TouchMoveEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.TouchEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_TouchMoveEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.TouchEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.TouchMove"/>.</summary>
     public static Node<T> OnTouchMove<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Input.TouchEventArgs> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(TouchMoveEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.TouchEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_TouchMoveEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.TouchEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.TouchUp"/>.</summary>
     public static Node<T> OnTouchUp<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(TouchUpEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.TouchEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_TouchUpEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.TouchEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.UIElement.TouchUp"/>.</summary>
     public static Node<T> OnTouchUp<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Input.TouchEventArgs> handler) where T : global::System.Windows.UIElement, new()
-    { node.SetHandler(TouchUpEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.TouchEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_TouchUpEvent, (global::System.Action<global::System.Windows.UIElement, global::System.Windows.Input.TouchEventArgs>)((c, e) => handler((T)c, e))); return node; }
 }
 
 /// <summary>NT Reactor methods of <see cref="global::System.Windows.Window"/> (generated).</summary>
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static class WindowReactor
 {
-    internal static readonly global::NT.Reactor.PropertyKey AllowsTransparencyKey = WpfKeys.Property<global::System.Windows.Window, bool>(global::System.Windows.Window.AllowsTransparencyProperty, "AllowsTransparency");
-    internal static readonly global::NT.Reactor.PropertyKey DialogResultKey = WpfKeys.Clr<global::System.Windows.Window, bool?>("DialogResult", static c => c.DialogResult, static (c, v) => c.DialogResult = v, null);
-    internal static readonly global::NT.Reactor.PropertyKey IconKey = WpfKeys.Property<global::System.Windows.Window, global::System.Windows.Media.ImageSource>(global::System.Windows.Window.IconProperty, "Icon");
-    internal static readonly global::NT.Reactor.PropertyKey LeftKey = WpfKeys.Property<global::System.Windows.Window, double>(global::System.Windows.Window.LeftProperty, "Left");
-    internal static readonly global::NT.Reactor.PropertyKey ResizeModeKey = WpfKeys.Property<global::System.Windows.Window, global::System.Windows.ResizeMode>(global::System.Windows.Window.ResizeModeProperty, "ResizeMode");
-    internal static readonly global::NT.Reactor.PropertyKey ShowActivatedKey = WpfKeys.Property<global::System.Windows.Window, bool>(global::System.Windows.Window.ShowActivatedProperty, "ShowActivated");
-    internal static readonly global::NT.Reactor.PropertyKey ShowInTaskbarKey = WpfKeys.Property<global::System.Windows.Window, bool>(global::System.Windows.Window.ShowInTaskbarProperty, "ShowInTaskbar");
-    internal static readonly global::NT.Reactor.PropertyKey SizeToContentKey = WpfKeys.Property<global::System.Windows.Window, global::System.Windows.SizeToContent>(global::System.Windows.Window.SizeToContentProperty, "SizeToContent");
-    internal static readonly global::NT.Reactor.PropertyKey TaskbarItemInfoKey = WpfKeys.Property<global::System.Windows.Window, global::System.Windows.Shell.TaskbarItemInfo>(global::System.Windows.Window.TaskbarItemInfoProperty, "TaskbarItemInfo");
-    internal static readonly global::NT.Reactor.PropertyKey ThemeModeKey = WpfKeys.Clr<global::System.Windows.Window, global::System.Windows.ThemeMode>("ThemeMode", static c => c.ThemeMode, static (c, v) => c.ThemeMode = v, null);
-    internal static readonly global::NT.Reactor.PropertyKey TitleKey = WpfKeys.Property<global::System.Windows.Window, string>(global::System.Windows.Window.TitleProperty, "Title");
-    internal static readonly global::NT.Reactor.PropertyKey TopKey = WpfKeys.Property<global::System.Windows.Window, double>(global::System.Windows.Window.TopProperty, "Top");
-    internal static readonly global::NT.Reactor.PropertyKey TopmostKey = WpfKeys.Property<global::System.Windows.Window, bool>(global::System.Windows.Window.TopmostProperty, "Topmost");
-    internal static readonly global::NT.Reactor.PropertyKey WindowStartupLocationKey = WpfKeys.Clr<global::System.Windows.Window, global::System.Windows.WindowStartupLocation>("WindowStartupLocation", static c => c.WindowStartupLocation, static (c, v) => c.WindowStartupLocation = v, static c => c.WindowStartupLocation = (global::System.Windows.WindowStartupLocation)(0));
-    internal static readonly global::NT.Reactor.PropertyKey WindowStateKey = WpfKeys.Property<global::System.Windows.Window, global::System.Windows.WindowState>(global::System.Windows.Window.WindowStateProperty, "WindowState");
-    internal static readonly global::NT.Reactor.PropertyKey WindowStyleKey = WpfKeys.Property<global::System.Windows.Window, global::System.Windows.WindowStyle>(global::System.Windows.Window.WindowStyleProperty, "WindowStyle");
-    internal static readonly global::NT.Reactor.EventKey ActivatedEvent = new global::NT.Reactor.EventKey<global::System.Windows.Window, global::System.EventHandler>("Activated", static (c, h) => c.Activated += h, static (c, h) => c.Activated -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Window, global::System.EventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey ClosedEvent = new global::NT.Reactor.EventKey<global::System.Windows.Window, global::System.EventHandler>("Closed", static (c, h) => c.Closed += h, static (c, h) => c.Closed -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Window, global::System.EventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey ClosingEvent = new global::NT.Reactor.EventKey<global::System.Windows.Window, global::System.ComponentModel.CancelEventHandler>("Closing", static (c, h) => c.Closing += h, static (c, h) => c.Closing -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Window, global::System.ComponentModel.CancelEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey ContentRenderedEvent = new global::NT.Reactor.EventKey<global::System.Windows.Window, global::System.EventHandler>("ContentRendered", static (c, h) => c.ContentRendered += h, static (c, h) => c.ContentRendered -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Window, global::System.EventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey DeactivatedEvent = new global::NT.Reactor.EventKey<global::System.Windows.Window, global::System.EventHandler>("Deactivated", static (c, h) => c.Deactivated += h, static (c, h) => c.Deactivated -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Window, global::System.EventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey DpiChangedEvent = new global::NT.Reactor.EventKey<global::System.Windows.Window, global::System.Windows.DpiChangedEventHandler>("DpiChanged", static (c, h) => c.DpiChanged += h, static (c, h) => c.DpiChanged -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Window, global::System.Windows.DpiChangedEventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey LocationChangedEvent = new global::NT.Reactor.EventKey<global::System.Windows.Window, global::System.EventHandler>("LocationChanged", static (c, h) => c.LocationChanged += h, static (c, h) => c.LocationChanged -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Window, global::System.EventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey SourceInitializedEvent = new global::NT.Reactor.EventKey<global::System.Windows.Window, global::System.EventHandler>("SourceInitialized", static (c, h) => c.SourceInitialized += h, static (c, h) => c.SourceInitialized -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Window, global::System.EventArgs>?)sink.Handler)?.Invoke(c, e));
-    internal static readonly global::NT.Reactor.EventKey StateChangedEvent = new global::NT.Reactor.EventKey<global::System.Windows.Window, global::System.EventHandler>("StateChanged", static (c, h) => c.StateChanged += h, static (c, h) => c.StateChanged -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Window, global::System.EventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.PropertyKey s_AllowsTransparencyProperty = WpfKeys.Property<global::System.Windows.Window, bool>(global::System.Windows.Window.AllowsTransparencyProperty, "AllowsTransparency");
+    internal static readonly global::NT.Reactor.PropertyKey s_DialogResultProperty = WpfKeys.Clr<global::System.Windows.Window, bool?>("DialogResult", static c => c.DialogResult, static (c, v) => c.DialogResult = v, null);
+    internal static readonly global::NT.Reactor.PropertyKey s_IconProperty = WpfKeys.Property<global::System.Windows.Window, global::System.Windows.Media.ImageSource>(global::System.Windows.Window.IconProperty, "Icon");
+    internal static readonly global::NT.Reactor.PropertyKey s_LeftProperty = WpfKeys.Property<global::System.Windows.Window, double>(global::System.Windows.Window.LeftProperty, "Left");
+    internal static readonly global::NT.Reactor.PropertyKey s_ResizeModeProperty = WpfKeys.Property<global::System.Windows.Window, global::System.Windows.ResizeMode>(global::System.Windows.Window.ResizeModeProperty, "ResizeMode");
+    internal static readonly global::NT.Reactor.PropertyKey s_ShowActivatedProperty = WpfKeys.Property<global::System.Windows.Window, bool>(global::System.Windows.Window.ShowActivatedProperty, "ShowActivated");
+    internal static readonly global::NT.Reactor.PropertyKey s_ShowInTaskbarProperty = WpfKeys.Property<global::System.Windows.Window, bool>(global::System.Windows.Window.ShowInTaskbarProperty, "ShowInTaskbar");
+    internal static readonly global::NT.Reactor.PropertyKey s_SizeToContentProperty = WpfKeys.Property<global::System.Windows.Window, global::System.Windows.SizeToContent>(global::System.Windows.Window.SizeToContentProperty, "SizeToContent");
+    internal static readonly global::NT.Reactor.PropertyKey s_TaskbarItemInfoProperty = WpfKeys.Property<global::System.Windows.Window, global::System.Windows.Shell.TaskbarItemInfo>(global::System.Windows.Window.TaskbarItemInfoProperty, "TaskbarItemInfo");
+    internal static readonly global::NT.Reactor.PropertyKey s_ThemeModeProperty = WpfKeys.Clr<global::System.Windows.Window, global::System.Windows.ThemeMode>("ThemeMode", static c => c.ThemeMode, static (c, v) => c.ThemeMode = v, null);
+    internal static readonly global::NT.Reactor.PropertyKey s_TitleProperty = WpfKeys.Property<global::System.Windows.Window, string>(global::System.Windows.Window.TitleProperty, "Title");
+    internal static readonly global::NT.Reactor.PropertyKey s_TopProperty = WpfKeys.Property<global::System.Windows.Window, double>(global::System.Windows.Window.TopProperty, "Top");
+    internal static readonly global::NT.Reactor.PropertyKey s_TopmostProperty = WpfKeys.Property<global::System.Windows.Window, bool>(global::System.Windows.Window.TopmostProperty, "Topmost");
+    internal static readonly global::NT.Reactor.PropertyKey s_WindowStartupLocationProperty = WpfKeys.Clr<global::System.Windows.Window, global::System.Windows.WindowStartupLocation>("WindowStartupLocation", static c => c.WindowStartupLocation, static (c, v) => c.WindowStartupLocation = v, static c => c.WindowStartupLocation = (global::System.Windows.WindowStartupLocation)(0));
+    internal static readonly global::NT.Reactor.PropertyKey s_WindowStateProperty = WpfKeys.Property<global::System.Windows.Window, global::System.Windows.WindowState>(global::System.Windows.Window.WindowStateProperty, "WindowState");
+    internal static readonly global::NT.Reactor.PropertyKey s_WindowStyleProperty = WpfKeys.Property<global::System.Windows.Window, global::System.Windows.WindowStyle>(global::System.Windows.Window.WindowStyleProperty, "WindowStyle");
+    internal static readonly global::NT.Reactor.EventKey s_ActivatedEvent = new global::NT.Reactor.EventKey<global::System.Windows.Window, global::System.EventHandler>("Activated", static (c, h) => c.Activated += h, static (c, h) => c.Activated -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Window, global::System.EventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_ClosedEvent = new global::NT.Reactor.EventKey<global::System.Windows.Window, global::System.EventHandler>("Closed", static (c, h) => c.Closed += h, static (c, h) => c.Closed -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Window, global::System.EventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_ClosingEvent = new global::NT.Reactor.EventKey<global::System.Windows.Window, global::System.ComponentModel.CancelEventHandler>("Closing", static (c, h) => c.Closing += h, static (c, h) => c.Closing -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Window, global::System.ComponentModel.CancelEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_ContentRenderedEvent = new global::NT.Reactor.EventKey<global::System.Windows.Window, global::System.EventHandler>("ContentRendered", static (c, h) => c.ContentRendered += h, static (c, h) => c.ContentRendered -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Window, global::System.EventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_DeactivatedEvent = new global::NT.Reactor.EventKey<global::System.Windows.Window, global::System.EventHandler>("Deactivated", static (c, h) => c.Deactivated += h, static (c, h) => c.Deactivated -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Window, global::System.EventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_DpiChangedEvent = new global::NT.Reactor.EventKey<global::System.Windows.Window, global::System.Windows.DpiChangedEventHandler>("DpiChanged", static (c, h) => c.DpiChanged += h, static (c, h) => c.DpiChanged -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Window, global::System.Windows.DpiChangedEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_LocationChangedEvent = new global::NT.Reactor.EventKey<global::System.Windows.Window, global::System.EventHandler>("LocationChanged", static (c, h) => c.LocationChanged += h, static (c, h) => c.LocationChanged -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Window, global::System.EventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_SourceInitializedEvent = new global::NT.Reactor.EventKey<global::System.Windows.Window, global::System.EventHandler>("SourceInitialized", static (c, h) => c.SourceInitialized += h, static (c, h) => c.SourceInitialized -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Window, global::System.EventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_StateChangedEvent = new global::NT.Reactor.EventKey<global::System.Windows.Window, global::System.EventHandler>("StateChanged", static (c, h) => c.StateChanged += h, static (c, h) => c.StateChanged -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Window, global::System.EventArgs>?)sink.Handler)?.Invoke(c, e));
 
     /// <summary>Sets <see cref="global::System.Windows.Window.AllowsTransparency"/>.</summary>
     public static Node<T> AllowsTransparency<T>(this Node<T> node, bool value = true) where T : global::System.Windows.Window, new()
-    { node.SetProperty(AllowsTransparencyKey, value); return node; }
+    { node.SetProperty(s_AllowsTransparencyProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Window.DialogResult"/>.</summary>
     public static Node<T> DialogResult<T>(this Node<T> node, bool? value) where T : global::System.Windows.Window, new()
-    { node.SetProperty(DialogResultKey, value); return node; }
+    { node.SetProperty(s_DialogResultProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Window.Icon"/>.</summary>
     public static Node<T> Icon<T>(this Node<T> node, global::System.Windows.Media.ImageSource value) where T : global::System.Windows.Window, new()
-    { node.SetProperty(IconKey, value); return node; }
+    { node.SetProperty(s_IconProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Window.Left"/>.</summary>
     public static Node<T> Left<T>(this Node<T> node, double value) where T : global::System.Windows.Window, new()
-    { node.SetProperty(LeftKey, value); return node; }
+    { node.SetProperty(s_LeftProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Window.ResizeMode"/>.</summary>
     public static Node<T> ResizeMode<T>(this Node<T> node, global::System.Windows.ResizeMode value) where T : global::System.Windows.Window, new()
-    { node.SetProperty(ResizeModeKey, value); return node; }
+    { node.SetProperty(s_ResizeModeProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Window.ShowActivated"/>.</summary>
     public static Node<T> ShowActivated<T>(this Node<T> node, bool value = true) where T : global::System.Windows.Window, new()
-    { node.SetProperty(ShowActivatedKey, value); return node; }
+    { node.SetProperty(s_ShowActivatedProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Window.ShowInTaskbar"/>.</summary>
     public static Node<T> ShowInTaskbar<T>(this Node<T> node, bool value = true) where T : global::System.Windows.Window, new()
-    { node.SetProperty(ShowInTaskbarKey, value); return node; }
+    { node.SetProperty(s_ShowInTaskbarProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Window.SizeToContent"/>.</summary>
     public static Node<T> SizeToContent<T>(this Node<T> node, global::System.Windows.SizeToContent value) where T : global::System.Windows.Window, new()
-    { node.SetProperty(SizeToContentKey, value); return node; }
+    { node.SetProperty(s_SizeToContentProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Window.TaskbarItemInfo"/>.</summary>
     public static Node<T> TaskbarItemInfo<T>(this Node<T> node, global::System.Windows.Shell.TaskbarItemInfo value) where T : global::System.Windows.Window, new()
-    { node.SetProperty(TaskbarItemInfoKey, value); return node; }
+    { node.SetProperty(s_TaskbarItemInfoProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Window.ThemeMode"/>.</summary>
     public static Node<T> ThemeMode<T>(this Node<T> node, global::System.Windows.ThemeMode value) where T : global::System.Windows.Window, new()
-    { node.SetProperty(ThemeModeKey, value); return node; }
+    { node.SetProperty(s_ThemeModeProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Window.Title"/>.</summary>
     public static Node<T> Title<T>(this Node<T> node, string value) where T : global::System.Windows.Window, new()
-    { node.SetProperty(TitleKey, value); return node; }
+    { node.SetProperty(s_TitleProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Window.Top"/>.</summary>
     public static Node<T> Top<T>(this Node<T> node, double value) where T : global::System.Windows.Window, new()
-    { node.SetProperty(TopKey, value); return node; }
+    { node.SetProperty(s_TopProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Window.Topmost"/>.</summary>
     public static Node<T> Topmost<T>(this Node<T> node, bool value = true) where T : global::System.Windows.Window, new()
-    { node.SetProperty(TopmostKey, value); return node; }
+    { node.SetProperty(s_TopmostProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Window.WindowStartupLocation"/>.</summary>
     public static Node<T> WindowStartupLocation<T>(this Node<T> node, global::System.Windows.WindowStartupLocation value) where T : global::System.Windows.Window, new()
-    { node.SetProperty(WindowStartupLocationKey, value); return node; }
+    { node.SetProperty(s_WindowStartupLocationProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Window.WindowState"/>.</summary>
     public static Node<T> WindowState<T>(this Node<T> node, global::System.Windows.WindowState value) where T : global::System.Windows.Window, new()
-    { node.SetProperty(WindowStateKey, value); return node; }
+    { node.SetProperty(s_WindowStateProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Window.WindowStyle"/>.</summary>
     public static Node<T> WindowStyle<T>(this Node<T> node, global::System.Windows.WindowStyle value) where T : global::System.Windows.Window, new()
-    { node.SetProperty(WindowStyleKey, value); return node; }
+    { node.SetProperty(s_WindowStyleProperty, value); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Window.Activated"/>.</summary>
     public static Node<T> OnActivated<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.Window, new()
-    { node.SetHandler(ActivatedEvent, (global::System.Action<global::System.Windows.Window, global::System.EventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_ActivatedEvent, (global::System.Action<global::System.Windows.Window, global::System.EventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Window.Activated"/>.</summary>
     public static Node<T> OnActivated<T>(this Node<T> node, global::System.Action<T, global::System.EventArgs> handler) where T : global::System.Windows.Window, new()
-    { node.SetHandler(ActivatedEvent, (global::System.Action<global::System.Windows.Window, global::System.EventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_ActivatedEvent, (global::System.Action<global::System.Windows.Window, global::System.EventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Window.Closed"/>.</summary>
     public static Node<T> OnClosed<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.Window, new()
-    { node.SetHandler(ClosedEvent, (global::System.Action<global::System.Windows.Window, global::System.EventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_ClosedEvent, (global::System.Action<global::System.Windows.Window, global::System.EventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Window.Closed"/>.</summary>
     public static Node<T> OnClosed<T>(this Node<T> node, global::System.Action<T, global::System.EventArgs> handler) where T : global::System.Windows.Window, new()
-    { node.SetHandler(ClosedEvent, (global::System.Action<global::System.Windows.Window, global::System.EventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_ClosedEvent, (global::System.Action<global::System.Windows.Window, global::System.EventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Window.Closing"/>.</summary>
     public static Node<T> OnClosing<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.Window, new()
-    { node.SetHandler(ClosingEvent, (global::System.Action<global::System.Windows.Window, global::System.ComponentModel.CancelEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_ClosingEvent, (global::System.Action<global::System.Windows.Window, global::System.ComponentModel.CancelEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Window.Closing"/>.</summary>
     public static Node<T> OnClosing<T>(this Node<T> node, global::System.Action<T, global::System.ComponentModel.CancelEventArgs> handler) where T : global::System.Windows.Window, new()
-    { node.SetHandler(ClosingEvent, (global::System.Action<global::System.Windows.Window, global::System.ComponentModel.CancelEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_ClosingEvent, (global::System.Action<global::System.Windows.Window, global::System.ComponentModel.CancelEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Window.ContentRendered"/>.</summary>
     public static Node<T> OnContentRendered<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.Window, new()
-    { node.SetHandler(ContentRenderedEvent, (global::System.Action<global::System.Windows.Window, global::System.EventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_ContentRenderedEvent, (global::System.Action<global::System.Windows.Window, global::System.EventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Window.ContentRendered"/>.</summary>
     public static Node<T> OnContentRendered<T>(this Node<T> node, global::System.Action<T, global::System.EventArgs> handler) where T : global::System.Windows.Window, new()
-    { node.SetHandler(ContentRenderedEvent, (global::System.Action<global::System.Windows.Window, global::System.EventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_ContentRenderedEvent, (global::System.Action<global::System.Windows.Window, global::System.EventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Window.Deactivated"/>.</summary>
     public static Node<T> OnDeactivated<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.Window, new()
-    { node.SetHandler(DeactivatedEvent, (global::System.Action<global::System.Windows.Window, global::System.EventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_DeactivatedEvent, (global::System.Action<global::System.Windows.Window, global::System.EventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Window.Deactivated"/>.</summary>
     public static Node<T> OnDeactivated<T>(this Node<T> node, global::System.Action<T, global::System.EventArgs> handler) where T : global::System.Windows.Window, new()
-    { node.SetHandler(DeactivatedEvent, (global::System.Action<global::System.Windows.Window, global::System.EventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_DeactivatedEvent, (global::System.Action<global::System.Windows.Window, global::System.EventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Window.DpiChanged"/>.</summary>
     public static Node<T> OnDpiChanged<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.Window, new()
-    { node.SetHandler(DpiChangedEvent, (global::System.Action<global::System.Windows.Window, global::System.Windows.DpiChangedEventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_DpiChangedEvent, (global::System.Action<global::System.Windows.Window, global::System.Windows.DpiChangedEventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Window.DpiChanged"/>.</summary>
     public static Node<T> OnDpiChanged<T>(this Node<T> node, global::System.Action<T, global::System.Windows.DpiChangedEventArgs> handler) where T : global::System.Windows.Window, new()
-    { node.SetHandler(DpiChangedEvent, (global::System.Action<global::System.Windows.Window, global::System.Windows.DpiChangedEventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_DpiChangedEvent, (global::System.Action<global::System.Windows.Window, global::System.Windows.DpiChangedEventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Window.LocationChanged"/>.</summary>
     public static Node<T> OnLocationChanged<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.Window, new()
-    { node.SetHandler(LocationChangedEvent, (global::System.Action<global::System.Windows.Window, global::System.EventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_LocationChangedEvent, (global::System.Action<global::System.Windows.Window, global::System.EventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Window.LocationChanged"/>.</summary>
     public static Node<T> OnLocationChanged<T>(this Node<T> node, global::System.Action<T, global::System.EventArgs> handler) where T : global::System.Windows.Window, new()
-    { node.SetHandler(LocationChangedEvent, (global::System.Action<global::System.Windows.Window, global::System.EventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_LocationChangedEvent, (global::System.Action<global::System.Windows.Window, global::System.EventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Window.SourceInitialized"/>.</summary>
     public static Node<T> OnSourceInitialized<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.Window, new()
-    { node.SetHandler(SourceInitializedEvent, (global::System.Action<global::System.Windows.Window, global::System.EventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_SourceInitializedEvent, (global::System.Action<global::System.Windows.Window, global::System.EventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Window.SourceInitialized"/>.</summary>
     public static Node<T> OnSourceInitialized<T>(this Node<T> node, global::System.Action<T, global::System.EventArgs> handler) where T : global::System.Windows.Window, new()
-    { node.SetHandler(SourceInitializedEvent, (global::System.Action<global::System.Windows.Window, global::System.EventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_SourceInitializedEvent, (global::System.Action<global::System.Windows.Window, global::System.EventArgs>)((c, e) => handler((T)c, e))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Window.StateChanged"/>.</summary>
     public static Node<T> OnStateChanged<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.Window, new()
-    { node.SetHandler(StateChangedEvent, (global::System.Action<global::System.Windows.Window, global::System.EventArgs>)((c, _) => handler((T)c))); return node; }
+    { node.SetHandler(s_StateChangedEvent, (global::System.Action<global::System.Windows.Window, global::System.EventArgs>)((c, _) => handler((T)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Window.StateChanged"/>.</summary>
     public static Node<T> OnStateChanged<T>(this Node<T> node, global::System.Action<T, global::System.EventArgs> handler) where T : global::System.Windows.Window, new()
-    { node.SetHandler(StateChangedEvent, (global::System.Action<global::System.Windows.Window, global::System.EventArgs>)((c, e) => handler((T)c, e))); return node; }
+    { node.SetHandler(s_StateChangedEvent, (global::System.Action<global::System.Windows.Window, global::System.EventArgs>)((c, e) => handler((T)c, e))); return node; }
 }

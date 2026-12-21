@@ -12,157 +12,157 @@ namespace System.Windows.Controls.Reactor;
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static class AdornerReactor
 {
-    internal static readonly global::NT.Reactor.PropertyKey IsClipEnabledKey = WpfKeys.Clr<global::System.Windows.Documents.Adorner, bool>("IsClipEnabled", static c => c.IsClipEnabled, static (c, v) => c.IsClipEnabled = v, null);
+    internal static readonly global::NT.Reactor.PropertyKey s_IsClipEnabledProperty = WpfKeys.Clr<global::System.Windows.Documents.Adorner, bool>("IsClipEnabled", static c => c.IsClipEnabled, static (c, v) => c.IsClipEnabled = v, null);
 
     /// <summary>Sets <see cref="global::System.Windows.Documents.Adorner.IsClipEnabled"/>.</summary>
     public static Node<T> IsClipEnabled<T>(this Node<T> node, bool value = true) where T : global::System.Windows.Documents.Adorner, new()
-    { node.SetProperty(IsClipEnabledKey, value); return node; }
+    { node.SetProperty(s_IsClipEnabledProperty, value); return node; }
 }
 
 /// <summary>NT Reactor methods of <see cref="global::System.Windows.Documents.DocumentReference"/> (generated).</summary>
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static class DocumentReferenceReactor
 {
-    internal static readonly global::NT.Reactor.PropertyKey SourceKey = WpfKeys.Property<global::System.Windows.Documents.DocumentReference, global::System.Uri>(global::System.Windows.Documents.DocumentReference.SourceProperty, "Source");
+    internal static readonly global::NT.Reactor.PropertyKey s_SourceProperty = WpfKeys.Property<global::System.Windows.Documents.DocumentReference, global::System.Uri>(global::System.Windows.Documents.DocumentReference.SourceProperty, "Source");
 
     /// <summary>Sets <see cref="global::System.Windows.Documents.DocumentReference.Source"/>.</summary>
     public static Node<global::System.Windows.Documents.DocumentReference> Source(this Node<global::System.Windows.Documents.DocumentReference> node, global::System.Uri value)
-    { node.SetProperty(SourceKey, value); return node; }
+    { node.SetProperty(s_SourceProperty, value); return node; }
 }
 
 /// <summary>NT Reactor methods of <see cref="global::System.Windows.Documents.FixedPage"/> (generated).</summary>
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static class FixedPageReactor
 {
-    internal static readonly global::NT.Reactor.PropertyKey BackgroundKey = WpfKeys.Property<global::System.Windows.Documents.FixedPage, global::System.Windows.Media.Brush>(global::System.Windows.Documents.FixedPage.BackgroundProperty, "Background");
-    internal static readonly global::NT.Reactor.PropertyKey BleedBoxKey = WpfKeys.Property<global::System.Windows.Documents.FixedPage, global::System.Windows.Rect>(global::System.Windows.Documents.FixedPage.BleedBoxProperty, "BleedBox");
-    internal static readonly global::NT.Reactor.PropertyKey ContentBoxKey = WpfKeys.Property<global::System.Windows.Documents.FixedPage, global::System.Windows.Rect>(global::System.Windows.Documents.FixedPage.ContentBoxProperty, "ContentBox");
-    internal static readonly global::NT.Reactor.PropertyKey PrintTicketKey = WpfKeys.Property<global::System.Windows.Documents.FixedPage, object>(global::System.Windows.Documents.FixedPage.PrintTicketProperty, "PrintTicket");
-    internal static readonly global::NT.Reactor.PropertyKey BottomAttachedKey = WpfKeys.Attached<double>(global::System.Windows.Documents.FixedPage.BottomProperty, "FixedPage.Bottom");
-    internal static readonly global::NT.Reactor.PropertyKey LeftAttachedKey = WpfKeys.Attached<double>(global::System.Windows.Documents.FixedPage.LeftProperty, "FixedPage.Left");
-    internal static readonly global::NT.Reactor.PropertyKey NavigateUriAttachedKey = WpfKeys.Attached<global::System.Uri>(global::System.Windows.Documents.FixedPage.NavigateUriProperty, "FixedPage.NavigateUri");
-    internal static readonly global::NT.Reactor.PropertyKey RightAttachedKey = WpfKeys.Attached<double>(global::System.Windows.Documents.FixedPage.RightProperty, "FixedPage.Right");
-    internal static readonly global::NT.Reactor.PropertyKey TopAttachedKey = WpfKeys.Attached<double>(global::System.Windows.Documents.FixedPage.TopProperty, "FixedPage.Top");
+    internal static readonly global::NT.Reactor.PropertyKey s_BackgroundProperty = WpfKeys.Property<global::System.Windows.Documents.FixedPage, global::System.Windows.Media.Brush>(global::System.Windows.Documents.FixedPage.BackgroundProperty, "Background");
+    internal static readonly global::NT.Reactor.PropertyKey s_BleedBoxProperty = WpfKeys.Property<global::System.Windows.Documents.FixedPage, global::System.Windows.Rect>(global::System.Windows.Documents.FixedPage.BleedBoxProperty, "BleedBox");
+    internal static readonly global::NT.Reactor.PropertyKey s_ContentBoxProperty = WpfKeys.Property<global::System.Windows.Documents.FixedPage, global::System.Windows.Rect>(global::System.Windows.Documents.FixedPage.ContentBoxProperty, "ContentBox");
+    internal static readonly global::NT.Reactor.PropertyKey s_PrintTicketProperty = WpfKeys.Property<global::System.Windows.Documents.FixedPage, object>(global::System.Windows.Documents.FixedPage.PrintTicketProperty, "PrintTicket");
+    internal static readonly global::NT.Reactor.PropertyKey s_BottomAttached = WpfKeys.Attached<double>(global::System.Windows.Documents.FixedPage.BottomProperty, "FixedPage.Bottom");
+    internal static readonly global::NT.Reactor.PropertyKey s_LeftAttached = WpfKeys.Attached<double>(global::System.Windows.Documents.FixedPage.LeftProperty, "FixedPage.Left");
+    internal static readonly global::NT.Reactor.PropertyKey s_NavigateUriAttached = WpfKeys.Attached<global::System.Uri>(global::System.Windows.Documents.FixedPage.NavigateUriProperty, "FixedPage.NavigateUri");
+    internal static readonly global::NT.Reactor.PropertyKey s_RightAttached = WpfKeys.Attached<double>(global::System.Windows.Documents.FixedPage.RightProperty, "FixedPage.Right");
+    internal static readonly global::NT.Reactor.PropertyKey s_TopAttached = WpfKeys.Attached<double>(global::System.Windows.Documents.FixedPage.TopProperty, "FixedPage.Top");
 
     /// <summary>Sets <see cref="global::System.Windows.Documents.FixedPage.Background"/>.</summary>
     public static Node<global::System.Windows.Documents.FixedPage> Background(this Node<global::System.Windows.Documents.FixedPage> node, global::System.Windows.Media.Brush value)
-    { node.SetProperty(BackgroundKey, value); return node; }
+    { node.SetProperty(s_BackgroundProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Documents.FixedPage.BleedBox"/>.</summary>
     public static Node<global::System.Windows.Documents.FixedPage> BleedBox(this Node<global::System.Windows.Documents.FixedPage> node, global::System.Windows.Rect value)
-    { node.SetProperty(BleedBoxKey, value); return node; }
+    { node.SetProperty(s_BleedBoxProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Documents.FixedPage.ContentBox"/>.</summary>
     public static Node<global::System.Windows.Documents.FixedPage> ContentBox(this Node<global::System.Windows.Documents.FixedPage> node, global::System.Windows.Rect value)
-    { node.SetProperty(ContentBoxKey, value); return node; }
+    { node.SetProperty(s_ContentBoxProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Documents.FixedPage.PrintTicket"/>.</summary>
     public static Node<global::System.Windows.Documents.FixedPage> PrintTicket(this Node<global::System.Windows.Documents.FixedPage> node, object value)
-    { node.SetProperty(PrintTicketKey, value); return node; }
+    { node.SetProperty(s_PrintTicketProperty, value); return node; }
 
     /// <summary>Sets the attached property <see cref="global::System.Windows.Documents.FixedPage.BottomProperty"/> on the node's element.</summary>
     public static Node<T> FixedPageBottom<T>(this Node<T> node, double value) where T : global::System.Windows.UIElement, new()
-    { node.SetProperty(BottomAttachedKey, value); return node; }
+    { node.SetProperty(s_BottomAttached, value); return node; }
 
     /// <summary>Sets the attached property <see cref="global::System.Windows.Documents.FixedPage.LeftProperty"/> on the node's element.</summary>
     public static Node<T> FixedPageLeft<T>(this Node<T> node, double value) where T : global::System.Windows.UIElement, new()
-    { node.SetProperty(LeftAttachedKey, value); return node; }
+    { node.SetProperty(s_LeftAttached, value); return node; }
 
     /// <summary>Sets the attached property <see cref="global::System.Windows.Documents.FixedPage.NavigateUriProperty"/> on the node's element.</summary>
     public static Node<T> FixedPageNavigateUri<T>(this Node<T> node, global::System.Uri value) where T : global::System.Windows.UIElement, new()
-    { node.SetProperty(NavigateUriAttachedKey, value); return node; }
+    { node.SetProperty(s_NavigateUriAttached, value); return node; }
 
     /// <summary>Sets the attached property <see cref="global::System.Windows.Documents.FixedPage.RightProperty"/> on the node's element.</summary>
     public static Node<T> FixedPageRight<T>(this Node<T> node, double value) where T : global::System.Windows.UIElement, new()
-    { node.SetProperty(RightAttachedKey, value); return node; }
+    { node.SetProperty(s_RightAttached, value); return node; }
 
     /// <summary>Sets the attached property <see cref="global::System.Windows.Documents.FixedPage.TopProperty"/> on the node's element.</summary>
     public static Node<T> FixedPageTop<T>(this Node<T> node, double value) where T : global::System.Windows.UIElement, new()
-    { node.SetProperty(TopAttachedKey, value); return node; }
+    { node.SetProperty(s_TopAttached, value); return node; }
 }
 
 /// <summary>NT Reactor methods of <see cref="global::System.Windows.Documents.Glyphs"/> (generated).</summary>
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static class GlyphsReactor
 {
-    internal static readonly global::NT.Reactor.PropertyKey BidiLevelKey = WpfKeys.Property<global::System.Windows.Documents.Glyphs, int>(global::System.Windows.Documents.Glyphs.BidiLevelProperty, "BidiLevel");
-    internal static readonly global::NT.Reactor.PropertyKey CaretStopsKey = WpfKeys.Property<global::System.Windows.Documents.Glyphs, string>(global::System.Windows.Documents.Glyphs.CaretStopsProperty, "CaretStops");
-    internal static readonly global::NT.Reactor.PropertyKey DeviceFontNameKey = WpfKeys.Property<global::System.Windows.Documents.Glyphs, string>(global::System.Windows.Documents.Glyphs.DeviceFontNameProperty, "DeviceFontName");
-    internal static readonly global::NT.Reactor.PropertyKey FillKey = WpfKeys.Property<global::System.Windows.Documents.Glyphs, global::System.Windows.Media.Brush>(global::System.Windows.Documents.Glyphs.FillProperty, "Fill");
-    internal static readonly global::NT.Reactor.PropertyKey FontRenderingEmSizeKey = WpfKeys.Property<global::System.Windows.Documents.Glyphs, double>(global::System.Windows.Documents.Glyphs.FontRenderingEmSizeProperty, "FontRenderingEmSize");
-    internal static readonly global::NT.Reactor.PropertyKey FontUriKey = WpfKeys.Property<global::System.Windows.Documents.Glyphs, global::System.Uri>(global::System.Windows.Documents.Glyphs.FontUriProperty, "FontUri");
-    internal static readonly global::NT.Reactor.PropertyKey IndicesKey = WpfKeys.Property<global::System.Windows.Documents.Glyphs, string>(global::System.Windows.Documents.Glyphs.IndicesProperty, "Indices");
-    internal static readonly global::NT.Reactor.PropertyKey IsSidewaysKey = WpfKeys.Property<global::System.Windows.Documents.Glyphs, bool>(global::System.Windows.Documents.Glyphs.IsSidewaysProperty, "IsSideways");
-    internal static readonly global::NT.Reactor.PropertyKey OriginXKey = WpfKeys.Property<global::System.Windows.Documents.Glyphs, double>(global::System.Windows.Documents.Glyphs.OriginXProperty, "OriginX");
-    internal static readonly global::NT.Reactor.PropertyKey OriginYKey = WpfKeys.Property<global::System.Windows.Documents.Glyphs, double>(global::System.Windows.Documents.Glyphs.OriginYProperty, "OriginY");
-    internal static readonly global::NT.Reactor.PropertyKey StyleSimulationsKey = WpfKeys.Property<global::System.Windows.Documents.Glyphs, global::System.Windows.Media.StyleSimulations>(global::System.Windows.Documents.Glyphs.StyleSimulationsProperty, "StyleSimulations");
-    internal static readonly global::NT.Reactor.PropertyKey UnicodeStringKey = WpfKeys.Property<global::System.Windows.Documents.Glyphs, string>(global::System.Windows.Documents.Glyphs.UnicodeStringProperty, "UnicodeString");
+    internal static readonly global::NT.Reactor.PropertyKey s_BidiLevelProperty = WpfKeys.Property<global::System.Windows.Documents.Glyphs, int>(global::System.Windows.Documents.Glyphs.BidiLevelProperty, "BidiLevel");
+    internal static readonly global::NT.Reactor.PropertyKey s_CaretStopsProperty = WpfKeys.Property<global::System.Windows.Documents.Glyphs, string>(global::System.Windows.Documents.Glyphs.CaretStopsProperty, "CaretStops");
+    internal static readonly global::NT.Reactor.PropertyKey s_DeviceFontNameProperty = WpfKeys.Property<global::System.Windows.Documents.Glyphs, string>(global::System.Windows.Documents.Glyphs.DeviceFontNameProperty, "DeviceFontName");
+    internal static readonly global::NT.Reactor.PropertyKey s_FillProperty = WpfKeys.Property<global::System.Windows.Documents.Glyphs, global::System.Windows.Media.Brush>(global::System.Windows.Documents.Glyphs.FillProperty, "Fill");
+    internal static readonly global::NT.Reactor.PropertyKey s_FontRenderingEmSizeProperty = WpfKeys.Property<global::System.Windows.Documents.Glyphs, double>(global::System.Windows.Documents.Glyphs.FontRenderingEmSizeProperty, "FontRenderingEmSize");
+    internal static readonly global::NT.Reactor.PropertyKey s_FontUriProperty = WpfKeys.Property<global::System.Windows.Documents.Glyphs, global::System.Uri>(global::System.Windows.Documents.Glyphs.FontUriProperty, "FontUri");
+    internal static readonly global::NT.Reactor.PropertyKey s_IndicesProperty = WpfKeys.Property<global::System.Windows.Documents.Glyphs, string>(global::System.Windows.Documents.Glyphs.IndicesProperty, "Indices");
+    internal static readonly global::NT.Reactor.PropertyKey s_IsSidewaysProperty = WpfKeys.Property<global::System.Windows.Documents.Glyphs, bool>(global::System.Windows.Documents.Glyphs.IsSidewaysProperty, "IsSideways");
+    internal static readonly global::NT.Reactor.PropertyKey s_OriginXProperty = WpfKeys.Property<global::System.Windows.Documents.Glyphs, double>(global::System.Windows.Documents.Glyphs.OriginXProperty, "OriginX");
+    internal static readonly global::NT.Reactor.PropertyKey s_OriginYProperty = WpfKeys.Property<global::System.Windows.Documents.Glyphs, double>(global::System.Windows.Documents.Glyphs.OriginYProperty, "OriginY");
+    internal static readonly global::NT.Reactor.PropertyKey s_StyleSimulationsProperty = WpfKeys.Property<global::System.Windows.Documents.Glyphs, global::System.Windows.Media.StyleSimulations>(global::System.Windows.Documents.Glyphs.StyleSimulationsProperty, "StyleSimulations");
+    internal static readonly global::NT.Reactor.PropertyKey s_UnicodeStringProperty = WpfKeys.Property<global::System.Windows.Documents.Glyphs, string>(global::System.Windows.Documents.Glyphs.UnicodeStringProperty, "UnicodeString");
 
     /// <summary>Sets <see cref="global::System.Windows.Documents.Glyphs.BidiLevel"/>.</summary>
     public static Node<global::System.Windows.Documents.Glyphs> BidiLevel(this Node<global::System.Windows.Documents.Glyphs> node, int value)
-    { node.SetProperty(BidiLevelKey, value); return node; }
+    { node.SetProperty(s_BidiLevelProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Documents.Glyphs.CaretStops"/>.</summary>
     public static Node<global::System.Windows.Documents.Glyphs> CaretStops(this Node<global::System.Windows.Documents.Glyphs> node, string value)
-    { node.SetProperty(CaretStopsKey, value); return node; }
+    { node.SetProperty(s_CaretStopsProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Documents.Glyphs.DeviceFontName"/>.</summary>
     public static Node<global::System.Windows.Documents.Glyphs> DeviceFontName(this Node<global::System.Windows.Documents.Glyphs> node, string value)
-    { node.SetProperty(DeviceFontNameKey, value); return node; }
+    { node.SetProperty(s_DeviceFontNameProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Documents.Glyphs.Fill"/>.</summary>
     public static Node<global::System.Windows.Documents.Glyphs> Fill(this Node<global::System.Windows.Documents.Glyphs> node, global::System.Windows.Media.Brush value)
-    { node.SetProperty(FillKey, value); return node; }
+    { node.SetProperty(s_FillProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Documents.Glyphs.FontRenderingEmSize"/>.</summary>
     public static Node<global::System.Windows.Documents.Glyphs> FontRenderingEmSize(this Node<global::System.Windows.Documents.Glyphs> node, double value)
-    { node.SetProperty(FontRenderingEmSizeKey, value); return node; }
+    { node.SetProperty(s_FontRenderingEmSizeProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Documents.Glyphs.FontUri"/>.</summary>
     public static Node<global::System.Windows.Documents.Glyphs> FontUri(this Node<global::System.Windows.Documents.Glyphs> node, global::System.Uri value)
-    { node.SetProperty(FontUriKey, value); return node; }
+    { node.SetProperty(s_FontUriProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Documents.Glyphs.Indices"/>.</summary>
     public static Node<global::System.Windows.Documents.Glyphs> Indices(this Node<global::System.Windows.Documents.Glyphs> node, string value)
-    { node.SetProperty(IndicesKey, value); return node; }
+    { node.SetProperty(s_IndicesProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Documents.Glyphs.IsSideways"/>.</summary>
     public static Node<global::System.Windows.Documents.Glyphs> IsSideways(this Node<global::System.Windows.Documents.Glyphs> node, bool value = true)
-    { node.SetProperty(IsSidewaysKey, value); return node; }
+    { node.SetProperty(s_IsSidewaysProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Documents.Glyphs.OriginX"/>.</summary>
     public static Node<global::System.Windows.Documents.Glyphs> OriginX(this Node<global::System.Windows.Documents.Glyphs> node, double value)
-    { node.SetProperty(OriginXKey, value); return node; }
+    { node.SetProperty(s_OriginXProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Documents.Glyphs.OriginY"/>.</summary>
     public static Node<global::System.Windows.Documents.Glyphs> OriginY(this Node<global::System.Windows.Documents.Glyphs> node, double value)
-    { node.SetProperty(OriginYKey, value); return node; }
+    { node.SetProperty(s_OriginYProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Documents.Glyphs.StyleSimulations"/>.</summary>
     public static Node<global::System.Windows.Documents.Glyphs> StyleSimulations(this Node<global::System.Windows.Documents.Glyphs> node, global::System.Windows.Media.StyleSimulations value)
-    { node.SetProperty(StyleSimulationsKey, value); return node; }
+    { node.SetProperty(s_StyleSimulationsProperty, value); return node; }
 
     /// <summary>Sets <see cref="global::System.Windows.Documents.Glyphs.UnicodeString"/>.</summary>
     public static Node<global::System.Windows.Documents.Glyphs> UnicodeString(this Node<global::System.Windows.Documents.Glyphs> node, string value)
-    { node.SetProperty(UnicodeStringKey, value); return node; }
+    { node.SetProperty(s_UnicodeStringProperty, value); return node; }
 }
 
 /// <summary>NT Reactor methods of <see cref="global::System.Windows.Documents.PageContent"/> (generated).</summary>
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static class PageContentReactor
 {
-    internal static readonly global::NT.Reactor.PropertyKey SourceKey = WpfKeys.Property<global::System.Windows.Documents.PageContent, global::System.Uri>(global::System.Windows.Documents.PageContent.SourceProperty, "Source");
-    internal static readonly global::NT.Reactor.EventKey GetPageRootCompletedEvent = new global::NT.Reactor.EventKey<global::System.Windows.Documents.PageContent, global::System.Windows.Documents.GetPageRootCompletedEventHandler>("GetPageRootCompleted", static (c, h) => c.GetPageRootCompleted += h, static (c, h) => c.GetPageRootCompleted -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Documents.PageContent, global::System.Windows.Documents.GetPageRootCompletedEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.PropertyKey s_SourceProperty = WpfKeys.Property<global::System.Windows.Documents.PageContent, global::System.Uri>(global::System.Windows.Documents.PageContent.SourceProperty, "Source");
+    internal static readonly global::NT.Reactor.EventKey s_GetPageRootCompletedEvent = new global::NT.Reactor.EventKey<global::System.Windows.Documents.PageContent, global::System.Windows.Documents.GetPageRootCompletedEventHandler>("GetPageRootCompleted", static (c, h) => c.GetPageRootCompleted += h, static (c, h) => c.GetPageRootCompleted -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Documents.PageContent, global::System.Windows.Documents.GetPageRootCompletedEventArgs>?)sink.Handler)?.Invoke(c, e));
 
     /// <summary>Sets <see cref="global::System.Windows.Documents.PageContent.Source"/>.</summary>
     public static Node<global::System.Windows.Documents.PageContent> Source(this Node<global::System.Windows.Documents.PageContent> node, global::System.Uri value)
-    { node.SetProperty(SourceKey, value); return node; }
+    { node.SetProperty(s_SourceProperty, value); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Documents.PageContent.GetPageRootCompleted"/>.</summary>
     public static Node<global::System.Windows.Documents.PageContent> OnGetPageRootCompleted(this Node<global::System.Windows.Documents.PageContent> node, global::System.Action<global::System.Windows.Documents.PageContent> handler)
-    { node.SetHandler(GetPageRootCompletedEvent, (global::System.Action<global::System.Windows.Documents.PageContent, global::System.Windows.Documents.GetPageRootCompletedEventArgs>)((c, _) => handler((global::System.Windows.Documents.PageContent)c))); return node; }
+    { node.SetHandler(s_GetPageRootCompletedEvent, (global::System.Action<global::System.Windows.Documents.PageContent, global::System.Windows.Documents.GetPageRootCompletedEventArgs>)((c, _) => handler((global::System.Windows.Documents.PageContent)c))); return node; }
 
     /// <summary>Handles <see cref="global::System.Windows.Documents.PageContent.GetPageRootCompleted"/>.</summary>
     public static Node<global::System.Windows.Documents.PageContent> OnGetPageRootCompleted(this Node<global::System.Windows.Documents.PageContent> node, global::System.Action<global::System.Windows.Documents.PageContent, global::System.Windows.Documents.GetPageRootCompletedEventArgs> handler)
-    { node.SetHandler(GetPageRootCompletedEvent, (global::System.Action<global::System.Windows.Documents.PageContent, global::System.Windows.Documents.GetPageRootCompletedEventArgs>)((c, e) => handler((global::System.Windows.Documents.PageContent)c, e))); return node; }
+    { node.SetHandler(s_GetPageRootCompletedEvent, (global::System.Action<global::System.Windows.Documents.PageContent, global::System.Windows.Documents.GetPageRootCompletedEventArgs>)((c, e) => handler((global::System.Windows.Documents.PageContent)c, e))); return node; }
 }
