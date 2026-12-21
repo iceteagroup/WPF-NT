@@ -1,0 +1,18 @@
+<Project>
+  <!-- Replaces the repository's Directory.Build.targets (Arcade), as Directory.Build.props next to it. -->
+
+  <!-- WPF NT's WindowsBase, not the facade of the same name in the .NET reference pack (as eng/WpfArcadeSdk). -->
+  <ItemGroup>
+    <DefaultReferenceExclusion Include="WindowsBase" />
+  </ItemGroup>
+  <Target Name="FilterImplicitAssemblyReferences" AfterTargets="ResolveTargetingPackAssets"
+          BeforeTargets="_HandlePackageFileConflicts;ResolveAssemblyReferences">
+    <ItemGroup>
+      <_referenceExclusion Include="@(DefaultReferenceExclusion)">
+        <AssemblyName>%(DefaultReferenceExclusion.Identity)</AssemblyName>
+        <ExternallyResolved>true</ExternallyResolved>
+      </_referenceExclusion>
+      <Reference Remove="@(_referenceExclusion)" MatchOnMetadata="AssemblyName;ExternallyResolved" />
+    </ItemGroup>
+  </Target>
+</Project>
