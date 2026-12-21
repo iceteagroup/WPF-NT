@@ -4,6 +4,7 @@ click Inc
 click Inc
 click Inc
 expect CounterLabel Text Counter: 3
+expect Stars Text Stars: 3
 set NameBox Luca
 expect Greeting Text Hello, Luca
 click Agree
@@ -17,4 +18,5 @@ expect CounterLabel Text Counter: 3
 shot $OUT/wpf-reactor.png
 click Reset
 expect CounterLabel Text Counter: 0
+expect Stars Text Stars: 0
 expect ChildLabel Text Child component: 1

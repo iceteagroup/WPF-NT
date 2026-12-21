@@ -25,10 +25,13 @@
        NT.Reactor.dll (and its XML docs) into the package next to the adapter. -->
   <ItemGroup>
     <ProjectReference Include="$(NtReactorCoreProject)" PrivateAssets="all" />
+    <!-- The source generator for [assembly: ReactorWrapper(typeof(...))]: built first, packed under analyzers/dotnet/cs. -->
+    <ProjectReference Include="$(NtReactorGeneratorProject)" ReferenceOutputAssembly="false" PrivateAssets="all" />
   </ItemGroup>
 
   <PropertyGroup>
     <TargetsForTfmSpecificBuildOutput>$(TargetsForTfmSpecificBuildOutput);IncludeCore</TargetsForTfmSpecificBuildOutput>
+    <TargetsForTfmSpecificContentInPackage>$(TargetsForTfmSpecificContentInPackage);IncludeGenerator</TargetsForTfmSpecificContentInPackage>
   </PropertyGroup>
 
   <Target Name="IncludeCore" DependsOnTargets="ResolveReferences">
@@ -36,6 +39,15 @@
       <_CoreAssembly Include="@(ReferenceCopyLocalPaths)" Condition="'%(ReferenceCopyLocalPaths.ReferenceSourceTarget)' == 'ProjectReference' And '%(Extension)' == '.dll'" />
       <BuildOutputInPackage Include="@(_CoreAssembly)" />
       <BuildOutputInPackage Include="@(_CoreAssembly->'%(RootDir)%(Directory)%(Filename).xml')" Condition="Exists('%(RootDir)%(Directory)%(Filename).xml')" />
+    </ItemGroup>
+  </Target>
+
+  <Target Name="IncludeGenerator">
+    <MSBuild Projects="$(NtReactorGeneratorProject)" Targets="GetTargetPath" Properties="Configuration=$(Configuration)" RemoveProperties="TargetFramework">
+      <Output TaskParameter="TargetOutputs" ItemName="_NtReactorGenerator" />
+    </MSBuild>
+    <ItemGroup>
+      <TfmSpecificPackageFile Include="@(_NtReactorGenerator)" PackagePath="analyzers/dotnet/cs" />
     </ItemGroup>
   </Target>
 

@@ -26,3 +26,6 @@ Every public element of WPF NT and its modern controls has a factory (`Button()`
 property (`.Content(...)`, `.IsEnabled(false)`), two per event (`.OnClick(b => ...)`, `.OnClick((b, e) => ...)`) and
 one per attached property (`.GridRow(1)`, `.DockPanelDock(Dock.Top)`). The same model is available for WinForms NT
 (`IceTeaGroup.WinForms-NT.Reactor`) and MAUI NT (`IceTeaGroup.MAUI-NT.Reactor`).
+
+Your own and third-party controls get the same methods from `[assembly: ReactorWrapper(typeof(MyControl))]`: the
+package includes a source generator that writes them at compile time.

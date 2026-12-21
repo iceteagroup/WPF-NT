@@ -25,6 +25,7 @@ public sealed class MainPage : ReactorComponent<MainState>
             StackPanel().Margin(new Thickness(20)).Children(
                 TextBlock().Text("NT Reactor on WPF NT").FontSize(24).Name("Title"),
                 TextBlock().Text($"Counter: {State.Count}").Name("CounterLabel"),
+                Badge().Caption("Stars").Count(State.Count).Name("Stars"),
                 StackPanel().Orientation(Orientation.Horizontal).Children(
                     Button().Content("Increment").Name("Inc").Margin(new Thickness(0, 4, 8, 4)).OnClick(_ => SetState(s => s.Count++)),
                     Button().Content("Reset").Name("Reset").Margin(new Thickness(0, 4, 0, 4)).OnClick(_ => SetState(s => s.Count = 0))),

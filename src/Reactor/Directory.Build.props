@@ -7,6 +7,7 @@
          package carries NT.Reactor.dll; there is no core package. NtReactorSource points elsewhere for a local checkout. -->
     <NtReactorSource Condition="'$(NtReactorSource)' == ''">$(MSBuildThisFileDirectory)core</NtReactorSource>
     <NtReactorCoreProject>$([MSBuild]::NormalizePath('$(NtReactorSource)', 'src/NT.Reactor/NT.Reactor.csproj'))</NtReactorCoreProject>
+    <NtReactorGeneratorProject>$([MSBuild]::NormalizePath('$(NtReactorSource)', 'src/NT.Reactor.Generator/NT.Reactor.Generator.csproj'))</NtReactorGeneratorProject>
     <WpfNtPackageVersion Condition="'$(WpfNtPackageVersion)' == ''">1.0.0-preview.10</WpfNtPackageVersion>
     <ReactorVersion Condition="'$(ReactorVersion)' == ''">1.0.0-preview.1</ReactorVersion>
     <TargetFramework>net10.0</TargetFramework>
