@@ -71,6 +71,7 @@ the headless platform), which have no device features (`IPlatform.Device` is nul
 | `Flashlight` | not supported | not supported | `CameraManager.SetTorchMode` (no permission) | the back camera's torch (`AVCaptureDevice`) |
 | `Geocoding` | an application `Provider` only | an application `Provider` only | `Geocoder` (the device's geocoding service; none without Google Play) | `CLGeocoder` |
 | `AppShortcuts` | not supported | not supported | dynamic shortcuts (`ShortcutManager`, Android 7.1+; the icon a drawable by name) | home screen quick actions (`UIApplicationShortcutItem`; the icon an SF Symbol or an image by name) |
+| `AI` | not supported | not supported | Gemini Nano through ML Kit, with `GeminiNanoChatClient` of Microsoft.Maui.Essentials.AI (dotnet/maui-labs, preview; no .NET MAUI dependency); API 26+ and an AICore device; the model is downloaded only by `DownloadModelAsync` | Apple Intelligence (Foundation Models, iOS 26+) through `Native/NTAI`, a Swift framework built by the `XcodeProject` item that exposes the Swift-only API to Objective-C; text and streaming (tools, JSON schema and images throw `NotSupportedException`) |
 
 A module that a platform does not have reports `IsSupported` false and its actions throw
 `PlatformNotSupportedException`, except the fallbacks above. The Android and iOS backends are not compiled in this

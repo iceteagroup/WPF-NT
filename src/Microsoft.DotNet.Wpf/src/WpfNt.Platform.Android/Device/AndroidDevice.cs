@@ -65,6 +65,10 @@ internal sealed partial class AndroidDevice : IPlatformDevice
         Flashlight = new AndroidFlashlight(this);
         Geocoding = new AndroidGeocoding(this);
         AppShortcuts = new AndroidAppShortcuts(this);
+        if (OperatingSystem.IsAndroidVersionAtLeast(26))
+        {
+            AI = new AndroidAI();
+        }
     }
 
     internal AndroidPlatform Platform => _platform;
@@ -124,6 +128,9 @@ internal sealed partial class AndroidDevice : IPlatformDevice
 
     public AndroidAppShortcuts AppShortcuts { get; }
 
+    /// <summary>Gemini Nano (API 26 or later), or <see langword="null"/>.</summary>
+    public IPlatformAI? AI { get; }
+
     IPlatformPermissions? IPlatformDevice.Permissions => Permissions;
 
     IPlatformLauncher? IPlatformDevice.Launcher => Launcher;
@@ -175,6 +182,8 @@ internal sealed partial class AndroidDevice : IPlatformDevice
     IPlatformGeocoding? IPlatformDevice.Geocoding => AndroidGeocoding.IsPresent ? Geocoding : null;
 
     IPlatformAppShortcuts? IPlatformDevice.AppShortcuts => AppShortcuts;
+
+    IPlatformAI? IPlatformDevice.AI => AI;
 
     internal static int SdkInt => (int)global::Android.OS.Build.VERSION.SdkInt;
 

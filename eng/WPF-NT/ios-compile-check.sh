@@ -76,6 +76,8 @@ cat > "$work/IosCompileCheck.csproj" <<PROJ
     <Reference Include="$prebuilt/lib/System.Xaml.dll" />
     <Reference Include="$prebuilt/lib/UIAutomationProvider.dll" />
     <Reference Include="$prebuilt/lib/UIAutomationTypes.dll" />
+    <!-- Device.AI (Device/IosAI.cs), as in WpfNt.Platform.iOS.csproj. -->
+    <PackageReference Include="Microsoft.Extensions.AI.Abstractions" Version="10.4.1" />
   </ItemGroup>
   <!-- WPF NT's WindowsBase, not the facade of the same name in the .NET reference pack. -->
   <Target Name="WpfNtRemoveWindowsBaseFacade" AfterTargets="ResolveTargetingPackAssets">

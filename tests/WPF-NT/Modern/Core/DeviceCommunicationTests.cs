@@ -82,6 +82,13 @@ public sealed class DeviceCommunicationTests : DeviceTest
         True(!Device.HapticFeedback.IsSupported, "no haptics");
         Throws<PlatformNotSupportedException>(() => Device.HapticFeedback.Perform(HapticFeedbackType.Click));
 
+        // No on-device language model.
+        True(!Device.AI.IsSupported && Device.AI.ModelName is null, "no language model");
+        Equal(AIModelAvailability.NotSupported, Run(Device.AI.GetStatusAsync()).Availability);
+        Throws<PlatformNotSupportedException>(() => _ = Device.AI.ChatClient);
+        Throws<PlatformNotSupportedException>(() => _ = Device.AI.DownloadModelAsync());
+        Throws<PlatformNotSupportedException>(() => _ = Device.AI.AskAsync("Hello"));
+
         // E-mail, dialer and maps open links with the shell; mailto: cannot attach files.
         True(Device.Email.IsSupported && Device.Email.IsComposeSupported, "e-mail");
         True(Device.PhoneDialer.IsSupported && Device.Map.IsSupported, "dialer and map");

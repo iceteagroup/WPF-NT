@@ -234,6 +234,9 @@ fi
 
 if [ -n "$iosDll" ]; then
   mkdir -p "$stage/backends/ios"; cp "$iosDll" "$stage/backends/ios/"
+  # Device.AI: the NTAI framework (the Swift bridge to Foundation Models) that Xcode built next to the assembly; an iOS
+  # application that references the assembly links the native references of its .resources.zip.
+  [ ! -f "${iosDll%.dll}.resources.zip" ] || cp "${iosDll%.dll}.resources.zip" "$stage/backends/ios/"
   echo "built with the iOS workload on macOS" > "$stage/.pack/ios"
 fi
 if $stageOnly; then

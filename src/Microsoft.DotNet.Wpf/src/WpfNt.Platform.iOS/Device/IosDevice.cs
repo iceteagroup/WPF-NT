@@ -58,6 +58,11 @@ internal sealed partial class IosDevice : IPlatformDevice
         Flashlight = new IosFlashlight();
         Geocoding = new IosGeocoding();
         AppShortcuts = new IosAppShortcuts();
+        if (OperatingSystem.IsIOSVersionAtLeast(26) && IosAI.IsPresent)
+        {
+            AI = new IosAI();
+        }
+
         _main = new IosMainThread(this);
     }
 
@@ -113,6 +118,9 @@ internal sealed partial class IosDevice : IPlatformDevice
 
     public IosAppShortcuts AppShortcuts { get; }
 
+    /// <summary>Apple Intelligence (iOS 26 or later), or <see langword="null"/>. Thread-safe: not wrapped by <see cref="IosMainThread"/>.</summary>
+    public IPlatformAI? AI { get; }
+
     IPlatformPermissions? IPlatformDevice.Permissions => _main.Permissions;
 
     IPlatformLauncher? IPlatformDevice.Launcher => _main.Launcher;
@@ -167,6 +175,8 @@ internal sealed partial class IosDevice : IPlatformDevice
     IPlatformGeocoding? IPlatformDevice.Geocoding => _main.Geocoding;
 
     IPlatformAppShortcuts? IPlatformDevice.AppShortcuts => _main.AppShortcuts;
+
+    IPlatformAI? IPlatformDevice.AI => AI;
 
     internal static void Log(string message) => IosLog.Info(message);
 

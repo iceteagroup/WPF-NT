@@ -35,6 +35,22 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- IChatClient, the API of the on-device language model (Device.AI). -->
+    <PackageReference Include="Microsoft.Extensions.AI.Abstractions" Version="10.4.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!--
+      Device.AI: Apple's on-device model (Foundation Models) has a Swift-only API. Native/NTAI is a small Swift framework
+      that exposes it as Objective-C classes (Device/IosAI.cs calls them through the Objective-C runtime); Xcode builds
+      it with the project, and it ships with the assembly, as Microsoft.Maui.Essentials.AI ships its own bridge.
+    -->
+    <XcodeProject Include="Native/NTAI/NTAI.xcodeproj">
+      <SchemeName>NTAI</SchemeName>
+    </XcodeProject>
+  </ItemGroup>
+
+  <ItemGroup>
     <!-- Touch code shared by the Android and iOS backends (WPF level; also compiled into the headless tests). -->
     <Compile Include="../WpfNt.Platform.Mobile/*.cs" Link="Mobile/%(Filename)%(Extension)" />
     <!-- The links and MIME types of the device features (internal to WpfNt.Platform, which is signed). -->

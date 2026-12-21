@@ -126,6 +126,17 @@
     <Reference Include="$(_WpfNtPackageDir)backends/ios/WpfNt.Platform.iOS.dll" Private="true"
                Condition="'$(_WpfNtIsIOS)' == 'true' And '$(_WpfNtIsApp)' == 'true'" />
   </ItemGroup>
+
+  <!--
+    Device.AI on Android: the Android backend uses Gemini Nano through Microsoft.Maui.Essentials.AI (dotnet/maui-labs,
+    preview; no .NET MAUI dependency), which the backend assembly does not bring by itself.
+  -->
+  <PropertyGroup>
+    <WpfNtEssentialsAIVersion Condition="'$(WpfNtEssentialsAIVersion)' == ''">11.0.0-preview.13.26618.3</WpfNtEssentialsAIVersion>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(_WpfNtIsAndroid)' == 'true' And '$(_WpfNtIsApp)' == 'true'">
+    <PackageReference Include="Microsoft.Maui.Essentials.AI" Version="$(WpfNtEssentialsAIVersion)" IsImplicitlyDefined="true" />
+  </ItemGroup>
   <!-- Startup hooks are off in trimmed applications unless asked for: the layer's hook is. -->
   <PropertyGroup Condition="'$(WpfNtWin32Compat)' == 'true' And '$(PublishTrimmed)' == 'true'">
     <StartupHookSupport Condition="'$(StartupHookSupport)' == ''">true</StartupHookSupport>
