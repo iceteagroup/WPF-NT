@@ -407,6 +407,8 @@ that cannot be done (an unknown item, a disabled part) is an `AutomationExceptio
 | `CommandPalette` (its popup view while open) | `open`, `filter`, `run_command`, `select`, `submit`, `close` | Text, Shortcut, Group, Description, Enabled, Selected (`commands`) |
 | `QueryBuilder` | `add_rule`, `set_rule`, `remove_rule`, `add_group`, `remove_group`, `set_combinator` | Group, Rule, Field, Operator, Value, Combinator; the expression (`query`) |
 | `DiffViewer` | `next_change`, `previous_change`, `click_field`, `revert`, `show_unchanged` | Field, Old, New, Changed (`diff`) |
+| `ChatBox` | `send` (types and clicks), `stop`, `click_suggestion`, `click_tool`, `click_link`, `click_attachment`, `scroll_to_message` | Sender, Time, Text, Status; the title, the input, suggestions, who is typing, tools (`chat`) |
+| `MarkdownView`, `HtmlView` | `click_link`, `select_text` | Text (a row per line); links (`formatted text`) |
 | `DropZone` | `add_files` (what a drop does), `browse`, `click_file`, `remove_file`, `upload`, `cancel_upload`, `clear` | Name, Size, Type, Status, Message (`files`) |
 | `ContentDialog`, `InfoBar` | `primary`, `secondary`, `close`; `close`, `click_action` | title, content, buttons; severity, title, message |
 | `Flyout`, `MenuFlyout` | `open`, `close`; `click_item` (`Export > PDF`) | content; the menu as a flat tree (`menu`) |

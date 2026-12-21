@@ -145,6 +145,13 @@ def modern_role(name):
         "RatingControl.Rated": "Primary", "RatingControl.Unrated": "Outline", "RatingControl.Placeholder": "OnSurfaceVariant",
         "RatingControl.Caption": "OnSurfaceVariant", "RatingControl.Focus": "OnSurface",
         "ColorPicker.Border": "OutlineVariant", "ColorPicker.Focus": "OnSurface", "ColorPicker.Text": "OnSurface",
+        # Chat (ChatBox, and MarkdownView and HtmlView, which share the Markdown names).
+        "ChatBox.Background": "Surface", "ChatBox.Line": "OutlineVariant", "ChatBox.MutedText": "OnSurfaceVariant",
+        "ChatBox.Accent": "Primary", "ChatBox.Accent.Text": "OnPrimary", "ChatBox.Hover": "SurfaceContainerHigh",
+        "ChatBox.Input": "Surface", "ChatBox.Input.Border": "Outline", "ChatBox.Avatar": "SecondaryContainer",
+        "ChatBox.OwnBubble": "PrimaryContainer", "ChatBox.OwnBubble.Text": "OnPrimaryContainer",
+        "Markdown.MutedText": "OnSurfaceVariant", "Markdown.Accent": "Primary", "Markdown.Link": "Primary",
+        "Markdown.Table.Header": "SurfaceContainerLow", "Markdown.Selection": "PrimaryContainer",
     }
     if name in explicit:
         return explicit[name]

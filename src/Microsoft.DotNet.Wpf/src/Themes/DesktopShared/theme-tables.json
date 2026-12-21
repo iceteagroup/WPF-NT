@@ -488,6 +488,62 @@
    "Warning"
   ],
   [
+   "ChatBox.Accent",
+   "Accent"
+  ],
+  [
+   "ChatBox.Accent.Text",
+   "OnAccent"
+  ],
+  [
+   "ChatBox.Avatar",
+   "AccentSoft"
+  ],
+  [
+   "ChatBox.Background",
+   "ViewBackground"
+  ],
+  [
+   "ChatBox.Border",
+   "Border"
+  ],
+  [
+   "ChatBox.Danger",
+   "Danger"
+  ],
+  [
+   "ChatBox.Hover",
+   "HoverBackground"
+  ],
+  [
+   "ChatBox.Input",
+   "ViewBackground"
+  ],
+  [
+   "ChatBox.Input.Border",
+   "ControlBorder"
+  ],
+  [
+   "ChatBox.Line",
+   "Border"
+  ],
+  [
+   "ChatBox.MutedText",
+   "MutedForeground"
+  ],
+  [
+   "ChatBox.OwnBubble",
+   "AccentSoft"
+  ],
+  [
+   "ChatBox.OwnBubble.Text",
+   "OnAccentSoft"
+  ],
+  [
+   "ChatBox.Text",
+   "ViewForeground"
+  ],
+  [
    "ChipLabel.CloseHoverText",
    "ViewForeground"
   ],
@@ -1074,6 +1130,38 @@
   [
    "MapView.Warning",
    "Warning"
+  ],
+  [
+   "Markdown.Accent",
+   "Accent"
+  ],
+  [
+   "Markdown.Border",
+   "Border"
+  ],
+  [
+   "Markdown.Code.Background",
+   "ViewAlternate"
+  ],
+  [
+   "Markdown.Link",
+   "Link"
+  ],
+  [
+   "Markdown.MutedText",
+   "MutedForeground"
+  ],
+  [
+   "Markdown.Selection",
+   "AccentSoft"
+  ],
+  [
+   "Markdown.Table.Header",
+   "ViewAlternate"
+  ],
+  [
+   "Markdown.Text",
+   "ViewForeground"
   ],
   [
    "MediaPlayerView.Background",

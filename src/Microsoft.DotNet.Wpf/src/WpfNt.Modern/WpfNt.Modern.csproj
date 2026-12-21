@@ -24,6 +24,13 @@
   </PropertyGroup>
   <Import Project="$(WpfNtRoot)eng/WPF-NT/WpfNtApp.targets" />
   <ItemGroup>
+    <!--
+      The formatted text views and the ChatBox draw with SDM (System.Drawing.Markup), which the import above references at
+      run time only. The alias keeps its System.Drawing apart from the names of WPF and .NET.
+    -->
+    <PackageReference Update="IceTeaGroup.SystemDrawing-NT" ExcludeAssets="none" Aliases="sdm" />
+  </ItemGroup>
+  <ItemGroup>
     <Compile Include="**/*.cs" Exclude="obj/**;bin/**" />
     <Page Include="Themes/*.xaml" Generator="MSBuild:Compile" />
     <InternalsVisibleTo Include="WpfNt.Modern.Tests" />

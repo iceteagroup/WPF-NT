@@ -28,7 +28,7 @@ public sealed class HarnessTests : ModernTest
     public void GenericDictionaryLoads()
     {
         var generic = (ResourceDictionary)Application.LoadComponent(new Uri("/WpfNt.Modern;component/Themes/Generic.xaml", UriKind.Relative));
-        Equal(5, generic.MergedDictionaries.Count);
+        Equal(6, generic.MergedDictionaries.Count);
     }
 
     [Test]

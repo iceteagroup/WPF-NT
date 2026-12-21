@@ -269,6 +269,21 @@ internal static class PreviewGallery
             stepper,
             Row(kpi, gauge),
             new MeterBar { Label = "Storage", Value = 42, Maximum = 120, Width = 400, HorizontalAlignment = HorizontalAlignment.Left }));
+        left.Children.Add(Section("Chat", Chat()));
         return Columns(left, right);
+    }
+
+    private static ChatBox Chat()
+    {
+        var me = new ChatBoxUser("You");
+        var anna = new ChatBoxUser("Anna Weber");
+        var time = new DateTime(2026, 11, 18, 9, 12, 0);
+        var chat = new ChatBox { User = me, Title = "Warehouse", Subtitle = "Anna and you", ShowDays = false, Width = 380, Height = 380, HorizontalAlignment = HorizontalAlignment.Left };
+        chat.Tools.Add(new ChatBoxTool("Attach"));
+        chat.Tools.Add(new ChatBoxTool("Copy") { Placement = ChatBoxToolPlacement.Message });
+        chat.Suggestions.Add("Thanks!");
+        chat.Messages.Add(new ChatBoxMessage(me, "Which beverages are running low?") { Time = time, Status = ChatBoxMessageStatus.Read });
+        chat.Messages.Add(new ChatBoxMessage(anna, "Only **Outback Lager**, see the [stock list](stock).\n\n| Product | Stock |\n|---|--:|\n| Chang | 57 |\n| Outback Lager | 25 |") { Time = time.AddMinutes(2) });
+        return chat;
     }
 }

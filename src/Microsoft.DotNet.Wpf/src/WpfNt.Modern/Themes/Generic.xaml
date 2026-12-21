@@ -10,5 +10,6 @@
     <ResourceDictionary Source="/WpfNt.Modern;component/Themes/Planning.xaml" />
     <ResourceDictionary Source="/WpfNt.Modern;component/Themes/Grid.xaml" />
     <ResourceDictionary Source="/WpfNt.Modern;component/Themes/Media.xaml" />
+    <ResourceDictionary Source="/WpfNt.Modern;component/Themes/Chat.xaml" />
   </ResourceDictionary.MergedDictionaries>
 </ResourceDictionary>

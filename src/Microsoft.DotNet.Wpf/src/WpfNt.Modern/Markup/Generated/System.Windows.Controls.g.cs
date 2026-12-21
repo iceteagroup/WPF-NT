@@ -1147,6 +1147,291 @@ public static class ChartViewMarkup
     { target.ZoomChanged += (_, e) => handler(target, e); return target; }
 }
 
+/// <summary>Fluent markup methods of <see cref="global::System.Windows.Controls.ChatBox"/> (generated).</summary>
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+public static class ChatBoxMarkup
+{
+    /// <summary>Adds <paramref name="items"/> to <see cref="global::System.Windows.Controls.ChatBox.Attachments"/> and returns <paramref name="target"/>.</summary>
+    public static T Attachments<T>(this T target, params global::System.Windows.Controls.ChatBoxAttachmentPart[] items) where T : global::System.Windows.Controls.ChatBox
+    { var collection = target.Attachments; foreach (var item in items) collection.Add(item); return target; }
+
+    /// <summary>Adds <paramref name="items"/> to <see cref="global::System.Windows.Controls.ChatBox.BlockTemplates"/> and returns <paramref name="target"/>.</summary>
+    public static T BlockTemplates<T>(this T target, params global::System.Windows.Controls.MarkupTemplate[] items) where T : global::System.Windows.Controls.ChatBox
+    { var collection = target.BlockTemplates; foreach (var item in items) collection.Add(item); return target; }
+
+    /// <summary>Sets <see cref="global::System.Windows.Controls.ChatBox.BubbleRadius"/> and returns <paramref name="target"/>.</summary>
+    public static T BubbleRadius<T>(this T target, double value) where T : global::System.Windows.Controls.ChatBox
+    { target.BubbleRadius = value; return target; }
+
+    /// <summary>Sets <see cref="global::System.Windows.Controls.ChatBox.CornerRadius"/> and returns <paramref name="target"/>.</summary>
+    public static T CornerRadius<T>(this T target, global::System.Windows.CornerRadius value) where T : global::System.Windows.Controls.ChatBox
+    { target.CornerRadius = value; return target; }
+
+    /// <summary>Sets <see cref="global::System.Windows.Controls.ChatBox.EmptyView"/> and returns <paramref name="target"/>.</summary>
+    public static T EmptyView<T>(this T target, object value) where T : global::System.Windows.Controls.ChatBox
+    { target.EmptyView = value; return target; }
+
+    /// <summary>Sets <see cref="global::System.Windows.Controls.ChatBox.EmptyViewTemplate"/> and returns <paramref name="target"/>.</summary>
+    public static T EmptyViewTemplate<T>(this T target, global::System.Windows.DataTemplate value) where T : global::System.Windows.Controls.ChatBox
+    { target.EmptyViewTemplate = value; return target; }
+
+    /// <summary>Sets <see cref="global::System.Windows.Controls.ChatBox.Header"/> and returns <paramref name="target"/>.</summary>
+    public static T Header<T>(this T target, object value) where T : global::System.Windows.Controls.ChatBox
+    { target.Header = value; return target; }
+
+    /// <summary>Sets <see cref="global::System.Windows.Controls.ChatBox.HeaderTemplate"/> and returns <paramref name="target"/>.</summary>
+    public static T HeaderTemplate<T>(this T target, global::System.Windows.DataTemplate value) where T : global::System.Windows.Controls.ChatBox
+    { target.HeaderTemplate = value; return target; }
+
+    /// <summary>Sets <see cref="global::System.Windows.Controls.ChatBox.InputArea"/> and returns <paramref name="target"/>.</summary>
+    public static T InputArea<T>(this T target, object value) where T : global::System.Windows.Controls.ChatBox
+    { target.InputArea = value; return target; }
+
+    /// <summary>Sets <see cref="global::System.Windows.Controls.ChatBox.InputAreaTemplate"/> and returns <paramref name="target"/>.</summary>
+    public static T InputAreaTemplate<T>(this T target, global::System.Windows.DataTemplate value) where T : global::System.Windows.Controls.ChatBox
+    { target.InputAreaTemplate = value; return target; }
+
+    /// <summary>Sets <see cref="global::System.Windows.Controls.ChatBox.InputFormat"/> and returns <paramref name="target"/>.</summary>
+    public static T InputFormat<T>(this T target, global::System.Windows.Controls.ChatBoxTextFormat value) where T : global::System.Windows.Controls.ChatBox
+    { target.InputFormat = value; return target; }
+
+    /// <summary>Sets <see cref="global::System.Windows.Controls.ChatBox.InputText"/> and returns <paramref name="target"/>.</summary>
+    public static T InputText<T>(this T target, string value) where T : global::System.Windows.Controls.ChatBox
+    { target.InputText = value; return target; }
+
+    /// <summary>Sets <see cref="global::System.Windows.Controls.ChatBox.IsBusy"/> and returns <paramref name="target"/>.</summary>
+    public static T IsBusy<T>(this T target, bool value = true) where T : global::System.Windows.Controls.ChatBox
+    { target.IsBusy = value; return target; }
+
+    /// <summary>Sets <see cref="global::System.Windows.Controls.ChatBox.IsReadOnly"/> and returns <paramref name="target"/>.</summary>
+    public static T IsReadOnly<T>(this T target, bool value = true) where T : global::System.Windows.Controls.ChatBox
+    { target.IsReadOnly = value; return target; }
+
+    /// <summary>Sets <see cref="global::System.Windows.Controls.ChatBox.Messages"/> and returns <paramref name="target"/>.</summary>
+    public static T Messages<T>(this T target, global::System.Windows.Controls.ChatBoxMessageCollection value) where T : global::System.Windows.Controls.ChatBox
+    { target.Messages = value; return target; }
+
+    /// <summary>Adds <paramref name="items"/> to <see cref="global::System.Windows.Controls.ChatBox.PartTemplates"/> and returns <paramref name="target"/>.</summary>
+    public static T PartTemplates<T>(this T target, params global::System.Windows.Controls.ChatBoxPartTemplate[] items) where T : global::System.Windows.Controls.ChatBox
+    { var collection = target.PartTemplates; foreach (var item in items) collection.Add(item); return target; }
+
+    /// <summary>Sets <see cref="global::System.Windows.Controls.ChatBox.Placeholder"/> and returns <paramref name="target"/>.</summary>
+    public static T Placeholder<T>(this T target, string value) where T : global::System.Windows.Controls.ChatBox
+    { target.Placeholder = value; return target; }
+
+    /// <summary>Sets <see cref="global::System.Windows.Controls.ChatBox.SendOnEnter"/> and returns <paramref name="target"/>.</summary>
+    public static T SendOnEnter<T>(this T target, bool value = true) where T : global::System.Windows.Controls.ChatBox
+    { target.SendOnEnter = value; return target; }
+
+    /// <summary>Sets <see cref="global::System.Windows.Controls.ChatBox.ShowAvatars"/> and returns <paramref name="target"/>.</summary>
+    public static T ShowAvatars<T>(this T target, bool value = true) where T : global::System.Windows.Controls.ChatBox
+    { target.ShowAvatars = value; return target; }
+
+    /// <summary>Sets <see cref="global::System.Windows.Controls.ChatBox.ShowDays"/> and returns <paramref name="target"/>.</summary>
+    public static T ShowDays<T>(this T target, bool value = true) where T : global::System.Windows.Controls.ChatBox
+    { target.ShowDays = value; return target; }
+
+    /// <summary>Sets <see cref="global::System.Windows.Controls.ChatBox.StyleSheet"/> and returns <paramref name="target"/>.</summary>
+    public static T StyleSheet<T>(this T target, string value) where T : global::System.Windows.Controls.ChatBox
+    { target.StyleSheet = value; return target; }
+
+    /// <summary>Sets <see cref="global::System.Windows.Controls.ChatBox.Subtitle"/> and returns <paramref name="target"/>.</summary>
+    public static T Subtitle<T>(this T target, string value) where T : global::System.Windows.Controls.ChatBox
+    { target.Subtitle = value; return target; }
+
+    /// <summary>Sets <see cref="global::System.Windows.Controls.ChatBox.Suggestions"/> and returns <paramref name="target"/>.</summary>
+    public static T Suggestions<T>(this T target, global::System.Collections.ObjectModel.ObservableCollection<string> value) where T : global::System.Windows.Controls.ChatBox
+    { target.Suggestions = value; return target; }
+
+    /// <summary>Sets <see cref="global::System.Windows.Controls.ChatBox.TimeFormat"/> and returns <paramref name="target"/>.</summary>
+    public static T TimeFormat<T>(this T target, string value) where T : global::System.Windows.Controls.ChatBox
+    { target.TimeFormat = value; return target; }
+
+    /// <summary>Sets <see cref="global::System.Windows.Controls.ChatBox.Title"/> and returns <paramref name="target"/>.</summary>
+    public static T Title<T>(this T target, string value) where T : global::System.Windows.Controls.ChatBox
+    { target.Title = value; return target; }
+
+    /// <summary>Adds <paramref name="items"/> to <see cref="global::System.Windows.Controls.ChatBox.Tools"/> and returns <paramref name="target"/>.</summary>
+    public static T Tools<T>(this T target, params global::System.Windows.Controls.ChatBoxTool[] items) where T : global::System.Windows.Controls.ChatBox
+    { var collection = target.Tools; foreach (var item in items) collection.Add(item); return target; }
+
+    /// <summary>Sets <see cref="global::System.Windows.Controls.ChatBox.TypingUsers"/> and returns <paramref name="target"/>.</summary>
+    public static T TypingUsers<T>(this T target, global::System.Collections.ObjectModel.ObservableCollection<global::System.Windows.Controls.ChatBoxUser> value) where T : global::System.Windows.Controls.ChatBox
+    { target.TypingUsers = value; return target; }
+
+    /// <summary>Sets <see cref="global::System.Windows.Controls.ChatBox.User"/> and returns <paramref name="target"/>.</summary>
+    public static T User<T>(this T target, global::System.Windows.Controls.ChatBoxUser value) where T : global::System.Windows.Controls.ChatBox
+    { target.User = value; return target; }
+
+    /// <summary>Handles <see cref="global::System.Windows.Controls.ChatBox.AttachmentClick"/> and returns <paramref name="target"/>.</summary>
+    public static T OnAttachmentClick<T>(this T target, global::System.Action<T> handler) where T : global::System.Windows.Controls.ChatBox
+    { target.AttachmentClick += (_, _) => handler(target); return target; }
+
+    /// <summary>Handles <see cref="global::System.Windows.Controls.ChatBox.AttachmentClick"/> and returns <paramref name="target"/>.</summary>
+    public static T OnAttachmentClick<T>(this T target, global::System.Action<T, global::System.Windows.Controls.ChatBoxAttachmentEventArgs> handler) where T : global::System.Windows.Controls.ChatBox
+    { target.AttachmentClick += (_, e) => handler(target, e); return target; }
+
+    /// <summary>Handles <see cref="global::System.Windows.Controls.ChatBox.ImageLoading"/> and returns <paramref name="target"/>.</summary>
+    public static T OnImageLoading<T>(this T target, global::System.Action<T> handler) where T : global::System.Windows.Controls.ChatBox
+    { target.ImageLoading += (_, _) => handler(target); return target; }
+
+    /// <summary>Handles <see cref="global::System.Windows.Controls.ChatBox.ImageLoading"/> and returns <paramref name="target"/>.</summary>
+    public static T OnImageLoading<T>(this T target, global::System.Action<T, global::System.Windows.Controls.MarkupImageEventArgs> handler) where T : global::System.Windows.Controls.ChatBox
+    { target.ImageLoading += (_, e) => handler(target, e); return target; }
+
+    /// <summary>Handles <see cref="global::System.Windows.Controls.ChatBox.LinkClick"/> and returns <paramref name="target"/>.</summary>
+    public static T OnLinkClick<T>(this T target, global::System.Action<T> handler) where T : global::System.Windows.Controls.ChatBox
+    { target.LinkClick += (_, _) => handler(target); return target; }
+
+    /// <summary>Handles <see cref="global::System.Windows.Controls.ChatBox.LinkClick"/> and returns <paramref name="target"/>.</summary>
+    public static T OnLinkClick<T>(this T target, global::System.Action<T, global::System.Windows.Controls.MarkupLinkEventArgs> handler) where T : global::System.Windows.Controls.ChatBox
+    { target.LinkClick += (_, e) => handler(target, e); return target; }
+
+    /// <summary>Handles <see cref="global::System.Windows.Controls.ChatBox.LoadOlder"/> and returns <paramref name="target"/>.</summary>
+    public static T OnLoadOlder<T>(this T target, global::System.Action<T> handler) where T : global::System.Windows.Controls.ChatBox
+    { target.LoadOlder += (_, _) => handler(target); return target; }
+
+    /// <summary>Handles <see cref="global::System.Windows.Controls.ChatBox.MessageSending"/> and returns <paramref name="target"/>.</summary>
+    public static T OnMessageSending<T>(this T target, global::System.Action<T> handler) where T : global::System.Windows.Controls.ChatBox
+    { target.MessageSending += (_, _) => handler(target); return target; }
+
+    /// <summary>Handles <see cref="global::System.Windows.Controls.ChatBox.MessageSending"/> and returns <paramref name="target"/>.</summary>
+    public static T OnMessageSending<T>(this T target, global::System.Action<T, global::System.Windows.Controls.ChatBoxMessageSendingEventArgs> handler) where T : global::System.Windows.Controls.ChatBox
+    { target.MessageSending += (_, e) => handler(target, e); return target; }
+
+    /// <summary>Handles <see cref="global::System.Windows.Controls.ChatBox.MessageSent"/> and returns <paramref name="target"/>.</summary>
+    public static T OnMessageSent<T>(this T target, global::System.Action<T> handler) where T : global::System.Windows.Controls.ChatBox
+    { target.MessageSent += (_, _) => handler(target); return target; }
+
+    /// <summary>Handles <see cref="global::System.Windows.Controls.ChatBox.MessageSent"/> and returns <paramref name="target"/>.</summary>
+    public static T OnMessageSent<T>(this T target, global::System.Action<T, global::System.Windows.Controls.ChatBoxMessageEventArgs> handler) where T : global::System.Windows.Controls.ChatBox
+    { target.MessageSent += (_, e) => handler(target, e); return target; }
+
+    /// <summary>Handles <see cref="global::System.Windows.Controls.ChatBox.StopClick"/> and returns <paramref name="target"/>.</summary>
+    public static T OnStopClick<T>(this T target, global::System.Action<T> handler) where T : global::System.Windows.Controls.ChatBox
+    { target.StopClick += (_, _) => handler(target); return target; }
+
+    /// <summary>Handles <see cref="global::System.Windows.Controls.ChatBox.ToolClick"/> and returns <paramref name="target"/>.</summary>
+    public static T OnToolClick<T>(this T target, global::System.Action<T> handler) where T : global::System.Windows.Controls.ChatBox
+    { target.ToolClick += (_, _) => handler(target); return target; }
+
+    /// <summary>Handles <see cref="global::System.Windows.Controls.ChatBox.ToolClick"/> and returns <paramref name="target"/>.</summary>
+    public static T OnToolClick<T>(this T target, global::System.Action<T, global::System.Windows.Controls.ChatBoxToolEventArgs> handler) where T : global::System.Windows.Controls.ChatBox
+    { target.ToolClick += (_, e) => handler(target, e); return target; }
+}
+
+/// <summary>Fluent markup methods of <see cref="global::System.Windows.Controls.ChatBoxMessage"/> (generated).</summary>
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+public static class ChatBoxMessageMarkup
+{
+    /// <summary>Adds <paramref name="items"/> to <see cref="global::System.Windows.Controls.ChatBoxMessage.CheckedTools"/> and returns <paramref name="target"/>.</summary>
+    public static T CheckedTools<T>(this T target, params string[] items) where T : global::System.Windows.Controls.ChatBoxMessage
+    { var collection = target.CheckedTools; foreach (var item in items) collection.Add(item); return target; }
+
+    /// <summary>Sets <see cref="global::System.Windows.Controls.ChatBoxMessage.Id"/> and returns <paramref name="target"/>.</summary>
+    public static T Id<T>(this T target, string value) where T : global::System.Windows.Controls.ChatBoxMessage
+    { target.Id = value; return target; }
+
+    /// <summary>Adds <paramref name="items"/> to <see cref="global::System.Windows.Controls.ChatBoxMessage.Parts"/> and returns <paramref name="target"/>.</summary>
+    public static T Parts<T>(this T target, params global::System.Windows.Controls.ChatBoxPart[] items) where T : global::System.Windows.Controls.ChatBoxMessage
+    { var collection = target.Parts; foreach (var item in items) collection.Add(item); return target; }
+
+    /// <summary>Sets <see cref="global::System.Windows.Controls.ChatBoxMessage.Sender"/> and returns <paramref name="target"/>.</summary>
+    public static T Sender<T>(this T target, global::System.Windows.Controls.ChatBoxUser value) where T : global::System.Windows.Controls.ChatBoxMessage
+    { target.Sender = value; return target; }
+
+    /// <summary>Sets <see cref="global::System.Windows.Controls.ChatBoxMessage.Status"/> and returns <paramref name="target"/>.</summary>
+    public static T Status<T>(this T target, global::System.Windows.Controls.ChatBoxMessageStatus value) where T : global::System.Windows.Controls.ChatBoxMessage
+    { target.Status = value; return target; }
+
+    /// <summary>Sets <see cref="global::System.Windows.Controls.ChatBoxMessage.Tag"/> and returns <paramref name="target"/>.</summary>
+    public static T Tag<T>(this T target, object value) where T : global::System.Windows.Controls.ChatBoxMessage
+    { target.Tag = value; return target; }
+
+    /// <summary>Sets <see cref="global::System.Windows.Controls.ChatBoxMessage.Text"/> and returns <paramref name="target"/>.</summary>
+    public static T Text<T>(this T target, string value) where T : global::System.Windows.Controls.ChatBoxMessage
+    { target.Text = value; return target; }
+
+    /// <summary>Sets <see cref="global::System.Windows.Controls.ChatBoxMessage.Time"/> and returns <paramref name="target"/>.</summary>
+    public static T Time<T>(this T target, global::System.DateTime value) where T : global::System.Windows.Controls.ChatBoxMessage
+    { target.Time = value; return target; }
+}
+
+/// <summary>Fluent markup methods of <see cref="global::System.Windows.Controls.ChatBoxPartTemplate"/> (generated).</summary>
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+public static class ChatBoxPartTemplateMarkup
+{
+    /// <summary>Sets <see cref="global::System.Windows.Controls.ChatBoxPartTemplate.ContentTemplate"/> and returns <paramref name="target"/>.</summary>
+    public static T ContentTemplate<T>(this T target, global::System.Windows.DataTemplate value) where T : global::System.Windows.Controls.ChatBoxPartTemplate
+    { target.ContentTemplate = value; return target; }
+
+    /// <summary>Sets <see cref="global::System.Windows.Controls.ChatBoxPartTemplate.Type"/> and returns <paramref name="target"/>.</summary>
+    public static T Type<T>(this T target, string value) where T : global::System.Windows.Controls.ChatBoxPartTemplate
+    { target.Type = value; return target; }
+}
+
+/// <summary>Fluent markup methods of <see cref="global::System.Windows.Controls.ChatBoxTool"/> (generated).</summary>
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+public static class ChatBoxToolMarkup
+{
+    /// <summary>Sets <see cref="global::System.Windows.Controls.ChatBoxTool.Icon"/> and returns <paramref name="target"/>.</summary>
+    public static T Icon<T>(this T target, string value) where T : global::System.Windows.Controls.ChatBoxTool
+    { target.Icon = value; return target; }
+
+    /// <summary>Sets <see cref="global::System.Windows.Controls.ChatBoxTool.IsChecked"/> and returns <paramref name="target"/>.</summary>
+    public static T IsChecked<T>(this T target, bool value = true) where T : global::System.Windows.Controls.ChatBoxTool
+    { target.IsChecked = value; return target; }
+
+    /// <summary>Sets <see cref="global::System.Windows.Controls.ChatBoxTool.IsEnabled"/> and returns <paramref name="target"/>.</summary>
+    public static T IsEnabled<T>(this T target, bool value = true) where T : global::System.Windows.Controls.ChatBoxTool
+    { target.IsEnabled = value; return target; }
+
+    /// <summary>Sets <see cref="global::System.Windows.Controls.ChatBoxTool.IsVisible"/> and returns <paramref name="target"/>.</summary>
+    public static T IsVisible<T>(this T target, bool value = true) where T : global::System.Windows.Controls.ChatBoxTool
+    { target.IsVisible = value; return target; }
+
+    /// <summary>Adds <paramref name="items"/> to <see cref="global::System.Windows.Controls.ChatBoxTool.Items"/> and returns <paramref name="target"/>.</summary>
+    public static T Items<T>(this T target, params global::System.Windows.Controls.ChatBoxTool[] items) where T : global::System.Windows.Controls.ChatBoxTool
+    { var collection = target.Items; foreach (var item in items) collection.Add(item); return target; }
+
+    /// <summary>Sets <see cref="global::System.Windows.Controls.ChatBoxTool.Kind"/> and returns <paramref name="target"/>.</summary>
+    public static T Kind<T>(this T target, global::System.Windows.Controls.ChatBoxToolKind value) where T : global::System.Windows.Controls.ChatBoxTool
+    { target.Kind = value; return target; }
+
+    /// <summary>Sets <see cref="global::System.Windows.Controls.ChatBoxTool.Name"/> and returns <paramref name="target"/>.</summary>
+    public static T Name<T>(this T target, string value) where T : global::System.Windows.Controls.ChatBoxTool
+    { target.Name = value; return target; }
+
+    /// <summary>Sets <see cref="global::System.Windows.Controls.ChatBoxTool.Placement"/> and returns <paramref name="target"/>.</summary>
+    public static T Placement<T>(this T target, global::System.Windows.Controls.ChatBoxToolPlacement value) where T : global::System.Windows.Controls.ChatBoxTool
+    { target.Placement = value; return target; }
+
+    /// <summary>Sets <see cref="global::System.Windows.Controls.ChatBoxTool.Tag"/> and returns <paramref name="target"/>.</summary>
+    public static T Tag<T>(this T target, object value) where T : global::System.Windows.Controls.ChatBoxTool
+    { target.Tag = value; return target; }
+
+    /// <summary>Sets <see cref="global::System.Windows.Controls.ChatBoxTool.Text"/> and returns <paramref name="target"/>.</summary>
+    public static T Text<T>(this T target, string value) where T : global::System.Windows.Controls.ChatBoxTool
+    { target.Text = value; return target; }
+}
+
+/// <summary>Fluent markup methods of <see cref="global::System.Windows.Controls.ChatBoxUser"/> (generated).</summary>
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+public static class ChatBoxUserMarkup
+{
+    /// <summary>Sets <see cref="global::System.Windows.Controls.ChatBoxUser.Id"/> and returns <paramref name="target"/>.</summary>
+    public static T Id<T>(this T target, string value) where T : global::System.Windows.Controls.ChatBoxUser
+    { target.Id = value; return target; }
+
+    /// <summary>Sets <see cref="global::System.Windows.Controls.ChatBoxUser.ImageSource"/> and returns <paramref name="target"/>.</summary>
+    public static T ImageSource<T>(this T target, string value) where T : global::System.Windows.Controls.ChatBoxUser
+    { target.ImageSource = value; return target; }
+
+    /// <summary>Sets <see cref="global::System.Windows.Controls.ChatBoxUser.Name"/> and returns <paramref name="target"/>.</summary>
+    public static T Name<T>(this T target, string value) where T : global::System.Windows.Controls.ChatBoxUser
+    { target.Name = value; return target; }
+}
+
 /// <summary>Fluent markup methods of <see cref="global::System.Windows.Controls.ChipGroup"/> (generated).</summary>
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static class ChipGroupMarkup
@@ -3760,6 +4045,15 @@ public static class HeatmapCalendarMarkup
     { target.RangeSelected += (_, e) => handler(target, e); return target; }
 }
 
+/// <summary>Fluent markup methods of <see cref="global::System.Windows.Controls.HtmlView"/> (generated).</summary>
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+public static class HtmlViewMarkup
+{
+    /// <summary>Sets <see cref="global::System.Windows.Controls.HtmlView.Html"/> and returns <paramref name="target"/>.</summary>
+    public static T Html<T>(this T target, string value) where T : global::System.Windows.Controls.HtmlView
+    { target.Html = value; return target; }
+}
+
 /// <summary>Fluent markup methods of <see cref="global::System.Windows.Controls.Image"/> (generated).</summary>
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static class ImageMarkup
@@ -4455,6 +4749,69 @@ public static class MapViewMarkup
     /// <summary>Handles <see cref="global::System.Windows.Controls.MapView.ZoomChanged"/> and returns <paramref name="target"/>.</summary>
     public static T OnZoomChanged<T>(this T target, global::System.Action<T> handler) where T : global::System.Windows.Controls.MapView
     { target.ZoomChanged += (_, _) => handler(target); return target; }
+}
+
+/// <summary>Fluent markup methods of <see cref="global::System.Windows.Controls.MarkdownView"/> (generated).</summary>
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+public static class MarkdownViewMarkup
+{
+    /// <summary>Sets <see cref="global::System.Windows.Controls.MarkdownView.ShowCopyButton"/> and returns <paramref name="target"/>.</summary>
+    public static T ShowCopyButton<T>(this T target, bool value = true) where T : global::System.Windows.Controls.MarkdownView
+    { target.ShowCopyButton = value; return target; }
+
+    /// <summary>Sets <see cref="global::System.Windows.Controls.MarkdownView.Text"/> and returns <paramref name="target"/>.</summary>
+    public static T Text<T>(this T target, string value) where T : global::System.Windows.Controls.MarkdownView
+    { target.Text = value; return target; }
+}
+
+/// <summary>Fluent markup methods of <see cref="global::System.Windows.Controls.MarkupControl"/> (generated).</summary>
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+public static class MarkupControlMarkup
+{
+    /// <summary>Adds <paramref name="items"/> to <see cref="global::System.Windows.Controls.MarkupControl.BlockTemplates"/> and returns <paramref name="target"/>.</summary>
+    public static T BlockTemplates<T>(this T target, params global::System.Windows.Controls.MarkupTemplate[] items) where T : global::System.Windows.Controls.MarkupControl
+    { var collection = target.BlockTemplates; foreach (var item in items) collection.Add(item); return target; }
+
+    /// <summary>Sets <see cref="global::System.Windows.Controls.MarkupControl.IsTextSelectionEnabled"/> and returns <paramref name="target"/>.</summary>
+    public static T IsTextSelectionEnabled<T>(this T target, bool value = true) where T : global::System.Windows.Controls.MarkupControl
+    { target.IsTextSelectionEnabled = value; return target; }
+
+    /// <summary>Sets <see cref="global::System.Windows.Controls.MarkupControl.StyleSheet"/> and returns <paramref name="target"/>.</summary>
+    public static T StyleSheet<T>(this T target, string value) where T : global::System.Windows.Controls.MarkupControl
+    { target.StyleSheet = value; return target; }
+
+    /// <summary>Handles <see cref="global::System.Windows.Controls.MarkupControl.ImageLoading"/> and returns <paramref name="target"/>.</summary>
+    public static T OnImageLoading<T>(this T target, global::System.Action<T> handler) where T : global::System.Windows.Controls.MarkupControl
+    { target.ImageLoading += (_, _) => handler(target); return target; }
+
+    /// <summary>Handles <see cref="global::System.Windows.Controls.MarkupControl.ImageLoading"/> and returns <paramref name="target"/>.</summary>
+    public static T OnImageLoading<T>(this T target, global::System.Action<T, global::System.Windows.Controls.MarkupImageEventArgs> handler) where T : global::System.Windows.Controls.MarkupControl
+    { target.ImageLoading += (_, e) => handler(target, e); return target; }
+
+    /// <summary>Handles <see cref="global::System.Windows.Controls.MarkupControl.LinkClick"/> and returns <paramref name="target"/>.</summary>
+    public static T OnLinkClick<T>(this T target, global::System.Action<T> handler) where T : global::System.Windows.Controls.MarkupControl
+    { target.LinkClick += (_, _) => handler(target); return target; }
+
+    /// <summary>Handles <see cref="global::System.Windows.Controls.MarkupControl.LinkClick"/> and returns <paramref name="target"/>.</summary>
+    public static T OnLinkClick<T>(this T target, global::System.Action<T, global::System.Windows.Controls.MarkupLinkEventArgs> handler) where T : global::System.Windows.Controls.MarkupControl
+    { target.LinkClick += (_, e) => handler(target, e); return target; }
+
+    /// <summary>Handles <see cref="global::System.Windows.Controls.MarkupControl.SelectionChanged"/> and returns <paramref name="target"/>.</summary>
+    public static T OnSelectionChanged<T>(this T target, global::System.Action<T> handler) where T : global::System.Windows.Controls.MarkupControl
+    { target.SelectionChanged += (_, _) => handler(target); return target; }
+}
+
+/// <summary>Fluent markup methods of <see cref="global::System.Windows.Controls.MarkupTemplate"/> (generated).</summary>
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+public static class MarkupTemplateMarkup
+{
+    /// <summary>Sets <see cref="global::System.Windows.Controls.MarkupTemplate.ContentTemplate"/> and returns <paramref name="target"/>.</summary>
+    public static T ContentTemplate<T>(this T target, global::System.Windows.DataTemplate value) where T : global::System.Windows.Controls.MarkupTemplate
+    { target.ContentTemplate = value; return target; }
+
+    /// <summary>Sets <see cref="global::System.Windows.Controls.MarkupTemplate.Name"/> and returns <paramref name="target"/>.</summary>
+    public static T Name<T>(this T target, string value) where T : global::System.Windows.Controls.MarkupTemplate
+    { target.Name = value; return target; }
 }
 
 /// <summary>Fluent markup methods of <see cref="global::System.Windows.Controls.MediaElement"/> (generated).</summary>

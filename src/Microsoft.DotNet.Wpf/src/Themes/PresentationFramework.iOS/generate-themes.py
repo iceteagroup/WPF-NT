@@ -120,6 +120,10 @@ MODERN_OVERRIDES = {
     "RatingControl.Rated": "orange", "RatingControl.Unrated": "gray3", "RatingControl.Placeholder": "gray",
     "RatingControl.Caption": "secondary", "RatingControl.Focus": "tint",
     "ColorPicker.Border": "border", "ColorPicker.Focus": "tint", "ColorPicker.Text": "label",
+    # Chat (ChatBox, and MarkdownView and HtmlView, which share the Markdown names).
+    "ChatBox.Accent": "tint", "ChatBox.Hover": "hover", "ChatBox.Input": "surface", "ChatBox.Line": "border",
+    "ChatBox.MutedText": "secondary", "ChatBox.OwnBubble": "soft:tint",
+    "Markdown.Accent": "tint", "Markdown.Link": "tint", "Markdown.MutedText": "secondary", "Markdown.Selection": "soft:tint",
 }
 
 

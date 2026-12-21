@@ -152,6 +152,9 @@ MATERIAL_TOKENS = {
     "SurfaceContainerHigh": "HoverBackground", "SurfaceContainerHighest": "TrackBackground",
 }
 
+# Palette names of the modern controls with a token that no Material role stands for.
+MODERN_TOKENS = {"Markdown.Link": "Link"}
+
 # The system colors the themes define, for the parts they do not style (KdeColorScheme.cs keeps the Breeze roles of
 # these tokens in step).
 SYSTEM_COLORS = [
@@ -378,6 +381,9 @@ ALLOWED_NS = {"": "http://schemas.microsoft.com/winfx/2006/xaml/presentation",
 def modern_tokens():
     out = []
     for name in android.modern_names():
+        if name in MODERN_TOKENS:
+            out.append((name, MODERN_TOKENS[name]))
+            continue
         role = android.modern_role(name)
         if role is None:
             continue

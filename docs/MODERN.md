@@ -21,7 +21,7 @@ main reference: same API source, same palette names and defaults, same lessons.
 - **WPF on top**: state that can be bound is a dependency property (same name and default; `AffectsRender` /
   `AffectsMeasure`), primary actions also expose `ICommand` + `CommandParameter`, item collections notify and re-render.
   Every control has a default style in `Themes/Generic.xaml` (one merged dictionary per group: `Themes/Visual.xaml`,
-  `Workflow.xaml`, `Planning.xaml`, `Grid.xaml`). Controls whose look is a composition of WPF elements use a
+  `Workflow.xaml`, `Planning.xaml`, `Chat.xaml`, `Grid.xaml`). Controls whose look is a composition of WPF elements use a
   `ControlTemplate`; controls whose look is graphics (charts, gauges, boards, timelines, maps) draw in `OnRender`
   (optionally deriving from `ModernControl`: hover part tracking and per-part tooltips) and draw only what is visible.
 - **The web side is replaced**: `OnWebRender`, `OnWebEvent`, `IWisejControl`, `AppearanceKey`, revision/epoch checks
@@ -88,6 +88,7 @@ Build against a prebuilt WPF NT (what the parallel port used): `eng/WPF-NT/make-
 | Navigation | NavigationShell (side pane on wide windows, bottom bar on narrow ones, sections with their own back histories), SplitView, NavigationBar (top app bar), TabBar, Navigator (routes, results, dialogs); see [below](#navigation) | done |
 | Feedback | Icons (`PathIcon`, `SymbolIcon`, `FontIcon`, `BitmapIcon`, `ImageIcon`), `ProgressRing`, `ContentDialog`, `OverlayHost`, `InfoBar`, `NotificationHost`, `Snackbar`, flyouts (`Flyout`, `MenuFlyout`); see [below](#feedback-dialogs-and-flyouts) | done |
 | Inputs | `ToggleSwitch`, `NumericUpDown`, `AutoSuggestBox`, `ColorPicker` and `ColorPickerButton`, `RatingControl`, `PersonPicture`, `TransitioningContentControl`; see [below](#inputs-and-content) | done |
+| Chat | `ChatBox` (a conversation with formatted messages, tools and controls of the application, and an input), `MarkdownView`, `HtmlView`; WPF NT additions, not in Wisej; see [below](#chatbox-markdownview-and-htmlview) | done |
 | Helpers | Style classes (`m:Classes.Names`), `m:Visible.IsVisible`, `ResourceAliases`, value converters, `BindingProxy`, `FuncDataTemplate`, `CodeDataTemplateSelector`, `ViewLocator`, `XBind`, `WindowTitleBar`, and application services (`ThemeService`, `PackageFiles`, `JsonWritableOptions<T>`); see [below](#styling-helpers-converters-and-services) | done |
 | Motion | CSS-style animations for any element and window (a WPF NT addition: attached properties, 44 presets, keyframes, transitions, reduced motion; see [below](#motion)) | done |
 | Grid columns | DataGridViewSubtitleColumn, DataGridViewChipColumn, DataGridViewAvatarColumn, DataGridViewMeterColumn, DataGridViewSparklineColumn, DataGridViewActionsColumn on the WPF `DataGrid` (5000 rows with row virtualization) | done |
@@ -177,6 +178,8 @@ control renders while a client holds the control's peer.
 | OrgChart, GanttView | Tree of TreeItem nodes/tasks | ExpandCollapse, Invoke; Gantt: Selection, Value (dates), RangeValue (progress); Scroll |
 | SchedulerView / MapView | Calendar / Pane | toolbar Buttons (view modes: Toggle), appointments and markers: Invoke |
 | MediaPlayerView | Group named by its title (Toggle: play/pause) of Buttons and Sliders | Buttons: Invoke (play/pause, mute, full screen also Toggle); seek bar and volume: RangeValue (seconds, 0 to 1), the time or the percentage as item status |
+| ChatBox | Group named by its title: a List of ListItem messages (sender, time, status and text; links, attachments and tools below them), the header, suggestions and input as real controls | Invoke, Toggle, Scroll; a message of someone else that arrives is announced |
+| MarkdownView, HtmlView | Document of Text blocks, Hyperlinks and "Copy code" Buttons | Invoke, Scroll |
 | Grid columns | the cell content below the DataGrid's own Grid/Table peers (`DataGridCellItemAutomationPeer`) | Text (subtitle: help text), Image (avatar, sparkline), ProgressBar + RangeValue (meter), Group of Buttons (actions: Invoke), chip close Button |
 
 `tests/WPF-NT/Modern/Core/AutomationTests.cs` walks the peer trees. Providers of peers (`ProviderFromPeer`: grid items,
@@ -670,6 +673,63 @@ changes; the text boxes, combo box and button inside them are the theme's own.
 
 ![Fluent](images/modern/inputs-fluent.png) ![Fluent, dark](images/modern/inputs-fluent-dark.png)
 ![Material 3](images/modern/inputs-material.png) ![iOS](images/modern/inputs-ios.png)
+
+### ChatBox, MarkdownView and HtmlView
+
+`MarkdownView` and `HtmlView` show formatted text; `ChatBox` shows a conversation made of it and an input. SDM
+(`System.Drawing.Markup`, IceTeaGroup.SystemDrawing-NT 4.2.1-beta.6 or later) reads, lays out and draws the text; the
+controls add selection, links, controls inside the text, scrolling, theme colors and automation. No WPF NT assembly
+has SDM's types in its API.
+
+```xml
+<MarkdownView Text="{Binding Notes}" LinkClick="OpenLink" />
+<HtmlView Html="{Binding Invoice}" StyleSheet="h1 { font-size: 20px }" />
+```
+
+- The text takes the font, size and `Foreground` of the control. `StyleSheet` is CSS of the application on top of it.
+- The control loads and opens nothing: `ImageLoading` occurs for each image source (set `Image`, or call `SetImage`
+  later), `LinkClick` for a link.
+- `BlockTemplates` puts controls in the text: ` ```chart ` in Markdown and `<object name="chart">` in HTML become the
+  control of the template `chart`, which gets the block's text (`MarkupBlock`).
+- `MarkdownView.AppendText` adds text as it arrives, from any thread. Only the end of the document is read again.
+- The user selects with the mouse and the keyboard (`IsTextSelectionEnabled`), and copies; `Select`, `SelectedText`.
+
+`ChatBox` knows nothing about where messages come from or go to: a colleague, a service, a log, a program.
+
+```csharp
+chat.User = me;
+chat.MessageSent += (s, e) => service.Post(e.Message);           // the user sent something
+
+ChatBoxMessage answer = chat.Messages.Add(anna);                  // an empty message ...
+await foreach (string text in service.ReadAsync())
+{
+    answer.AppendText(text);                                      // ... that grows, from any thread
+}
+
+chat.Tools.Add(new ChatBoxTool("Scan a barcode") { Icon = svg });
+chat.Tools.Add(new ChatBoxTool("Copy") { Placement = ChatBoxToolPlacement.Message });
+chat.PartTemplates["approval"] = part => new ApprovalCard { DataContext = part.Data };
+answer.Parts.Add(new ChatBoxPart("approval", order));             // a control between the texts of a message
+```
+
+- **Messages** have a sender, a time, a status and parts: text (Markdown, plain or HTML), attachments, and parts of
+  the application's own types with a control for each (`PartTemplates`; `BlockTemplates` for controls inside the text).
+  `Messages.ToJson` and `LoadJson` keep a conversation.
+- **Sending**: `MessageSending` (change it or cancel), the message in `Messages`, then `MessageSent`. Enter sends and
+  Shift+Enter starts a line (`SendOnEnter`). With `IsBusy` the send button is a stop button (`StopClick`).
+- **Tools** are buttons, toggles or menus in the header, beside the input or under each message. Toggles under messages
+  keep their state in `ChatBoxMessage.CheckedTools`.
+- **Suggestions**, `Attachments` (files that go with the next message) and `TypingUsers` are collections.
+- **Scrolling**: the list follows its end until the user scrolls up. `LoadOlder` occurs at the first message;
+  `Messages.InsertOlder` adds above it and the view stays where it is.
+- **Regions**: `Header`, `InputArea` and `EmptyView` (with templates) replace a whole region, `IsReadOnly` removes the
+  input, and `Send(text)` sends from a replaced one.
+- **Colors**: palette names `ChatBox.*` and `Markdown.*`, set by the Android, iOS, Bootstrap and Breeze themes.
+
+Messages out of view are laid out and not drawn. Code is shown without syntax colors.
+
+![ChatBox, light](images/modern/chatbox-light.png)
+![ChatBox, dark](images/modern/chatbox-dark.png)
 
 ### Styling helpers, converters and services
 

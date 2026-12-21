@@ -306,7 +306,7 @@ public abstract class WorkflowControl : ModernControl, WpfNt.Windows.Controls.IS
 
             _scrollVisible = scroll;
             _contentHeight = height;
-            _scroll = Math.Clamp(_scroll, 0, MaxScroll);
+            _scroll = Math.Clamp(ScrollAfterLayout(_scroll, MaxScroll), 0, MaxScroll);
             _layoutValid = true;
         }
         finally
@@ -380,6 +380,12 @@ public abstract class WorkflowControl : ModernControl, WpfNt.Windows.Controls.IS
         InvalidateArrange();
         InvalidateVisual();
     }
+
+    /// <summary>
+    /// The scroll offset after a layout: the content can have changed above the viewport, or grown at the end a control
+    /// follows (<see cref="MaxScroll"/> is <paramref name="maximum"/>). The default keeps it.
+    /// </summary>
+    internal virtual double ScrollAfterLayout(double offset, double maximum) => offset;
 
     /// <summary>Called after the scroll offset changed.</summary>
     internal virtual void OnScrollChanged()
@@ -701,7 +707,8 @@ public abstract class WorkflowControl : ModernControl, WpfNt.Windows.Controls.IS
 
         _scrollVisible = scroll;
         _contentHeight = height;
-        _scroll = Math.Clamp(_scroll, 0, Math.Max(0, height - Math.Max(1, viewport)));
+        double maximum = Math.Max(0, height - Math.Max(1, viewport));
+        _scroll = Math.Clamp(ScrollAfterLayout(_scroll, maximum), 0, maximum);
         _layoutValid = true;
     }
 
