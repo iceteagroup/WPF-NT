@@ -34,6 +34,10 @@
   <PropertyGroup Condition="'$(TargetPlatformIdentifier)' == 'ios'">
     <SupportedOSPlatformVersion>15.0</SupportedOSPlatformVersion>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <!-- TargetPlatformIdentifier is not set yet when the project's properties are read: the condition uses the TargetFramework. -->
+  <PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">
     <!-- The native framework built from iOS/Native/NTAI ships next to the assembly as WpfNt.AI.resources.zip
          (see NtAIResourcePackage below). The iOS SDK makes that file only in binding projects; these are its settings there. -->
     <NoBindingEmbedding>true</NoBindingEmbedding>
