@@ -870,6 +870,223 @@ public static class ChartViewReactor
     { node.SetHandler(s_ZoomChangedEvent, (global::System.Action<global::System.Windows.Controls.ChartView, global::System.Windows.Controls.ChartZoomEventArgs>)((c, e) => handler((T)c, e))); return node; }
 }
 
+/// <summary>NT Reactor methods of <see cref="global::System.Windows.Controls.ChatBox"/> (generated).</summary>
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+public static class ChatBoxReactor
+{
+    internal static readonly global::NT.Reactor.PropertyKey s_AllowedExtensionsProperty = WpfKeys.Property<global::System.Windows.Controls.ChatBox, string[]>(global::System.Windows.Controls.ChatBox.AllowedExtensionsProperty, "AllowedExtensions");
+    internal static readonly global::NT.Reactor.PropertyKey s_BubbleRadiusProperty = WpfKeys.Property<global::System.Windows.Controls.ChatBox, double>(global::System.Windows.Controls.ChatBox.BubbleRadiusProperty, "BubbleRadius");
+    internal static readonly global::NT.Reactor.PropertyKey s_CanAttachProperty = WpfKeys.Property<global::System.Windows.Controls.ChatBox, bool>(global::System.Windows.Controls.ChatBox.CanAttachProperty, "CanAttach");
+    internal static readonly global::NT.Reactor.PropertyKey s_CornerRadiusProperty = WpfKeys.Property<global::System.Windows.Controls.ChatBox, global::System.Windows.CornerRadius>(global::System.Windows.Controls.ChatBox.CornerRadiusProperty, "CornerRadius");
+    internal static readonly global::NT.Reactor.PropertyKey s_EmptyViewProperty = WpfKeys.Property<global::System.Windows.Controls.ChatBox, object>(global::System.Windows.Controls.ChatBox.EmptyViewProperty, "EmptyView");
+    internal static readonly global::NT.Reactor.PropertyKey s_EmptyViewTemplateProperty = WpfKeys.Property<global::System.Windows.Controls.ChatBox, global::System.Windows.DataTemplate>(global::System.Windows.Controls.ChatBox.EmptyViewTemplateProperty, "EmptyViewTemplate");
+    internal static readonly global::NT.Reactor.PropertyKey s_HeaderProperty = WpfKeys.Property<global::System.Windows.Controls.ChatBox, object>(global::System.Windows.Controls.ChatBox.HeaderProperty, "Header");
+    internal static readonly global::NT.Reactor.PropertyKey s_HeaderTemplateProperty = WpfKeys.Property<global::System.Windows.Controls.ChatBox, global::System.Windows.DataTemplate>(global::System.Windows.Controls.ChatBox.HeaderTemplateProperty, "HeaderTemplate");
+    internal static readonly global::NT.Reactor.PropertyKey s_InputAreaProperty = WpfKeys.Property<global::System.Windows.Controls.ChatBox, object>(global::System.Windows.Controls.ChatBox.InputAreaProperty, "InputArea");
+    internal static readonly global::NT.Reactor.PropertyKey s_InputAreaTemplateProperty = WpfKeys.Property<global::System.Windows.Controls.ChatBox, global::System.Windows.DataTemplate>(global::System.Windows.Controls.ChatBox.InputAreaTemplateProperty, "InputAreaTemplate");
+    internal static readonly global::NT.Reactor.PropertyKey s_InputFormatProperty = WpfKeys.Property<global::System.Windows.Controls.ChatBox, global::System.Windows.Controls.ChatBoxTextFormat>(global::System.Windows.Controls.ChatBox.InputFormatProperty, "InputFormat");
+    internal static readonly global::NT.Reactor.PropertyKey s_InputTextProperty = WpfKeys.Property<global::System.Windows.Controls.ChatBox, string>(global::System.Windows.Controls.ChatBox.InputTextProperty, "InputText");
+    internal static readonly global::NT.Reactor.PropertyKey s_IsBusyProperty = WpfKeys.Property<global::System.Windows.Controls.ChatBox, bool>(global::System.Windows.Controls.ChatBox.IsBusyProperty, "IsBusy");
+    internal static readonly global::NT.Reactor.PropertyKey s_IsReadOnlyProperty = WpfKeys.Property<global::System.Windows.Controls.ChatBox, bool>(global::System.Windows.Controls.ChatBox.IsReadOnlyProperty, "IsReadOnly");
+    internal static readonly global::NT.Reactor.PropertyKey s_MessagesProperty = WpfKeys.Property<global::System.Windows.Controls.ChatBox, global::System.Windows.Controls.ChatBoxMessageCollection>(global::System.Windows.Controls.ChatBox.MessagesProperty, "Messages");
+    internal static readonly global::NT.Reactor.PropertyKey s_PlaceholderProperty = WpfKeys.Property<global::System.Windows.Controls.ChatBox, string>(global::System.Windows.Controls.ChatBox.PlaceholderProperty, "Placeholder");
+    internal static readonly global::NT.Reactor.PropertyKey s_SendOnEnterProperty = WpfKeys.Property<global::System.Windows.Controls.ChatBox, bool>(global::System.Windows.Controls.ChatBox.SendOnEnterProperty, "SendOnEnter");
+    internal static readonly global::NT.Reactor.PropertyKey s_ShowAvatarsProperty = WpfKeys.Property<global::System.Windows.Controls.ChatBox, bool>(global::System.Windows.Controls.ChatBox.ShowAvatarsProperty, "ShowAvatars");
+    internal static readonly global::NT.Reactor.PropertyKey s_ShowDaysProperty = WpfKeys.Property<global::System.Windows.Controls.ChatBox, bool>(global::System.Windows.Controls.ChatBox.ShowDaysProperty, "ShowDays");
+    internal static readonly global::NT.Reactor.PropertyKey s_StyleSheetProperty = WpfKeys.Property<global::System.Windows.Controls.ChatBox, string>(global::System.Windows.Controls.ChatBox.StyleSheetProperty, "StyleSheet");
+    internal static readonly global::NT.Reactor.PropertyKey s_SubtitleProperty = WpfKeys.Property<global::System.Windows.Controls.ChatBox, string>(global::System.Windows.Controls.ChatBox.SubtitleProperty, "Subtitle");
+    internal static readonly global::NT.Reactor.PropertyKey s_SuggestionsProperty = WpfKeys.Property<global::System.Windows.Controls.ChatBox, global::System.Collections.ObjectModel.ObservableCollection<string>>(global::System.Windows.Controls.ChatBox.SuggestionsProperty, "Suggestions");
+    internal static readonly global::NT.Reactor.PropertyKey s_TimeFormatProperty = WpfKeys.Property<global::System.Windows.Controls.ChatBox, string>(global::System.Windows.Controls.ChatBox.TimeFormatProperty, "TimeFormat");
+    internal static readonly global::NT.Reactor.PropertyKey s_TitleProperty = WpfKeys.Property<global::System.Windows.Controls.ChatBox, string>(global::System.Windows.Controls.ChatBox.TitleProperty, "Title");
+    internal static readonly global::NT.Reactor.PropertyKey s_TypingUsersProperty = WpfKeys.Property<global::System.Windows.Controls.ChatBox, global::System.Collections.ObjectModel.ObservableCollection<global::System.Windows.Controls.ChatBoxUser>>(global::System.Windows.Controls.ChatBox.TypingUsersProperty, "TypingUsers");
+    internal static readonly global::NT.Reactor.PropertyKey s_UserProperty = WpfKeys.Property<global::System.Windows.Controls.ChatBox, global::System.Windows.Controls.ChatBoxUser>(global::System.Windows.Controls.ChatBox.UserProperty, "User");
+    internal static readonly global::NT.Reactor.EventKey s_AttachmentAddingEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.ChatBox, global::System.EventHandler<global::System.Windows.Controls.ChatBoxAttachmentAddingEventArgs>>("AttachmentAdding", static (c, h) => c.AttachmentAdding += h, static (c, h) => c.AttachmentAdding -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.ChatBox, global::System.Windows.Controls.ChatBoxAttachmentAddingEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_AttachmentClickEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.ChatBox, global::System.EventHandler<global::System.Windows.Controls.ChatBoxAttachmentEventArgs>>("AttachmentClick", static (c, h) => c.AttachmentClick += h, static (c, h) => c.AttachmentClick -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.ChatBox, global::System.Windows.Controls.ChatBoxAttachmentEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_ImageLoadingEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.ChatBox, global::System.EventHandler<global::System.Windows.Controls.MarkupImageEventArgs>>("ImageLoading", static (c, h) => c.ImageLoading += h, static (c, h) => c.ImageLoading -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.ChatBox, global::System.Windows.Controls.MarkupImageEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_LinkClickEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.ChatBox, global::System.EventHandler<global::System.Windows.Controls.MarkupLinkEventArgs>>("LinkClick", static (c, h) => c.LinkClick += h, static (c, h) => c.LinkClick -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.ChatBox, global::System.Windows.Controls.MarkupLinkEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_LoadOlderEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.ChatBox, global::System.EventHandler>("LoadOlder", static (c, h) => c.LoadOlder += h, static (c, h) => c.LoadOlder -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.ChatBox, global::System.EventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_MessageSendingEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.ChatBox, global::System.EventHandler<global::System.Windows.Controls.ChatBoxMessageSendingEventArgs>>("MessageSending", static (c, h) => c.MessageSending += h, static (c, h) => c.MessageSending -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.ChatBox, global::System.Windows.Controls.ChatBoxMessageSendingEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_MessageSentEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.ChatBox, global::System.EventHandler<global::System.Windows.Controls.ChatBoxMessageEventArgs>>("MessageSent", static (c, h) => c.MessageSent += h, static (c, h) => c.MessageSent -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.ChatBox, global::System.Windows.Controls.ChatBoxMessageEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_StopClickEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.ChatBox, global::System.EventHandler>("StopClick", static (c, h) => c.StopClick += h, static (c, h) => c.StopClick -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.ChatBox, global::System.EventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_ToolClickEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.ChatBox, global::System.EventHandler<global::System.Windows.Controls.ChatBoxToolEventArgs>>("ToolClick", static (c, h) => c.ToolClick += h, static (c, h) => c.ToolClick -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.ChatBox, global::System.Windows.Controls.ChatBoxToolEventArgs>?)sink.Handler)?.Invoke(c, e));
+
+    /// <summary>Sets <see cref="global::System.Windows.Controls.ChatBox.AllowedExtensions"/>.</summary>
+    public static Node<T> AllowedExtensions<T>(this Node<T> node, string[] value) where T : global::System.Windows.Controls.ChatBox, new()
+    { node.SetProperty(s_AllowedExtensionsProperty, value); return node; }
+
+    /// <summary>Sets <see cref="global::System.Windows.Controls.ChatBox.BubbleRadius"/>.</summary>
+    public static Node<T> BubbleRadius<T>(this Node<T> node, double value) where T : global::System.Windows.Controls.ChatBox, new()
+    { node.SetProperty(s_BubbleRadiusProperty, value); return node; }
+
+    /// <summary>Sets <see cref="global::System.Windows.Controls.ChatBox.CanAttach"/>.</summary>
+    public static Node<T> CanAttach<T>(this Node<T> node, bool value = true) where T : global::System.Windows.Controls.ChatBox, new()
+    { node.SetProperty(s_CanAttachProperty, value); return node; }
+
+    /// <summary>Sets <see cref="global::System.Windows.Controls.ChatBox.CornerRadius"/>.</summary>
+    public static Node<T> CornerRadius<T>(this Node<T> node, global::System.Windows.CornerRadius value) where T : global::System.Windows.Controls.ChatBox, new()
+    { node.SetProperty(s_CornerRadiusProperty, value); return node; }
+
+    /// <summary>Sets <see cref="global::System.Windows.Controls.ChatBox.EmptyView"/>.</summary>
+    public static Node<T> EmptyView<T>(this Node<T> node, object value) where T : global::System.Windows.Controls.ChatBox, new()
+    { node.SetProperty(s_EmptyViewProperty, value); return node; }
+
+    /// <summary>Sets <see cref="global::System.Windows.Controls.ChatBox.EmptyViewTemplate"/>.</summary>
+    public static Node<T> EmptyViewTemplate<T>(this Node<T> node, global::System.Windows.DataTemplate value) where T : global::System.Windows.Controls.ChatBox, new()
+    { node.SetProperty(s_EmptyViewTemplateProperty, value); return node; }
+
+    /// <summary>Sets <see cref="global::System.Windows.Controls.ChatBox.Header"/>.</summary>
+    public static Node<T> Header<T>(this Node<T> node, object value) where T : global::System.Windows.Controls.ChatBox, new()
+    { node.SetProperty(s_HeaderProperty, value); return node; }
+
+    /// <summary>Sets <see cref="global::System.Windows.Controls.ChatBox.HeaderTemplate"/>.</summary>
+    public static Node<T> HeaderTemplate<T>(this Node<T> node, global::System.Windows.DataTemplate value) where T : global::System.Windows.Controls.ChatBox, new()
+    { node.SetProperty(s_HeaderTemplateProperty, value); return node; }
+
+    /// <summary>Sets <see cref="global::System.Windows.Controls.ChatBox.InputArea"/>.</summary>
+    public static Node<T> InputArea<T>(this Node<T> node, object value) where T : global::System.Windows.Controls.ChatBox, new()
+    { node.SetProperty(s_InputAreaProperty, value); return node; }
+
+    /// <summary>Sets <see cref="global::System.Windows.Controls.ChatBox.InputAreaTemplate"/>.</summary>
+    public static Node<T> InputAreaTemplate<T>(this Node<T> node, global::System.Windows.DataTemplate value) where T : global::System.Windows.Controls.ChatBox, new()
+    { node.SetProperty(s_InputAreaTemplateProperty, value); return node; }
+
+    /// <summary>Sets <see cref="global::System.Windows.Controls.ChatBox.InputFormat"/>.</summary>
+    public static Node<T> InputFormat<T>(this Node<T> node, global::System.Windows.Controls.ChatBoxTextFormat value) where T : global::System.Windows.Controls.ChatBox, new()
+    { node.SetProperty(s_InputFormatProperty, value); return node; }
+
+    /// <summary>Sets <see cref="global::System.Windows.Controls.ChatBox.InputText"/>.</summary>
+    public static Node<T> InputText<T>(this Node<T> node, string value) where T : global::System.Windows.Controls.ChatBox, new()
+    { node.SetProperty(s_InputTextProperty, value); return node; }
+
+    /// <summary>Sets <see cref="global::System.Windows.Controls.ChatBox.IsBusy"/>.</summary>
+    public static Node<T> IsBusy<T>(this Node<T> node, bool value = true) where T : global::System.Windows.Controls.ChatBox, new()
+    { node.SetProperty(s_IsBusyProperty, value); return node; }
+
+    /// <summary>Sets <see cref="global::System.Windows.Controls.ChatBox.IsReadOnly"/>.</summary>
+    public static Node<T> IsReadOnly<T>(this Node<T> node, bool value = true) where T : global::System.Windows.Controls.ChatBox, new()
+    { node.SetProperty(s_IsReadOnlyProperty, value); return node; }
+
+    /// <summary>Sets <see cref="global::System.Windows.Controls.ChatBox.Messages"/>.</summary>
+    public static Node<T> Messages<T>(this Node<T> node, global::System.Windows.Controls.ChatBoxMessageCollection value) where T : global::System.Windows.Controls.ChatBox, new()
+    { node.SetProperty(s_MessagesProperty, value); return node; }
+
+    /// <summary>Sets <see cref="global::System.Windows.Controls.ChatBox.Placeholder"/>.</summary>
+    public static Node<T> Placeholder<T>(this Node<T> node, string value) where T : global::System.Windows.Controls.ChatBox, new()
+    { node.SetProperty(s_PlaceholderProperty, value); return node; }
+
+    /// <summary>Sets <see cref="global::System.Windows.Controls.ChatBox.SendOnEnter"/>.</summary>
+    public static Node<T> SendOnEnter<T>(this Node<T> node, bool value = true) where T : global::System.Windows.Controls.ChatBox, new()
+    { node.SetProperty(s_SendOnEnterProperty, value); return node; }
+
+    /// <summary>Sets <see cref="global::System.Windows.Controls.ChatBox.ShowAvatars"/>.</summary>
+    public static Node<T> ShowAvatars<T>(this Node<T> node, bool value = true) where T : global::System.Windows.Controls.ChatBox, new()
+    { node.SetProperty(s_ShowAvatarsProperty, value); return node; }
+
+    /// <summary>Sets <see cref="global::System.Windows.Controls.ChatBox.ShowDays"/>.</summary>
+    public static Node<T> ShowDays<T>(this Node<T> node, bool value = true) where T : global::System.Windows.Controls.ChatBox, new()
+    { node.SetProperty(s_ShowDaysProperty, value); return node; }
+
+    /// <summary>Sets <see cref="global::System.Windows.Controls.ChatBox.StyleSheet"/>.</summary>
+    public static Node<T> StyleSheet<T>(this Node<T> node, string value) where T : global::System.Windows.Controls.ChatBox, new()
+    { node.SetProperty(s_StyleSheetProperty, value); return node; }
+
+    /// <summary>Sets <see cref="global::System.Windows.Controls.ChatBox.Subtitle"/>.</summary>
+    public static Node<T> Subtitle<T>(this Node<T> node, string value) where T : global::System.Windows.Controls.ChatBox, new()
+    { node.SetProperty(s_SubtitleProperty, value); return node; }
+
+    /// <summary>Sets <see cref="global::System.Windows.Controls.ChatBox.Suggestions"/>.</summary>
+    public static Node<T> Suggestions<T>(this Node<T> node, global::System.Collections.ObjectModel.ObservableCollection<string> value) where T : global::System.Windows.Controls.ChatBox, new()
+    { node.SetProperty(s_SuggestionsProperty, value); return node; }
+
+    /// <summary>Sets <see cref="global::System.Windows.Controls.ChatBox.TimeFormat"/>.</summary>
+    public static Node<T> TimeFormat<T>(this Node<T> node, string value) where T : global::System.Windows.Controls.ChatBox, new()
+    { node.SetProperty(s_TimeFormatProperty, value); return node; }
+
+    /// <summary>Sets <see cref="global::System.Windows.Controls.ChatBox.Title"/>.</summary>
+    public static Node<T> Title<T>(this Node<T> node, string value) where T : global::System.Windows.Controls.ChatBox, new()
+    { node.SetProperty(s_TitleProperty, value); return node; }
+
+    /// <summary>Sets <see cref="global::System.Windows.Controls.ChatBox.TypingUsers"/>.</summary>
+    public static Node<T> TypingUsers<T>(this Node<T> node, global::System.Collections.ObjectModel.ObservableCollection<global::System.Windows.Controls.ChatBoxUser> value) where T : global::System.Windows.Controls.ChatBox, new()
+    { node.SetProperty(s_TypingUsersProperty, value); return node; }
+
+    /// <summary>Sets <see cref="global::System.Windows.Controls.ChatBox.User"/>.</summary>
+    public static Node<T> User<T>(this Node<T> node, global::System.Windows.Controls.ChatBoxUser value) where T : global::System.Windows.Controls.ChatBox, new()
+    { node.SetProperty(s_UserProperty, value); return node; }
+
+    /// <summary>Handles <see cref="global::System.Windows.Controls.ChatBox.AttachmentAdding"/>.</summary>
+    public static Node<T> OnAttachmentAdding<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.Controls.ChatBox, new()
+    { node.SetHandler(s_AttachmentAddingEvent, (global::System.Action<global::System.Windows.Controls.ChatBox, global::System.Windows.Controls.ChatBoxAttachmentAddingEventArgs>)((c, _) => handler((T)c))); return node; }
+
+    /// <summary>Handles <see cref="global::System.Windows.Controls.ChatBox.AttachmentAdding"/>.</summary>
+    public static Node<T> OnAttachmentAdding<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Controls.ChatBoxAttachmentAddingEventArgs> handler) where T : global::System.Windows.Controls.ChatBox, new()
+    { node.SetHandler(s_AttachmentAddingEvent, (global::System.Action<global::System.Windows.Controls.ChatBox, global::System.Windows.Controls.ChatBoxAttachmentAddingEventArgs>)((c, e) => handler((T)c, e))); return node; }
+
+    /// <summary>Handles <see cref="global::System.Windows.Controls.ChatBox.AttachmentClick"/>.</summary>
+    public static Node<T> OnAttachmentClick<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.Controls.ChatBox, new()
+    { node.SetHandler(s_AttachmentClickEvent, (global::System.Action<global::System.Windows.Controls.ChatBox, global::System.Windows.Controls.ChatBoxAttachmentEventArgs>)((c, _) => handler((T)c))); return node; }
+
+    /// <summary>Handles <see cref="global::System.Windows.Controls.ChatBox.AttachmentClick"/>.</summary>
+    public static Node<T> OnAttachmentClick<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Controls.ChatBoxAttachmentEventArgs> handler) where T : global::System.Windows.Controls.ChatBox, new()
+    { node.SetHandler(s_AttachmentClickEvent, (global::System.Action<global::System.Windows.Controls.ChatBox, global::System.Windows.Controls.ChatBoxAttachmentEventArgs>)((c, e) => handler((T)c, e))); return node; }
+
+    /// <summary>Handles <see cref="global::System.Windows.Controls.ChatBox.ImageLoading"/>.</summary>
+    public static Node<T> OnImageLoading<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.Controls.ChatBox, new()
+    { node.SetHandler(s_ImageLoadingEvent, (global::System.Action<global::System.Windows.Controls.ChatBox, global::System.Windows.Controls.MarkupImageEventArgs>)((c, _) => handler((T)c))); return node; }
+
+    /// <summary>Handles <see cref="global::System.Windows.Controls.ChatBox.ImageLoading"/>.</summary>
+    public static Node<T> OnImageLoading<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Controls.MarkupImageEventArgs> handler) where T : global::System.Windows.Controls.ChatBox, new()
+    { node.SetHandler(s_ImageLoadingEvent, (global::System.Action<global::System.Windows.Controls.ChatBox, global::System.Windows.Controls.MarkupImageEventArgs>)((c, e) => handler((T)c, e))); return node; }
+
+    /// <summary>Handles <see cref="global::System.Windows.Controls.ChatBox.LinkClick"/>.</summary>
+    public static Node<T> OnLinkClick<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.Controls.ChatBox, new()
+    { node.SetHandler(s_LinkClickEvent, (global::System.Action<global::System.Windows.Controls.ChatBox, global::System.Windows.Controls.MarkupLinkEventArgs>)((c, _) => handler((T)c))); return node; }
+
+    /// <summary>Handles <see cref="global::System.Windows.Controls.ChatBox.LinkClick"/>.</summary>
+    public static Node<T> OnLinkClick<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Controls.MarkupLinkEventArgs> handler) where T : global::System.Windows.Controls.ChatBox, new()
+    { node.SetHandler(s_LinkClickEvent, (global::System.Action<global::System.Windows.Controls.ChatBox, global::System.Windows.Controls.MarkupLinkEventArgs>)((c, e) => handler((T)c, e))); return node; }
+
+    /// <summary>Handles <see cref="global::System.Windows.Controls.ChatBox.LoadOlder"/>.</summary>
+    public static Node<T> OnLoadOlder<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.Controls.ChatBox, new()
+    { node.SetHandler(s_LoadOlderEvent, (global::System.Action<global::System.Windows.Controls.ChatBox, global::System.EventArgs>)((c, _) => handler((T)c))); return node; }
+
+    /// <summary>Handles <see cref="global::System.Windows.Controls.ChatBox.LoadOlder"/>.</summary>
+    public static Node<T> OnLoadOlder<T>(this Node<T> node, global::System.Action<T, global::System.EventArgs> handler) where T : global::System.Windows.Controls.ChatBox, new()
+    { node.SetHandler(s_LoadOlderEvent, (global::System.Action<global::System.Windows.Controls.ChatBox, global::System.EventArgs>)((c, e) => handler((T)c, e))); return node; }
+
+    /// <summary>Handles <see cref="global::System.Windows.Controls.ChatBox.MessageSending"/>.</summary>
+    public static Node<T> OnMessageSending<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.Controls.ChatBox, new()
+    { node.SetHandler(s_MessageSendingEvent, (global::System.Action<global::System.Windows.Controls.ChatBox, global::System.Windows.Controls.ChatBoxMessageSendingEventArgs>)((c, _) => handler((T)c))); return node; }
+
+    /// <summary>Handles <see cref="global::System.Windows.Controls.ChatBox.MessageSending"/>.</summary>
+    public static Node<T> OnMessageSending<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Controls.ChatBoxMessageSendingEventArgs> handler) where T : global::System.Windows.Controls.ChatBox, new()
+    { node.SetHandler(s_MessageSendingEvent, (global::System.Action<global::System.Windows.Controls.ChatBox, global::System.Windows.Controls.ChatBoxMessageSendingEventArgs>)((c, e) => handler((T)c, e))); return node; }
+
+    /// <summary>Handles <see cref="global::System.Windows.Controls.ChatBox.MessageSent"/>.</summary>
+    public static Node<T> OnMessageSent<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.Controls.ChatBox, new()
+    { node.SetHandler(s_MessageSentEvent, (global::System.Action<global::System.Windows.Controls.ChatBox, global::System.Windows.Controls.ChatBoxMessageEventArgs>)((c, _) => handler((T)c))); return node; }
+
+    /// <summary>Handles <see cref="global::System.Windows.Controls.ChatBox.MessageSent"/>.</summary>
+    public static Node<T> OnMessageSent<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Controls.ChatBoxMessageEventArgs> handler) where T : global::System.Windows.Controls.ChatBox, new()
+    { node.SetHandler(s_MessageSentEvent, (global::System.Action<global::System.Windows.Controls.ChatBox, global::System.Windows.Controls.ChatBoxMessageEventArgs>)((c, e) => handler((T)c, e))); return node; }
+
+    /// <summary>Handles <see cref="global::System.Windows.Controls.ChatBox.StopClick"/>.</summary>
+    public static Node<T> OnStopClick<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.Controls.ChatBox, new()
+    { node.SetHandler(s_StopClickEvent, (global::System.Action<global::System.Windows.Controls.ChatBox, global::System.EventArgs>)((c, _) => handler((T)c))); return node; }
+
+    /// <summary>Handles <see cref="global::System.Windows.Controls.ChatBox.StopClick"/>.</summary>
+    public static Node<T> OnStopClick<T>(this Node<T> node, global::System.Action<T, global::System.EventArgs> handler) where T : global::System.Windows.Controls.ChatBox, new()
+    { node.SetHandler(s_StopClickEvent, (global::System.Action<global::System.Windows.Controls.ChatBox, global::System.EventArgs>)((c, e) => handler((T)c, e))); return node; }
+
+    /// <summary>Handles <see cref="global::System.Windows.Controls.ChatBox.ToolClick"/>.</summary>
+    public static Node<T> OnToolClick<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.Controls.ChatBox, new()
+    { node.SetHandler(s_ToolClickEvent, (global::System.Action<global::System.Windows.Controls.ChatBox, global::System.Windows.Controls.ChatBoxToolEventArgs>)((c, _) => handler((T)c))); return node; }
+
+    /// <summary>Handles <see cref="global::System.Windows.Controls.ChatBox.ToolClick"/>.</summary>
+    public static Node<T> OnToolClick<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Controls.ChatBoxToolEventArgs> handler) where T : global::System.Windows.Controls.ChatBox, new()
+    { node.SetHandler(s_ToolClickEvent, (global::System.Action<global::System.Windows.Controls.ChatBox, global::System.Windows.Controls.ChatBoxToolEventArgs>)((c, e) => handler((T)c, e))); return node; }
+}
+
 /// <summary>NT Reactor methods of <see cref="global::System.Windows.Controls.ChipGroup"/> (generated).</summary>
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static class ChipGroupReactor
@@ -3118,6 +3335,17 @@ public static class HeatmapCalendarReactor
     { node.SetHandler(s_RangeSelectedEvent, (global::System.Action<global::System.Windows.Controls.HeatmapCalendar, global::System.Windows.Controls.HeatmapRangeEventArgs>)((c, e) => handler((T)c, e))); return node; }
 }
 
+/// <summary>NT Reactor methods of <see cref="global::System.Windows.Controls.HtmlView"/> (generated).</summary>
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+public static class HtmlViewReactor
+{
+    internal static readonly global::NT.Reactor.PropertyKey s_HtmlProperty = WpfKeys.Property<global::System.Windows.Controls.HtmlView, string>(global::System.Windows.Controls.HtmlView.HtmlProperty, "Html");
+
+    /// <summary>Sets <see cref="global::System.Windows.Controls.HtmlView.Html"/>.</summary>
+    public static Node<T> Html<T>(this Node<T> node, string value) where T : global::System.Windows.Controls.HtmlView, new()
+    { node.SetProperty(s_HtmlProperty, value); return node; }
+}
+
 /// <summary>NT Reactor methods of <see cref="global::System.Windows.Controls.Image"/> (generated).</summary>
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static class ImageReactor
@@ -3889,6 +4117,65 @@ public static class MapViewReactor
     /// <summary>Handles <see cref="global::System.Windows.Controls.MapView.ZoomChanged"/>.</summary>
     public static Node<T> OnZoomChanged<T>(this Node<T> node, global::System.Action<T, global::System.EventArgs> handler) where T : global::System.Windows.Controls.MapView, new()
     { node.SetHandler(s_ZoomChangedEvent, (global::System.Action<global::System.Windows.Controls.MapView, global::System.EventArgs>)((c, e) => handler((T)c, e))); return node; }
+}
+
+/// <summary>NT Reactor methods of <see cref="global::System.Windows.Controls.MarkdownView"/> (generated).</summary>
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+public static class MarkdownViewReactor
+{
+    internal static readonly global::NT.Reactor.PropertyKey s_ShowCopyButtonProperty = WpfKeys.Property<global::System.Windows.Controls.MarkdownView, bool>(global::System.Windows.Controls.MarkdownView.ShowCopyButtonProperty, "ShowCopyButton");
+    internal static readonly global::NT.Reactor.PropertyKey s_TextProperty = WpfKeys.Property<global::System.Windows.Controls.MarkdownView, string>(global::System.Windows.Controls.MarkdownView.TextProperty, "Text");
+
+    /// <summary>Sets <see cref="global::System.Windows.Controls.MarkdownView.ShowCopyButton"/>.</summary>
+    public static Node<T> ShowCopyButton<T>(this Node<T> node, bool value = true) where T : global::System.Windows.Controls.MarkdownView, new()
+    { node.SetProperty(s_ShowCopyButtonProperty, value); return node; }
+
+    /// <summary>Sets <see cref="global::System.Windows.Controls.MarkdownView.Text"/>.</summary>
+    public static Node<T> Text<T>(this Node<T> node, string value) where T : global::System.Windows.Controls.MarkdownView, new()
+    { node.SetProperty(s_TextProperty, value); return node; }
+}
+
+/// <summary>NT Reactor methods of <see cref="global::System.Windows.Controls.MarkupControl"/> (generated).</summary>
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+public static class MarkupControlReactor
+{
+    internal static readonly global::NT.Reactor.PropertyKey s_IsTextSelectionEnabledProperty = WpfKeys.Property<global::System.Windows.Controls.MarkupControl, bool>(global::System.Windows.Controls.MarkupControl.IsTextSelectionEnabledProperty, "IsTextSelectionEnabled");
+    internal static readonly global::NT.Reactor.PropertyKey s_StyleSheetProperty = WpfKeys.Property<global::System.Windows.Controls.MarkupControl, string>(global::System.Windows.Controls.MarkupControl.StyleSheetProperty, "StyleSheet");
+    internal static readonly global::NT.Reactor.EventKey s_ImageLoadingEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.MarkupControl, global::System.EventHandler<global::System.Windows.Controls.MarkupImageEventArgs>>("ImageLoading", static (c, h) => c.ImageLoading += h, static (c, h) => c.ImageLoading -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.MarkupControl, global::System.Windows.Controls.MarkupImageEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_LinkClickEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.MarkupControl, global::System.EventHandler<global::System.Windows.Controls.MarkupLinkEventArgs>>("LinkClick", static (c, h) => c.LinkClick += h, static (c, h) => c.LinkClick -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.MarkupControl, global::System.Windows.Controls.MarkupLinkEventArgs>?)sink.Handler)?.Invoke(c, e));
+    internal static readonly global::NT.Reactor.EventKey s_SelectionChangedEvent = new global::NT.Reactor.EventKey<global::System.Windows.Controls.MarkupControl, global::System.EventHandler>("SelectionChanged", static (c, h) => c.SelectionChanged += h, static (c, h) => c.SelectionChanged -= h, static (c, sink) => (_, e) => ((global::System.Action<global::System.Windows.Controls.MarkupControl, global::System.EventArgs>?)sink.Handler)?.Invoke(c, e));
+
+    /// <summary>Sets <see cref="global::System.Windows.Controls.MarkupControl.IsTextSelectionEnabled"/>.</summary>
+    public static Node<T> IsTextSelectionEnabled<T>(this Node<T> node, bool value = true) where T : global::System.Windows.Controls.MarkupControl, new()
+    { node.SetProperty(s_IsTextSelectionEnabledProperty, value); return node; }
+
+    /// <summary>Sets <see cref="global::System.Windows.Controls.MarkupControl.StyleSheet"/>.</summary>
+    public static Node<T> StyleSheet<T>(this Node<T> node, string value) where T : global::System.Windows.Controls.MarkupControl, new()
+    { node.SetProperty(s_StyleSheetProperty, value); return node; }
+
+    /// <summary>Handles <see cref="global::System.Windows.Controls.MarkupControl.ImageLoading"/>.</summary>
+    public static Node<T> OnImageLoading<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.Controls.MarkupControl, new()
+    { node.SetHandler(s_ImageLoadingEvent, (global::System.Action<global::System.Windows.Controls.MarkupControl, global::System.Windows.Controls.MarkupImageEventArgs>)((c, _) => handler((T)c))); return node; }
+
+    /// <summary>Handles <see cref="global::System.Windows.Controls.MarkupControl.ImageLoading"/>.</summary>
+    public static Node<T> OnImageLoading<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Controls.MarkupImageEventArgs> handler) where T : global::System.Windows.Controls.MarkupControl, new()
+    { node.SetHandler(s_ImageLoadingEvent, (global::System.Action<global::System.Windows.Controls.MarkupControl, global::System.Windows.Controls.MarkupImageEventArgs>)((c, e) => handler((T)c, e))); return node; }
+
+    /// <summary>Handles <see cref="global::System.Windows.Controls.MarkupControl.LinkClick"/>.</summary>
+    public static Node<T> OnLinkClick<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.Controls.MarkupControl, new()
+    { node.SetHandler(s_LinkClickEvent, (global::System.Action<global::System.Windows.Controls.MarkupControl, global::System.Windows.Controls.MarkupLinkEventArgs>)((c, _) => handler((T)c))); return node; }
+
+    /// <summary>Handles <see cref="global::System.Windows.Controls.MarkupControl.LinkClick"/>.</summary>
+    public static Node<T> OnLinkClick<T>(this Node<T> node, global::System.Action<T, global::System.Windows.Controls.MarkupLinkEventArgs> handler) where T : global::System.Windows.Controls.MarkupControl, new()
+    { node.SetHandler(s_LinkClickEvent, (global::System.Action<global::System.Windows.Controls.MarkupControl, global::System.Windows.Controls.MarkupLinkEventArgs>)((c, e) => handler((T)c, e))); return node; }
+
+    /// <summary>Handles <see cref="global::System.Windows.Controls.MarkupControl.SelectionChanged"/>.</summary>
+    public static Node<T> OnSelectionChanged<T>(this Node<T> node, global::System.Action<T> handler) where T : global::System.Windows.Controls.MarkupControl, new()
+    { node.SetHandler(s_SelectionChangedEvent, (global::System.Action<global::System.Windows.Controls.MarkupControl, global::System.EventArgs>)((c, _) => handler((T)c))); return node; }
+
+    /// <summary>Handles <see cref="global::System.Windows.Controls.MarkupControl.SelectionChanged"/>.</summary>
+    public static Node<T> OnSelectionChanged<T>(this Node<T> node, global::System.Action<T, global::System.EventArgs> handler) where T : global::System.Windows.Controls.MarkupControl, new()
+    { node.SetHandler(s_SelectionChangedEvent, (global::System.Action<global::System.Windows.Controls.MarkupControl, global::System.EventArgs>)((c, e) => handler((T)c, e))); return node; }
 }
 
 /// <summary>NT Reactor methods of <see cref="global::System.Windows.Controls.MediaElement"/> (generated).</summary>

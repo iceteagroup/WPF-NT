@@ -55,6 +55,9 @@ public abstract partial class ReactorComponent
     /// <summary>A node for a new <see cref="global::System.Windows.Controls.ChartView"/>.</summary>
     public static Node<global::System.Windows.Controls.ChartView> ChartView() => new();
 
+    /// <summary>A node for a new <see cref="global::System.Windows.Controls.ChatBox"/>.</summary>
+    public static Node<global::System.Windows.Controls.ChatBox> ChatBox() => new();
+
     /// <summary>A node for a new <see cref="global::System.Windows.Controls.CheckBox"/>.</summary>
     public static Node<global::System.Windows.Controls.CheckBox> CheckBox() => new();
 
@@ -181,6 +184,9 @@ public abstract partial class ReactorComponent
     /// <summary>A node for a new <see cref="global::System.Windows.Controls.HeatmapCalendar"/>.</summary>
     public static Node<global::System.Windows.Controls.HeatmapCalendar> HeatmapCalendar() => new();
 
+    /// <summary>A node for a new <see cref="global::System.Windows.Controls.HtmlView"/>.</summary>
+    public static Node<global::System.Windows.Controls.HtmlView> HtmlView() => new();
+
     /// <summary>A node for a new <see cref="global::System.Windows.Controls.Image"/>.</summary>
     public static Node<global::System.Windows.Controls.Image> Image() => new();
 
@@ -219,6 +225,9 @@ public abstract partial class ReactorComponent
 
     /// <summary>A node for a new <see cref="global::System.Windows.Controls.MapView"/>.</summary>
     public static Node<global::System.Windows.Controls.MapView> MapView() => new();
+
+    /// <summary>A node for a new <see cref="global::System.Windows.Controls.MarkdownView"/>.</summary>
+    public static Node<global::System.Windows.Controls.MarkdownView> MarkdownView() => new();
 
     /// <summary>A node for a new <see cref="global::System.Windows.Controls.MediaElement"/>.</summary>
     public static Node<global::System.Windows.Controls.MediaElement> MediaElement() => new();
