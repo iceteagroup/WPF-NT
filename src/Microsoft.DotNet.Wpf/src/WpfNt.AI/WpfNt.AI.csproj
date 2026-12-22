@@ -36,14 +36,6 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
 
-  <!-- TargetPlatformIdentifier is not set yet when the project's properties are read: the condition uses the TargetFramework. -->
-  <PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">
-    <!-- The native framework built from iOS/Native/NTAI ships next to the assembly as WpfNt.AI.resources.zip
-         (see NtAIResourcePackage below). The iOS SDK makes that file only in binding projects; these are its settings there. -->
-    <NoBindingEmbedding>true</NoBindingEmbedding>
-    <CompressBindingResourcePackage>true</CompressBindingResourcePackage>
-  </PropertyGroup>
-
   <ItemGroup>
     <!-- Device (PresentationFramework) and what it is built on. -->
     <Reference Include="$(WpfNtPrebuilt)/lib/PresentationFramework.dll" Private="false" />
@@ -102,9 +94,12 @@
 
   <!-- The iOS SDK builds the XcodeProject into NTAI.xcframework and adds it as a NativeReference, but only a binding project
        packages its native references into <assembly>.resources.zip, the file that applications referencing the assembly
-       link (and that the package ships). This is a plain library, so it runs the SDK's target for that after the build. -->
-  <Target Name="NtAIResourcePackage" AfterTargets="Build" DependsOnTargets="_CreateBindingResourcePackage"
+       link (and that the package ships). This is a plain library, so it runs the SDK's task for that after the build
+       (the task alone: the SDK's target around it also resolves the references for an application's architectures). -->
+  <Target Name="NtAIResourcePackage" AfterTargets="Build"
           Condition="'$(TargetPlatformIdentifier)' == 'ios' and $([MSBuild]::IsOSPlatform('OSX'))">
+    <CreateBindingResourcePackage NativeReferences="@(NativeReference)" BindingResourcePath="$(BindingResourcePath)" Compress="true"
+                                  IntermediateOutputPath="$(DeviceSpecificIntermediateOutputPath)" />
     <Error Condition="!Exists('$(BindingResourcePath).zip')" Text="$(BindingResourcePath).zip was not created (NativeReference: @(NativeReference))." />
   </Target>
 </Project>
