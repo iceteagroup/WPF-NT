@@ -67,9 +67,9 @@
     <PackageReleaseNotes>See https://wpf-nt.org for the release notes.</PackageReleaseNotes>
     <!-- eng/WPF-NT/import/README-tool.md with its version filled in (eng/WPF-NT/pack-import.sh). -->
     <PackageReadmeFile Condition="'$(WpfNtImportReadme)' != ''">README.md</PackageReadmeFile>
-    <!-- Ice Tea Group's icon, as WPF-NT's and IceTeaGroup.WPF-NT.Runner's; Arcade packs PackageIconFullPath as PackageIcon. -->
-    <PackageIcon>iceteagroup-icon.png</PackageIcon>
-    <PackageIconFullPath>$(MSBuildThisFileDirectory)../../../../eng/WPF-NT/nuget/iceteagroup-icon.png</PackageIconFullPath>
+    <!-- The WPF NT icon, as WPF-NT's and IceTeaGroup.WPF-NT.Runner's; Arcade packs PackageIconFullPath as PackageIcon. -->
+    <PackageIcon>wpf-nt-icon.png</PackageIcon>
+    <PackageIconFullPath>$(MSBuildThisFileDirectory)../../../../eng/WPF-NT/nuget/wpf-nt-icon.png</PackageIconFullPath>
     <PackageTags>WPF;WPF-NT;WinUI;UWP;XAML;Migration;dotnet-tool</PackageTags>
     <Description>wpf-nt-import: converts WinUI 3 (Microsoft.UI.Xaml) and UWP projects, and projects of XAML dialects with selector styles, to WPF NT projects (XAML, C#, project), with a report and analyzers for the differences left.</Description>
     <DebugType>none</DebugType>

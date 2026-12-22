@@ -272,12 +272,12 @@ cat > "$stage/Sdk/WpfNt.Version.props" <<EOF
 </Project>
 EOF
 
-# The package's README and icon (nuget.org shows them; the icon is Ice Tea Group's until WPF NT has its own), WPF NT's
+# The package's README and icon (nuget.org shows them; the icon is WPF NT's), WPF NT's
 # license and third-party notices, at the package root.
 # The README links images relative to its folder (they show on GitHub); nuget.org needs absolute URLs on a trusted host.
 sed -e "s/@VERSION@/$version/g" -e "s#](\.\./\.\./\.\./docs/#](https://raw.githubusercontent.com/iceteagroup/WPF-NT/main/docs/#g" \
   "$here/nuget/README.md" > "$stage/README.md"
-cp "$here/nuget/iceteagroup-icon.png" "$stage/iceteagroup-icon.png"
+cp "$here/nuget/wpf-nt-icon.png" "$stage/wpf-nt-icon.png"
 cp "$root/LICENSE.TXT" "$root/THIRD-PARTY-NOTICES.TXT" "$stage/"
 
 # Every folder of the staged files keeps its path in the package; files at the top level go to the package root.
@@ -309,7 +309,7 @@ cat > "$work/pack/$id.csproj" <<EOF
     <Description>WPF rebuilt from the MIT sources of dotnet/wpf, running everywhere .NET runs: Windows, Linux, macOS, Android, iOS and the browser (WebAssembly). The same XAML, controls and data binding, with the native Windows parts replaced by managed code on SystemDrawing-NT. Use it as the project SDK (Sdk="IceTeaGroup.WPF-NT/$version"), also in place of Microsoft.NET.Sdk in an existing WPF project; class libraries can reference it as a package.</Description>
     <Copyright>Copyright (c) Ice Tea Group LLC</Copyright>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-    <PackageIcon>iceteagroup-icon.png</PackageIcon>
+    <PackageIcon>wpf-nt-icon.png</PackageIcon>
     <PackageReleaseNotes>See https://wpf-nt.org for the release notes.</PackageReleaseNotes>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageProjectUrl>https://wpf-nt.org/</PackageProjectUrl>

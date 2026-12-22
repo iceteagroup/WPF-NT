@@ -15,6 +15,7 @@
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageTags>wpf-nt;wpf;mvu;reactive;components</PackageTags>
     <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageIcon>wpf-nt-icon.png</PackageIcon>
   </PropertyGroup>
 
   <ItemGroup>
@@ -57,6 +58,7 @@
 
   <ItemGroup>
     <None Include="README.md" Pack="true" PackagePath="/" />
+    <None Include="../../../eng/WPF-NT/nuget/wpf-nt-icon.png" Pack="true" PackagePath="/" />
   </ItemGroup>
 
 </Project>

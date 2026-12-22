@@ -76,7 +76,7 @@ pkg="$work/package"
 mkdir -p "$pkg"
 for s in "${fromStages[@]}"; do cp -r "$s/." "$pkg/"; done
 cp "$project/README.md" "$pkg/README.md"
-cp "$here/nuget/iceteagroup-icon.png" "$pkg/iceteagroup-icon.png"
+cp "$here/nuget/wpf-nt-icon.png" "$pkg/wpf-nt-icon.png"
 
 # The dependencies of each target framework in the package (the Java libraries ML Kit needs: those of the project).
 python3 - "$project/WpfNt.AI.csproj" "$pkg" "$id" "$version" > "$work/$id.nuspec" <<'PY'
@@ -107,7 +107,7 @@ print(f'''<?xml version="1.0" encoding="utf-8"?>
     <projectUrl>https://wpf-nt.org/</projectUrl>
     <repository type="git" url="https://github.com/iceteagroup/WPF-NT" />
     <readme>README.md</readme>
-    <icon>iceteagroup-icon.png</icon>
+    <icon>wpf-nt-icon.png</icon>
     <tags>WPF XAML WPF-NT Android iOS AI LLM on-device Gemini-Nano Apple-Intelligence Foundation-Models Microsoft.Extensions.AI IChatClient</tags>
     <requireLicenseAcceptance>false</requireLicenseAcceptance>
     <dependencies>

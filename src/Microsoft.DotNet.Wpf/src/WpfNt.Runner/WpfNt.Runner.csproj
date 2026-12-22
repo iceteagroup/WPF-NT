@@ -80,9 +80,9 @@
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageTags>WPF;WPF-NT;Runner;Linux;macOS;Cross-platform;dotnet-tool</PackageTags>
     <Description>wpf-nt, the WPF NT runner: runs unmodified Windows-built .NET applications (WPF, Windows Forms; .NET 6 to 10, framework-dependent) on Linux and macOS, on WPF NT installed as the Microsoft.WindowsDesktop.App framework with its Win32 compatibility layer. "wpf-nt App.dll" runs an application, "wpf-nt check App.dll" inspects one. Windows Forms is a separate add-on.</Description>
-    <!-- Ice Tea Group's icon until WPF NT has its own (the same as the WPF-NT package's); Arcade packs PackageIconFullPath as PackageIcon. -->
-    <PackageIcon>iceteagroup-icon.png</PackageIcon>
-    <PackageIconFullPath>$(MSBuildThisFileDirectory)../../../../eng/WPF-NT/nuget/iceteagroup-icon.png</PackageIconFullPath>
+    <!-- The WPF NT icon (the same as the WPF-NT package's); Arcade packs PackageIconFullPath as PackageIcon. -->
+    <PackageIcon>wpf-nt-icon.png</PackageIcon>
+    <PackageIconFullPath>$(MSBuildThisFileDirectory)../../../../eng/WPF-NT/nuget/wpf-nt-icon.png</PackageIconFullPath>
     <DebugType>none</DebugType>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
   </PropertyGroup>
