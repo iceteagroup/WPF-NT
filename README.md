@@ -2,8 +2,8 @@
 
 **Website, samples and docs: [wpf-nt.org](https://wpf-nt.org)**
 
-WPF "New Technology": the Windows Presentation Foundation running on Linux, macOS, Windows, iOS and Android, built from
-the MIT sources of [dotnet/wpf](https://github.com/dotnet/wpf) with its native Windows dependencies (milcore/D3D9,
+WPF "New Technology": the Windows Presentation Foundation running on Linux, macOS, Windows, iOS, Android and in the
+browser, built from the MIT sources of [dotnet/wpf](https://github.com/dotnet/wpf) with its native Windows dependencies (milcore/D3D9,
 DirectWrite, WIC, LineServices/PTS, Win32) replaced by managed code and a thin platform layer.
 
 ![The Northwind dashboard on Windows](docs/images/windows-native/northwind-maximized.png)
@@ -224,7 +224,7 @@ hand).
 
 | Project | What it is | Website | Source |
 |---|---|---|---|
-| SystemDrawing-NT | System.Drawing, fully managed: the drawing engine under the other three | [system-drawing.org](https://system-drawing.org) | [iceteagrouplab/System.Drawing.Managed](https://github.com/iceteagrouplab/System.Drawing.Managed) |
+| SystemDrawing-NT | System.Drawing, fully managed: the drawing engine under the other three | [systemdrawing-nt.org](https://systemdrawing-nt.org) | [iceteagroup/System.Drawing.Managed](https://github.com/iceteagroup/System.Drawing.Managed) |
 | WinForms-NT | Windows Forms on every platform | [winforms-nt.org](https://winforms-nt.org) | [iceteagroup/WinForms-NT](https://github.com/iceteagroup/WinForms-NT) |
 | **WPF-NT** (this repository) | WPF on every platform | [wpf-nt.org](https://wpf-nt.org) | [iceteagroup/WPF-NT](https://github.com/iceteagroup/WPF-NT) |
 | MAUI-NT | .NET MAUI on every platform, every control drawn | [maui-nt.org](https://maui-nt.org) | [iceteagroup/MAUI-NT](https://github.com/iceteagroup/MAUI-NT) |

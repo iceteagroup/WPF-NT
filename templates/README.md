@@ -6,7 +6,7 @@
 
 ```sh
 dotnet new install IceTeaGroup.WPF-NT.Templates            # latest
-dotnet new install IceTeaGroup.WPF-NT.Templates::1.0.0-preview.1
+dotnet new install IceTeaGroup.WPF-NT.Templates::1.0.0-preview.13
 dotnet new uninstall IceTeaGroup.WPF-NT.Templates
 ```
 
@@ -73,12 +73,12 @@ dotnet new wpf-nt-window -lang VB -n CustomerWindow
 
 ## Versioning
 
-The pack version follows its own line, starting at 1.0.0-preview.1, and is released with WPF NT. Each pack is stamped at build time with the WPF NT version it was tested against, which becomes the default of `--nt-version`, so a new project restores a known-good version. Pass `--nt-version float` to follow the newest prerelease instead.
+The pack is released with WPF NT, under the same version number. Each pack is stamped at build time with the WPF NT version it was tested against, which becomes the default of `--nt-version`, so a new project restores a known-good version. Pass `--nt-version float` to follow the newest prerelease instead.
 
 ## Build and test
 
 ```sh
-dotnet pack templates/WPF-NT.Templates.csproj -c Release -p:Version=1.0.0-preview.1 -p:NtVersion=<WPF NT version>
+dotnet pack templates/WPF-NT.Templates.csproj -c Release -p:Version=<pack version> -p:NtVersion=<WPF NT version>
 templates/test.sh [--quick] [--source <local package feed>] [--nt-version <version>]
 ```
 

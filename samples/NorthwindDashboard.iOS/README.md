@@ -7,7 +7,7 @@ the desktop `Program.cs`), compiled with the WPF markup compiler, on the WPF NT 
 the screen inside the safe area (status bar, sensor housing, home indicator) and above the soft keyboard; its width in
 points chooses the responsive profile (Phone up to 767, Tablet up to 1199, Default). Any orientation.
 
-Screenshots (once CI has produced them): `docs/images/ios/`. Details: `docs/PLAN.md` (9.6, iOS).
+Screenshots: `docs/images/ios/`. Details: `docs/PLAN.md` (9.6, iOS).
 
 ## Toolchain
 

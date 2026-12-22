@@ -2,7 +2,7 @@
 
 wpf-nt runs .NET applications built for Windows (WPF, and Windows Forms with an add-on) on Linux and macOS, from
 their original files: no recompilation, no changes. It is part of [WPF NT](https://github.com/iceteagroup/WPF-NT), WPF
-rebuilt from dotnet/wpf's MIT sources for Linux, macOS, Windows, iOS and Android.
+rebuilt from dotnet/wpf's MIT sources for Linux, macOS, Windows, iOS, Android and the browser.
 
 It is not Wine: it runs the managed code of a .NET application on WPF NT, with a compatibility layer for the Windows
 API calls such applications make. It does not run .NET Framework applications, self-contained or single-file
@@ -15,7 +15,8 @@ The full documentation is [docs/RUNNER.md](https://github.com/iceteagroup/WPF-NT
 - The .NET runtime (the plain ".NET Runtime"; applications built for .NET 6 and later run on it):
   sudo apt install dotnet-runtime-10.0, sudo dnf install dotnet-runtime-10.0, brew install dotnet, or
   curl -sSL https://dot.net/v1/dotnet-install.sh | bash -s -- --channel 10.0 --runtime dotnet.
-- Linux: an X11 or Wayland session, and fonts. macOS: 14 or later, what .NET supports (wpf-nt is not verified on a Mac yet).
+- Linux: an X11 or Wayland session, and fonts. macOS: 14 or later, what .NET supports (wpf-nt is checked
+  on Apple silicon with small test programs, not yet with real applications or on Intel Macs).
 - Only for applications that show web content (WebView2): WebKitGTK 4.1 on Linux (libwebkit2gtk-4.1-0).
 
 ## Install
