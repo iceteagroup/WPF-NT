@@ -1,6 +1,6 @@
 # Modern controls
 
-The modern controls of Wisej.NET 4.2 (`Wisej/Wisej.Framework/Web/Controls/Modern` in iceteagrouplab/Wisej.NET, branch
+The modern controls of Wisej.NET 4.2 (`Wisej/Wisej.Framework/Web/Controls/Modern` in iceteagroup/Wisej.NET, branch
 `4.2.0`) as built-in WPF NT controls: assembly `WpfNt.Modern` (`src/Microsoft.DotNet.Wpf/src/WpfNt.Modern`), namespace
 `System.Windows.Controls` (helpers such as `ModernTheme` in `System.Windows.Controls.Modern`), mapped into the default
 WPF XAML namespace like `Button` or `DataGrid` (`<KpiPanel/>`, `<ChartView/>`, `<KanbanBoard/>`, no prefix), and
