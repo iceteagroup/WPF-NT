@@ -34,6 +34,10 @@
   <PropertyGroup Condition="'$(TargetPlatformIdentifier)' == 'ios'">
     <SupportedOSPlatformVersion>15.0</SupportedOSPlatformVersion>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- The native framework built from iOS/Native/NTAI ships next to the assembly as WpfNt.AI.resources.zip
+         (see NtAIResourcePackage below). The iOS SDK makes that file only in binding projects; these are its settings there. -->
+    <NoBindingEmbedding>true</NoBindingEmbedding>
+    <CompressBindingResourcePackage>true</CompressBindingResourcePackage>
   </PropertyGroup>
 
   <ItemGroup>
@@ -91,4 +95,12 @@
       <SchemeName>NTAI</SchemeName>
     </XcodeProject>
   </ItemGroup>
+
+  <!-- The iOS SDK builds the XcodeProject into NTAI.xcframework and adds it as a NativeReference, but only a binding project
+       packages its native references into <assembly>.resources.zip, the file that applications referencing the assembly
+       link (and that the package ships). This is a plain library, so it runs the SDK's target for that after the build. -->
+  <Target Name="NtAIResourcePackage" AfterTargets="Build" DependsOnTargets="_CreateBindingResourcePackage"
+          Condition="'$(TargetPlatformIdentifier)' == 'ios' and $([MSBuild]::IsOSPlatform('OSX'))">
+    <Error Condition="!Exists('$(BindingResourcePath).zip')" Text="$(BindingResourcePath).zip was not created (NativeReference: @(NativeReference))." />
+  </Target>
 </Project>
