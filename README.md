@@ -141,7 +141,7 @@ Outputs go to artifacts/bin (on Apple silicon use -p:Platform=arm64). CI: .githu
 
 ### Windows and Visual Studio
 
-In Visual Studio 2022 (17.13 or later, for .slnx) or later, with the .NET desktop development workload:
+In Visual Studio 2026 (.NET 10 needs it) or later, with the .NET desktop development workload:
 
 1. Open WPF-NT.slnx and wait until Visual Studio has restored the NuGet packages (the status bar, or the
    "Package Manager" output pane, says so; the first restore downloads a few hundred megabytes).
