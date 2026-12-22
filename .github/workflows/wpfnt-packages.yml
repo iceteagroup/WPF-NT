@@ -393,8 +393,12 @@ jobs:
             -p:OutDir="$RUNNER_TEMP/ios-backend/"
           mkdir -p artifacts/ios-backend
           cp "$RUNNER_TEMP/ios-backend/WpfNt.Platform.iOS.dll" artifacts/ios-backend/
-          # Device.AI for iOS (IceTeaGroup.WPF-NT.AI), with the NTAI framework Xcode builds.
-          eng/WPF-NT/pack-ai.sh --prebuilt "$RUNNER_TEMP/wpfnt-prebuilt" --ios --no-android --stage artifacts/ios-backend/ai --stage-only
+          # Device.AI for iOS (IceTeaGroup.WPF-NT.AI), with the NTAI framework Xcode builds. When it does not build, the
+          # package goes out without iOS (net10.0 and Android) and the release goes on.
+          eng/WPF-NT/pack-ai.sh --prebuilt "$RUNNER_TEMP/wpfnt-prebuilt" --ios --no-android --stage artifacts/ios-backend/ai --stage-only || {
+            echo "::warning::Device.AI for iOS did not build; IceTeaGroup.WPF-NT.AI goes out without iOS"
+            rm -rf artifacts/ios-backend/ai
+          }
 
       - uses: actions/upload-artifact@v4
         with:
