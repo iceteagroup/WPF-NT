@@ -885,13 +885,16 @@ public sealed class ChatBoxTests : ModernTest
     [Test]
     public void BubblesAreAsNarrowAsTheirText()
     {
-        foreach (FlowDirection direction in new[] { FlowDirection.LeftToRight, FlowDirection.RightToLeft })
+        foreach ((FlowDirection direction, string text) in new[]
+        {
+            (FlowDirection.LeftToRight, "Hello"), (FlowDirection.RightToLeft, "\u05e9\u05dc\u05d5\u05dd"), (FlowDirection.RightToLeft, "Hello"),
+        })
         {
             ChatBox chat = CreateEmpty();
             chat.FlowDirection = direction;
-            chat.Messages.Add(Me, direction == FlowDirection.LeftToRight ? "Hello" : "\u05e9\u05dc\u05d5\u05dd");
+            chat.Messages.Add(Me, text);
             Host(chat, 480, 300);
-            True(chat.List.Texts.Single().Text.Size.Width < 60, direction + " " + chat.List.Texts.Single().Text.Size);
+            True(chat.List.Texts.Single().Text.Size.Width < 60, direction + " " + text + " " + chat.List.Texts.Single().Text.Size);
             CloseWindows();
         }
     }

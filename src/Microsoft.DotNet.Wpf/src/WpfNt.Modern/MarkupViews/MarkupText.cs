@@ -123,7 +123,7 @@ internal sealed class MarkupText
             size = _document.Layout((float)width);
         }
 
-        if (shrink && _document.Objects.Count == 0 && IsParagraphs() && Extent(width) is double extent && extent < width - 1)
+        if (shrink && _document.Objects.Count == 0 && IsParagraphs() && Extent() is double extent && extent < width - 1)
         {
             DR.SizeF narrow = _document.Layout((float)extent);
             size = narrow.Height <= size.Height + 0.5F ? narrow : _document.Layout((float)width);
@@ -213,17 +213,26 @@ internal sealed class MarkupText
         return true;
     }
 
-    // How wide the lines are, from the side where they begin.
-    private double? Extent(double width)
+    // How wide the widest line is.
+    private double? Extent()
     {
-        double right = 0, left = width;
-        foreach (DR.RectangleF line in _document.GetTextBounds(0, _document.TextLength))
+        // Line by line: a left-to-right text in a right-to-left layout starts at the other side.
+        double extent = 0, left = 0, right = 0, bottom = double.MinValue;
+        foreach (DR.RectangleF part in _document.GetTextBounds(0, _document.TextLength))
         {
-            right = Math.Max(right, line.Right);
-            left = Math.Min(left, line.Left);
+            if (part.Top + (part.Height / 2) > bottom)
+            {
+                (left, right, bottom) = (part.Left, part.Right, part.Bottom);
+            }
+            else
+            {
+                (left, right, bottom) = (Math.Min(left, part.Left), Math.Max(right, part.Right), Math.Max(bottom, part.Bottom));
+            }
+
+            extent = Math.Max(extent, right - left);
         }
 
-        return right > 0 ? Math.Ceiling((_mirrored ? width - left : right) + 0.5) : null;
+        return extent > 0 ? Math.Ceiling(extent + 0.5) : null;
     }
 
     internal void SetImage(string source, SD.Image image)
