@@ -50,6 +50,7 @@ namespace System.Windows.Controls
     [TemplatePart(Name = InputToolsName, Type = typeof(Panel))]
     [TemplatePart(Name = SuggestionsName, Type = typeof(Panel))]
     [TemplatePart(Name = AttachmentsName, Type = typeof(Panel))]
+    [TemplatePart(Name = AttachName, Type = typeof(ButtonBase))]
     public partial class ChatBox : Control
     {
         private const string RootName = "PART_Root";
@@ -60,6 +61,7 @@ namespace System.Windows.Controls
         private const string InputToolsName = "PART_InputTools";
         private const string SuggestionsName = "PART_Suggestions";
         private const string AttachmentsName = "PART_Attachments";
+        private const string AttachName = "PART_Attach";
 
         private readonly ChatBoxMessageList _list;
 
@@ -125,6 +127,12 @@ namespace System.Windows.Controls
         /// <summary>Identifies the <see cref="IsReadOnly"/> dependency property.</summary>
         public static readonly DependencyProperty IsReadOnlyProperty = Register(nameof(IsReadOnly), typeof(bool), false, (d, e) => ((ChatBox)d).UpdateInput());
 
+        /// <summary>Identifies the <see cref="CanAttach"/> dependency property.</summary>
+        public static readonly DependencyProperty CanAttachProperty = Register(nameof(CanAttach), typeof(bool), false, (d, e) => ((ChatBox)d).OnCanAttachChanged());
+
+        /// <summary>Identifies the <see cref="AllowedExtensions"/> dependency property.</summary>
+        public static readonly DependencyProperty AllowedExtensionsProperty = Register(nameof(AllowedExtensions), typeof(string[]), Array.Empty<string>());
+
         /// <summary>Identifies the <see cref="ShowAvatars"/> dependency property.</summary>
         public static readonly DependencyProperty ShowAvatarsProperty = Register(nameof(ShowAvatars), typeof(bool), true, s_listChanged);
 
@@ -162,7 +170,7 @@ namespace System.Windows.Controls
             _list.ImageLoading += (s, e) => OnImageLoading(e);
             PartTemplates.CollectionChanged += (s, e) => _list.TemplatesChanged();
             Tools.Changed += (s, e) => OnToolsChanged();
-            Attachments.CollectionChanged += (s, e) => UpdateAttachments();
+            Attachments.CollectionChanged += AttachmentsChanged;
             SetCurrentValue(MessagesProperty, new ChatBoxMessageCollection());
             SetCurrentValue(TypingUsersProperty, new ObservableCollection<ChatBoxUser>());
             SetCurrentValue(SuggestionsProperty, new ObservableCollection<string>());
@@ -185,6 +193,15 @@ namespace System.Windows.Controls
         /// <summary>Occurs when a tool or an item of its menu is clicked.</summary>
         [Category("Action"), Description("Occurs when a tool is clicked, with the message it is under.")]
         public event EventHandler<ChatBoxToolEventArgs> ToolClick;
+
+        /// <summary>
+        /// Occurs for each file the user attaches (<see cref="CanAttach"/>), before it is in <see cref="Attachments"/>: the
+        /// application can refuse it, or start to upload it (<see cref="ChatBoxAttachmentPart.OpenRead"/>,
+        /// <see cref="ChatBoxAttachmentPart.Progress"/>). For a file that <see cref="AllowedExtensions"/> does not allow,
+        /// <see cref="CancelEventArgs.Cancel"/> is already true. The control uploads nothing by itself.
+        /// </summary>
+        [Category("Action"), Description("Occurs for each file the user attaches, before it is added. It can be canceled.")]
+        public event EventHandler<ChatBoxAttachmentAddingEventArgs> AttachmentAdding;
 
         /// <summary>Occurs when a link in a message is clicked. The control does not open it.</summary>
         [Category("Action"), Description("Occurs when a link is clicked. The application decides what opens.")]
@@ -220,6 +237,10 @@ namespace System.Windows.Controls
         /// <summary>Raises <see cref="ToolClick"/>.</summary>
         /// <param name="e">The tool.</param>
         protected virtual void OnToolClick(ChatBoxToolEventArgs e) => ToolClick?.Invoke(this, e);
+
+        /// <summary>Raises <see cref="AttachmentAdding"/>.</summary>
+        /// <param name="e">The attachment.</param>
+        protected virtual void OnAttachmentAdding(ChatBoxAttachmentAddingEventArgs e) => AttachmentAdding?.Invoke(this, e);
 
         /// <summary>Raises <see cref="LinkClick"/>.</summary>
         /// <param name="e">The link.</param>
@@ -260,7 +281,7 @@ namespace System.Windows.Controls
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
         public ObservableCollection<string> Suggestions { get => (ObservableCollection<string>)GetValue(SuggestionsProperty); set => SetValue(SuggestionsProperty, value); }
 
-        /// <summary>Gets the files that go with the next message, shown above its text. The application adds them, from a tool for example.</summary>
+        /// <summary>Gets the files that go with the next message, shown above its text. The user adds them when <see cref="CanAttach"/> is true; the application can too.</summary>
         [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public ObservableCollection<ChatBoxAttachmentPart> Attachments { get; }
 
@@ -341,6 +362,25 @@ namespace System.Windows.Controls
         [Category("Behavior"), DefaultValue(false), Description("Whether the conversation can only be read.")]
         public bool IsReadOnly { get => (bool)GetValue(IsReadOnlyProperty); set => SetValue(IsReadOnlyProperty, value); }
 
+        /// <summary>
+        /// Gets or sets whether the user can attach files: the message box has an add button that opens the file dialog,
+        /// files can be dropped on the control, and files and pictures pasted into the input. The default is false.
+        /// </summary>
+        [Category("Behavior"), DefaultValue(false), Description("Whether the user can add files with a button, drop them and paste them.")]
+        public bool CanAttach { get => (bool)GetValue(CanAttachProperty); set => SetValue(CanAttachProperty, value); }
+
+        /// <summary>Gets or sets the extensions of the files the user can attach (<c>.pdf</c>), or an empty array for all files.</summary>
+        [Category("Behavior"), Description("The extensions of the files the user can attach; empty for all files.")]
+        public string[] AllowedExtensions
+        {
+            get => (string[])GetValue(AllowedExtensionsProperty);
+            set => SetValue(AllowedExtensionsProperty, value ?? Array.Empty<string>());
+        }
+
+        private bool ShouldSerializeAllowedExtensions() => AllowedExtensions is { Length: > 0 };
+
+        private void ResetAllowedExtensions() => ClearValue(AllowedExtensionsProperty);
+
         /// <summary>Gets or sets whether the picture or initials of the sender are shown beside a message.</summary>
         [Category("Appearance"), DefaultValue(true), Description("Whether the picture or initials of the sender are shown.")]
         public bool ShowAvatars { get => (bool)GetValue(ShowAvatarsProperty); set => SetValue(ShowAvatarsProperty, value); }
@@ -377,9 +417,14 @@ namespace System.Windows.Controls
         /// Sends what the user has written, as the send button does: <see cref="MessageSending"/>, the new message in
         /// <see cref="Messages"/>, then <see cref="MessageSent"/>.
         /// </summary>
-        /// <returns>The message, or null when there was nothing to send, it was canceled or <see cref="IsBusy"/> is true.</returns>
+        /// <returns>The message, or null when there was nothing to send, it was canceled, <see cref="IsBusy"/> is true or an attachment is not ready.</returns>
         public ChatBoxMessage Send()
         {
+            if (!AttachmentsReady)
+            {
+                return null;
+            }
+
             string text = (InputText ?? string.Empty).Trim();
             ChatBoxAttachmentPart[] files = Attachments.ToArray();
             ChatBoxMessage message = Send(text, files);

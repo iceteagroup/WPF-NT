@@ -6,6 +6,7 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
+using System.IO;
 using System.Text;
 using System.Text.Json;
 using System.Windows.Media;
@@ -144,6 +145,9 @@ namespace System.Windows.Controls
         private long? length;
         private string source;
         private ImageSource image;
+        private double? progress;
+        private string error;
+        private Func<Stream> open;
 
         /// <summary>Initializes an attachment.</summary>
         /// <param name="name">The name of the file.</param>
@@ -164,8 +168,53 @@ namespace System.Windows.Controls
         /// <summary>Gets or sets where the application finds the file (a path, an address, a key). The control does not open it.</summary>
         public string Source { get => source; set => Set(ref source, value); }
 
-        /// <summary>Gets or sets a picture shown in place of the name. It is not saved.</summary>
+        /// <summary>
+        /// Gets or sets a picture shown in place of the name. It is not saved. A picture file the user attaches gets one by
+        /// itself.
+        /// </summary>
         public ImageSource Image { get => image; set => Set(ref image, value); }
+
+        /// <summary>
+        /// Gets or sets how much of the file the application has uploaded or prepared, from 0 to 1, or null (the default)
+        /// for nothing to show. A pending message is not sent before it is 1. It can be set from any thread.
+        /// </summary>
+        public double? Progress { get => progress; set => Set(ref progress, value is double v ? double.IsNaN(v) ? 0 : Math.Clamp(v, 0, 1) : null); }
+
+        /// <summary>
+        /// Gets or sets why the file cannot be used, shown with its name, or null. A pending message is not sent before the
+        /// file is removed or the error is null again. It can be set from any thread.
+        /// </summary>
+        public string Error { get => error; set => Set(ref error, string.IsNullOrEmpty(value) ? null : value); }
+
+        /// <summary>Gets whether the attachment has a content to read: one the user attached, or one of <see cref="FromFile"/> or <see cref="FromBytes"/>.</summary>
+        public bool CanRead => open is not null;
+
+        /// <summary>Opens the content of the attachment. The caller disposes the stream.</summary>
+        /// <returns>The content.</returns>
+        /// <exception cref="InvalidOperationException"><see cref="CanRead"/> is false.</exception>
+        public Stream OpenRead() => open is { } f ? f() : throw new InvalidOperationException("The attachment has no content to read.");
+
+        /// <summary>Creates an attachment for a file, with its name, size and path (<see cref="Source"/>).</summary>
+        /// <param name="path">The path of the file.</param>
+        /// <returns>The attachment.</returns>
+        public static ChatBoxAttachmentPart FromFile(string path)
+        {
+            ArgumentException.ThrowIfNullOrEmpty(path);
+            var file = new FileInfo(path);
+            return new ChatBoxAttachmentPart(file.Name, file.FullName) { length = file.Length, open = file.OpenRead };
+        }
+
+        /// <summary>Creates an attachment for data in memory.</summary>
+        /// <param name="name">The name to show, with the extension of a file.</param>
+        /// <param name="content">The content. It is not copied.</param>
+        /// <returns>The attachment.</returns>
+        public static ChatBoxAttachmentPart FromBytes(string name, byte[] content)
+        {
+            ArgumentNullException.ThrowIfNull(content);
+            return new ChatBoxAttachmentPart(name) { length = content.Length, open = () => new MemoryStream(content, writable: false) };
+        }
+
+        internal bool IsReady => Error is null && (Progress ?? 1) >= 1;
     }
 
     /// <summary>Shows the parts of one type with a control of the application (see <see cref="ChatBoxPartTemplateCollection"/>).</summary>

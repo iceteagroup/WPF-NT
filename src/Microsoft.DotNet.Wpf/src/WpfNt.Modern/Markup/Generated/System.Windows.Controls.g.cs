@@ -1151,6 +1151,10 @@ public static class ChartViewMarkup
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static class ChatBoxMarkup
 {
+    /// <summary>Sets <see cref="global::System.Windows.Controls.ChatBox.AllowedExtensions"/> and returns <paramref name="target"/>.</summary>
+    public static T AllowedExtensions<T>(this T target, string[] value) where T : global::System.Windows.Controls.ChatBox
+    { target.AllowedExtensions = value; return target; }
+
     /// <summary>Adds <paramref name="items"/> to <see cref="global::System.Windows.Controls.ChatBox.Attachments"/> and returns <paramref name="target"/>.</summary>
     public static T Attachments<T>(this T target, params global::System.Windows.Controls.ChatBoxAttachmentPart[] items) where T : global::System.Windows.Controls.ChatBox
     { var collection = target.Attachments; foreach (var item in items) collection.Add(item); return target; }
@@ -1162,6 +1166,10 @@ public static class ChatBoxMarkup
     /// <summary>Sets <see cref="global::System.Windows.Controls.ChatBox.BubbleRadius"/> and returns <paramref name="target"/>.</summary>
     public static T BubbleRadius<T>(this T target, double value) where T : global::System.Windows.Controls.ChatBox
     { target.BubbleRadius = value; return target; }
+
+    /// <summary>Sets <see cref="global::System.Windows.Controls.ChatBox.CanAttach"/> and returns <paramref name="target"/>.</summary>
+    public static T CanAttach<T>(this T target, bool value = true) where T : global::System.Windows.Controls.ChatBox
+    { target.CanAttach = value; return target; }
 
     /// <summary>Sets <see cref="global::System.Windows.Controls.ChatBox.CornerRadius"/> and returns <paramref name="target"/>.</summary>
     public static T CornerRadius<T>(this T target, global::System.Windows.CornerRadius value) where T : global::System.Windows.Controls.ChatBox
@@ -1262,6 +1270,14 @@ public static class ChatBoxMarkup
     /// <summary>Sets <see cref="global::System.Windows.Controls.ChatBox.User"/> and returns <paramref name="target"/>.</summary>
     public static T User<T>(this T target, global::System.Windows.Controls.ChatBoxUser value) where T : global::System.Windows.Controls.ChatBox
     { target.User = value; return target; }
+
+    /// <summary>Handles <see cref="global::System.Windows.Controls.ChatBox.AttachmentAdding"/> and returns <paramref name="target"/>.</summary>
+    public static T OnAttachmentAdding<T>(this T target, global::System.Action<T> handler) where T : global::System.Windows.Controls.ChatBox
+    { target.AttachmentAdding += (_, _) => handler(target); return target; }
+
+    /// <summary>Handles <see cref="global::System.Windows.Controls.ChatBox.AttachmentAdding"/> and returns <paramref name="target"/>.</summary>
+    public static T OnAttachmentAdding<T>(this T target, global::System.Action<T, global::System.Windows.Controls.ChatBoxAttachmentAddingEventArgs> handler) where T : global::System.Windows.Controls.ChatBox
+    { target.AttachmentAdding += (_, e) => handler(target, e); return target; }
 
     /// <summary>Handles <see cref="global::System.Windows.Controls.ChatBox.AttachmentClick"/> and returns <paramref name="target"/>.</summary>
     public static T OnAttachmentClick<T>(this T target, global::System.Action<T> handler) where T : global::System.Windows.Controls.ChatBox

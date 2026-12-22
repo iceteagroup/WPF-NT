@@ -505,7 +505,8 @@ namespace System.Windows.Controls
             }
 
             part.Label = part.Part is ChatBoxAttachmentPart file
-                ? file.Length is long length ? file.Name + "  " + SizeText(length) : file.Name
+                ? file.Error is { } error ? file.Name + "  " + error
+                    : file.Length is long length ? file.Name + "  " + SizeText(length) : file.Name
                 : part.Part.Type;
             Size text = WorkflowDraw.Measure(this, part.Label, WorkflowDraw.Font(this), FontSize - 1);
             return new Size(Math.Min(width, text.Width + 42), text.Height + 14);
@@ -847,7 +848,13 @@ namespace System.Windows.Controls
 
                 WorkflowDraw.Stroke(dc, ThemeColor("ChatBox.Border", "#D7DCE8", "#4A5164"), bounds, 6);
                 WorkflowDraw.Document(dc, muted, new Rect(bounds.X + 10, bounds.Y + ((bounds.Height - 14) / 2), 12, 14), 1.2);
-                WorkflowDraw.Text(dc, this, part.Label, font, FontSize - 1, new Rect(bounds.X + 30, bounds.Y, Math.Max(0, bounds.Width - 40), bounds.Height), Fade(TextColor));
+                WorkflowDraw.Text(dc, this, part.Label, font, FontSize - 1, new Rect(bounds.X + 30, bounds.Y, Math.Max(0, bounds.Width - 40), bounds.Height),
+                    Fade(part.Part is ChatBoxAttachmentPart { Error: not null } ? ThemeColor("ChatBox.Danger", "#C4162C", "#FB7185") : TextColor));
+            }
+
+            if (part.Part is ChatBoxAttachmentPart { Progress: < 1 and double done, Error: null })
+            {
+                ChatBoxAttachmentChip.DrawProgress(dc, new Rect(bounds.X + 8, bounds.Bottom - 5, Math.Max(0, bounds.Width - 16), 3), done, ThemeColor("ChatBox.Line", "#E1E5EF", "#3B4256"), _chat.AccentColor);
             }
 
             if (IsFocused(key))

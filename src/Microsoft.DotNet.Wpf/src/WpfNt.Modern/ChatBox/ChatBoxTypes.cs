@@ -130,6 +130,38 @@ namespace System.Windows.Controls
         public ChatBoxMessage Message { get; }
     }
 
+    /// <summary>How the user attached a file.</summary>
+    public enum ChatBoxAttachmentSource
+    {
+        /// <summary>With the add button and the file dialog.</summary>
+        Picker,
+
+        /// <summary>Dropped on the control.</summary>
+        Drop,
+
+        /// <summary>Pasted into the input.</summary>
+        Paste
+    }
+
+    /// <summary>Provides data for <see cref="ChatBox.AttachmentAdding"/>.</summary>
+    public class ChatBoxAttachmentAddingEventArgs : CancelEventArgs
+    {
+        /// <summary>Initializes the data.</summary>
+        /// <param name="attachment">The attachment.</param>
+        /// <param name="source">How the user attached it.</param>
+        public ChatBoxAttachmentAddingEventArgs(ChatBoxAttachmentPart attachment, ChatBoxAttachmentSource source)
+        {
+            Attachment = attachment;
+            Source = source;
+        }
+
+        /// <summary>Gets the attachment. Its content can be read (<see cref="ChatBoxAttachmentPart.OpenRead"/>).</summary>
+        public ChatBoxAttachmentPart Attachment { get; }
+
+        /// <summary>Gets how the user attached it.</summary>
+        public ChatBoxAttachmentSource Source { get; }
+    }
+
     /// <summary>Base of the objects a <see cref="ChatBox"/> shows: they report their changes.</summary>
     public abstract class ChatBoxObject : INotifyPropertyChanged
     {

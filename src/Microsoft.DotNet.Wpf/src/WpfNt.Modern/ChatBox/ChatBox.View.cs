@@ -21,6 +21,7 @@ public partial class ChatBox
     private Panel _inputTools;
     private Panel _suggestionPanel;
     private Panel _attachmentPanel;
+    private ButtonBase _attach;
     private readonly Dictionary<string, Color> _colors = new(StringComparer.Ordinal);
 
     // Name, light and dark default.
@@ -36,6 +37,7 @@ public partial class ChatBox
         ("ChatBox.Hover", "#F0F1FC", "#33363F"),
         ("ChatBox.Input", "#FFFFFF", "#2B2D33"),
         ("ChatBox.Input.Border", "#8390AA", "#6C7791"),
+        ("ChatBox.Danger", "#C4162C", "#FB7185"),
     ];
 
     /// <summary>The color of message texts: a foreground set on the control comes before the palette.</summary>
@@ -57,12 +59,19 @@ public partial class ChatBox
         if (_input is not null)
         {
             _input.PreviewKeyDown -= InputKeyDown;
+            CommandManager.RemovePreviewCanExecuteHandler(_input, InputCanPaste);
+            CommandManager.RemovePreviewExecutedHandler(_input, InputPaste);
             _input.TextChanged -= InputTextChanged;
         }
 
         if (_send is not null)
         {
             _send.Click -= SendClick;
+        }
+
+        if (_attach is not null)
+        {
+            _attach.Click -= AttachClick;
         }
 
         base.OnApplyTemplate();
@@ -86,6 +95,8 @@ public partial class ChatBox
         if (_input is not null)
         {
             _input.PreviewKeyDown += InputKeyDown;
+            CommandManager.AddPreviewCanExecuteHandler(_input, InputCanPaste);
+            CommandManager.AddPreviewExecutedHandler(_input, InputPaste);
             _input.TextChanged += InputTextChanged;
         }
 
@@ -94,6 +105,19 @@ public partial class ChatBox
             _send.Click += SendClick;
         }
 
+        _attach = GetTemplateChild(AttachName) as ButtonBase;
+        if (_attach is not null)
+        {
+            string attach = ControlText.Get("ChatBoxAttach", null);
+            _attach.Content = new ChatBoxIcon { Source = AttachIcon };
+            _attach.ToolTip = attach;
+            Automation.AutomationProperties.SetName(_attach, attach);
+            _attach.Click += AttachClick;
+        }
+
+        SetText("PART_DropText", ControlText.Get("ChatBoxAttachDrop", null));
+        _attachmentPanel?.Children.Clear();
+        _chips.Clear();
         _colors.Clear();
         UpdateColors();
         OnBubbleRadiusChanged();
@@ -317,7 +341,7 @@ public partial class ChatBox
     }
 
     // -----------------------------------------------------------------------------------------------------
-    // Suggestions and attachments
+    // Suggestions
     // -----------------------------------------------------------------------------------------------------
 
     private void UpdateSuggestions()
@@ -340,31 +364,6 @@ public partial class ChatBox
         _suggestionPanel.Visibility = _suggestionPanel.Children.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
-    private void UpdateAttachments()
-    {
-        UpdateInput();
-        if (_attachmentPanel is null)
-        {
-            return;
-        }
-
-        _attachmentPanel.Children.Clear();
-        foreach (ChatBoxAttachmentPart file in Attachments)
-        {
-            string label = file.Length is long length ? file.Name + "  " + ChatBoxMessageList.SizeText(length) : file.Name;
-            var remove = new Button { Content = new ChatBoxIcon { Source = RemoveIcon, Width = 16, Height = 16 } };
-            Automation.AutomationProperties.SetName(remove, string.Format(Globalization.CultureInfo.CurrentCulture, ControlText.Get("ChatBoxRemoveAttachment", null), file.Name));
-            remove.SetResourceReference(StyleProperty, "ChatBox.RemoveStyle");
-            remove.Click += (s, e) => Attachments.Remove(file);
-            var chip = new Border { Child = new DockPanel { Children = { remove, new TextBlock { Text = label, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis } } } };
-            DockPanel.SetDock(remove, Dock.Right);
-            chip.SetResourceReference(StyleProperty, "ChatBox.AttachmentStyle");
-            _attachmentPanel.Children.Add(chip);
-        }
-
-        _attachmentPanel.Visibility = Attachments.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
-    }
-
     // -----------------------------------------------------------------------------------------------------
     // Input
     // -----------------------------------------------------------------------------------------------------
@@ -375,6 +374,7 @@ public partial class ChatBox
         Show("PART_InputContent", own && !IsReadOnly);
         Show("PART_InputDefault", !own && !IsReadOnly);
         Show("PART_Footer", !IsReadOnly || own);
+        Show(AttachName, CanAttach);
         string placeholder = ControlText.Get("ChatBoxPlaceholder", Placeholder);
         string text = InputText ?? string.Empty;
         if (_input is not null)
@@ -393,14 +393,14 @@ public partial class ChatBox
         {
             string name = ControlText.Get(IsBusy ? "ChatBoxStop" : "ChatBoxSend", null);
             _send.Content = new ChatBoxIcon { Source = IsBusy ? StopIcon : SendIcon, Width = 18, Height = 18 };
-            _send.IsEnabled = IsBusy || text.Trim().Length > 0 || Attachments.Count > 0;
+            _send.IsEnabled = IsBusy || ((text.Trim().Length > 0 || Attachments.Count > 0) && AttachmentsReady);
             _send.ToolTip = name;
             Automation.AutomationProperties.SetName(_send, name);
         }
     }
 
+    private const string AttachIcon = "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round'><path d='M12 5v14M5 12h14'/></svg>";
     private const string SendIcon = "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='M12 19V5M6 11l6-6 6 6'/></svg>";
-    private const string RemoveIcon = "<svg viewBox='0 0 16 16' fill='none' stroke='currentColor' stroke-width='1.4' stroke-linecap='round'><path d='M5 5l6 6M11 5l-6 6'/></svg>";
     private const string StopIcon = "<svg viewBox='0 0 16 16' fill='currentColor'><rect x='3' y='3' width='10' height='10' rx='1.5'/></svg>";
 
     private void InputTextChanged(object sender, TextChangedEventArgs e) => SetCurrentValue(InputTextProperty, _input.Text);

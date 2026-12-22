@@ -16,7 +16,7 @@ namespace System.Windows.Controls
     /// <example>
     /// <code>
     /// <![CDATA[
-    ///    chatBox.Tools.Add(new ChatBoxTool("Scan a barcode") { Icon = "barcode.svg", Placement = ChatBoxToolPlacement.Input });
+    ///    chatBox.Tools.Add(new ChatBoxTool("Translate") { Icon = "translate.svg", Placement = ChatBoxToolPlacement.Input });
     ///    chatBox.ToolClick += (sender, e) => Run(e.Tool.Name, e.Message);
     /// ]]>
     /// </code>

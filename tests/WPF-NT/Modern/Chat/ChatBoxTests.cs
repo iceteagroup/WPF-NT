@@ -34,16 +34,14 @@ public sealed class ChatBoxTests : ModernTest
         """;
 
     private const string Copy = "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8'><path d='M9 9h11v11H9zM5 15H4V4h11v1'/></svg>";
-    private const string Barcode = "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8'><path d='M4 6v12M8 6v12M11 6v12M15 6v12M18 6v12M20.5 6v12'/></svg>";
 
     internal static ChatBox Create(bool fill = true)
     {
         var me = new ChatBoxUser("You", "me");
         var anna = new ChatBoxUser("Anna Weber");
         var paul = new ChatBoxUser("Paul Novak");
-        var chat = new ChatBox { User = me, Title = "Warehouse", Subtitle = "Anna, Paul and you", FontFamily = TestFonts.LiberationSans, TimeFormat = "HH:mm" };
-        chat.Tools.Add(new ChatBoxTool("New conversation") { Icon = "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8'><path d='M12 5v14M5 12h14'/></svg>", Placement = ChatBoxToolPlacement.Header });
-        chat.Tools.Add(new ChatBoxTool("Scan a barcode") { Icon = Barcode });
+        var chat = new ChatBox { User = me, Title = "Warehouse", Subtitle = "Anna, Paul and you", CanAttach = true, FontFamily = TestFonts.LiberationSans, TimeFormat = "HH:mm" };
+        chat.Tools.Add(new ChatBoxTool("New conversation") { Icon = "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8'><path d='M4 20h4L19 9l-4-4L4 16zM13 7l4 4'/></svg>", Placement = ChatBoxToolPlacement.Header });
         chat.Tools.Add(new ChatBoxTool("Urgent") { Kind = ChatBoxToolKind.Toggle });
         chat.Tools.Add(new ChatBoxTool("Copy") { Icon = Copy, Placement = ChatBoxToolPlacement.Message });
         chat.Tools.Add(new ChatBoxTool("Pin") { Kind = ChatBoxToolKind.Toggle, Placement = ChatBoxToolPlacement.Message });
@@ -75,13 +73,249 @@ public sealed class ChatBoxTests : ModernTest
             chat.TypingUsers.Add(anna);
             chat.Suggestions.Add("Thanks!");
             chat.Suggestions.Add("When will it arrive?");
+            chat.Attachments.Add(new ChatBoxAttachmentPart("shelf-12.jpg") { Length = 1_843_200, Image = Shelf() });
+            chat.Attachments.Add(new ChatBoxAttachmentPart("delivery-note.pdf") { Length = 96_310 });
+            chat.Attachments.Add(new ChatBoxAttachmentPart("cold-storage.mp4") { Length = 48_000_000, Progress = 0.6 });
         }
 
         return chat;
     }
 
+    // A picture of a shelf with bottles.
+    private static System.Windows.Media.Imaging.BitmapSource Shelf()
+    {
+        var visual = new DrawingVisual();
+        using (DrawingContext dc = visual.RenderOpen())
+        {
+            dc.DrawRectangle(new SolidColorBrush(Color.FromRgb(0xF3, 0xE3, 0xC8)), null, new Rect(0, 0, 120, 90));
+            for (int i = 0; i < 6; i++)
+            {
+                var brush = new SolidColorBrush(i % 2 == 0 ? Color.FromRgb(0x2F, 0x7D, 0x5B) : Color.FromRgb(0xB4, 0x53, 0x1F));
+                dc.DrawRoundedRectangle(brush, null, new Rect(8 + (i * 18), 30, 13, 44), 3, 3);
+                dc.DrawRectangle(brush, null, new Rect(12 + (i * 18), 16, 5, 16));
+            }
+
+            dc.DrawRectangle(new SolidColorBrush(Color.FromRgb(0x7A, 0x4B, 0x23)), null, new Rect(0, 74, 120, 8));
+        }
+
+        var bitmap = new System.Windows.Media.Imaging.RenderTargetBitmap(120, 90, 96, 96, PixelFormats.Pbgra32);
+        bitmap.Render(visual);
+        bitmap.Freeze();
+        return bitmap;
+    }
+
+    private static byte[] Encode(System.Windows.Media.Imaging.BitmapEncoder encoder, System.Windows.Media.Imaging.BitmapSource image)
+    {
+        encoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(image));
+        using var stream = new MemoryStream();
+        encoder.Save(stream);
+        return stream.ToArray();
+    }
+
+    private static string TempFile(string name, byte[] content)
+    {
+        string folder = Directory.CreateTempSubdirectory("wpfnt-chat").FullName;
+        string path = Path.Combine(folder, name);
+        File.WriteAllBytes(path, content);
+        return path;
+    }
+
+    private static void WaitFor(Func<bool> condition, string what)
+    {
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        while (!condition())
+        {
+            True(watch.ElapsedMilliseconds < Budget(10000), what);
+            DoEvents(10);
+        }
+
+        DoEvents();
+    }
+
+    private static ChatBoxAttachmentChip Chip(ChatBox chat, int index) => (ChatBoxAttachmentChip)Part<Panel>(chat, "PART_Attachments").Children[index];
+
     [Test]
-    public void Snapshot() => SnapshotThemes("Chat", "ChatBox", 520, 1110, () => Create(), new Thickness(8));
+    public void AddButtonOpensTheFileDialog()
+    {
+        var dialogs = ((HeadlessPlatform)WpfNt.Platform.PlatformServices.Current).HeadlessDialogs;
+        dialogs.Reset();
+        ChatBox chat = CreateEmpty();
+        HeadlessWindow window = Host(chat, 480, 400);
+        var button = Part<Button>(chat, "PART_Attach");
+        True(!button.IsVisible && !chat.AllowDrop, "off by default");
+        chat.CanAttach = true;
+        chat.AllowedExtensions = ["pdf", ".PNG"];
+        DoEvents();
+        True(button.IsVisible, "add button");
+        Equal("Attach files", AutomationProperties.GetName(button));
+        string pdf = TempFile("order.pdf", new byte[2048]), png = TempFile("shelf.png", Encode(new System.Windows.Media.Imaging.PngBitmapEncoder(), Shelf()));
+        dialogs.EnqueueFileDialog(WpfNt.Platform.Dialogs.PlatformFileDialogResult.Accepted([pdf, png], 1));
+        var added = new List<string>();
+        chat.AttachmentAdding += (s, e) => added.Add(e.Source + " " + e.Attachment.Name + " " + e.Cancel + " " + chat.Attachments.Count);
+        ClickOn(window, button);
+        WaitFor(() => chat.Attachments.Count == 2 && chat.Attachments[1].Image is not null, "attached");
+        var request = dialogs.FileDialogs.Single();
+        True(request.Multiselect, "several files");
+        Equal("pdf,PNG", string.Join(",", request.Filters.Single().Extensions));
+        Equal("Picker order.pdf False 0|Picker shelf.png False 1", string.Join("|", added));
+        Equal(2048L, chat.Attachments[0].Length.Value);
+        Equal(pdf, chat.Attachments[0].Source);
+        using (Stream content = chat.Attachments[0].OpenRead())
+        {
+            Equal(2048L, content.Length);
+        }
+
+        Equal(120, ((System.Windows.Media.Imaging.BitmapSource)chat.Attachments[1].Image).PixelWidth);
+        True(!Chip(chat, 0).ShowsPicture && Chip(chat, 1).ShowsPicture, "thumbnail");
+        True(Part<TextBox>(chat, "PART_Input").IsKeyboardFocused, "the input has the keyboard");
+
+        dialogs.EnqueueFileDialog(WpfNt.Platform.Dialogs.PlatformFileDialogResult.Cancelled);
+        ClickOn(window, button);
+        Equal(2, chat.Attachments.Count);
+        chat.IsReadOnly = true;
+        DoEvents();
+        True(!button.IsVisible, "read only");
+    }
+
+    [Test]
+    public void DroppedFilesAreAttached()
+    {
+        ChatBox chat = CreateEmpty();
+        chat.AllowedExtensions = [".pdf"];
+        HeadlessWindow window = Host(chat, 480, 400);
+        string pdf = TempFile("a.pdf", new byte[10]), exe = TempFile("b.exe", new byte[10]);
+        Point input = CenterOf(Part<TextBox>(chat, "PART_Input")), list = CenterOf(chat.List);
+        True(!window.DropFiles(list.X, list.Y, pdf), "off by default");
+        chat.CanAttach = true;
+        var refused = new List<string>();
+        chat.AttachmentAdding += (s, e) =>
+        {
+            Equal(ChatBoxAttachmentSource.Drop, e.Source);
+            if (e.Cancel)
+            {
+                refused.Add(e.Attachment.Name);
+            }
+        };
+        FrameworkElement hint = Part<FrameworkElement>(chat, "PART_DropHint");
+        True(window.DragFilesEnter(list.X, list.Y), "accepted over the messages");
+        True(window.DragFilesOver(input.X, input.Y), "accepted over the input");
+        DoEvents();
+        True(hint.IsVisible, "hint");
+        Snapshot(window, "Chat", "ChatBox.drop");
+        window.DragFilesLeave();
+        DoEvents();
+        True(!hint.IsVisible, "no hint after leaving");
+        True(window.DropFiles(input.X, input.Y, pdf, exe, Path.GetDirectoryName(pdf)), "dropped on the input");
+        DoEvents();
+        True(!hint.IsVisible, "no hint after the drop");
+        Equal("a.pdf", chat.Attachments.Single().Name);
+        Equal("b.exe", string.Join(",", refused));
+        Equal(string.Empty, chat.InputText);
+        True(window.DropFiles(list.X, list.Y, pdf), "dropped on the messages");
+        DoEvents();
+        Equal(2, chat.Attachments.Count);
+    }
+
+    [Test]
+    public void PastedPicturesAndFilesAreAttached()
+    {
+        const int vkV = 0x56;
+        ChatBox chat = CreateEmpty();
+        HeadlessWindow window = Host(chat, 480, 400);
+        chat.FocusInput();
+        Clipboard.SetImage(Shelf());
+        window.Key(vkV, KeyModifiers.Control);
+        DoEvents();
+        Equal(0, chat.Attachments.Count);
+        chat.CanAttach = true;
+        window.Key(vkV, KeyModifiers.Control);
+        WaitFor(() => chat.Attachments.Count == 1 && chat.Attachments[0].Image is not null, "a pasted picture");
+        ChatBoxAttachmentPart picture = chat.Attachments[0];
+        Equal("Pasted image.png", picture.Name);
+        using (Stream content = picture.OpenRead())
+        {
+            Equal(0x89, content.ReadByte());
+        }
+
+        Clipboard.SetFileDropList([TempFile("a.pdf", new byte[10])]);
+        window.Key(vkV, KeyModifiers.Control);
+        DoEvents();
+        Equal("a.pdf", chat.Attachments[1].Name);
+
+        // Text with a picture of it, as a spreadsheet copies: the text.
+        var both = new DataObject();
+        both.SetText("A1");
+        both.SetImage(Shelf());
+        Clipboard.SetDataObject(both);
+        window.Key(vkV, KeyModifiers.Control);
+        DoEvents();
+        Equal(2, chat.Attachments.Count);
+        Equal("A1", chat.InputText);
+        Clipboard.Clear();
+    }
+
+    [Test]
+    public void ProgressAndErrorsOfAttachments()
+    {
+        ChatBox chat = CreateEmpty();
+        chat.CanAttach = true;
+        chat.InputText = "See the file";
+        HeadlessWindow window = Host(chat, 480, 400);
+        var file = ChatBoxAttachmentPart.FromBytes("a.pdf", new byte[3000]);
+        file.Progress = 0;
+        chat.Attachments.Add(file);
+        DoEvents();
+        var send = Part<Button>(chat, "PART_Send");
+        ChatBoxAttachmentChip chip = Chip(chat, 0);
+        True(!send.IsEnabled, "not while it loads");
+        Equal(null, chat.Send());
+        Equal(1, chat.Attachments.Count);
+        System.Threading.Tasks.Task.Run(() =>
+        {
+            for (int i = 1; i <= 10; i++)
+            {
+                file.Progress = i / 10.0;
+            }
+        }).Wait();
+        DoEvents();
+        True(ReferenceEquals(chip, Chip(chat, 0)), "the chip stays");
+        True(send.IsEnabled, "ready");
+        file.Error = "Too large";
+        DoEvents();
+        Equal("Too large", chip.Detail);
+        True(!send.IsEnabled, "not with an error");
+        file.Error = null;
+        DoEvents();
+        Equal(ChatBoxMessageList.SizeText(3000), chip.Detail);
+        Equal(1, chat.Send().Parts.OfType<ChatBoxAttachmentPart>().Count());
+        Equal(0, chat.Attachments.Count);
+        file.Error = "Refused by the server";
+        DoEvents();
+        Throws<InvalidOperationException>(() => new ChatBoxAttachmentPart("x").OpenRead());
+        file.Progress = 7;
+        Equal(1.0, file.Progress.Value);
+    }
+
+    [Test]
+    public void PicturesOfCamerasAreUpright()
+    {
+        byte[] jpeg = Encode(new System.Windows.Media.Imaging.JpegBitmapEncoder(), Shelf());
+        // An EXIF segment with one entry: orientation 6, big-endian.
+        byte[] exif = [0xFF, 0xE1, 0, 34, .. "Exif\0\0MM"u8, 0, 42, 0, 0, 0, 8, 0, 1, 1, 0x12, 0, 3, 0, 0, 0, 1, 0, 6, 0, 0, 0, 0, 0, 0];
+        byte[] turned = [.. jpeg[..2], .. exif, .. jpeg[2..]];
+        var plain = (System.Windows.Media.Imaging.BitmapSource)ChatBoxThumbnail.Load(ChatBoxAttachmentPart.FromBytes("a.jpg", jpeg));
+        var upright = (System.Windows.Media.Imaging.BitmapSource)ChatBoxThumbnail.Load(ChatBoxAttachmentPart.FromBytes("a.jpg", turned));
+        Equal("120x90", plain.PixelWidth + "x" + plain.PixelHeight);
+        Equal("90x120", upright.PixelWidth + "x" + upright.PixelHeight);
+        Equal(null, ChatBoxThumbnail.Load(ChatBoxAttachmentPart.FromBytes("a.jpg", [1, 2, 3])));
+        for (int i = 0; i < turned.Length && i < 60; i++)
+        {
+            ChatBoxThumbnail.JpegRotation(turned.AsSpan(0, i));
+        }
+    }
+
+    [Test]
+    public void Snapshot() => SnapshotThemes("Chat", "ChatBox", 520, 1215, () => Create(), new Thickness(8));
 
     private const int VkEnter = 0x0D, VkTab = 0x09, VkHome = 0x24;
 
@@ -218,6 +452,7 @@ public sealed class ChatBoxTests : ModernTest
         ChatBox chat = Create();
         var more = new ChatBoxTool("More") { Kind = ChatBoxToolKind.Menu, Placement = ChatBoxToolPlacement.Header, Items = { new ChatBoxTool("Export_all"), new ChatBoxTool("Mute") { Kind = ChatBoxToolKind.Toggle } } };
         chat.Tools.Add(more);
+        chat.Tools.Insert(1, new ChatBoxTool("Scan a barcode") { Icon = Copy });
         HeadlessWindow window = Host(chat, 520, 700);
         var clicks = new List<string>();
         chat.ToolClick += (s, e) => clicks.Add(e.Tool.Name + (e.Message is null ? string.Empty : "!"));
@@ -309,7 +544,7 @@ public sealed class ChatBoxTests : ModernTest
         DoEvents();
         Panel panel = Part<Panel>(chat, "PART_Attachments");
         Equal(2, panel.Children.Count);
-        ClickOn(window, ((DockPanel)((Border)panel.Children[1]).Child).Children.OfType<Button>().Single());
+        ClickOn(window, Chip(chat, 1).RemoveButton);
         Equal("a.pdf", chat.Attachments.Single().Name);
         ClickOn(window, Part<Button>(chat, "PART_Send"));
         Equal(2, chat.Messages.Count);
@@ -593,6 +828,10 @@ public sealed class ChatBoxTests : ModernTest
         Do("click_tool", ("tool", "Urgent"));
         Equal("order-2041.pdf,https://example.com/2041,Pin,Urgent", string.Join(",", log));
         Equal("Pin", chat.Messages[1].CheckedTools.Single());
+        Throws<MS.Internal.WpfNt.Automation.AutomationException>(() => Do("send", ("text", "Not ready")));
+        Do("remove_attachment", ("attachment", "cold-storage.mp4"));
+        Do("attach_files", ("paths", new[] { TempFile("list.csv", [65]) }));
+        Equal("shelf-12.jpg,delivery-note.pdf,list.csv", string.Join(",", chat.Attachments.Select(a => a.Name)));
         Do("send", ("text", "From a tool"));
         Equal("From a tool", chat.Messages[^1].Text);
         Do("click_suggestion", ("suggestion", "Thanks!"));
@@ -661,7 +900,7 @@ public sealed class ChatBoxTests : ModernTest
     public void SnapshotEmpty() => SnapshotThemes("Chat", "ChatBox.empty", 460, 320, () =>
     {
         ChatBox chat = Create(fill: false);
-        chat.Attachments.Add(new ChatBoxAttachmentPart("order-2041.pdf") { Length = 48213 });
+        chat.Attachments.Add(new ChatBoxAttachmentPart("order-2041.pdf") { Length = 48213, Error = "Larger than 25 MB" });
         chat.IsBusy = true;
         return chat;
     }, new Thickness(8));

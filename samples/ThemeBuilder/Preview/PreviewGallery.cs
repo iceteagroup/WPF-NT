@@ -278,8 +278,7 @@ internal static class PreviewGallery
         var me = new ChatBoxUser("You");
         var anna = new ChatBoxUser("Anna Weber");
         var time = new DateTime(2026, 11, 18, 9, 12, 0);
-        var chat = new ChatBox { User = me, Title = "Warehouse", Subtitle = "Anna and you", ShowDays = false, Width = 380, Height = 380, HorizontalAlignment = HorizontalAlignment.Left };
-        chat.Tools.Add(new ChatBoxTool("Attach"));
+        var chat = new ChatBox { User = me, Title = "Warehouse", Subtitle = "Anna and you", ShowDays = false, CanAttach = true, Width = 380, Height = 380, HorizontalAlignment = HorizontalAlignment.Left };
         chat.Tools.Add(new ChatBoxTool("Copy") { Placement = ChatBoxToolPlacement.Message });
         chat.Suggestions.Add("Thanks!");
         chat.Messages.Add(new ChatBoxMessage(me, "Which beverages are running low?") { Time = time, Status = ChatBoxMessageStatus.Read });

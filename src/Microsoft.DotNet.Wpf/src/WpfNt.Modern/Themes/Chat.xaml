@@ -104,9 +104,9 @@
                 <Setter Property="BorderBrush" Value="{DynamicResource ChatBox.BorderBrush}" />
                 <Setter Property="BorderThickness" Value="1" />
                 <Setter Property="CornerRadius" Value="{DynamicResource ChatBox.ButtonRadius}" />
-                <Setter Property="Padding" Value="10,0,0,0" />
                 <Setter Property="Margin" Value="0,0,6,6" />
-                <Setter Property="MaxWidth" Value="320" />
+                <Setter Property="MaxWidth" Value="260" />
+                <Setter Property="Height" Value="46" />
               </Style>
               <Style x:Key="ChatBox.SendStyle" TargetType="{x:Type Button}">
                 <Setter Property="Foreground" Value="{DynamicResource ChatBox.Accent.TextBrush}" />
@@ -193,11 +193,19 @@
                       </Grid>
                       <DockPanel>
                         <Button x:Name="PART_Send" DockPanel.Dock="Right" Style="{StaticResource ChatBox.SendStyle}" Width="38" Height="38" />
+                        <Button x:Name="PART_Attach" DockPanel.Dock="Left" Style="{StaticResource ChatBox.ButtonStyle}" Visibility="Collapsed" VerticalAlignment="Center" />
                         <WrapPanel x:Name="PART_InputTools" VerticalAlignment="Center" />
                       </DockPanel>
                     </StackPanel>
                   </Border>
                 </StackPanel>
+              </Grid>
+
+              <Grid x:Name="PART_DropHint" Grid.RowSpan="3" Visibility="Collapsed" IsHitTestVisible="False">
+                <Border Background="{DynamicResource ChatBox.BackgroundBrush}" CornerRadius="{TemplateBinding CornerRadius}" Opacity="0.9" />
+                <Border BorderBrush="{DynamicResource ChatBox.AccentBrush}" BorderThickness="2" CornerRadius="{DynamicResource ChatBox.BubbleRadius}" Margin="8">
+                  <TextBlock x:Name="PART_DropText" FontSize="18" FontWeight="SemiBold" TextAlignment="Center" TextWrapping="Wrap" VerticalAlignment="Center" Margin="16" />
+                </Border>
               </Grid>
             </Grid>
           </Border>

@@ -407,7 +407,7 @@ that cannot be done (an unknown item, a disabled part) is an `AutomationExceptio
 | `CommandPalette` (its popup view while open) | `open`, `filter`, `run_command`, `select`, `submit`, `close` | Text, Shortcut, Group, Description, Enabled, Selected (`commands`) |
 | `QueryBuilder` | `add_rule`, `set_rule`, `remove_rule`, `add_group`, `remove_group`, `set_combinator` | Group, Rule, Field, Operator, Value, Combinator; the expression (`query`) |
 | `DiffViewer` | `next_change`, `previous_change`, `click_field`, `revert`, `show_unchanged` | Field, Old, New, Changed (`diff`) |
-| `ChatBox` | `send` (types and clicks), `stop`, `click_suggestion`, `click_tool`, `click_link`, `click_attachment`, `scroll_to_message` | Sender, Time, Text, Status; the title, the input, suggestions, who is typing, tools (`chat`) |
+| `ChatBox` | `send` (types and clicks), `attach_files` (what a drop does), `remove_attachment`, `stop`, `click_suggestion`, `click_tool`, `click_link`, `click_attachment`, `scroll_to_message` | Sender, Time, Text, Status; the title, the input, its attachments, suggestions, who is typing, tools (`chat`) |
 | `MarkdownView`, `HtmlView` | `click_link`, `select_text` | Text (a row per line); links (`formatted text`) |
 | `DropZone` | `add_files` (what a drop does), `browse`, `click_file`, `remove_file`, `upload`, `cancel_upload`, `clear` | Name, Size, Type, Status, Message (`files`) |
 | `ContentDialog`, `InfoBar` | `primary`, `secondary`, `close`; `close`, `click_action` | title, content, buttons; severity, title, message |
@@ -415,8 +415,8 @@ that cannot be done (an unknown item, a disabled part) is an `AutomationExceptio
 | `NotificationHost`, `Snackbar`, `ProgressRing` | `click_item`, `close`; `click_action`, `close`; — | the notifications; message; value |
 | painted `DataGrid` cells (DataGridView*Column) | `click_part`; actions cells `click_action` (also from the overflow menu) | Part, Name, Enabled (`cell`) |
 
-Not real input: `move_task`, `resize_task`, `move_appointment`, `resize_appointment`, `move_card`, `move_node` and
-`add_files` go through the controls' own commit paths (what their drag or drop ends with), so their events
+Not real input: `move_task`, `resize_task`, `move_appointment`, `resize_appointment`, `move_card`, `move_node`,
+`add_files` and `attach_files` go through the controls' own commit paths (what their drag or drop ends with), so their events
 (`TaskMoving`, `CardMoved`, `FilesAdded`...) fire, but no pointer drag runs; QueryBuilder's drop-downs step with real
 Down/Up keys. Components outside the visual tree (`CommandPalette` while closed, a `Flyout` not shown) answer through
 direct calls and scripts only.

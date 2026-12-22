@@ -115,6 +115,11 @@ public partial class ChatBox : IAutomationActions, IAutomationData
                 throw new AutomationException("the chat has no input (IsReadOnly, or an InputArea of the application)");
             }
 
+            if (!c.AttachmentsReady)
+            {
+                throw new AutomationException("an attachment is not ready (Progress) or has an error");
+            }
+
             if (c.IsBusy)
             {
                 throw new AutomationException("the chat is busy (IsBusy): nothing can be sent before it is done or stopped");
@@ -124,6 +129,29 @@ public partial class ChatBox : IAutomationActions, IAutomationData
             int before = c.Messages.Count;
             ModernInputsAutomation.ClickButton(c._send, "the send button");
             return ModernInputsAutomation.Result(("sent", c.Messages.Count > before), ("messages", c.Messages.Count));
+        }),
+        AutomationActionTable.Action<ChatBox>("attach_files", "Attaches local files to the next message as a drop of them does (AttachmentAdding, which can refuse them).",
+            [PlatformAutomation.Parameter("paths", typeof(string[]), "The full paths of the files.")], (c, a) =>
+        {
+            if (!c.AcceptsFiles)
+            {
+                throw new AutomationException("the chat takes no files (CanAttach, IsReadOnly)");
+            }
+
+            string[] paths = [.. PlatformAutomation.List(a, "paths").Select(PlatformAutomation.Text).Where(p => p.Length > 0)];
+            if (paths.Length == 0)
+            {
+                throw new AutomationException("no file paths were given");
+            }
+
+            return ModernInputsAutomation.Result(("added", c.AttachFiles(paths, ChatBoxAttachmentSource.Drop)), ("attachments", c.Attachments.Count));
+        }),
+        AutomationActionTable.Action<ChatBox>("remove_attachment", "A real click on the remove button of a file of the next message.",
+            [PlatformAutomation.Parameter("attachment", typeof(object), "The file: its index or its name.")], (c, a) =>
+        {
+            ChatBoxAttachmentPart[] files = [.. c.Attachments];
+            ChatBoxAttachmentPart file = files[PlatformAutomation.IndexIn(files, PlatformAutomation.Required(a, "attachment"), f => f.Name, "attachment")];
+            return c._chips.TryGetValue(file, out ChatBoxAttachmentChip? chip) ? ModernInputsAutomation.ClickButton(chip.RemoveButton, "the remove button") : throw new AutomationException("the attachment is not shown");
         }),
         AutomationActionTable.Action<ChatBox>("stop", "A real click on the stop button (StopClick; IsBusy).", [], (c, _) =>
             c.IsBusy && c._send is not null ? ModernInputsAutomation.ClickButton(c._send, "the stop button") : throw new AutomationException("the chat is not busy")),
@@ -212,6 +240,8 @@ public partial class ChatBox : IAutomationActions, IAutomationData
                 ["user"] = User?.Name,
                 ["input"] = InputText,
                 ["busy"] = IsBusy,
+                ["can_attach"] = CanAttach,
+                ["attachments"] = Attachments.Select(a => a.Name).ToArray(),
                 ["suggestions"] = Suggestions.ToArray(),
                 ["typing"] = TypingUsers.Select(u => u.Name).ToArray(),
                 ["tools"] = Tools.Where(t => t.IsVisible).Select(t => t.Text).ToArray(),

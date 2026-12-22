@@ -706,7 +706,10 @@ await foreach (string text in service.ReadAsync())
     answer.AppendText(text);                                      // ... that grows, from any thread
 }
 
-chat.Tools.Add(new ChatBoxTool("Scan a barcode") { Icon = svg });
+chat.CanAttach = true;                                            // add button, drop and paste of files
+chat.AttachmentAdding += (s, e) => e.Cancel |= e.Attachment.Length > 25_000_000;
+
+chat.Tools.Add(new ChatBoxTool("Urgent") { Kind = ChatBoxToolKind.Toggle });
 chat.Tools.Add(new ChatBoxTool("Copy") { Placement = ChatBoxToolPlacement.Message });
 chat.PartTemplates["approval"] = part => new ApprovalCard { DataContext = part.Data };
 answer.Parts.Add(new ChatBoxPart("approval", order));             // a control between the texts of a message
@@ -719,7 +722,13 @@ answer.Parts.Add(new ChatBoxPart("approval", order));             // a control b
   Shift+Enter starts a line (`SendOnEnter`). With `IsBusy` the send button is a stop button (`StopClick`).
 - **Tools** are buttons, toggles or menus in the header, beside the input or under each message. Toggles under messages
   keep their state in `ChatBoxMessage.CheckedTools`.
-- **Suggestions**, `Attachments` (files that go with the next message) and `TypingUsers` are collections.
+- **Attachments**: with `CanAttach` the message box has an add button (the file dialog), files can be dropped anywhere
+  on the control, and files and pictures pasted into the input. `AllowedExtensions` limits them. `AttachmentAdding` occurs
+  for each file and can refuse it. The files wait in `Attachments`, shown above the text with a thumbnail or their size
+  and a remove button, and go with the next message. The control uploads nothing: the application reads the content with
+  `ChatBoxAttachmentPart.OpenRead`, and sets `Progress` and `Error`, from any thread. The message cannot be sent while a
+  file is loading or has an error. `FromFile` and `FromBytes` make attachments in code.
+- **Suggestions** and `TypingUsers` are collections.
 - **Scrolling**: the list follows its end until the user scrolls up. `LoadOlder` occurs at the first message;
   `Messages.InsertOlder` adds above it and the view stays where it is.
 - **Regions**: `Header`, `InputArea` and `EmptyView` (with templates) replace a whole region, `IsReadOnly` removes the

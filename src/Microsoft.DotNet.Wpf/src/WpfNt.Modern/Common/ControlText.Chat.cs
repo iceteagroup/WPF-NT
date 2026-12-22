@@ -24,5 +24,9 @@ internal static partial class ControlText
         ("ChatBoxTypingOne", "{0} is typing…"),
         ("ChatBoxTypingTwo", "{0} and {1} are typing…"),
         ("ChatBoxTypingMany", "Several people are typing…"),
-        ("ChatBoxRemoveAttachment", "Remove {0}"));
+        ("ChatBoxRemoveAttachment", "Remove {0}"),
+        ("ChatBoxAttach", "Attach files"),
+        ("ChatBoxAttachDrop", "Drop files to attach them"),
+        ("ChatBoxAttachFilter", "Allowed files"),
+        ("ChatBoxPastedImage", "Pasted image.png"));
 }
