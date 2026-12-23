@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 //
 // Description: ICollectionView for collections implementing IList
@@ -2545,6 +2547,9 @@ namespace System.Windows.Data
             }
 
             IList list = AllowsCrossThreadChanges ? ShadowCollection : (SourceCollection as IList);
+
+            // DetachFromSourceCollection leaves the view without a collection
+            list ??= Array.Empty<object>();
 
             if (!UsesLocalArray)
             {
