@@ -1,5 +1,7 @@
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 //----------------------------------------------------------------------------------------
 // 
@@ -123,7 +125,7 @@ namespace MS.Internal.Tasks
                         // If any one referenced assembly is updated since last build, the entire project needs to recompile.
                         //
 
-                        if (IsFileListChanged(_mcPass1.References))
+                        if (IsReferenceListChanged(_mcPass1.References))
                         {
                             _analyzeResult = RecompileCategory.All;
                         }
@@ -566,6 +568,29 @@ namespace MS.Internal.Tasks
 
             return isChanged;
 
+        }
+
+        //
+        // Detect if a referenced assembly was changed since last build.
+        // An assembly with a reference assembly counts as changed only when its public surface changed.
+        //
+        private bool IsReferenceListChanged(ITaskItem[] references)
+        {
+            if (ListIsNotEmpty(references))
+            {
+                foreach (ITaskItem reference in references)
+                {
+                    string referenceAssembly = reference.GetMetadata("ReferenceAssembly");
+                    bool useReferenceAssembly = !string.IsNullOrEmpty(referenceAssembly) && TaskFileService.Exists(referenceAssembly);
+
+                    if (IsFileChanged(useReferenceAssembly ? referenceAssembly : reference.ItemSpec))
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
         }
 
         //
