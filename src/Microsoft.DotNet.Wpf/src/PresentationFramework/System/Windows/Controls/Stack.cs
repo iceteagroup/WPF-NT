@@ -91,7 +91,7 @@ namespace System.Windows.Controls
         /// </summary>
         public void LineUp()
         {
-            SetVerticalOffset(VerticalOffset - ((Orientation == Orientation.Vertical) ? 1.0 : ScrollViewer._scrollLineDelta));
+            SetVerticalOffset(OffsetByLines(VerticalOffset, -1, Orientation == Orientation.Vertical));
         }
 
         /// <summary>
@@ -99,7 +99,7 @@ namespace System.Windows.Controls
         /// </summary>
         public void LineDown()
         {
-            SetVerticalOffset(VerticalOffset + ((Orientation == Orientation.Vertical) ? 1.0 : ScrollViewer._scrollLineDelta));
+            SetVerticalOffset(OffsetByLines(VerticalOffset, 1, Orientation == Orientation.Vertical));
         }
 
         /// <summary>
@@ -107,7 +107,7 @@ namespace System.Windows.Controls
         /// </summary>
         public void LineLeft()
         {
-            SetHorizontalOffset(HorizontalOffset - ((Orientation == Orientation.Horizontal) ? 1.0 : ScrollViewer._scrollLineDelta));
+            SetHorizontalOffset(OffsetByLines(HorizontalOffset, -1, Orientation == Orientation.Horizontal));
         }
 
         /// <summary>
@@ -115,7 +115,7 @@ namespace System.Windows.Controls
         /// </summary>
         public void LineRight()
         {
-            SetHorizontalOffset(HorizontalOffset + ((Orientation == Orientation.Horizontal) ? 1.0 : ScrollViewer._scrollLineDelta));
+            SetHorizontalOffset(OffsetByLines(HorizontalOffset, 1, Orientation == Orientation.Horizontal));
         }
 
         /// <summary>
@@ -157,7 +157,7 @@ namespace System.Windows.Controls
         {
             if (CanMouseWheelVerticallyScroll)
             {
-                SetVerticalOffset(VerticalOffset - SystemParameters.WheelScrollLines * ((Orientation == Orientation.Vertical) ? 1.0 : ScrollViewer._scrollLineDelta));
+                SetVerticalOffset(OffsetByLines(VerticalOffset, -SystemParameters.WheelScrollLines, Orientation == Orientation.Vertical));
             }
             else
             {
@@ -172,7 +172,7 @@ namespace System.Windows.Controls
         {
             if (CanMouseWheelVerticallyScroll)
             {
-                SetVerticalOffset(VerticalOffset + SystemParameters.WheelScrollLines * ((Orientation == Orientation.Vertical) ? 1.0 : ScrollViewer._scrollLineDelta));
+                SetVerticalOffset(OffsetByLines(VerticalOffset, SystemParameters.WheelScrollLines, Orientation == Orientation.Vertical));
             }
             else
             {
@@ -185,7 +185,7 @@ namespace System.Windows.Controls
         /// </summary>
         public void MouseWheelLeft()
         {
-            SetHorizontalOffset(HorizontalOffset - 3.0 * ((Orientation == Orientation.Horizontal) ? 1.0 : ScrollViewer._scrollLineDelta));
+            SetHorizontalOffset(OffsetByLines(HorizontalOffset, -3, Orientation == Orientation.Horizontal));
         }
 
         /// <summary>
@@ -193,7 +193,7 @@ namespace System.Windows.Controls
         /// </summary>
         public void MouseWheelRight()
         {
-            SetHorizontalOffset(HorizontalOffset + 3.0 * ((Orientation == Orientation.Horizontal) ? 1.0 : ScrollViewer._scrollLineDelta));
+            SetHorizontalOffset(OffsetByLines(HorizontalOffset, 3, Orientation == Orientation.Horizontal));
         }
 
         /// <summary>
@@ -1032,6 +1032,38 @@ namespace System.Windows.Controls
                 newRect.Y = childOffsetWithinViewport;
                 newRect.Height = InternalChildren[childIndex].DesiredSize.Height;
             }
+        }
+
+        /// <summary>
+        /// The offset after scrolling by a number of lines (negative for up or left). Along the stack a line is a child
+        /// and the offset is a child's index. Collapsed children take no space, so they don't count as lines.
+        /// </summary>
+        private double OffsetByLines(double offset, int lines, bool alongStack)
+        {
+            if (!alongStack)
+            {
+                return offset + lines * ScrollViewer._scrollLineDelta;
+            }
+
+            UIElementCollection children = InternalChildren;
+            int index = (int)offset;
+
+            for (; lines > 0 && index < children.Count; index++)
+            {
+                if (!IsCollapsed(children[index])) { lines--; }
+            }
+
+            for (; lines < 0 && index > 0; index--)
+            {
+                if (!IsCollapsed(children[index - 1])) { lines++; }
+            }
+
+            return index + lines;
+        }
+
+        private static bool IsCollapsed(UIElement child)
+        {
+            return child != null && child.Visibility == Visibility.Collapsed;
         }
 
         private static int CoerceOffsetToInteger(double offset, int numberOfItems)
