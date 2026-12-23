@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 using System.Windows.Threading;
 using System.Windows.Media;
@@ -670,7 +672,17 @@ namespace System.Windows
         private void fireAutomationEvents()
         {
             //no reentrancy. It may happen if one of handlers calls UpdateLayout synchronously
-            if(_inFireAutomationEvents) return;
+            if(_inFireAutomationEvents)
+            {
+                //the nested call has nothing left to do: its loop would run until the limit otherwise.
+                //the outer call raises the events again for what the nested one laid out.
+                if(_firePostLayoutEvents)
+                {
+                    _firePostLayoutEvents = false;
+                    _automationEventsPending = true;
+                }
+                return;
+            }
 
             EventTrace.EasyTraceEvent(EventTrace.Keyword.KeywordLayout, EventTrace.Level.Verbose, EventTrace.Event.WClientLayoutFireAutomationEventsBegin);
             try
@@ -711,6 +723,11 @@ namespace System.Windows
             finally
             {
                 _inFireAutomationEvents = false;
+                if(_automationEventsPending)
+                {
+                    _automationEventsPending = false;
+                    _firePostLayoutEvents = true;
+                }
                 EventTrace.EasyTraceEvent(EventTrace.Keyword.KeywordLayout, EventTrace.Level.Verbose, EventTrace.Event.WClientLayoutFireAutomationEventsEnd);
             }
         }
@@ -812,6 +829,7 @@ namespace System.Windows
         private bool      _inFireSizeChanged;
         private bool      _firePostLayoutEvents;
         private bool      _inFireAutomationEvents;
+        private bool      _automationEventsPending;
 
 
 #if DEBUG_CLR_MEM
