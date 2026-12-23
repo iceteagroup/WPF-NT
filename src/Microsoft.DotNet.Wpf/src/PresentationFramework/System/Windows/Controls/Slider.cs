@@ -845,7 +845,9 @@ namespace System.Windows.Controls
             // Convert to Track's co-ordinate
             if (Track != null && thumb == Track.Thumb)
             {
-                double newValue = Value + Track.ValueFromDistance(e.HorizontalChange, e.VerticalChange);
+                // The distance is measured from where the thumb is on screen. Value may have moved on since then,
+                // when the app is too busy to arrange the track between two mouse moves.
+                double newValue = Track.DisplayedValue + Track.ValueFromDistance(e.HorizontalChange, e.VerticalChange);
                 if (System.Windows.Shapes.Shape.IsDoubleFinite(newValue))
                 {
                     UpdateValue(newValue);
