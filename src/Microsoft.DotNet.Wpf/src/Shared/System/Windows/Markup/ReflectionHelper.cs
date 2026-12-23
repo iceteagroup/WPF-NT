@@ -1,5 +1,7 @@
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 #nullable disable
 
@@ -119,7 +121,12 @@ namespace System.Xaml
 
         internal static bool IsNullableType(Type type)
         {
+#if PBTCOMPILER
+            // The types of a project come from a MetadataLoadContext, where Nullable<> is another object than typeof(Nullable<>).
+            return type.IsGenericType && type.GetGenericTypeDefinition().FullName == typeof(Nullable<>).FullName;
+#else
             return (type.IsGenericType && (type.GetGenericTypeDefinition() == typeof(Nullable<>)));
+#endif
         }
 
         internal static bool IsInternalType(Type type)
