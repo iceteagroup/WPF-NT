@@ -922,7 +922,7 @@ namespace System.Windows.Controls
                     // find the convex hull
                     SafeArea = new ConvexHull(presentationSource, rects);
                     foreach (NativeMethods.RECT r in rects) { Console.WriteLine($"TIPDIAG rect {r.left},{r.top},{r.right},{r.bottom}"); }
-                    Console.WriteLine($"TIPDIAG screen {screenRect} client {clientPt} contains {SafeArea.ContainsMousePoint()} pos {Mouse.PrimaryDevice.GetPosition(null)} handle {(presentationSource as HwndSource)?.Handle}");
+                    Console.WriteLine($"TIPDIAG screen {screenRect} client {clientPt} contains {SafeArea.ContainsMousePoint()} pos {Mouse.PrimaryDevice.GetPosition(null)} source {presentationSource.GetType().Name}");
                 }
             }
         }
