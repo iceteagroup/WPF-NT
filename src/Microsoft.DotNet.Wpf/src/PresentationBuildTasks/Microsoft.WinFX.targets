@@ -346,8 +346,13 @@
         <!-- The updated .NET 5.0.2 GenerateTemporaryTargetAssembly behavior that supports source generators is off by default. -->
         <IncludePackageReferencesDuringMarkupCompilation Condition="'$(IncludePackageReferencesDuringMarkupCompilation)' == ''">true</IncludePackageReferencesDuringMarkupCompilation>
         <_ResolveProjectReferencesTargetName Condition="'$(IncludePackageReferencesDuringMarkupCompilation)' != 'false'">ResolveProjectReferences</_ResolveProjectReferencesTargetName>
-        <_CompileTemporaryAssemblyDependsOn>BuildOnlySettings;ResolveKeySource;$(_ResolveProjectReferencesTargetName);CoreCompile</_CompileTemporaryAssemblyDependsOn>
+        <_CompileTemporaryAssemblyDependsOn>BuildOnlySettings;ResolveKeySource;$(_ResolveProjectReferencesTargetName);_GenerateStronglyTypedResourcesForTemporaryAssembly;CoreCompile</_CompileTemporaryAssemblyDependsOn>
   </PropertyGroup>
+
+  <!-- Code that is generated from .resx files has to be part of the temporary assembly too. -->
+  <Target Name="_GenerateStronglyTypedResourcesForTemporaryAssembly"
+          Condition="'@(EmbeddedResource->HasMetadata('StronglyTypedFileName'))' != ''"
+          DependsOnTargets="PrepareResourceNames;ResGen" />
 
   <Target Name="_CompileTemporaryAssembly"  DependsOnTargets="$(_CompileTemporaryAssemblyDependsOn)" Returns="$(IntermediateOutputPath)$(TargetFileName)"/>
 
