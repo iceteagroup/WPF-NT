@@ -662,9 +662,140 @@ public sealed class MediaTests : ModernTest
         });
     }
 
+    [Test]
+    public void MediaPlayer_OpensAnInternetAddress()
+    {
+        // An address of the internet (reserved for documentation); the fake player asks nobody for it.
+        foreach (string scheme in new[] { "http", "https" })
+        {
+            var player = new MediaPlayer();
+            bool opened = false;
+            Exception failure = null;
+            player.MediaOpened += (_, _) => opened = true;
+            player.MediaFailed += (_, e) => failure = e.ErrorException;
+            player.Open(new Uri(scheme + "://203.0.113.5/clip.mp4"));
+            WaitUntil(() => opened || failure is not null);
+            True(opened, failure?.Message ?? "not opened");
+            player.Close();
+        }
+    }
+
     // -----------------------------------------------------------------------------------------------------------------
     // Media Foundation (Windows: real decoding of bars.mp4, H.264 + AAC)
     // -----------------------------------------------------------------------------------------------------------------
+
+    /// <summary>
+    /// Media on the internet opens (<c>MediaPlayerState.OpenMedia</c> does not check the address's security zone), so
+    /// Media Foundation must not sign in to a server outside the intranet with the user's Windows account.
+    /// </summary>
+    [Test]
+    public void MediaFoundation_ServerOutsideTheIntranetThatAsksForAWindowsSignIn_GetsNoCredentials()
+    {
+        if (!OperatingSystem.IsWindows())
+        {
+            Console.WriteLine("  (skipped: not Windows)");
+            return;
+        }
+
+        using var server = new SignInServer();
+
+        // The server does get credentials from a client that sends them.
+        using (var handler = new System.Net.Http.HttpClientHandler { UseDefaultCredentials = true })
+        using (var client = new System.Net.Http.HttpClient(handler))
+        {
+            _ = client.GetAsync($"http://127.0.0.1:{server.Port}/client").Result.StatusCode;
+        }
+
+        True(server.SignIns.Any(s => s.StartsWith("GET /client", StringComparison.Ordinal)), "the server saw no sign-in from HttpClient");
+
+        WpfNt.Platform.Media.PlatformMedia.Use(new WpfNt.Platform.Media.MediaFoundation.MediaFoundationMedia());
+        try
+        {
+            // An address with dots is outside the intranet for Windows. A plain name is inside, and there Media
+            // Foundation does sign in (printed only: it depends on the machine's settings).
+            foreach (string host in new[] { "127.0.0.1", "localhost" })
+            {
+                var player = new MediaPlayer();
+                Exception failure = null;
+                player.MediaFailed += (_, e) => failure = e.ErrorException;
+                player.Open(new Uri($"http://{host}:{server.Port}/{host}.mp4"));
+                WaitUntil(() => failure is not null, 30000);
+                player.Close();
+                Console.WriteLine($"  {host}: {server.Requests.Count(r => r.Contains($"/{host}.mp4", StringComparison.OrdinalIgnoreCase))} requests, {server.SignIns.Count(s => s.Contains($"/{host}.mp4", StringComparison.OrdinalIgnoreCase))} with credentials, {failure.GetType().Name}: {failure.Message}");
+            }
+        }
+        finally
+        {
+            WpfNt.Platform.Media.PlatformMedia.Use(null);
+        }
+
+        True(server.Requests.Any(r => r.StartsWith("GET /127.0.0.1.mp4", StringComparison.Ordinal)), "Media Foundation did not ask the server");
+        string[] signIns = server.SignIns.Where(s => s.StartsWith("GET /127.0.0.1.mp4", StringComparison.Ordinal)).ToArray();
+        True(signIns.Length == 0, $"Media Foundation sent credentials {signIns.Length} times");
+    }
+
+    /// <summary>An HTTP server on every address of the machine that answers each request with 401, Negotiate or NTLM.</summary>
+    private sealed class SignInServer : IDisposable
+    {
+        private readonly System.Net.Sockets.TcpListener _listener = System.Net.Sockets.TcpListener.Create(0);
+
+        public SignInServer()
+        {
+            _listener.Start();
+            _ = AcceptAsync();
+        }
+
+        public int Port => ((System.Net.IPEndPoint)_listener.LocalEndpoint).Port;
+
+        /// <summary>The request lines.</summary>
+        public System.Collections.Concurrent.ConcurrentQueue<string> Requests { get; } = new();
+
+        /// <summary>The request lines of requests with an Authorization header.</summary>
+        public System.Collections.Concurrent.ConcurrentQueue<string> SignIns { get; } = new();
+
+        public void Dispose() => _listener.Stop();
+
+        private async Task AcceptAsync()
+        {
+            try
+            {
+                while (true)
+                {
+                    _ = ServeAsync(await _listener.AcceptTcpClientAsync().ConfigureAwait(false));
+                }
+            }
+            catch (Exception e) when (e is System.Net.Sockets.SocketException or ObjectDisposedException)
+            {
+            }
+        }
+
+        private async Task ServeAsync(System.Net.Sockets.TcpClient client)
+        {
+            try
+            {
+                using (client)
+                using (var reader = new System.IO.StreamReader(client.GetStream()))
+                {
+                    while (await reader.ReadLineAsync().ConfigureAwait(false) is { Length: > 0 } request)
+                    {
+                        Requests.Enqueue(request);
+                        while (await reader.ReadLineAsync().ConfigureAwait(false) is { Length: > 0 } header)
+                        {
+                            if (header.StartsWith("Authorization:", StringComparison.OrdinalIgnoreCase))
+                            {
+                                SignIns.Enqueue(request + " " + header);
+                            }
+                        }
+
+                        await client.GetStream().WriteAsync("HTTP/1.1 401 Unauthorized\r\nWWW-Authenticate: Negotiate\r\nWWW-Authenticate: NTLM\r\nContent-Length: 0\r\n\r\n"u8.ToArray()).ConfigureAwait(false);
+                    }
+                }
+            }
+            catch (System.IO.IOException)
+            {
+            }
+        }
+    }
 
     [Test]
     public void MediaFoundation_Mp4_OpensPlaysAndDrawsTheColorBars()

@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 using MS.Internal;
 using MS.Internal.PresentationCore;
@@ -827,24 +829,10 @@ namespace System.Windows.Media
                 // this extracts the URI to open
                 Uri uriToOpen = ResolveUri(source, appBase);
 
-                // Default-credentials zone policy gate for the native media
-                // pipeline. Unlike the managed WpfWebRequestHelper path, the
-                // native media layer fetches the URI with system credentials
-                // by default and we cannot selectively suppress credentials
-                // from the managed side. To ensure default credentials are not
-                // sent to Internet/Untrusted-zone hosts, block those HTTP(S)
-                // URIs from reaching the native pipeline. Local/Intranet/Trusted
-                // media continues to work. The AppContext switch restores the
-                // legacy (allow-all) behavior as a compatibility escape hatch.
-                if (!CoreAppContextSwitches.DoNotApplyZoneCheckForDefaultCredentials
-                    && (uriToOpen.Scheme == Uri.UriSchemeHttp || uriToOpen.Scheme == Uri.UriSchemeHttps)
-                    && !MS.Internal.AppModel.DefaultCredentialsZonePolicy.ShouldSendDefaultCredentials(uriToOpen))
-                {
-                    _mediaEventsHelper.RaiseMediaFailed(
-                        new InvalidOperationException(SR.Format(SR.Media_PackURIsAreNotSupported, null)));
-                    return;
-                }
-
+                // WPF NT: no zone check of http(s) addresses here. Upstream blocks those outside the intranet because its
+                // native media layer signs in to them with the user's Windows account. Of WPF NT's media backends
+                // (docs/MEDIA.md) only Media Foundation can do that, and it does so only inside the intranet (the test
+                // MediaFoundation_ServerOutsideTheIntranetThatAsksForAWindowsSignIn_GetsNoCredentials).
                 toOpen  = DemandPermissions(uriToOpen);
             }
             else
