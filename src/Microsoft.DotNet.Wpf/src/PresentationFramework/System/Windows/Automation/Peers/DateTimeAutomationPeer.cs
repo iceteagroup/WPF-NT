@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 
 using System.Windows.Automation.Provider;
@@ -198,11 +200,9 @@ namespace System.Windows.Automation.Peers
             {
                 return wrapperPeer.GetChildren();
             }
-            else
-            {
-                ThrowElementNotAvailableException();
-            }
 
+            // A date that is not shown has no children, as an item without a container (ItemAutomationPeer): the
+            // search for the focused peer asks the peers of the month shown before, too.
             return null;
         }
 
