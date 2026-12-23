@@ -660,6 +660,14 @@ namespace System.Windows.Controls
 
                 if (_resizeData.ShowsPreview)
                 {
+                    _resizeData.PreviewChange = new Vector(horizontalChange, verticalChange);
+
+                    // No preview without an adorner layer: the grid is resized when the drag ends
+                    if (_resizeData.Adorner == null)
+                    {
+                        return;
+                    }
+
                     //Set the Translation of the Adorner to the distance from the thumb
                     if (_resizeData.ResizeDirection == GridResizeDirection.Columns)
                     {
@@ -692,7 +700,14 @@ namespace System.Windows.Controls
                 if (_resizeData.ShowsPreview)
                 {
                     // Update the grid
-                    MoveSplitter(_resizeData.Adorner.OffsetX, _resizeData.Adorner.OffsetY);
+                    if (_resizeData.Adorner != null)
+                    {
+                        MoveSplitter(_resizeData.Adorner.OffsetX, _resizeData.Adorner.OffsetY);
+                    }
+                    else
+                    {
+                        MoveSplitter(_resizeData.PreviewChange.X, _resizeData.PreviewChange.Y);
+                    }
                     RemovePreviewAdorner();
                 }
 
@@ -991,6 +1006,9 @@ namespace System.Windows.Controls
         {
             public bool ShowsPreview;
             public PreviewAdorner Adorner;
+
+            // How far the preview was dragged, for a window without an adorner layer
+            public Vector PreviewChange;
 
             // The constraints to keep the Preview within valid ranges
             public double MinChange;
