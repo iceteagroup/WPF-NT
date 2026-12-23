@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 using MS.Internal;
 using MS.Internal.Interop;
@@ -3141,8 +3143,6 @@ namespace System.Windows.Input.StylusWisp
         {
             HwndSource hwndSource = (HwndSource)inputSource;
 
-            GetAndCacheTransformToDeviceMatrix(hwndSource);
-
             // Keep track so we don't bother looking for changes if someone happened to query this before
             // an Avalon window was created where we get TabletAdd/Removed notification.
             bool initializedTablets = (_tabletDeviceCollection == null);
@@ -3590,7 +3590,7 @@ namespace System.Windows.Input.StylusWisp
             // value is 96 DPI in Avalon. The device DPI value is cached after the first call
             // to this function.
 
-            Matrix matrix = GetAndCacheTransformToDeviceMatrix(source);
+            Matrix matrix = GetTransformToDeviceMatrix(source);
             matrix.Invert();
             return matrix * tabletDevice.As<TabletDeviceBase>().TabletToScreen;
         }
@@ -3602,7 +3602,7 @@ namespace System.Windows.Input.StylusWisp
         /// <returns>The point in device coordinates</returns>
         internal override Point DeviceUnitsFromMeasureUnits(PresentationSource source, Point measurePoint)
         {
-            Point pt = measurePoint * GetAndCacheTransformToDeviceMatrix(source);
+            Point pt = measurePoint * GetTransformToDeviceMatrix(source);
             pt.X = (int)Math.Round(pt.X); // Make sure we return whole numbers (pixels are whole numbers)
             pt.Y = (int)Math.Round(pt.Y);
             return pt;
@@ -3615,7 +3615,7 @@ namespace System.Windows.Input.StylusWisp
         /// <returns>The point in device coordinates</returns>
         internal override Point MeasureUnitsFromDeviceUnits(PresentationSource source, Point measurePoint)
         {
-            Matrix matrix = GetAndCacheTransformToDeviceMatrix(source);
+            Matrix matrix = GetTransformToDeviceMatrix(source);
             matrix.Invert();
             return measurePoint * matrix;
         }

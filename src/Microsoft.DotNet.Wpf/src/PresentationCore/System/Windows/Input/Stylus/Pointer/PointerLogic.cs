@@ -474,7 +474,7 @@ namespace System.Windows.Input.StylusPointer
             // We can possibly get here with no current device.  This happens from a certain order of mouse capture.
             // In that case, default to identity matrix as the capture units are going to be from the mouse.
             // Otherwise, transform using the tablet for the current stylus device.
-            Point pt = measurePoint * GetAndCacheTransformToDeviceMatrix(source);
+            Point pt = measurePoint * GetTransformToDeviceMatrix(source);
 
             // Make sure we return whole numbers (pixels are whole numbers)
             return new Point(Math.Round(pt.X), Math.Round(pt.Y));
@@ -490,7 +490,7 @@ namespace System.Windows.Input.StylusPointer
             // We can possibly get here with no current device.  This happens from a certain order of mouse capture.
             // In that case, default to identity matrix as the capture units are going to be from the mouse.
             // Otherwise, transform using the tablet for the current stylus device.
-            Point pt = devicePoint * GetAndCacheTransformToDeviceMatrix(source);
+            Point pt = devicePoint * GetTransformToDeviceMatrix(source);
 
             // Make sure we return whole numbers (pixels are whole numbers)
             return new Point(Math.Round(pt.X), Math.Round(pt.Y));
