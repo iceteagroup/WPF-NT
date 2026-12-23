@@ -226,8 +226,11 @@ namespace System.Windows.Controls.Primitives
             childBounds.X += xStep * FirstColumn;
 
             // Arrange and Position each child to the same cell size
-            foreach (UIElement child in InternalChildren)
+            // WPF NT: by index, as arranging a child can add or remove children (an enumerator throws then).
+            UIElementCollection children = InternalChildren;
+            for (int i = 0; i < children.Count; i++)
             {
+                UIElement child = children[i];
                 child.Arrange(global::WpfNt.Windows.Controls.Layout.Offset(childBounds, wpfNtPadding));
 
                 // only advance to the next grid cell if the child was not collapsed
