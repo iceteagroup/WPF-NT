@@ -90,6 +90,12 @@ namespace System.Windows.Documents
             {
                 TextRangeBase.Select(this, anchorPosition, movingPosition);
                 SetActivePositions(anchorPosition, movingPosition);
+
+                // Moving up or down goes on from this position, not from the column of an earlier move.
+                if (_textEditor != null)
+                {
+                    TextEditorSelection._ClearSuggestedX(_textEditor);
+                }
             }
             finally
             {
