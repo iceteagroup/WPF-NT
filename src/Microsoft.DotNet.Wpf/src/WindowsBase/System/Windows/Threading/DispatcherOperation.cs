@@ -116,9 +116,10 @@ namespace System.Windows.Threading
             {
                 Dispatcher.ValidatePriority(value, "value");
                 
-                if(value != _priority && _dispatcher.SetPriority(this, value))
+                if(value != _priority)
                 {
-                    _priority = value;
+                    // This sets _priority, before it raises DispatcherHooks.OperationPriorityChanged.
+                    _dispatcher.SetPriority(this, value);
                 }
             }
         }
@@ -691,7 +692,7 @@ namespace System.Windows.Threading
         private static readonly ContextCallback _invokeInSecurityContext;
         
         private readonly Dispatcher _dispatcher;
-        private DispatcherPriority _priority;
+        internal DispatcherPriority _priority;
         internal readonly Delegate _method;
         private readonly object _args;
         private readonly int _numArgs;
