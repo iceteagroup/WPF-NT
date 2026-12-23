@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 // #define NESTED_OPERATIONS_CHECK
 
@@ -1469,21 +1471,24 @@ namespace System.Windows
 
                 if (newEntry.BaseValueSourceInternal == BaseValueSourceInternal.Inherited)
                 {
-                    if (DependencyObject.IsTreeWalkOperation(operationType) &&
-                        (newEntry.IsCoerced || newEntry.IsAnimated))
+                    if (newEntry.IsCoerced || newEntry.IsAnimated)
                     {
                         // an inherited value has been coerced or animated.  This
                         // should be treated as a new "set" of the property.
-                        // The current tree walk should not continue into the subtree,
-                        // but rather a new tree walk should start.
+                        // SetEffectiveValue marks the node as SelfInheritanceParent.
+                        if (DependencyObject.IsTreeWalkOperation(operationType))
+                        {
+                            // The current tree walk should not continue into the subtree,
+                            // but rather a new tree walk should start.
 
-                        // this signals OnPropertyChanged to start a new tree walk
-                        // and mark the current node as SelfInheritanceParent
-                        operationType = OperationType.Unknown;
+                            // this signals OnPropertyChanged to start a new tree walk
+                            // and mark the current node as SelfInheritanceParent
+                            operationType = OperationType.Unknown;
 
-                        // this signals the caller not to continue the current
-                        // tree walk into the subtree
-                        result |= UpdateResult.InheritedValueOverridden;
+                            // this signals the caller not to continue the current
+                            // tree walk into the subtree
+                            result |= UpdateResult.InheritedValueOverridden;
+                        }
                     }
                     else if (!IsSelfInheritanceParent)
                     {
