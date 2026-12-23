@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 using System.ComponentModel;
 using System.Windows.Media;
@@ -63,7 +65,7 @@ namespace System.Windows.Ink
         /// </summary>
         private void Initialize()
         {
-            _drawingAttributes.AttributeChanged += new PropertyDataChangedEventHandler(DrawingAttributes_Changed);
+            ListenToDrawingAttributes();
             _stylusPoints.Changed += new EventHandler(StylusPoints_Changed);
             _stylusPoints.CountGoingToZero += new CancelEventHandler(StylusPoints_CountGoingToZero);
         }
@@ -462,7 +464,7 @@ namespace System.Windows.Ink
             {
                 ArgumentNullException.ThrowIfNull(value);
 
-                _drawingAttributes.AttributeChanged -= new PropertyDataChangedEventHandler(DrawingAttributes_Changed);
+                _drawingAttributesListener.Detach();
 
                 DrawingAttributesReplacedEventArgs e =
                     new DrawingAttributesReplacedEventArgs(value, _drawingAttributes);
@@ -481,7 +483,7 @@ namespace System.Windows.Ink
                     _cachedBounds = Rect.Empty;
                 }
 
-                _drawingAttributes.AttributeChanged += new PropertyDataChangedEventHandler(DrawingAttributes_Changed);
+                ListenToDrawingAttributes();
                 OnDrawingAttributesReplaced(e);
                 OnInvalidated(EventArgs.Empty);
                 OnPropertyChanged(DrawingAttributesName);
@@ -1094,6 +1096,43 @@ namespace System.Windows.Ink
 
             // Drawing attributes associated with this stroke
         private DrawingAttributes _drawingAttributes = null;
+        private DrawingAttributesListener _drawingAttributesListener;
+
+        private void ListenToDrawingAttributes()
+        {
+            _drawingAttributesListener = new DrawingAttributesListener(this, _drawingAttributes);
+        }
+
+        /// <summary>
+        /// Tells a stroke about changes of its drawing attributes without keeping it alive: strokes can share a
+        /// DrawingAttributes object, which would hold all of them as long as one of them is in use.
+        /// </summary>
+        private sealed class DrawingAttributesListener
+        {
+            private readonly WeakReference<Stroke> _stroke;
+            private readonly DrawingAttributes _source;
+
+            internal DrawingAttributesListener(Stroke stroke, DrawingAttributes source)
+            {
+                _stroke = new WeakReference<Stroke>(stroke);
+                _source = source;
+                source.AttributeChanged += OnAttributeChanged;
+            }
+
+            internal void Detach() => _source.AttributeChanged -= OnAttributeChanged;
+
+            private void OnAttributeChanged(object sender, PropertyDataChangedEventArgs e)
+            {
+                if (_stroke.TryGetTarget(out Stroke stroke))
+                {
+                    stroke.DrawingAttributes_Changed(sender, e);
+                }
+                else
+                {
+                    Detach();
+                }
+            }
+        }
 
         private StylusPointCollection _stylusPoints = null;
 }
