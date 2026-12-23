@@ -333,7 +333,9 @@ namespace System.Windows.Controls
                         }
                     }
 
-                    if (!e.Handled && GetBoolField(BoolField.SetFocusOnContent))
+                    // WPF NT: not while already moving focus to the content. An ancestor that sends the focus back to
+                    // this header would otherwise recurse here until the stack overflows.
+                    if (!e.Handled && GetBoolField(BoolField.SetFocusOnContent) && !GetBoolField(BoolField.MovingFocusToContent))
                     {
                         TabControl parentTabControl = TabControlParent;
                         if (parentTabControl != null)
@@ -344,7 +346,16 @@ namespace System.Windows.Controls
                             if (selectedContentPresenter != null)
                             {
                                 parentTabControl.UpdateLayout(); // Wait for layout
-                                bool success = selectedContentPresenter.MoveFocus(new TraversalRequest(FocusNavigationDirection.First));
+                                bool success;
+                                SetBoolField(BoolField.MovingFocusToContent, true);
+                                try
+                                {
+                                    success = selectedContentPresenter.MoveFocus(new TraversalRequest(FocusNavigationDirection.First));
+                                }
+                                finally
+                                {
+                                    SetBoolField(BoolField.MovingFocusToContent, false);
+                                }
 
                                 // If we successfully move focus inside the content then don't set focus to the header
                                 if (success)
@@ -534,6 +545,7 @@ namespace System.Windows.Controls
         {
             SetFocusOnContent      = 0x10, // This flag determine if we want to set focus on active TabItem content
             SettingFocus           = 0x20, // This flag indicates that the TabItem is in the process of setting focus
+            MovingFocusToContent   = 0x40, // WPF NT: the TabItem is moving focus from its header into its content
 
             // By default ListBoxItem is selectable
             DefaultValue = 0,
