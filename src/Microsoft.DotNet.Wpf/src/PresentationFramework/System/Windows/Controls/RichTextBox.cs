@@ -578,7 +578,7 @@ namespace System.Windows.Controls
                 {
                     throw new ArgumentException(SR.RichTextBox_PointerNotInSameDocument, nameof(value));
                 }
-                Selection.SetCaretToPosition(value, value.LogicalDirection, /*allowStopAtLineEnd:*/true, /*allowStopNearSpace:*/false);
+                Selection.SetCaretToPosition(value, value.LogicalDirection, /*allowStopAtLineEnd:*/true, /*allowStopNearSpace:*/true);
             }
         }
         
