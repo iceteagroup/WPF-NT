@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 using System.Windows.Documents;
 using System.Windows.Controls.Primitives;
@@ -542,6 +544,14 @@ namespace System.Windows.Controls
         //------------------------------------------------------
 
         #region Internal Methods
+
+        /// <summary>
+        /// The height of each line of the current layout, or zero before the first layout.
+        /// </summary>
+        internal double RenderedLineHeight
+        {
+            get { return _lineHeight; }
+        }
 
         /// <summary>
         /// <see cref="ITextView.GetTextPositionFromPoint"/>
