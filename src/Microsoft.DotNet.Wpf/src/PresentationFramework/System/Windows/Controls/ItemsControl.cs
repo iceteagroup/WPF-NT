@@ -1816,6 +1816,14 @@ namespace System.Windows.Controls
                     UpdateLayout();
                 }
 
+                // In a grouped list the layout can have created the container, for example when the group was expanded
+                // just before this call. The groups' panel can't find it by its index.
+                if (IsGrouping && ItemContainerGenerator.ContainerFromIndex(info.Index) is FrameworkElement container)
+                {
+                    container.BringIntoView();
+                    return null;
+                }
+
                 VirtualizingPanel itemsHost = ItemsHost as VirtualizingPanel;
                 itemsHost?.BringIndexIntoView(info.Index);
             }
