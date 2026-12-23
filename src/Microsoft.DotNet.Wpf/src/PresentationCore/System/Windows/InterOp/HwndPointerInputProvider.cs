@@ -1,5 +1,7 @@
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 
 using MS.Internal.Interop;
@@ -316,6 +318,10 @@ namespace System.Windows.Interop
         private void GetOriginOffsetsLogical(out int originOffsetX, out int originOffsetY)
         {
             Point originScreenCoord = _source.RootVisual.PointToScreen(new Point(0, 0));
+
+            // The tablet coordinates start at the corner of the screen that the tablet belongs to.
+            UnsafeNativeMethods.RECT displayRect = _currentTabletDevice.DeviceInfo.DisplayRect;
+            originScreenCoord.Offset(-displayRect.left, -displayRect.top);
 
             // Use the inverse of our logical tablet to screen matrix to generate tablet coords
             MatrixTransform screenToTablet = new MatrixTransform(_currentTabletDevice.TabletToScreen);
