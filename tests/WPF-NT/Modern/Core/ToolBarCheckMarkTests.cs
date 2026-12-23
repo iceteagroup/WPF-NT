@@ -29,6 +29,7 @@ public sealed class ToolBarCheckMarkTests : ModernTest
         double behind = Light(Color.FromRgb(0xEE, 0xF5, 0xFD)), shown = behind + (Light(back) - behind) * back.A / 255.0;
         True(Math.Abs(shown - Light(mark)) > 80, $"the mark {mark} can't be seen on {back}");
         menu.IsSubmenuOpen = false;
+        System.Windows.Input.Mouse.Capture(null); // the menu keeps the mouse, also for the next test
         DoEvents();
     }
 
