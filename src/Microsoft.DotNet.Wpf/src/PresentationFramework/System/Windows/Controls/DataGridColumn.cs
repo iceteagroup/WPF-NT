@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 
 using System.ComponentModel;
@@ -879,6 +881,7 @@ namespace System.Windows.Controls
         /// <param name="propertyName"></param>
         protected void NotifyPropertyChanged(string propertyName)
         {
+            ContentVersion++;
             DataGridOwner?.NotifyPropertyChanged(this, propertyName, new DependencyPropertyChangedEventArgs(), DataGridNotificationTarget.RefreshCellContent);
         }
 
@@ -1541,6 +1544,12 @@ namespace System.Windows.Controls
         #endregion
 
         #region Data
+
+        /// <summary>
+        ///     Changes with every property that can influence the content of the cells. The cells of recycled rows don't get
+        ///     <see cref="NotifyPropertyChanged(string)"/>; they compare this when they are used again.
+        /// </summary>
+        internal int ContentVersion { get; private set; }
 
         private DataGrid _dataGridOwner = null;                     // This property is updated by DataGrid when the column is added to the DataGrid.Columns collection
         private BindingBase _clipboardContentBinding;               // Storage for ClipboardContentBinding
