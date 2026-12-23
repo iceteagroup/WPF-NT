@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 using MS.Internal.Documents;
 using System.Collections;
@@ -769,7 +771,9 @@ namespace System.Windows.Documents
             while (v != null)
             {
                 DependencyObjectType t = v.DependencyObjectType;
-                if (t == UIElementType || t.IsSubclassOf(UIElementType))
+                // Only the page's own elements have a position in its text: not those of a page shown inside this one, or
+                // of a control's template.
+                if ((t == UIElementType || t.IsSubclassOf(UIElementType)) && _IsInPage(v))
                 {
                     e = (UIElement) v;
 
@@ -779,6 +783,16 @@ namespace System.Windows.Documents
             }
 
             return false;
+        }
+
+        private bool _IsInPage(DependencyObject element)
+        {
+            while (element != null && element != this.FixedPage)
+            {
+                element = LogicalTreeHelper.GetParent(element);
+            }
+
+            return element != null;
         }
 
         private void _GlyphRunHitTest(Glyphs g, double xoffset, out int charIndex, out LogicalDirection edge)
