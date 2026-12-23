@@ -212,6 +212,14 @@ namespace System.Windows.Controls.Primitives
 
         private double[] GetHeadersSize()
         {
+            // WPF NT: counted here. Headers added, removed, shown or hidden since the last measure make its count stale.
+            _numHeaders = 0;
+            foreach (UIElement child in InternalChildren)
+            {
+                if (child.Visibility != Visibility.Collapsed)
+                    _numHeaders++;
+            }
+
             double[] headerSize = new double[_numHeaders];
             int childIndex = 0;
             foreach (UIElement child in InternalChildren)
@@ -271,7 +279,7 @@ namespace System.Windows.Controls.Primitives
                 // Align the last header in the row; If headers are not aligned directional nav would not work correctly
                 if (lastHeaderInRow)
                 {
-                    cellSize.Width = arrangeSize.Width - childOffset.X;
+                    cellSize.Width = Math.Max(0d, arrangeSize.Width - childOffset.X);
                 }
 
                 child.Arrange(new Rect(childOffset.X, childOffset.Y, cellSize.Width, cellSize.Height));
@@ -404,7 +412,9 @@ namespace System.Windows.Controls.Primitives
 
             for (int index = 0; index < numHeaders; index++)
             {
-                if (currentRowWidth + headerWidth[index] > rowWidthLimit && numberOfHeadersInCurrentRow > 0)
+                // WPF NT: never more rows than measured. When the headers need more by now (they changed since), the last
+                // row takes the rest until the next measure.
+                if (currentRowWidth + headerWidth[index] > rowWidthLimit && numberOfHeadersInCurrentRow > 0 && currentRowIndex < numSeparators)
                 { // if we cannot add next header - flow to next row
                     // Store current row before we go to the next
                     rowWidth[currentRowIndex] = currentRowWidth; // Store the current row width
@@ -509,7 +519,8 @@ namespace System.Windows.Controls.Primitives
             currentRowIndex = 0;
             for (int index = 0; index < numHeaders; index++)
             {
-                headerWidth[index] += bestSolutionRowAverageGap[currentRowIndex];
+                // WPF NT: not below zero (a last row that takes more than fits has a negative gap).
+                headerWidth[index] = Math.Max(0d, headerWidth[index] + bestSolutionRowAverageGap[currentRowIndex]);
                 if (currentRowIndex < numSeparators && bestSolution[currentRowIndex] == index)
                     currentRowIndex++;
             }
