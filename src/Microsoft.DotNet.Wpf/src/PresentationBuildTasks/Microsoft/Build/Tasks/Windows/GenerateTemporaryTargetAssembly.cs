@@ -766,7 +766,6 @@ namespace Microsoft.Build.Tasks.Windows
 
             // Create a new PropertyGroup element
             XmlNode nodeItemGroup = xmlProjectDoc.CreateElement("PropertyGroup", root.NamespaceURI);
-            root.PrependChild(nodeItemGroup);
 
             // Append this new ItemGroup item into the list of children of the document root.
             foreach(var property in properties)
@@ -782,6 +781,25 @@ namespace Microsoft.Build.Tasks.Windows
                     nodeItemGroup.AppendChild(nodeItem);
                 }
             }
+
+            // The properties are set twice: before the imports, because the SDK's props use some of them, and again after
+            // Sdk.props, because it imports Directory.Build.props, which can set them for the name of the temporary project.
+            XmlNode lastSdkProps = null;
+            foreach (XmlNode node in root.ChildNodes)
+            {
+                if (node is XmlElement element && element.Name == "Import" && element.HasAttribute("Sdk") &&
+                    string.Equals(element.GetAttribute("Project"), "Sdk.props", StringComparison.OrdinalIgnoreCase))
+                {
+                    lastSdkProps = element;
+                }
+            }
+
+            if (lastSdkProps != null)
+            {
+                root.InsertAfter(nodeItemGroup.CloneNode(deep: true), lastSdkProps);
+            }
+
+            root.PrependChild(nodeItemGroup);
         }
 
         //
