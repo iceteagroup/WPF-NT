@@ -1,4 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
+<!-- Modifications Copyright (c) Ice Tea Group LLC. Licensed under the MIT license. -->
 <xliff xmlns="urn:oasis:names:tc:xliff:document:1.2" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="1.2" xsi:schemaLocation="urn:oasis:names:tc:xliff:document:1.2 xliff-core-1.2-transitional.xsd">
   <file datatype="xml" source-language="en" target-language="pl" original="../Strings.resx">
     <body>
@@ -330,6 +331,11 @@
       <trans-unit id="DefaultAttachablePropertyStoreCannotAddInstance">
         <source>Failed to add attached properties to item in ConditionalWeakTable.</source>
         <target state="translated">Nie można dodać dołączonych właściwości do elementu w tabeli ConditionalWeakTable.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="DeferredContentWithoutObject">
+        <source>The content of '{0}' must be an object, but it has only text or namespace declarations.</source>
+        <target state="new">The content of '{0}' must be an object, but it has only text or namespace declarations.</target>
         <note />
       </trans-unit>
       <trans-unit id="DeferredLoad">

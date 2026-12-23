@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 #nullable disable
 
@@ -685,6 +687,14 @@ namespace System.Xaml
         {
             ThrowIfDisposed();
 
+            // WPF NT: a template needs an object. The end of its member would be deferred too, and nothing would ever
+            // complete the list (the writer's Dispose then never ended and used up the memory).
+            if (_deferringWriter.HasContentWithoutObject)
+            {
+                _deferringWriter.DiscardContent();
+                throw _context.WithLineInfo(new XamlObjectWriterException(SR.Format(SR.DeferredContentWithoutObject, _context.CurrentProperty)));
+            }
+
             // Deferring Checking
             //
             _deferringWriter.WriteEndMember();
@@ -960,6 +970,12 @@ namespace System.Xaml
                     bool seenStartObject = _context.LiveDepth > 1 || _context.CurrentType is not null;
                     if (seenStartObject)
                     {
+                        // WPF NT: the reader stopped in a template that has no object yet (see WriteEndMember).
+                        if (_deferringWriter.HasContentWithoutObject)
+                        {
+                            _deferringWriter.DiscardContent();
+                        }
+
                         while (_context.LiveDepth > 0)
                         {
                             if (_context.CurrentProperty is not null)
