@@ -4,6 +4,7 @@
 using System;
 using System.Collections.Generic;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
@@ -50,6 +51,7 @@ namespace MS.Internal.WpfNt.Hosting
         private TextEditor _followed;
         private bool _hooked;
         private bool _updatingText;
+        private bool _updatingComposition;
 
         private PlatformImeComposition()
         {
@@ -70,6 +72,13 @@ namespace MS.Internal.WpfNt.Hosting
 
         /// <inheritdoc/>
         public bool IsComposing => _startComposition is not null;
+
+        /// <summary>
+        /// Gets whether <paramref name="editor"/> shows a composition whose result isn't in its text yet, as
+        /// <c>TextStore.IsEffectivelyComposing</c> tells for TSF.
+        /// </summary>
+        internal static bool IsComposingIn(TextEditor editor) =>
+            s_current is { } current && current._editor == editor && (current._updatingComposition || current.IsComposing);
 
         /// <summary>Called by <c>TextEditor</c> when an editor gets the keyboard focus (outside Win32).</summary>
         internal static void OnGotFocus(TextEditor editor)
@@ -207,6 +216,12 @@ namespace MS.Internal.WpfNt.Hosting
             _compositionUndoUnit = null;
             Unhook();
             _source?.Window?.EndComposition();
+
+            // An editable ComboBox waits for the end of the composition, and no TextInput tells it about this one.
+            if (_editor.UiScope is TextBox { TemplatedParent: ComboBox } textBox)
+            {
+                textBox.Dispatcher.BeginInvoke(DispatcherPriority.Normal, textBox.RaiseCourtesyTextChangedEvent);
+            }
         }
 
         private void Attach(TextEditor editor)
@@ -293,6 +308,7 @@ namespace MS.Internal.WpfNt.Hosting
             }
 
             _handlingComposition = true;
+            _updatingComposition = true;
             try
             {
                 RemoveAdorner();
@@ -354,6 +370,7 @@ namespace MS.Internal.WpfNt.Hosting
             finally
             {
                 _handlingComposition = false;
+                _updatingComposition = false;
             }
         }
 
@@ -367,6 +384,7 @@ namespace MS.Internal.WpfNt.Hosting
             }
 
             _handlingComposition = true;
+            _updatingComposition = true;
             try
             {
                 RemoveAdorner();
@@ -385,6 +403,7 @@ namespace MS.Internal.WpfNt.Hosting
             finally
             {
                 _handlingComposition = false;
+                _updatingComposition = false;
             }
         }
 
@@ -413,6 +432,8 @@ namespace MS.Internal.WpfNt.Hosting
                     string text;
                     if (composition._ResultStart is not null)
                     {
+                        // The change below is the final text.
+                        _updatingComposition = false;
                         range = new TextRange(composition._ResultStart, composition._ResultEnd, true /* ignoreTextUnitBoundaries */);
                         text = _editor._FilterText(composition.Text, range);
                         isTextFiltered = text != composition.Text;
