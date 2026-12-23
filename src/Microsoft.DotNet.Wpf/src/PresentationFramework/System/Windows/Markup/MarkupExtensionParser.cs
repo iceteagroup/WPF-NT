@@ -1,5 +1,7 @@
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 using System;
 using System.Text;
@@ -76,6 +78,8 @@ namespace System.Windows.Markup
                 return null;
             }
 
+            CheckTypeName(typeName, args, lineNumber, linePosition);
+
             return FillAttributeData(declaringType, propIdName, typeName, args,
                                      attrValue, lineNumber, linePosition, depth, info);
         }
@@ -99,8 +103,24 @@ namespace System.Windows.Markup
                 return null;
             }
 
+            CheckTypeName(typeName, args, lineNumber, linePosition);
+
             return FillDefAttributeData(declaringType, typeName, args, attrValue,
                                         lineNumber, linePosition, depth);
+        }
+
+        /// <summary>
+        /// Reports a comma or an equals sign right after the name, as in "{RelativeSource, AncestorType=...}". The rest
+        /// of a type name after a comma would be taken for the name of an assembly.
+        /// </summary>
+        private void CheckTypeName(string typeName, string args, int lineNumber, int linePosition)
+        {
+            int delimiter = typeName.AsSpan().IndexOfAny(',', '=');
+            if (delimiter >= 0)
+            {
+                ThrowException(nameof(SR.ParserMarkupExtensionDelimiterBeforeFirstAttribute), string.Concat(typeName.Substring(delimiter), args),
+                               lineNumber, linePosition);
+            }
         }
 
         /// <summary>
