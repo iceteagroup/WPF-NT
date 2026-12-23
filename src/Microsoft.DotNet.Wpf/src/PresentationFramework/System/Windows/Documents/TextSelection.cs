@@ -725,7 +725,8 @@ namespace System.Windows.Documents
         // Called by the TextEditor.
         void ITextSelection.OnTextViewUpdated()
         {
-            if ((this.UiScope.IsKeyboardFocused || this.UiScope.IsFocused))
+            // An inactive selection that is highlighted follows the text when it scrolls, too.
+            if (this.UiScope.IsKeyboardFocused || this.UiScope.IsFocused || this.IsInactiveSelectionHighlighted)
             {
                 // Use the locally defined caretElement because _caretElement can be null by
                 // detaching CaretElement object
@@ -2082,6 +2083,11 @@ namespace System.Windows.Documents
                 if (!this.IsEmpty)
                 {
                     caretElement.Hide();
+
+                    if (this.IsInactiveSelectionHighlighted && this.TextView is { IsValid: true, RendersOwnSelection: false })
+                    {
+                        caretElement.UpdateSelection();
+                    }
                 }
 
                 return null;
@@ -2149,6 +2155,9 @@ namespace System.Windows.Documents
 
             return null;
         }
+
+        // True when the selection stays highlighted without the focus.
+        private bool IsInactiveSelectionHighlighted => !this.IsEmpty && (bool)CaretElement.GetOwnerElement(this.UiScope).GetValue(TextBoxBase.IsInactiveSelectionHighlightEnabledProperty);
 
         // Helper for UpdateCaretState -- identifies caret position from text selection.
         private static ITextPointer IdentifyCaretPosition(ITextSelection currentTextSelection)
