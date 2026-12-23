@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 //---------------------------------------------------------------------------
 //
@@ -266,6 +268,9 @@ namespace Microsoft.Build.Tasks.Windows
 
                 // Replace implicit SDK imports with explicit SDK imports
                 ReplaceImplicitImports(xmlProjectDoc);
+
+                // After the imports: the SDK's targets add the analyzers of the packages and of the frameworks again
+                UseAnalyzersOfCurrentProject(xmlProjectDoc);
 
                 // Add properties required for temporary assembly compilation
                 var properties = new List<(string PropertyName, string PropertyValue)>
@@ -860,6 +865,40 @@ namespace Microsoft.Build.Tasks.Windows
                     }
                 }
             }
+        }
+
+        //
+        // The SDK removes duplicate source generators, such as the one of a package that is also part of a framework, only
+        // when it resolves assembly references, which the temporary project doesn't do. Let it compile with the list of the
+        // project it was made from.
+        //
+        //  <Target Name="_UseAnalyzersOfCurrentProject" BeforeTargets="CoreCompile">
+        //    <ItemGroup>
+        //      <Analyzer Remove="@(Analyzer)" />
+        //      <Analyzer Include="..." />
+        //    </ItemGroup>
+        //  </Target>
+        //
+        private void UseAnalyzersOfCurrentProject(XmlDocument xmlProjectDoc)
+        {
+            if (string.IsNullOrEmpty(AnalyzerTypeName) || Analyzers == null || Analyzers.Length == 0)
+            {
+                return;
+            }
+
+            XmlElement root = xmlProjectDoc.DocumentElement;
+            XmlElement target = xmlProjectDoc.CreateElement("Target", root.NamespaceURI);
+            target.SetAttribute("Name", "_UseAnalyzersOfCurrentProject");
+            target.SetAttribute("BeforeTargets", "CoreCompile");
+
+            // AddNewItems appends the group to the project: move it into the target.
+            AddNewItems(xmlProjectDoc, AnalyzerTypeName, Analyzers);
+            XmlNode analyzers = root.LastChild;
+            XmlElement remove = xmlProjectDoc.CreateElement(AnalyzerTypeName, root.NamespaceURI);
+            remove.SetAttribute("Remove", $"@({AnalyzerTypeName})");
+            analyzers.PrependChild(remove);
+            target.AppendChild(analyzers);
+            root.AppendChild(target);
         }
 
         // Creates an XmlNode that contains an Import Project element
