@@ -259,11 +259,20 @@ namespace System.Windows.Controls
         {
             Size childConstraint = new Size(Double.PositiveInfinity, Double.PositiveInfinity);
 
-            foreach (UIElement child in InternalChildren)
+            // WPF NT: measuring a child can add or remove children (an enumerator throws then). A child inserted before
+            // the current one is measured by going over them again: the panel's own InvalidateMeasure does nothing
+            // while it is measuring. Children that are measured already are not measured twice.
+            UIElementCollection children = InternalChildren;
+            int count;
+            do
             {
-                if (child == null) { continue; }
-                child.Measure(childConstraint);
+                count = children.Count;
+                for (int i = 0; i < children.Count; i++)
+                {
+                    children[i]?.Measure(childConstraint);
+                }
             }
+            while (children.Count != count);
 
             return new Size();
         }
@@ -282,8 +291,11 @@ namespace System.Windows.Controls
             //to the size of layout partition for a child.
             //Therefore, is Margin is 10 and Left is 20, the child's ink will start at 30.
 
-            foreach (UIElement child in InternalChildren)
+            // WPF NT: by index, as arranging a child can add or remove children (an enumerator throws then).
+            UIElementCollection children = InternalChildren;
+            for (int i = 0; i < children.Count; i++)
             {
+                UIElement child = children[i];
                 if (child == null) { continue; }
 
                 double x = 0;
