@@ -32,6 +32,7 @@ namespace MS.Internal.WpfNt.Hosting
         private readonly PresentationSource _source;
         private DataObject _data;
         private DependencyObject _lastTarget;
+        private Point _lastClient; // where the drag was last, in the client area: a leave event has no position of its own
         private DragDropEffects _allowed;
         private bool _local;
 
@@ -54,6 +55,7 @@ namespace MS.Internal.WpfNt.Hosting
                 case FileDropEventKind.Enter:
                 {
                     _data = CreateData(e);
+                    _lastClient = client;
                     DependencyObject target = GetCurrentTarget(client, out Point point);
                     _lastTarget = target;
                     return target is not null ? Raise(DragDrop.DragEnterEvent, keys, target, point) : DragDropEffects.None;
@@ -68,6 +70,7 @@ namespace MS.Internal.WpfNt.Hosting
                     }
 
                     UpdateFiles(e.Files);
+                    _lastClient = client;
                     DependencyObject target = GetCurrentTarget(client, out Point point);
                     if (target is null)
                     {
@@ -164,7 +167,7 @@ namespace MS.Internal.WpfNt.Hosting
             if (_lastTarget is { } last)
             {
                 _lastTarget = null;
-                Raise(DragDrop.DragLeaveEvent, keys, last, new Point(0, 0));
+                Raise(DragDrop.DragLeaveEvent, keys, last, _source.IsDisposed || _source.RootVisual is null ? default : ToTarget(_lastClient, last));
             }
         }
 
@@ -243,12 +246,15 @@ namespace MS.Internal.WpfNt.Hosting
             };
             if (target is not null)
             {
-                targetPoint = PointUtil.ClientToRoot(client, _source);
-                targetPoint = InputElement.TranslatePoint(targetPoint, _source.RootVisual, target);
+                targetPoint = ToTarget(client, target);
             }
 
             return target;
         }
+
+        /// <summary>A client point (device pixels) in the coordinates of an element.</summary>
+        private Point ToTarget(Point client, DependencyObject target) =>
+            InputElement.TranslatePoint(PointUtil.ClientToRoot(client, _source), _source.RootVisual, target);
 
         /// <summary>Raises the preview and then the bubbling drag event (OleDropTarget.RaiseDragEvent); returns the effect.</summary>
         private DragDropEffects Raise(RoutedEvent dragEvent, DragDropKeyStates keys, DependencyObject target, Point point)
