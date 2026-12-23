@@ -7,7 +7,9 @@
 //
 
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Automation.Peers;
+using System.Windows.Automation.Provider;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Threading;
@@ -179,7 +181,9 @@ namespace MS.Internal.Interop
                 peer = contentElement.GetAutomationPeer();
             }
 
-            return peer?.GetPattern(PatternInterface.Text) != null;
+            // Nothing can be typed into read-only text.
+            return peer?.GetPattern(PatternInterface.Text) is ITextProvider textProvider
+                && textProvider.DocumentRange?.GetAttributeValue(TextPatternIdentifiers.IsReadOnlyAttribute.Id) is not true;
         }
 
         /// <summary>
