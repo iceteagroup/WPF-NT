@@ -489,6 +489,10 @@ namespace System.Windows.Controls
             }
             else
             {
+                // A debugger that evaluates ToString has the other threads stopped: this lets it abort the evaluation
+                // instead of waiting for them.
+                System.Diagnostics.Debugger.NotifyOfCrossThreadDependency();
+
                 //Not on dispatcher, try posting to the dispatcher with 20ms timeout
                 plainText = (string)Dispatcher.Invoke(DispatcherPriority.Send, new TimeSpan(0, 0, 0, 0, 20), new DispatcherOperationCallback(delegate(object o) {
                     return GetPlainText();
