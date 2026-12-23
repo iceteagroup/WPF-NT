@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 /***************************************************************************\
 *
@@ -1048,7 +1050,10 @@ namespace System.Windows.Markup
                 string xmlns = _parserContext.XamlTypeMapper.GetXmlNamespace(declaringType.Namespace,
                                                                              declaringType.Assembly.FullName);
 
-                string prefix = GetXmlnsPrefix(xmlns);
+                // The type mapper knows only clr-namespace mappings, see GetAssemblyAndPrefixAndXmlns.
+                string prefix = string.IsNullOrEmpty(xmlns)
+                    ? GetXmlnsPrefix(GetXmlNamespaceList(declaringType.Namespace, declaringType.Assembly.FullName))
+                    : GetXmlnsPrefix(xmlns);
                 if (prefix != string.Empty)
                 {
                     info.Value = $"{prefix}:{info.Value}";
