@@ -835,7 +835,7 @@
 
         <CreateItem
             Include="$(IntermediateOutputPath)%(ResxWithCulture.Culture)\$(TargetName).resources.dll"
-            AdditionalMetadata="TargetPath=%(ResxWithCulture.Culture)\$(TargetName).resources.dll"
+            AdditionalMetadata="TargetPath=%(ResxWithCulture.Culture)\$(TargetName).resources.dll;Culture=%(ResxWithCulture.Culture)"
             Condition="'@(ResxWithCulture)' != ''">
 
            <Output ItemName="SatelliteDllsProjectOutputGroupOutputIntermediate" TaskParameter="Include" />
@@ -845,7 +845,7 @@
 
         <CreateItem
             Include="$(IntermediateOutputPath)$(UICulture)\$(TargetName).resources.dll"
-            AdditionalMetadata="TargetPath=$(UICulture)\$(TargetName).resources.dll"
+            AdditionalMetadata="TargetPath=$(UICulture)\$(TargetName).resources.dll;Culture=$(UICulture)"
             Condition="'$(UICulture)' != ''">
 
            <Output ItemName="SatelliteDllsProjectOutputGroupOutputIntermediate" TaskParameter="Include" />
@@ -855,7 +855,7 @@
 
         <CreateItem
             Include="$(IntermediateOutputPath)%(NonResxWithCulture.Culture)\$(TargetName).resources.dll"
-            AdditionalMetadata="TargetPath=%(NonResxWithCulture.Culture)\$(TargetName).resources.dll"
+            AdditionalMetadata="TargetPath=%(NonResxWithCulture.Culture)\$(TargetName).resources.dll;Culture=%(NonResxWithCulture.Culture)"
             Condition="'@(NonResxWithCulture)' != ''">
 
             <Output ItemName="SatelliteDllsProjectOutputGroupOutputIntermediate" TaskParameter="Include" />
