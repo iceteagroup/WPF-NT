@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 //
 // Description: Defines BindingGroup object, manages a collection of bindings.
@@ -1408,7 +1410,7 @@ namespace System.Windows.Data
                     {
                         Source = entry.Item,
                         Mode = BindingMode.TwoWay,
-                        Path = new PropertyPath(entry.PropertyName, originalBinding.Path.PathParameters),
+                        Path = GetProposedValuePath(entry.PropertyName, originalBinding.Path.PathParameters),
 
                         ValidatesOnDataErrors = originalBinding.ValidatesOnDataErrors,
                         ValidatesOnNotifyDataErrors = originalBinding.ValidatesOnNotifyDataErrors,
@@ -1431,6 +1433,18 @@ namespace System.Windows.Data
                     _proposedValueBindingExpressions[i] = bindExpr;
                 }
             }
+        }
+
+        // the path from the item to the property of a proposed value
+        private static PropertyPath GetProposedValuePath(string propertyName, Collection<object> pathParameters)
+        {
+            // a property that was given as a parameter is passed on as one, because its name need not be valid in a path
+            if (pathParameters.Count > 0 && pathParameters[pathParameters.Count - 1] is PropertyDescriptor descriptor && descriptor.Name == propertyName)
+            {
+                return new PropertyPath("(0)", descriptor);
+            }
+
+            return new PropertyPath(propertyName, pathParameters);
         }
 
         // after a validate/update pass, reset the proposed values and related state
