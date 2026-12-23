@@ -1,5 +1,7 @@
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 //
 // Description:
@@ -101,6 +103,13 @@ namespace MS.Internal.AppModel
             try
             {
                 entryLocation = Application.ResourceAssembly.Location;
+
+                if (string.IsNullOrEmpty(entryLocation))
+                {
+                    // An assembly in a single-file app has no location. The content files are next to the app's file,
+                    // or in the folder that it extracts them to; both are the base directory.
+                    entryLocation = AppContext.BaseDirectory;
+                }
             }
             catch (Exception ex)
             {
