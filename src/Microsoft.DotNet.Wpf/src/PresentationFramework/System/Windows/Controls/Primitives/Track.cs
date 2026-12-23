@@ -459,6 +459,8 @@ namespace System.Windows.Controls.Primitives
         {
             double decreaseButtonLength, thumbLength, increaseButtonLength;
 
+            _arrangedValue = Value;
+
             bool isVertical = (Orientation == Orientation.Vertical);
 
 
@@ -837,6 +839,18 @@ namespace System.Windows.Controls.Primitives
         private RepeatButton _decreaseButton;
         private Thumb _thumb;
         private Visual[] _visualChildren;
+
+        /// <summary>
+        /// The value that the thumb's position on screen stands for. It differs from Value while Value has changed
+        /// and the track hasn't been arranged again. The distance of a drag is measured from this position.
+        /// </summary>
+        internal double DisplayedValue
+        {
+            get { return IsArrangeValid || double.IsNaN(_arrangedValue) ? Value : _arrangedValue; }
+        }
+
+        // The value of the last arrange.
+        private double _arrangedValue = Double.NaN;
 
         // Density of scrolling units present in 1/96" of track (not thumb).  Computed during ArrangeOverride.
         // Note that density default really *is* NaN.  This corresponds to no track having been computed/displayed.

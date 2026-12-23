@@ -862,6 +862,22 @@ namespace System.Windows.Controls
                         {
                             rects.Add(PointUtil.FromRect(ownerRect));
                         }
+
+                        // The element can draw outside its layout size, such as a Path with negative
+                        // coordinates, and the mouse opens the tooltip there too. Only the part in the
+                        // window matters.
+                        Rect rectDrawing = VisualTreeHelper.GetDescendantBounds(ownerUIE);
+                        if (!rectDrawing.IsEmpty && !rectElement.Contains(rectDrawing) && presentationSource.RootVisual is UIElement rootUIE)
+                        {
+                            rectRoot = PointUtil.ElementToRoot(rectDrawing, ownerUIE, presentationSource);
+                            Rect drawingRect = PointUtil.RootToClient(rectRoot, presentationSource);
+                            drawingRect.Intersect(PointUtil.RootToClient(new Rect(rootUIE.RenderSize), presentationSource));
+
+                            if (!drawingRect.IsEmpty)
+                            {
+                                rects.Add(PointUtil.FromRect(drawingRect));
+                            }
+                        }
                     }
                     else if ((ownerCE = owner as ContentElement) != null)
                     {

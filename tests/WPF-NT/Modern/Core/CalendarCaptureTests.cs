@@ -1,0 +1,41 @@
+// Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
+
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using WpfNt.Platform.Headless;
+
+namespace WpfNt.Modern.Tests;
+
+/// <summary>The mouse capture of a <see cref="Calendar"/> that stands in a window.</summary>
+public sealed class CalendarCaptureTests : ModernTest
+{
+    [Test]
+    public void AClickAfterASelection_ReachesItsTarget()
+    {
+        foreach (CalendarSelectionMode mode in new[] { CalendarSelectionMode.SingleDate, CalendarSelectionMode.SingleRange, CalendarSelectionMode.MultipleRange, CalendarSelectionMode.None })
+        {
+            int clicks = 0;
+            var calendar = new Calendar { DisplayDate = new DateTime(2026, 8, 1), SelectionMode = mode };
+            var button = new Button { Content = "Click", Height = 40 };
+            button.Click += (_, _) => clicks++;
+            HeadlessWindow window = Host(new StackPanel { Children = { calendar, button } }, 300, 300);
+            Point day = CenterOf(calendar.FindDayButtonFromDay(new DateTime(2026, 8, 12)));
+            window.MouseMove(day.X, day.Y);
+            window.Click(day.X, day.Y);
+            DoEvents();
+            True(Mouse.Captured is null, $"{mode}: the mouse is still captured by {Mouse.Captured}");
+            if (mode != CalendarSelectionMode.None)
+            {
+                Equal(new DateTime(2026, 8, 12), calendar.SelectedDate);
+            }
+
+            Point p = CenterOf(button);
+            window.MouseMove(p.X, p.Y);
+            window.Click(p.X, p.Y);
+            DoEvents();
+            Equal(1, clicks);
+        }
+    }
+}

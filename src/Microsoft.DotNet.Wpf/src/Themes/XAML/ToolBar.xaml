@@ -2,6 +2,8 @@
 Licensed to the .NET Foundation under one or more agreements.
 The .NET Foundation licenses this file to you under the MIT license.
 See the LICENSE file in the project root for more information.
+Modifications Copyright (c) Ice Tea Group LLC.
+Licensed under the MIT license.
 ==================================================================-->
 
 <!-- [[Aero.NormalColor]] -->
@@ -277,7 +279,7 @@ See the LICENSE file in the project root for more information.
     <SolidColorBrush x:Key="ToolBarButtonPressedBorder" Color="#90006CD9"/>
     <SolidColorBrush x:Key="ToolBarMenuBorder" Color="#FFB6BDC5"/>
     <SolidColorBrush x:Key="ToolBarSubMenuBackground" Color="#FFEEF5FD"/>
-    <SolidColorBrush x:Key="ToolBarMenuCheckFill" Color="#FF212121"/>
+    <SolidColorBrush x:Key="ToolBarMenuCheckFill" Color="#400080FF"/>
     <SolidColorBrush x:Key="ToolBarOpenHeaderBackground" Color="#FFEEF5FD"/>
     <SolidColorBrush x:Key="ToolBarTrayBackground" Color="#FFEEF5FD"/>
     <SolidColorBrush x:Key="ToolBarHorizontalBackground" Color="#FFEEF5FD"/>

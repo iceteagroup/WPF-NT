@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 //
 // Description: A CollectionViewGroupInternal, as created by a CollectionView according to a GroupDescription.
@@ -401,7 +403,9 @@ namespace MS.Internal.Data
                         object seed1 = (subgroup != null) ? subgroup.SeedItem : ProtectedItems[index];
                         if (seed1 == DependencyProperty.UnsetValue)
                             continue;
-                        if (comparer.Compare(seed, seed1) < 0)
+                        // the order of the list decides between equal items, but not between groups
+                        int order = (subgroup != null && comparer is SortedListComparer slc) ? slc.SortOrder(seed, seed1) : comparer.Compare(seed, seed1);
+                        if (order < 0)
                             break;
                     }
                 }
@@ -626,7 +630,7 @@ namespace MS.Internal.Data
                 _index = 0;
             }
 
-            public int Compare(object x, object y)
+            public virtual int Compare(object x, object y)
             {
                 if (System.Windows.Controls.ItemsControl.EqualsEx(x, y))
                     return 0;
@@ -653,6 +657,30 @@ namespace MS.Internal.Data
 
             private int _index;
             private IList _list;
+        }
+
+        // This comparer is used for a sorted list. Items that the sort finds equal get the order they have
+        // in the list, so that a group lists its items in the same order as the list does. (Move relies on it.)
+        // The caller needs to observe the same order as for IListComparer.
+        internal sealed class SortedListComparer : IListComparer
+        {
+            internal SortedListComparer(IComparer sort, IList list) : base(list)
+            {
+                _sort = sort;
+            }
+
+            internal int SortOrder(object x, object y)
+            {
+                return _sort.Compare(x, y);
+            }
+
+            public override int Compare(object x, object y)
+            {
+                int order = _sort.Compare(x, y);
+                return (order != 0) ? order : base.Compare(x, y);
+            }
+
+            private readonly IComparer _sort;
         }
 
         #endregion Internal Types
