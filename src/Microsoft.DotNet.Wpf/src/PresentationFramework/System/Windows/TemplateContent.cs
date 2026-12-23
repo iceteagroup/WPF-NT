@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 using System.Xaml;
 using System.Xaml.Schema;
@@ -211,6 +213,8 @@ namespace System.Windows
                 {
                     Stack.CurrentFrame.Instance = args.Instance;
                 }
+
+                XamlSourceInfoHelper.SetXamlSourceInfo(args.Instance, args, null);
             };
             settings.SkipProvideValueOnRoot = true;
             TemplateLoadData.ObjectWriter = ObjectWriterFactory.GetXamlObjectWriter(settings);
@@ -928,12 +932,23 @@ namespace System.Windows
                         XamlObjectWriter writer = TemplateLoadData.ObjectWriter;
                         writer.Clear();
                         WriteNamespaces(writer, previousNamespaces, localNamespaces);
+
+                        // Provide source info if needed. A template inside of this one takes it from here.
+                        IXamlLineInfo lineInfo = XamlSourceInfoHelper.IsXamlSourceInfoEnabled ? xamlReader as IXamlLineInfo : null;
+                        if (lineInfo != null)
+                        {
+                            writer.SetLineInfo(lineInfo.LineNumber, lineInfo.LinePosition);
+                        }
                         writer.WriteNode(xamlReader);
 
                         bool done = false;
                         while (!done && xamlReader.Read())
                         {
                             SkipFreeze(xamlReader);
+                            if (lineInfo != null)
+                            {
+                                writer.SetLineInfo(lineInfo.LineNumber, lineInfo.LinePosition);
+                            }
                             writer.WriteNode(xamlReader);
                             switch (xamlReader.NodeType)
                             {
