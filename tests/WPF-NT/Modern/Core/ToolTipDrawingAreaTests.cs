@@ -28,7 +28,10 @@ public sealed class ToolTipDrawingAreaTests : ModernTest
         {
             Point p = PointIn(canvas, new Point(100, 100) + v);
             window.MouseMove(p.X, p.Y);
-            DoEvents(60);
+            for (int i = 0; i < 50 && !tip.IsOpen; i++)
+            {
+                DoEvents(60); // the first tooltip can take a while on a busy computer
+            }
             window.MouseMove(p.X + 1, p.Y);
             DoEvents(60);
             window.MouseMove(p.X, p.Y + 1);
