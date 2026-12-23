@@ -5,7 +5,7 @@ from the MIT sources of [dotnet/wpf](https://github.com/dotnet/wpf) with every n
 by managed code and a thin platform layer.
 
 This document is the master plan. It is based on a survey of dotnet/wpf (commit `dabd8c3` of `main`, November 2026; the import base is `release/10.0`,
-section 9.1) and of System.Drawing.Managed (SDM, branch `42/no-sixlabors`, read-only). Facts and numbers quoted below
+section 9.1) and of System.Drawing.Managed (SDM 4.2, read-only). Facts and numbers quoted below
 come from that survey; section 12 lists where to find them.
 
 ---
@@ -1661,7 +1661,7 @@ Defaults are what this plan assumes; each needs owner confirmation.
 | # | Decision | Default |
 |---|---|---|
 | D1 | Renderer | SDM's engine on the CPU (benchmark results: on par with or faster than SkiaSharp CPU); GPU optional later |
-| D2 | SDM usage | **Read-only.** Since December 2026 the SystemDrawing-NT package from nuget.org (never pinned, `*-*`): SDM opens its engine to PresentationCore and DirectWriteForwarder with InternalsVisibleTo (WPF's key), and WPF NT has no copy of SDM's code. Before that: Pinned to a commit of SDM's `4.2` branch (now 96a4d518, November 2026, with fixed-point rasterizer covers, `SystemFonts.SetIndexFactory`, colour glyphs and CFF2 instances; before that 13703dc, with `SvgImage.TintColor`; before that 39d5e45, and before that the `42/no-sixlabors` branch): `eng/WPF-NT/pack-sdm.sh` packs that commit's `NET/System/Drawing/Engine` sources (with the word lists of its Thai, Lao, Khmer and Myanmar line breaking, embedded under SDM's resource names), and its library layer (System.Drawing API and SVG, for SVG images), into `WpfNt.Sdm.Engine.Sources` in the repository's local feed (`eng/packages`; the package records the commit), and WPF NT compiles them into its own assembly (as SDM's own engine tests do; the library's top-level types are made internal when compiled); never modified. Building needs no access to the SDM repository (CI on GitHub Actions); `-p:WpfNtSdmRoot=<sdm checkout>/` builds against a checkout instead. (Until November 2026 this was a git submodule, `external/sdm`.) Missing features are written in WPF NT. Updating the pin is a deliberate, tested change. |
+| D2 | SDM usage | **Read-only.** Since December 2026 the SystemDrawing-NT package from nuget.org (never pinned, `*-*`): SDM opens its engine to PresentationCore and DirectWriteForwarder with InternalsVisibleTo (WPF's key), and WPF NT has no copy of SDM's code. Before that: Pinned to a commit of SDM's `4.2` branch (now 96a4d518, November 2026, with fixed-point rasterizer covers, `SystemFonts.SetIndexFactory`, colour glyphs and CFF2 instances; before that 13703dc, with `SvgImage.TintColor`; before that 39d5e45, and before that an earlier SDM 4.2 branch): `eng/WPF-NT/pack-sdm.sh` packs that commit's `NET/System/Drawing/Engine` sources (with the word lists of its Thai, Lao, Khmer and Myanmar line breaking, embedded under SDM's resource names), and its library layer (System.Drawing API and SVG, for SVG images), into `WpfNt.Sdm.Engine.Sources` in the repository's local feed (`eng/packages`; the package records the commit), and WPF NT compiles them into its own assembly (as SDM's own engine tests do; the library's top-level types are made internal when compiled); never modified. Building needs no access to the SDM repository (CI on GitHub Actions); `-p:WpfNtSdmRoot=<sdm checkout>/` builds against a checkout instead. (Until November 2026 this was a git submodule, `external/sdm`.) Missing features are written in WPF NT. Updating the pin is a deliberate, tested change. |
 | D3 | Assembly identity | **Decided.** Same assembly names; public-sign with Microsoft's public keys (as .NET open-source builds do) for binary compatibility. Spike S1 validates the loading mechanics only |
 | D4 | WPF NT licence | **Decided.** MIT (keeping the dotnet/wpf notices; SDM stays under its own terms as a separate component) |
 | D5 | Target framework | **Decided.** `net10.0` (LTS), based on dotnet/wpf `release/10.0`; next LTS (`net12.0`) when released |
@@ -1694,7 +1694,7 @@ Defaults are what this plan assumes; each needs owner confirmation.
 
 ## 13. Survey references
 
-The survey was run on dotnet/wpf (`main` at `dabd8c3`, November 2026) and SDM (`42/no-sixlabors` at `937500a`).
+The survey was run on dotnet/wpf (`main` at `dabd8c3`, November 2026) and SDM 4.2 (`937500a`).
 Main source locations, relative to `src/Microsoft.DotNet.Wpf/src/`:
 
 - DUCE: `Common/Graphics/exports.cs`, `wgx_*.cs`, `Generated/wgx_commands.cs`; `PresentationCore/System/Windows/Media/{MediaContext,MediaSystem,ChannelManager,CompositionTarget,Visual,RenderData}.cs`; `PresentationCore/System/Windows/InterOp/HwndTarget.cs`.
