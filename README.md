@@ -1,3 +1,9 @@
+<p align="center">
+<a href="https://wpf-nt.org"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/banner/banner-dark.svg"><img src="docs/images/banner/banner-light.svg" alt="WPF-NT: the WPF you know, on New Technology. Run the live demo in your browser, no install." width="100%"></picture></a>
+<br>
+<a href="https://wpf-nt.org"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/banner/demo-dark.svg"><img src="docs/images/banner/demo-light.svg" alt="Live demo" width="25%"></picture></a><a href="https://wpf-nt.org/gallery"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/banner/gallery-dark.svg"><img src="docs/images/banner/gallery-light.svg" alt="Gallery" width="25%"></picture></a><a href="https://wpf-nt.org/docs/"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/banner/docs-dark.svg"><img src="docs/images/banner/docs-light.svg" alt="Docs" width="25%"></picture></a><a href="https://wpf-nt.org/gallery#designer"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/banner/designer-dark.svg"><img src="docs/images/banner/designer-light.svg" alt="Designer" width="25%"></picture></a>
+</p>
+
 # WPF-NT
 
 **Website, samples and docs: [wpf-nt.org](https://wpf-nt.org)**

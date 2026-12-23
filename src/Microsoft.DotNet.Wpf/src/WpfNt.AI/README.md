@@ -1,3 +1,7 @@
+[![WPF-NT: the WPF you know, on New Technology. Run the live demo in your browser, no install.](https://raw.githubusercontent.com/iceteagroup/WPF-NT/main/docs/images/banner/banner-dark.svg)](https://wpf-nt.org)
+
+[Live demo](https://wpf-nt.org) · [Gallery](https://wpf-nt.org/gallery) · [Docs](https://wpf-nt.org/docs/) · [Designer](https://wpf-nt.org/gallery#designer)
+
 # WPF-NT AI
 
 `IceTeaGroup.WPF-NT.AI` adds **`Device.AI`** to [WPF-NT](https://wpf-nt.org): the language model that
