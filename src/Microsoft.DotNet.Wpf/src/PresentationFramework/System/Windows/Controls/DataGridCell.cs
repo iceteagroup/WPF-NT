@@ -121,6 +121,10 @@ namespace System.Windows.Controls
                         Content = item;
                     }
                 }
+                else
+                {
+                    SyncContent();
+                }
 
                 // Update cell Selection
                 bool isSelected = dataGrid.SelectedCellsInternal.Contains(this);
@@ -280,6 +284,8 @@ namespace System.Windows.Controls
                     {
                         column.RefreshCellContent(this, e.Property.Name);
                     }
+
+                    _contentVersion = column.ContentVersion;
                 }
             }
         }
@@ -411,7 +417,19 @@ namespace System.Windows.Controls
 
                     // hook the visual tree up through the Content property.
                     Content = newContent;
+                    _contentVersion = column.ContentVersion;
                 }
+            }
+        }
+
+        /// <summary>
+        ///     Builds the visual tree again when a property of the column changed while the cell was part of a recycled row.
+        /// </summary>
+        internal void SyncContent()
+        {
+            if (Column is DataGridColumn column && _contentVersion != column.ContentVersion && Content is FrameworkElement && !IsEditing)
+            {
+                BuildVisualTree();
             }
         }
 
@@ -1122,6 +1140,7 @@ namespace System.Windows.Controls
         #region Data
 
         private DataGridRow _owner;
+        private int _contentVersion; // DataGridColumn.ContentVersion when the content was built or refreshed
         private ContainerTracking<DataGridCell> _tracker;
         private bool _syncingIsSelected;                    // Used to prevent unnecessary notifications
         private const double ColumnWidthStepSize = 10d;

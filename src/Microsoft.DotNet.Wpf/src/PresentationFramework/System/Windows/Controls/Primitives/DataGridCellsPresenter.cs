@@ -172,6 +172,11 @@ namespace System.Windows.Controls.Primitives
                     }
                 }
 
+                for (int i = dirtyCount; i < newColumnCount; i++)
+                {
+                    ((DataGridCell)ItemContainerGenerator.ContainerFromIndex(i))?.SyncContent();
+                }
+
                 // Keep searching for the mismatch between cell.ActualWidth
                 // and Column.Width.DisplayValue
                 if (!measureAndArrangeInvalidated)
