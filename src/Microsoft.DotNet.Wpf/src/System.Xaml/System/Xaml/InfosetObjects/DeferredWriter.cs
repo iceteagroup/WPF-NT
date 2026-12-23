@@ -1,5 +1,7 @@
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 #nullable disable
 
@@ -47,6 +49,27 @@ namespace System.Xaml
         public DeferringMode Mode
         {
             get { return _mode; }
+        }
+
+        /// <summary>
+        /// WPF NT: whether the member being deferred has content but no object: only text or namespaces so far, as in
+        /// &lt;DataTemplate&gt;text&lt;/DataTemplate&gt;. Only the end of an object completes the deferred list.
+        /// </summary>
+        public bool HasContentWithoutObject
+        {
+            get { return _mode == DeferringMode.TemplateDeferring && _deferredTreeDepth == 0; }
+        }
+
+        /// <summary>
+        /// WPF NT: drops the content collected so far and stops deferring.
+        /// </summary>
+        public void DiscardContent()
+        {
+            _deferredWriter?.Close();
+            _deferredWriter = null;
+            _deferredLineInfoConsumer = null;
+            _deferredList = null;
+            _mode = DeferringMode.Off;
         }
 
         public XamlNodeList CollectTemplateList()

@@ -1,4 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
+<!-- Modifications Copyright (c) Ice Tea Group LLC. Licensed under the MIT license. -->
 <root>
   <!-- 
     Microsoft ResX Schema 
@@ -314,6 +315,9 @@
   </data>
   <data name="DefaultAttachablePropertyStoreCannotAddInstance" space_="preserve">
     <value>Failed to add attached properties to item in ConditionalWeakTable.</value>
+  </data>
+  <data name="DeferredContentWithoutObject" space_="preserve">
+    <value>The content of '{0}' must be an object, but it has only text or namespace declarations.</value>
   </data>
   <data name="DeferredLoad" space_="preserve">
     <value>Deferred load threw an exception.</value>
