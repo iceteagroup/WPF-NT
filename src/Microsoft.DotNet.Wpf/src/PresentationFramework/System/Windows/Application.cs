@@ -2470,6 +2470,10 @@ namespace System.Windows
                                 isRootElement = BaseUriHelper.IsComponentEntryAssembly(component);
                             }
                         }
+                        else if (diff == 0)
+                        {
+                            isRootElement = IsSameComponent(bamlConvertUriSegments, curUriSegments);
+                        }
                     }
                 }
             }
@@ -2477,6 +2481,21 @@ namespace System.Windows
             return isRootElement;
         }
 
+        // InitializeComponent() names the assembly with its version when the project sets AssemblyVersion:
+        // /myapp;V1.2.3.4;component/page1.xaml is the same component as /myapp;component/page1.xaml.
+        private static bool IsSameComponent(string[] uriSegments, string[] otherUriSegments)
+        {
+            string[] assembly = uriSegments[1].Split(';');
+            string[] otherAssembly = otherUriSegments[1].Split(';');
+            if (assembly.Length == otherAssembly.Length || Math.Min(assembly.Length, otherAssembly.Length) != 2 ||
+                !string.Equals(assembly[0], otherAssembly[0], StringComparison.OrdinalIgnoreCase) ||
+                !string.Equals(assembly[^1], otherAssembly[^1], StringComparison.OrdinalIgnoreCase))
+            {
+                return false;
+            }
+
+            return uriSegments.AsSpan(2).SequenceEqual(otherUriSegments.AsSpan(2), StringComparer.OrdinalIgnoreCase);
+        }
 
         private object RunDispatcher(object ignore)
         {
