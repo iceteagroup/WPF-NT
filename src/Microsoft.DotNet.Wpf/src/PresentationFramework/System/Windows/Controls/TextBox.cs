@@ -326,7 +326,7 @@ namespace System.Windows.Controls
             // Because of rounding error, we calculate line 9.9999, take the
             // Floor, and get the previous line.
             const double epsilon = 0.0001;
-            double lineHeight = GetLineHeight();
+            double lineHeight = GetRenderedLineHeight();
             return (int)Math.Floor((this.VerticalOffset / lineHeight) + epsilon);
         }
 
@@ -351,7 +351,7 @@ namespace System.Windows.Controls
             }
             else
             {
-                return (int)Math.Floor((this.VerticalOffset + this.ViewportHeight - 1) / GetLineHeight());
+                return (int)Math.Floor((this.VerticalOffset + this.ViewportHeight - 1) / GetRenderedLineHeight());
             }
         }
 
@@ -1434,7 +1434,7 @@ namespace System.Windows.Controls
             Point point = new Point();
 
             // all lines in TextBox are the same height, so get the line height and multiply...
-            double lineHeight = GetLineHeight();
+            double lineHeight = GetRenderedLineHeight();
             point.Y = lineHeight * lineIndex + (lineHeight / 2) - VerticalOffset;  // use a point in the middle of the line, to be safe
             point.X = -HorizontalOffset;
 
@@ -1463,7 +1463,7 @@ namespace System.Windows.Controls
             // all lines in TextBox are the same height, so get the line height and multiply...
             Point point = new Point();
 
-            double lineHeight = GetLineHeight();
+            double lineHeight = GetRenderedLineHeight();
             point.Y = lineHeight * lineIndex + (lineHeight / 2) - VerticalOffset;  // use a point in the middle of the line, to be safe
             point.X = 0;
 
@@ -1864,6 +1864,14 @@ namespace System.Windows.Controls
                     RenderScope.MaxHeight = value;
                 }
             }
+        }
+
+        // The height of a line in the current layout. It can differ a little from the font's line spacing, which
+        // GetLineHeight returns, and over thousands of lines that adds up to whole lines.
+        private double GetRenderedLineHeight()
+        {
+            double lineHeight = (this.RenderScope as TextBoxView)?.RenderedLineHeight ?? 0;
+            return lineHeight > 0 ? lineHeight : GetLineHeight();
         }
 
         //
