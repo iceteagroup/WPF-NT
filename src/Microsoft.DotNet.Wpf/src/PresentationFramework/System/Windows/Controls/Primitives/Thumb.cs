@@ -141,7 +141,7 @@ namespace System.Windows.Controls.Primitives
                     ReleaseMouseCapture();
                 }
                 ClearValue(IsDraggingPropertyKey);
-                RaiseEvent(new DragCompletedEventArgs(_previousScreenCoordPosition.X - _originScreenCoordPosition.X, _previousScreenCoordPosition.Y - _originScreenCoordPosition.Y, true));
+                RaiseDragCompleted(_previousScreenCoordPosition, true);
             }
         }
 
@@ -261,9 +261,19 @@ namespace System.Windows.Controls.Primitives
                 ClearValue(IsDraggingPropertyKey);
                 ReleaseMouseCapture();
                 Point pt = SafeSecurityHelper.ClientToScreen(this, e.MouseDevice.GetPosition(this));
-                RaiseEvent(new DragCompletedEventArgs(pt.X - _originScreenCoordPosition.X, pt.Y - _originScreenCoordPosition.Y, false));
+                RaiseDragCompleted(pt, false);
             }
             base.OnMouseLeftButtonUp(e);
+        }
+
+        // The distance is in device-independent units, as DragDelta's; screen positions are in device pixels.
+        private void RaiseDragCompleted(Point screenCoordPosition, bool canceled)
+        {
+            DpiScale dpi = GetDpi();
+            RaiseEvent(new DragCompletedEventArgs(
+                (screenCoordPosition.X - _originScreenCoordPosition.X) / dpi.DpiScaleX,
+                (screenCoordPosition.Y - _originScreenCoordPosition.Y) / dpi.DpiScaleY,
+                canceled));
         }
 
         // Cancel Drag if we lost capture
