@@ -1,5 +1,7 @@
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 #nullable disable
 
@@ -80,7 +82,8 @@ namespace System.Xaml.Schema
             {
                 if (s_UnknownReflector is null)
                 {
-                    s_UnknownReflector = new MemberReflector
+                    // Published only when it is complete: other threads use it as soon as the field is set.
+                    MemberReflector reflector = new MemberReflector
                     {
                         _designerSerializationVisibility = DesignerSerializationVisibility.Visible,
                         _memberBits = (int)BoolMemberBits.Default |
@@ -88,15 +91,17 @@ namespace System.Xaml.Schema
                     };
 
                     // Explicitly set all the nullable references so that IsSet is true
-                    s_UnknownReflector._deferringLoader.Value = null;
-                    s_UnknownReflector._getter.Value = null;
-                    s_UnknownReflector._setter.Value = null;
-                    s_UnknownReflector._typeConverter.Value = null;
-                    s_UnknownReflector._valueSerializer.Value = null;
+                    reflector._deferringLoader.Value = null;
+                    reflector._getter.Value = null;
+                    reflector._setter.Value = null;
+                    reflector._typeConverter.Value = null;
+                    reflector._valueSerializer.Value = null;
 
-                    s_UnknownReflector.DependsOn = ReadOnlyCollection<XamlMember>.Empty;
-                    s_UnknownReflector.Invoker = XamlMemberInvoker.UnknownInvoker;
-                    s_UnknownReflector.Type = XamlLanguage.Object;
+                    reflector.DependsOn = ReadOnlyCollection<XamlMember>.Empty;
+                    reflector.Invoker = XamlMemberInvoker.UnknownInvoker;
+                    reflector.Type = XamlLanguage.Object;
+
+                    System.Threading.Interlocked.CompareExchange(ref s_UnknownReflector, reflector, null);
                 }
 
                 return s_UnknownReflector;
