@@ -49,6 +49,21 @@ public sealed class ChildrenAddedInLayoutTests : ModernTest
     }
 
     [Test]
+    public void Canvas_MeasuresAChildReplacedWhileItMeasures()
+    {
+        var added = new Button { Content = "added" };
+        var canvas = new Canvas();
+        canvas.Children.Add(new Border());
+        canvas.Children.Add(new Mutator { WhenMeasured = () =>
+        {
+            canvas.Children.RemoveAt(0);
+            canvas.Children.Insert(0, added);
+        } });
+        Host(canvas, 200, 100);
+        True(added.ActualWidth > 0 && added.ActualHeight > 0, $"the added button has the size {added.RenderSize}");
+    }
+
+    [Test]
     public void Canvas_ChildRemovedWhileItMeasures_DoesNotThrow()
     {
         var canvas = new Canvas();

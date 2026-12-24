@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 //
 // Description: Contains the UIElementCollection base class.
@@ -49,6 +51,11 @@ namespace System.Windows.Controls
         {
             get { return _visualChildren.Count; }
         }
+
+        /// <summary>
+        /// WPF NT: changes when a child is added, removed or moved.
+        /// </summary>
+        internal uint Version => _visualChildren.Version;
 
         /// <summary>
         /// Gets a value indicating whether access to the ICollection is synchronized (thread-safe).
