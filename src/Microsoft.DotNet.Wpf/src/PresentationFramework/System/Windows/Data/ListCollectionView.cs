@@ -2548,6 +2548,9 @@ namespace System.Windows.Data
 
             IList list = AllowsCrossThreadChanges ? ShadowCollection : (SourceCollection as IList);
 
+            // DetachFromSourceCollection leaves the view without a collection
+            list ??= Array.Empty<object>();
+
             if (!UsesLocalArray)
             {
                 // if there's no sort/filter, just use the collection's array
