@@ -1571,12 +1571,37 @@ namespace System.Windows.Controls
                 // IsSelectable and IsEnabled on the item and wrapper.
                 object item = Items[i];
                 DependencyObject container = ItemContainerGenerator.ContainerFromIndex(i);
-                if (IsSelectableHelper(item) && IsSelectableHelper(container))
+                if (IsSelectableHelper(item) && (container != null ? IsSelectableHelper(container) : IsSelectableWithoutContainer(item)))
                 {
                     SelectionChange.SelectJustThisItem(NewItemInfo(item, container, i), true /* assumeInItemsCollection */);
                     break;
                 }
             }
+        }
+
+        // The containers are created when the drop-down opens. Before that, only the ItemContainerStyle knows whether the
+        // container of an item will be enabled. The style is applied to a container that is made for the question only.
+        private bool IsSelectableWithoutContainer(object item)
+        {
+            if ((ItemContainerStyle == null && ItemContainerStyleSelector == null) || IsItemItsOwnContainerOverride(item))
+            {
+                return true;
+            }
+
+            DependencyObject container = GetContainerForItemOverride();
+            if (!ShouldApplyItemContainerStyle(container, item))
+            {
+                return true;
+            }
+
+            ItemContainerGenerator.LinkContainerToItem(container, item);
+            ApplyItemContainerStyle(container, item);
+            bool isSelectable = IsSelectableHelper(container);
+
+            // Disconnects the bindings of the style from the item.
+            ItemContainerGenerator.UnlinkContainerFromItem(container, item, this);
+
+            return isSelectable;
         }
 
         private bool IsSelectableHelper(object o)
