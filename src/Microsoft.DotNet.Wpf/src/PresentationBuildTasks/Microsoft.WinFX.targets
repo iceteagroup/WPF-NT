@@ -346,12 +346,26 @@
         <!-- The updated .NET 5.0.2 GenerateTemporaryTargetAssembly behavior that supports source generators is off by default. -->
         <IncludePackageReferencesDuringMarkupCompilation Condition="'$(IncludePackageReferencesDuringMarkupCompilation)' == ''">true</IncludePackageReferencesDuringMarkupCompilation>
         <_ResolveProjectReferencesTargetName Condition="'$(IncludePackageReferencesDuringMarkupCompilation)' != 'false'">ResolveProjectReferences</_ResolveProjectReferencesTargetName>
-        <_CompileTemporaryAssemblyDependsOn>BuildOnlySettings;ResolveKeySource;$(_ResolveProjectReferencesTargetName);_GenerateStronglyTypedResourcesForTemporaryAssembly;CoreCompile</_CompileTemporaryAssemblyDependsOn>
+        <_CompileTemporaryAssemblyDependsOn>BuildOnlySettings;ResolveKeySource;$(_ResolveProjectReferencesTargetName);_FindStronglyTypedResourcesForTemporaryAssembly;_GenerateStronglyTypedResourcesForTemporaryAssembly;CoreCompile</_CompileTemporaryAssemblyDependsOn>
   </PropertyGroup>
 
-  <!-- Code that is generated from .resx files has to be part of the temporary assembly too. -->
+  <!--
+    Code that is generated from .resx files has to be part of the temporary assembly too. Some projects already hand the
+    generated files to the temporary project themselves; generating them again would define the classes twice.
+  -->
+  <Target Name="_FindStronglyTypedResourcesForTemporaryAssembly">
+    <ItemGroup>
+      <_StronglyTypedResourceFile Include="@(EmbeddedResource->'%(StronglyTypedFileName)')" />
+      <_MissingStronglyTypedResourceFile Include="@(_StronglyTypedResourceFile->'%(Filename)%(Extension)')" />
+      <_MissingStronglyTypedResourceFile Remove="@(Compile->'%(Filename)%(Extension)')" />
+    </ItemGroup>
+    <PropertyGroup>
+      <_GenerateStronglyTypedResources Condition="'@(_MissingStronglyTypedResourceFile)' != ''">true</_GenerateStronglyTypedResources>
+    </PropertyGroup>
+  </Target>
+
   <Target Name="_GenerateStronglyTypedResourcesForTemporaryAssembly"
-          Condition="'@(EmbeddedResource->HasMetadata('StronglyTypedFileName'))' != ''"
+          Condition="'$(_GenerateStronglyTypedResources)' == 'true'"
           DependsOnTargets="PrepareResourceNames;ResGen" />
 
   <Target Name="_CompileTemporaryAssembly"  DependsOnTargets="$(_CompileTemporaryAssemblyDependsOn)" Returns="$(IntermediateOutputPath)$(TargetFileName)"/>
