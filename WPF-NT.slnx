@@ -20,6 +20,11 @@
       <Platform Solution="*|x86" Project="x86" />
       <Platform Solution="*|arm64" Project="arm64" />
     </Project>
+    <Project Path="samples/CaptionTabs/CaptionTabs.csproj">
+      <Platform Solution="*|x64" Project="x64" />
+      <Platform Solution="*|x86" Project="x86" />
+      <Platform Solution="*|arm64" Project="arm64" />
+    </Project>
     <Project Path="samples/FluentMarkup/FluentMarkup.csproj">
       <Platform Solution="*|x64" Project="x64" />
       <Platform Solution="*|x86" Project="x86" />
