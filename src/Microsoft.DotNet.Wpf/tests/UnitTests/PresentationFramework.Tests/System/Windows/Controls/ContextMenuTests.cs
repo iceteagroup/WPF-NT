@@ -64,7 +64,7 @@ public sealed class ContextMenuTests
     [WpfFact]
     public void EnabledWhileOpen_ClickSubmenuItem_RaisesClick()
     {
-        using MenuHost host = new();
+        using MenuHost host = new(activate: true);
         host.EnableAndOpenSubmenu();
         int clicks = 0;
         host.SubmenuItem.Click += (_, _) => clicks++;
@@ -81,7 +81,7 @@ public sealed class ContextMenuTests
     [WpfFact]
     public void EnabledWhileOpen_Escape_ClosesOneLevel()
     {
-        using MenuHost host = new();
+        using MenuHost host = new(activate: true);
         host.EnableAndOpenSubmenu();
 
         host.Press(Key.Escape);
@@ -110,7 +110,7 @@ public sealed class ContextMenuTests
         private readonly Button _button = new();
         private readonly NativePoint _initialMousePosition;
 
-        public MenuHost()
+        public MenuHost(bool activate = false)
         {
             GetCursorPos(out _initialMousePosition);
 
@@ -125,7 +125,7 @@ public sealed class ContextMenuTests
             };
             Menu.Items.Add(Item);
 
-            // The menu closes when the application is deactivated, so don't activate it
+            // The menu closes when the application is deactivated, so only activate it for the tests that need the focus
             _window = new Window
             {
                 Content = _button,
@@ -133,11 +133,17 @@ public sealed class ContextMenuTests
                 Top = 50,
                 Width = 300,
                 Height = 200,
-                ShowActivated = false,
+                ShowActivated = activate,
                 ShowInTaskbar = false,
                 Topmost = true
             };
             _window.Show();
+            if (activate)
+            {
+                Assert.True(_window.Activate());
+                _button.Focus();
+            }
+
             Open();
         }
 
