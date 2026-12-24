@@ -26,7 +26,9 @@ jobs:
           git checkout FETCH_HEAD -- src/Microsoft.DotNet.Wpf/src/PresentationFramework/System/Windows/Documents/WinRTSpellerInterop.cs
           git status --short
       - shell: pwsh
-        run: dotnet build tests/WPF-NT/Modern -c Debug -p:Platform=x64 -m -v:q -nologo -clp:ErrorsOnly
+        run: |
+          dotnet restore WPF-NT.slnx -v:q -p:Platform=x64
+          dotnet build tests/WPF-NT/Modern -c Debug -p:Platform=x64 -m -v:q -nologo -clp:ErrorsOnly
       - shell: pwsh
         run: |
           foreach ($t in "A_Fresh","B_After","C_Text","D_No","E_Added") { dotnet artifacts/bin/WpfNt.Modern.Tests/x64/Debug/net10.0/WpfNt.Modern.Tests.dll "DictionaryProbeTests.$t" }
