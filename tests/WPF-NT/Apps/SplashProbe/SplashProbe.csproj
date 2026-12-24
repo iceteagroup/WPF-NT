@@ -8,6 +8,6 @@
   </PropertyGroup>
   <Import Project="$(WpfNtRoot)eng/WPF-NT/WpfNtApp.targets" />
   <ItemGroup>
-    <SplashScreen Include="splash.png" />
+    <EmbeddedResource Include="SplashProbe.g.resources" LogicalName="SplashProbe.g.resources" />
   </ItemGroup>
 </Project>
