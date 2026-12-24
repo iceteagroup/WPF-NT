@@ -1,0 +1,40 @@
+name: Temporary 12237 test
+on:
+  push:
+    branches: ['claude/project-thread-fay0n3']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        fix: ['new', 'before']
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: 1
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 10 }
+      - name: Take the fixes out
+        if: matrix.fix == 'before'
+        shell: cmd
+        run: git checkout 41c8c195839ab2ba846990b82f1fb7cd4e1f8418 -- src/Microsoft.DotNet.Wpf/src
+      - name: Build
+        shell: cmd
+        run: build.cmd -configuration Release /p:Platform=x64
+      - name: New tests
+        shell: pwsh
+        continue-on-error: true
+        run: |
+          $t = (Get-ChildItem artifacts\bin\PresentationFramework.Tests -Recurse -Filter PresentationFramework.Tests.dll | Where-Object FullName -notmatch '\\ref\\' | Select-Object -First 1).FullName; $t
+          & .dotnet\dotnet.exe $t --progress off --output Detailed --filter-class '*ContextMenuTests' --filter-class '*TempDialogTests'
+          exit $LASTEXITCODE
+      - name: All tests of the project
+        if: always() && matrix.fix == 'new'
+        shell: pwsh
+        run: |
+          $t = (Get-ChildItem artifacts\bin\PresentationFramework.Tests -Recurse -Filter PresentationFramework.Tests.dll | Where-Object FullName -notmatch '\\ref\\' | Select-Object -First 1).FullName
+          & .dotnet\dotnet.exe $t --progress off
+          exit $LASTEXITCODE
