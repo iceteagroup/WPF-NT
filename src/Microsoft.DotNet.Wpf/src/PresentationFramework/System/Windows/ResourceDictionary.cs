@@ -1490,6 +1490,13 @@ namespace System.Windows
         // Add an owner for this dictionary
         internal void AddOwner(DispatcherObject owner)
         {
+            // An element's or the application's dictionary is no theme dictionary, also when it is created while the
+            // system resources are loaded (the constructor takes it for one then).
+            if (owner is FrameworkElement or FrameworkContentElement or Application)
+            {
+                IsThemeDictionary = false;
+            }
+
             if (_inheritanceContext == null)
             {
                 // the first owner gets to be the InheritanceContext for
