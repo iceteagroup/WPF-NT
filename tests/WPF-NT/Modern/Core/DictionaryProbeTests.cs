@@ -10,67 +10,55 @@ namespace WpfNt.Modern.Tests;
 [OnlyOn("Windows")]
 public sealed class DictionaryProbeTests : ModernTest
 {
-    [Test] public void A_Fresh() => Run(false, "#LID 1033\r\nwpfntqzx\r\n", false);
-    [Test] public void B_AfterAnotherBox() => Run(true, "#LID 1033\r\nwpfntqzx\r\n", false);
-    [Test] public void C_TextAgain() => Run(false, "#LID 1033\r\nwpfntqzx\r\n", true);
-    [Test] public void D_NoLanguage() => Run(false, "wpfntqzx\r\n", true);
-    [Test] public void E_AddedLater() => Run(true, "#LID 1033\r\nwpfntqzx\r\n", true, true);
+    private static readonly string Word = "wq" + Guid.NewGuid().ToString("N")[..9].Replace('0','a').Replace('1','b').Replace('2','c').Replace('3','d').Replace('4','e').Replace('5','f').Replace('6','g').Replace('7','h').Replace('8','i').Replace('9','j');
 
-    private void Run(bool probe, string content, bool again, bool late = false)
+    [Test] public void F_Shutdown() { Show("#LID 1033\r\n" + Word + "\r\n"); System.Windows.Threading.Dispatcher.CurrentDispatcher.InvokeShutdown(); State("after the shutdown"); }
+    [Test] public void G_ExitCode() { Show(Word + "\r\n"); Environment.Exit(0); }
+    [Test] public void H_State() => State("in the next process");
+    [Test] public void I_ReturnFromMain() => Show(Word + "\r\n");
+    [Test] public void J_State() => State("in the next process");
+
+    [Test]
+    public void K_RawWithoutHeader() => Raw("", "en-US");
+    [Test]
+    public void L_RawWithHeader() => Raw("#LID 1033\r\n", "en-US");
+    [Test]
+    public void M_RawWithHeaderForAll() => Raw("#LID 1033\r\n", "");
+
+    private void Raw(string header, string tag)
     {
-        var lang = XmlLanguage.GetLanguage("en-US");
-        if (probe)
-        {
-            var p = new TextBox { Text = "wpfntqzx ", Language = lang };
-            SpellCheck.SetIsEnabled(p, true);
-            Host(p, 200, 40);
-            Report("probe box", p);
-        }
-
-        string file = Path.Combine(Path.GetTempPath(), "probe-" + Path.GetRandomFileName() + ".lex");
-        File.WriteAllText(file, content);
-        var box = new TextBox { Text = "wpfntqzx wpfntqzy ", Language = lang };
+        string file = Path.Combine(Path.GetTempPath(), "raw-" + Word + ".dic");
+        File.WriteAllText(file, header + Word + "\r\n", System.Text.Encoding.Unicode);
+        var factory = typeof(TextBox).Assembly.GetType("System.Windows.Documents.MsSpellCheckLib.SpellCheckerFactory");
+        const System.Reflection.BindingFlags any = System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public;
+        void Call(string name) { foreach (var m in factory.GetMethods(any)) if (m.Name == name) { var p = m.GetParameters(); m.Invoke(null, p.Length == 2 ? [file, tag] : [file, tag, false]); return; } }
+        Call("RegisterUserDictionary");
+        var box = new TextBox { Text = Word + " wpfntqzy ", Language = XmlLanguage.GetLanguage("en-US") };
         SpellCheck.SetIsEnabled(box, true);
-        if (!late) { SpellCheck.GetCustomDictionaries(box).Add(new Uri(file)); }
         Host(box, 300, 100);
-        if (late) { Report("before adding", box); SpellCheck.GetCustomDictionaries(box).Add(new Uri(file)); }
-        Report("dictionary box", box);
-        using (var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Spelling\Dictionaries"))
-        {
-            if (key is null) { Console.WriteLine("  no registry key"); }
-            else foreach (string n in key.GetValueNames())
-            {
-                Console.WriteLine($"  registry {n} = {(key.GetValue(n) is string[] a ? string.Join(" | ", a) : key.GetValue(n))}");
-            }
-        }
-
-        foreach (string f in Directory.GetFiles(Path.Combine(Path.GetTempPath(), "WPF"), "*.dic"))
-        {
-            Console.WriteLine($"  file {f} {Convert.ToHexString(File.ReadAllBytes(f))}");
-        }
-
-        if (again)
-        {
-            box.Text = "";
-            DoEvents(500);
-            box.Text = "wpfntqzx wpfntqzy ";
-            Report("text again", box);
-            var second = new TextBox { Text = "wpfntqzx wpfntqzy ", Language = lang };
-            SpellCheck.SetIsEnabled(second, true);
-            Host(second, 300, 100);
-            Report("second box", second);
-        }
+        DoEvents(4000);
+        Console.WriteLine($"  RAW header '{header.Trim()}' tag '{tag}': word {(box.GetSpellingError(0) is null ? "ok" : "ERROR")}, other {(box.GetSpellingError(Word.Length + 1) is null ? "ok" : "ERROR")}");
+        Call("UnregisterUserDictionary");
     }
 
-    private static void Report(string what, TextBox box)
+    private void Show(string content)
     {
-        var time = Stopwatch.StartNew();
-        string last = null;
-        while (time.ElapsedMilliseconds < 12000)
-        {
-            string now = $"{(box.GetSpellingError(0) is null ? "ok" : "ERROR")} {(box.GetSpellingError(9) is null ? "ok" : "ERROR")}";
-            if (now != last) { Console.WriteLine($"  {what} {time.ElapsedMilliseconds} ms: {now}"); last = now; }
-            DoEvents(50);
-        }
+        string file = Path.Combine(Path.GetTempPath(), "probe-" + Word + ".lex");
+        File.WriteAllText(file, content);
+        var box = new TextBox { Text = Word + " wpfntqzy ", Language = XmlLanguage.GetLanguage("en-US") };
+        SpellCheck.SetIsEnabled(box, true);
+        SpellCheck.GetCustomDictionaries(box).Add(new Uri(file));
+        Host(box, 300, 100);
+        DoEvents(1000);
+        State("while running");
+    }
+
+    private static void State(string when)
+    {
+        string folder = Path.Combine(Path.GetTempPath(), "WPF");
+        Console.WriteLine($"  STATE {when}: {(Directory.Exists(folder) ? Directory.GetFiles(folder, "*.dic").Length : 0)} files");
+        using var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Spelling\Dictionaries");
+        if (key is null) { return; }
+        foreach (string n in key.GetValueNames()) { Console.WriteLine($"  STATE   {n} = {(key.GetValue(n) is string[] a ? string.Join(" | ", a) : key.GetValue(n))}"); }
     }
 }

@@ -8,7 +8,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        code: [new, main]
+        code: [new]
     name: dictionaries (${{ matrix.code }})
     runs-on: windows-latest
     timeout-minutes: 30
@@ -31,5 +31,6 @@ jobs:
           dotnet build tests/WPF-NT/Modern -c Debug -p:Platform=x64 -m -v:q -nologo -clp:ErrorsOnly
       - shell: pwsh
         run: |
-          foreach ($t in "A_Fresh","B_After","C_Text","D_No","E_Added") { dotnet artifacts/bin/WpfNt.Modern.Tests/x64/Debug/net10.0/WpfNt.Modern.Tests.dll "DictionaryProbeTests.$t" }
+          $e = "artifacts/bin/WpfNt.Modern.Tests/x64/Debug/net10.0/WpfNt.Modern.Tests.dll"
+          foreach ($t in "DictionaryProbeTests.F_","DictionaryProbeTests.H_","DictionaryProbeTests.G_","DictionaryProbeTests.H_","DictionaryProbeTests.I_","DictionaryProbeTests.J_","DictionaryProbeTests.K_","DictionaryProbeTests.L_","DictionaryProbeTests.M_","WindowsCustomDictionaryTests.","SpellerDictionariesTests.") { Write-Host "== $t"; dotnet $e $t }
           exit 0

@@ -179,7 +179,9 @@ public sealed class WindowsCustomDictionaryTests : ModernTest
         }
 
         string[] before = Copies();
-        string file = SpellerDictionariesTests.Dictionary("#LID 1033\r\nwpfntqzx\r\n");
+
+        // For every language: Windows Server 2025 registers a dictionary that starts with "#LID 1033", but doesn't use it.
+        string file = SpellerDictionariesTests.Dictionary("wpfntqzx\r\n");
         var boxes = Enumerable.Range(0, 5).Select(_ => new TextBox { Text = "wpfntqzx wpfntqzy ", Language = probe.Language }).ToArray();
         var panel = new StackPanel();
         foreach (TextBox box in boxes)
