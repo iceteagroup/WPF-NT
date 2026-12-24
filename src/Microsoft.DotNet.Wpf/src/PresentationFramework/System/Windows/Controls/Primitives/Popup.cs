@@ -1520,7 +1520,9 @@ namespace System.Windows.Controls.Primitives
             // This ensures that a recycled HWND that is moving from one display
             // to another does not undergo a WM_DPICHANGED event and thus cause a
             // cascading failure.
-            if (PopupInitialPlacementHelper.IsPerMonitorDpiScalingActive)
+            //
+            // Also create a new window when the last one still fades out. Moving that one flickers.
+            if (PopupInitialPlacementHelper.IsPerMonitorDpiScalingActive || (PopupAnimation == PopupAnimation.Fade && IsTransparent))
             {
                 DestroyWindowImpl();
                 _positionInfo = null;
