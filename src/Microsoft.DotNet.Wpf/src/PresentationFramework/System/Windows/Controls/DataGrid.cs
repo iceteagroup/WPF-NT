@@ -6966,9 +6966,13 @@ namespace System.Windows.Controls
                         };
                     }
 
-                    BindingOperations.SetBinding(target, CellClipboardProperty, _column.ClipboardContentBinding);
-                    value = target.GetValue(CellClipboardProperty);
-                    BindingOperations.ClearBinding(target, CellClipboardProperty);
+                    // Bindings apply StringFormat only to properties of type string. A format that was set for the
+                    // clipboard is meant to be copied. The format of the column's Binding is not: that would change
+                    // the values that applications get now.
+                    DependencyProperty dp = _column.HasClipboardStringFormat ? CellContentProperty : CellClipboardProperty;
+                    BindingOperations.SetBinding(target, dp, _column.ClipboardContentBinding);
+                    value = target.GetValue(dp);
+                    BindingOperations.ClearBinding(target, dp);
                 }
 
                 return value;
