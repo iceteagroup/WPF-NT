@@ -485,7 +485,7 @@ namespace Microsoft.Windows.Shell
             IInputElement inputElement = _window.InputHitTest(mousePosWindow);
             if (inputElement != null)
             {
-                if (WindowChrome.GetIsHitTestVisibleInChrome(inputElement))
+                if (WindowChrome.IsClientInChrome(inputElement))
                 {
                     handled = true;
                     return new IntPtr((int)HT.CLIENT);
