@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 //
 // Description: Defines BindingExpressionBase object,
@@ -2300,7 +2302,15 @@ namespace System.Windows.Data
                 {
                     ValidationError veAdd = new ValidationError(rule, this, o, null);
                     notifyDataErrors.Add(veAdd);
+                    int count = notifyDataErrors.Count;
                     AddValidationError(veAdd);
+
+                    // A handler of the error event can change the errors again. This method then already ran with
+                    // the new ones, and the rest of this change is outdated.
+                    if (NotifyDataErrors != notifyDataErrors || notifyDataErrors.Count != count || notifyDataErrors[count - 1] != veAdd)
+                    {
+                        return;
+                    }
                 }
             }
 
@@ -2310,7 +2320,15 @@ namespace System.Windows.Data
                 foreach (ValidationError veRemove in toRemove)
                 {
                     notifyDataErrors.Remove(veRemove);
+                    int count = notifyDataErrors.Count;
+                    ValidationError last = count > 0 ? notifyDataErrors[count - 1] : null;
                     RemoveValidationError(veRemove);
+
+                    // see above
+                    if (NotifyDataErrors != notifyDataErrors || notifyDataErrors.Count != count || (count > 0 && notifyDataErrors[count - 1] != last))
+                    {
+                        return;
+                    }
                 }
 
                 if (notifyDataErrors.Count == 0)
