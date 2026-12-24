@@ -42,6 +42,20 @@ if [ -d "$app/runtimes/win/lib/net10.0" ]; then
   done
 fi
 cp "$app"/libSDL3* "$out/native/" 2>/dev/null || true
+# The translations of the built-in texts (<culture>/<assembly>.resources.dll) of the assemblies in lib/. Builds that
+# reference lib/ copy them along. SDM's come with the SystemDrawing-NT package.
+translations() {
+  local f name
+  for f in "$1"/*/*.resources.dll; do
+    [ -f "$f" ] || continue
+    name="$(basename "$f" .resources.dll)"
+    [ -f "$out/lib/$name.dll" ] || continue
+    mkdir -p "$out/lib/$(basename "$(dirname "$f")")"
+    cp "$f" "$out/lib/$(basename "$(dirname "$f")")/"
+  done
+}
+translations "$app"
+[ -f "$out/lib/de/PresentationFramework.resources.dll" ] || { echo "make-prebuilt: the translations of PresentationFramework are missing from $app" >&2; exit 1; }
 # The theme assemblies ThemeMode loads by pack URI (eng/WPF-NT/WpfNtApp.targets references them): Fluent, Android,
 # Bootstrap, Breeze, and iOS when its project is in the tree.
 themes="PresentationFramework.Fluent PresentationFramework.Android PresentationFramework.Bootstrap PresentationFramework.Breeze"
@@ -59,6 +73,7 @@ for name in System.Windows.Controls.Ribbon UIAutomationClient PresentationFramew
             PresentationFramework-SystemCore PresentationFramework-SystemData PresentationFramework-SystemDrawing \
             PresentationFramework-SystemXml PresentationFramework-SystemXmlLinq System.Windows.Presentation; do
   cp "$root/artifacts/bin/$name/$platform/Release/net10.0/$name.dll" "$out/lib/"
+  translations "$root/artifacts/bin/$name/$platform/Release/net10.0"
 done
 # Assemblies outside lib/ (which prebuilt-mode projects reference whole): the native Windows, X11, Wayland and macOS
 # backends and the remote backend, which desktop applications reference unless WpfNtWindowsBackend=false /
