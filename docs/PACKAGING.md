@@ -182,6 +182,7 @@ is one set of WPF NT assemblies, of the application's architecture.
 | `buildTransitive/` | `IceTeaGroup.WPF-NT.props`, `IceTeaGroup.WPF-NT.targets`: the package as a PackageReference (applications with the SDK's files, class libraries) | 4 KB |
 | `targets/`, `tools/net10.0/`, `tools/net472/` | `Microsoft.WinFX.targets`; the markup compiler (PresentationBuildTasks) for `dotnet build` and, built for .NET Framework, for Visual Studio's MSBuild | 3 MB |
 | `lib/net10.0/` | The WPF NT assemblies, x64 build: WindowsBase, System.Xaml, PresentationCore, PresentationFramework, ReachFramework, PresentationUI, UIAutomation*, System.Printing, System.Windows.Primitives, System.Windows.Input.Manipulations, DirectWriteForwarder, the themes (Aero2, Fluent, Android, iOS, and the classic Aero, AeroLite, Classic, Luna, Royale), System.Windows.Controls.Ribbon, UIAutomationClient, the PresentationFramework-System* extensions (SystemCore, SystemData, SystemDrawing, SystemXml, SystemXmlLinq), System.Windows.Presentation, WpfNt.Platform, WpfNt.Modern, WpfNt.Accessibility, and the assemblies they need that Microsoft's WindowsDesktop framework would provide (System.IO.Packaging, System.Configuration.ConfigurationManager, System.Security.Permissions, the Windows build of System.Windows.Extensions, System.Private.Windows.Core, Accessibility, ...). Also the compile references of libraries. | 19 MB |
+| `lib/net10.0/<culture>/` | The translations of WPF NT's built-in texts in 13 languages, for every architecture. Applications get all of them, or the languages of `SatelliteResourceLanguages` | 7 MB |
 | `arm64/` | The same assemblies, arm64 build | 19 MB |
 | `backends/sdl/{x64,arm64}/` | The SDL3 desktop backend | 45 KB each |
 | `backends/windows/{x64,arm64}/` | The native Windows backend (desktop applications, unless `WpfNtWindowsBackend=false`) | 85 KB each |
@@ -195,7 +196,7 @@ is one set of WPF NT assemblies, of the application's architecture.
 | `webview2/{x64,arm64}/` | WPF NT's WebView2 stand-in (`Microsoft.Web.WebView2.Core`, `.Wpf`, `.WinForms`, the last compiled against the IceTeaGroup.WinForms-NT package): replaces the `Microsoft.Web.WebView2` package's assemblies off Windows | 0.2 MB each |
 | `winforms/{x64,arm64}/` | `WindowsFormsIntegration` (WPF's side of the interop: `WindowsFormsHost`, `ElementHost`), compiled against the IceTeaGroup.WinForms-NT package. winforms-nt itself is **never** in this package: a project with `UseWindowsForms` gets the IceTeaGroup.WinForms-NT package from nuget.org as an implicit `PackageReference` at the version this package was packed with (`WpfNtWinFormsNtVersion`, from `WinFormsNtVersion` in `eng/WPF-NT/WpfNt.props`) | 0.2 MB each |
 
-The package is about 25 MB (about 60 MB unpacked); the published sizes are in each CI run's summary.
+The package is about 27 MB (about 67 MB unpacked); the published sizes are in each CI run's summary.
 
 `lib/` holds WPF NT's `Microsoft.Win32.SystemEvents` (dotnet/runtime's throws outside Windows; WPF NT's raises its
 events from the notifications WPF receives). `lib/` also holds the WindowsDesktop assemblies that applications do not reference by default but that applications

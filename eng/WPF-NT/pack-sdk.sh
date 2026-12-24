@@ -18,6 +18,7 @@
 #                                 for Visual Studio's MSBuild)
 #   lib/net10.0/                  the WPF NT assemblies, x64 build (themes, WpfNt.Modern, WpfNt.Accessibility, and the
 #                                 assemblies Microsoft's WindowsDesktop framework would provide); compile references
+#   lib/net10.0/<culture>/        the translations of their built-in texts (13 languages), for every architecture
 #   arm64/                        the same assemblies, arm64 build (WPF NT assemblies are platform-specific images)
 #   backends/sdl/{x64,arm64}/     the SDL3 desktop backend
 #   backends/windows/{x64,arm64}/ the native Windows backend (desktop applications; WpfNtWindowsBackend=false leaves it out), when the prebuilt has it
@@ -176,6 +177,12 @@ else
   }
   arch x64 "$x64" "$stage/lib/net10.0"
   [ -z "$arm64" ] || arch arm64 "$arm64" "$stage/arm64"
+  # The translations of the built-in texts: the same files for every architecture (WpfNt.App.targets copies them).
+  for f in "$x64"/lib/*/*.resources.dll; do
+    [ -f "$f" ] || { echo "pack-sdk: $x64/lib has no translations (<culture>/*.resources.dll)" >&2; exit 1; }
+    culture="$(basename "$(dirname "$f")")"
+    mkdir -p "$stage/lib/net10.0/$culture"; cp "$f" "$stage/lib/net10.0/$culture/"
+  done
 
   # The native library of the Win32 compatibility layer for every desktop RID but Windows (clang and lld build all of
   # them on Linux: eng/WPF-NT/win32compat/build-native.sh).

@@ -126,6 +126,28 @@
     <Reference Include="$(_WpfNtPackageDir)backends/ios/WpfNt.Platform.iOS.dll" Private="true"
                Condition="'$(_WpfNtIsIOS)' == 'true' And '$(_WpfNtIsApp)' == 'true'" />
   </ItemGroup>
+  <!--
+    The translations of WPF NT's built-in texts (lib/net10.0/<culture>/, the same files for every architecture): next to
+    the assemblies, in the languages of SatelliteResourceLanguages (all when it is empty). MSBuild finds only those next
+    to the x64 assemblies, and all of them.
+  -->
+  <Target Name="_WpfNtTranslations" AfterTargets="ResolveAssemblyReferences"
+          Condition="'$(_WpfNtActive)' == 'true' And '$(_WpfNtCopyLocal)' == 'true' And '$(WpfNtImplicitReferences)' != 'false'">
+    <PropertyGroup>
+      <_WpfNtLanguages>;$(SatelliteResourceLanguages.Replace(' ', '').ToLowerInvariant());</_WpfNtLanguages>
+    </PropertyGroup>
+    <ItemGroup>
+      <_WpfNtTranslation Remove="@(_WpfNtTranslation)" />
+      <_WpfNtTranslation Include="$(_WpfNtPackageDir)lib/net10.0/**/*.resources.dll" />
+      <_WpfNtTranslation Update="@(_WpfNtTranslation)" Culture="$([System.String]::Copy('%(RecursiveDir)').TrimEnd('/\'))" DestinationSubDirectory="%(RecursiveDir)" CopyLocal="true" Private="true" />
+      <ReferenceCopyLocalPaths Remove="@(_WpfNtTranslation)" />
+      <ReferenceSatellitePaths Remove="@(_WpfNtTranslation)" />
+      <_WpfNtTranslation Remove="@(_WpfNtTranslation)" Condition="'$(_WpfNtLanguages)' != ';;' And !$(_WpfNtLanguages.Contains(';$([System.String]::Copy('%(_WpfNtTranslation.Culture)').ToLowerInvariant());'))" />
+      <ReferenceCopyLocalPaths Include="@(_WpfNtTranslation)" />
+      <ReferenceSatellitePaths Include="@(_WpfNtTranslation)" />
+    </ItemGroup>
+  </Target>
+
   <!-- Startup hooks are off in trimmed applications unless asked for: the layer's hook is. -->
   <PropertyGroup Condition="'$(WpfNtWin32Compat)' == 'true' And '$(PublishTrimmed)' == 'true'">
     <StartupHookSupport Condition="'$(StartupHookSupport)' == ''">true</StartupHookSupport>

@@ -1394,6 +1394,17 @@ namespace System.Windows.Controls
         }
 
         /// <summary>
+        ///     True when ClipboardContentBinding was set on the column itself, and not taken from its Binding, and has a StringFormat.
+        /// </summary>
+        internal bool HasClipboardStringFormat
+        {
+            get
+            {
+                return !string.IsNullOrEmpty(_clipboardContentBinding?.StringFormat);
+            }
+        }
+
+        /// <summary>
         /// This method is called for each selected cell in each selected cell to retrieve the default cell content.
         /// Default cell content is calculated using ClipboardContentBinding.
         /// </summary>
