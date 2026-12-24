@@ -213,6 +213,8 @@ namespace System.Windows
                 {
                     Stack.CurrentFrame.Instance = args.Instance;
                 }
+
+                XamlSourceInfoHelper.SetXamlSourceInfo(args.Instance, args, null);
             };
             settings.SkipProvideValueOnRoot = true;
             TemplateLoadData.ObjectWriter = ObjectWriterFactory.GetXamlObjectWriter(settings);
@@ -932,12 +934,23 @@ namespace System.Windows
                         XamlObjectWriter writer = TemplateLoadData.ObjectWriter;
                         writer.Clear();
                         WriteNamespaces(writer, previousNamespaces, localNamespaces);
+
+                        // Provide source info if needed. A template inside of this one takes it from here.
+                        IXamlLineInfo lineInfo = XamlSourceInfoHelper.IsXamlSourceInfoEnabled ? xamlReader as IXamlLineInfo : null;
+                        if (lineInfo != null)
+                        {
+                            writer.SetLineInfo(lineInfo.LineNumber, lineInfo.LinePosition);
+                        }
                         writer.WriteNode(xamlReader);
 
                         bool done = false;
                         while (!done && xamlReader.Read())
                         {
                             SkipFreeze(xamlReader);
+                            if (lineInfo != null)
+                            {
+                                writer.SetLineInfo(lineInfo.LineNumber, lineInfo.LinePosition);
+                            }
                             writer.WriteNode(xamlReader);
                             switch (xamlReader.NodeType)
                             {
