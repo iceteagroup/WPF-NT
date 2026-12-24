@@ -168,7 +168,7 @@ public sealed class ContextMenuTests
             MoveMouseOutsideMenu();
             Menu.IsEnabled = true;
             MoveMouseTo(Item);
-            Assert.True(Menu.IsMouseCaptureWithin);
+            Assert.True(Menu.IsMouseCaptureWithin, $"active {_window.IsActive}, over menu {Menu.IsMouseOver}, over item {Item.IsMouseOver}, highlighted {Item.IsHighlighted}, focus {Keyboard.FocusedElement}, captured {Mouse.Captured}");
 
             Item.IsSubmenuOpen = true;
             DoEvents();
