@@ -1,7 +1,9 @@
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
 
+using System.Diagnostics;
 using System.Runtime.InteropServices;
+using System.Threading;
 using System.Windows.Input;
 using System.Windows.Threading;
 
@@ -168,23 +170,43 @@ public sealed class ContextMenuTests
             MoveMouseOutsideMenu();
             Menu.IsEnabled = true;
             MoveMouseTo(Item);
-            Assert.True(Menu.IsMouseCaptureWithin, $"active {_window.IsActive}, over menu {Menu.IsMouseOver}, over item {Item.IsMouseOver}, highlighted {Item.IsHighlighted}, focus {Keyboard.FocusedElement}, captured {Mouse.Captured}");
+            WaitFor(() => Menu.IsMouseCaptureWithin);
 
             Item.IsSubmenuOpen = true;
             DoEvents();
             Assert.True(SubmenuItem.IsVisible);
         }
 
-        public void MoveMouseTo(FrameworkElement element) =>
+        public void MoveMouseTo(FrameworkElement element)
+        {
             MoveMouse(element.PointToScreen(new Point(element.ActualWidth / 2, element.ActualHeight / 2)));
+            WaitFor(() => element.IsMouseOver);
+        }
 
         /// <summary>Moves the mouse over the window, above the menu that is below the button.</summary>
-        public void MoveMouseOutsideMenu() => MoveMouse(_button.PointToScreen(new Point(5, 5)));
+        public void MoveMouseOutsideMenu()
+        {
+            MoveMouse(_button.PointToScreen(new Point(5, 5)));
+            WaitFor(() => !Menu.IsMouseOver);
+        }
 
         private static void MoveMouse(Point point)
         {
             Assert.True(SetCursorPos((int)point.X, (int)point.Y));
             DoEvents();
+        }
+
+        /// <summary>Processes messages until the condition is true: Windows delivers a mouse move with a delay.</summary>
+        private static void WaitFor(Func<bool> condition)
+        {
+            Stopwatch stopwatch = Stopwatch.StartNew();
+            while (!condition() && stopwatch.Elapsed < TimeSpan.FromSeconds(5))
+            {
+                Thread.Sleep(10);
+                DoEvents();
+            }
+
+            Assert.True(condition(), $"menu mouse over: {Mouse.DirectlyOver}, focus {Keyboard.FocusedElement}, captured {Mouse.Captured}");
         }
 
         private static void DoEvents() =>
