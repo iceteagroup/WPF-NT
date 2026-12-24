@@ -108,6 +108,7 @@ namespace System.Windows.Markup
             XamlObjectWriter xamlWriter = null;
             XamlContextStack<WpfXamlFrame> stack = new XamlContextStack<WpfXamlFrame>(() => new WpfXamlFrame());
             int persistId = 1;
+            bool isFluent = System.Windows.Media.FluentAnimations.IsFluent(baseUri);
 
             settings.AfterBeginInitHandler = delegate (object sender, System.Xaml.XamlObjectEventArgs args)
             {
@@ -147,7 +148,12 @@ namespace System.Windows.Markup
                 }
 
                 stack.CurrentFrame.Instance = args.Instance;
-                
+
+                if (isFluent)
+                {
+                    System.Windows.Media.FluentAnimations.Mark(args.Instance);
+                }
+
                 if (xamlReader is RestrictiveXamlXmlReader && args != null)
                 {
                     if (args.Instance is System.Windows.ResourceDictionary rd)

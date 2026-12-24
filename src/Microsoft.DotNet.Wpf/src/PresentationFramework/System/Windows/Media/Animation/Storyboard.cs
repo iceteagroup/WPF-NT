@@ -1256,8 +1256,11 @@ namespace System.Windows.Media.Animation
         //  Begin(), we can cache this.  But we don't know, so we don't cache.
         HybridDictionary simplePathClockMappings = new HybridDictionary();
 
+        // WPF NT: animations of the Fluent theme show their end at once when the user turned animations off.
+        bool jumpsToEnd = FluentAnimations.JumpsToEnd(this);
+
         // Create (and Begin) a clock tree corresponding to this Storyboard timeline tree
-        Clock storyboardClockTree = CreateClock(isControllable);
+        Clock storyboardClockTree = CreateClock(isControllable || jumpsToEnd);
 
         // We now have one or more clocks that are created from this storyboard.
         //  However, the individual clocks are not necessarily intended for
@@ -1276,6 +1279,11 @@ namespace System.Windows.Media.Animation
 
         // Apply the storyboard's animation clocks we found in the tree walk
         ApplyAnimationClocks( simplePathClockMappings, handoffBehavior, layer );
+
+        if (jumpsToEnd)
+        {
+            storyboardClockTree.Controller.SkipToFill();
+        }
 
         if (isControllable)
         {
