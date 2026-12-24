@@ -2331,10 +2331,15 @@ namespace MS.Internal
                     }
 
                     // construct the type args list for the base class type to be generated
-                    _ccRoot.CodeClass.BaseTypes[0].TypeArguments.Add(new CodeTypeReference(_typeArgsList[i]));
+                    _ccRoot.CodeClass.BaseTypes[0].TypeArguments.Add(GlobalTypeReference(_typeArgsList[i]));
                 }
             }
         }
+
+        // A full type name that starts at the global namespace: in a class Recipes, "Recipes.UI.BasePage" would mean a
+        // member of that class.
+        private static CodeTypeReference GlobalTypeReference(string fullName)
+            => new CodeTypeReference(fullName, CodeTypeReferenceOptions.GlobalReference);
 
         private static CodeTypeReference GenerateConstructedTypeReference(Type t, string [] typeArgsList, string genericName)
         {
@@ -2371,11 +2376,11 @@ namespace MS.Internal
 #endif
                 }
 
-                ctrConstructedType = new CodeTypeReference(genericName);
+                ctrConstructedType = GlobalTypeReference(genericName);
             }
             else
             {
-                ctrConstructedType = new CodeTypeReference(t.FullName);
+                ctrConstructedType = GlobalTypeReference(t.FullName);
             }
 
             return ctrConstructedType;
@@ -2400,7 +2405,7 @@ namespace MS.Internal
                     genericName = genericName.Substring(0, bang);
                 }
 
-                ctrConstructedType = new CodeTypeReference(genericName);
+                ctrConstructedType = GlobalTypeReference(genericName);
 
                 // NOTE: For certain types like EventHandler delegate types, CodeDom seems
                 // to add bogus CodeTypeReferences as TypeArguments, so it needs to be cleared explicitly.
@@ -2439,7 +2444,7 @@ namespace MS.Internal
                                 string currTypeArg = typeArgsList[i];
 
                                 // and create a CodeTypeReference from it
-                                ctrTypeArg = new CodeTypeReference(currTypeArg);
+                                ctrTypeArg = GlobalTypeReference(currTypeArg);
                                 break;
                             }
                         }
@@ -2456,7 +2461,7 @@ namespace MS.Internal
                     }
                     else
                     {
-                        ctrTypeArg = new CodeTypeReference(typeParam);
+                        ctrTypeArg = new CodeTypeReference(typeParam, CodeTypeReferenceOptions.GlobalReference);
                     }
 
                     // construct the type args list for the base class type to be generated
@@ -2465,7 +2470,7 @@ namespace MS.Internal
             }
             else
             {
-                ctrConstructedType = new CodeTypeReference(t.FullName);
+                ctrConstructedType = GlobalTypeReference(t.FullName);
             }
 
             return ctrConstructedType;
