@@ -3464,7 +3464,7 @@ namespace System.Windows.Controls
 
         #region Private Methods
 
-        private void ApplyItemContainerStyle(DependencyObject container, object item)
+        internal void ApplyItemContainerStyle(DependencyObject container, object item)
         {
             FrameworkObject foContainer = new FrameworkObject(container);
 
