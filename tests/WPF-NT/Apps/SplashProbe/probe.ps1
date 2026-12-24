@@ -129,18 +129,20 @@ public static class N {
 [N]::SetThreadDpiAwarenessContext([IntPtr](-4)) | Out-Null
 Add-Type -AssemblyName System.Drawing
 Write-Host "resolution: $([DisplayScale]::Resolution(1920, 1080)); scale $([DisplayScale]::Get())"
-foreach ($percent in 100, 150) {
+foreach ($case in '100', '150', '150 unaware') {
+  $percent = [int]$case.Split(' ')[0]; $extra = @{}; if ($case -match 'unaware') { $extra = @{ ArgumentList = 'unaware' } }
+  Write-Host "CASE $case"
   Write-Host "=== $percent %: $([DisplayScale]::Set($percent))"; Start-Sleep 3
   Write-Host "screen $([N]::GetSystemMetrics(0))x$([N]::GetSystemMetrics(1)), scale $([DisplayScale]::Get())"
-  $p = Start-Process $Exe -PassThru -NoNewWindow -RedirectStandardOutput "$OutDir/out-$percent.txt" -RedirectStandardError "$OutDir/err-$percent.txt"
+  $p = Start-Process $Exe @extra -PassThru -NoNewWindow -RedirectStandardOutput "$OutDir/out-$case.txt" -RedirectStandardError "$OutDir/err-$case.txt"
   $null = $p.Handle; $watch = [Diagnostics.Stopwatch]::StartNew(); $last = ''; $shot = 0
   while (-not $p.HasExited -and $watch.Elapsed.TotalSeconds -lt 40) {
-    $h = [N]::FindWindow('SplashScreen', $null); $state = 'no splash window'
+    $h = [N]::FindWindow('SplashScreen', [NullString]::Value); $state = 'no splash window'
     if ($h -ne [IntPtr]::Zero) {
       $r = New-Object N+RECT; [N]::GetWindowRect($h, [ref]$r) | Out-Null; $a = -1; [N]::GetProcessDpiAwareness($p.Handle, [ref]$a) | Out-Null
       $state = "rect $($r.L),$($r.T) $($r.R - $r.L)x$($r.B - $r.T) center $(($r.L + $r.R) / 2),$(($r.T + $r.B) / 2) windowAwareness $([N]::GetAwarenessFromDpiAwarenessContext([N]::GetWindowDpiAwarenessContext($h))) processAwareness $a"
     }
-    $phase = (Get-Content "$OutDir/out-$percent.txt" -ErrorAction SilentlyContinue | Select-Object -Last 1)
+    $phase = (Get-Content "$OutDir/out-$case.txt" -ErrorAction SilentlyContinue | Select-Object -Last 1)
     if ("$state|$phase" -ne $last) {
       $last = "$state|$phase"; Write-Host ("{0,6:n0} ms [{1}] {2}" -f $watch.ElapsedMilliseconds, $phase, $state); Start-Sleep -Milliseconds 700
       $b = New-Object Drawing.Bitmap ([N]::GetSystemMetrics(0)), ([N]::GetSystemMetrics(1)); $g = [Drawing.Graphics]::FromImage($b); $g.CopyFromScreen(0, 0, 0, 0, $b.Size)
@@ -148,11 +150,11 @@ foreach ($percent in 100, 150) {
       $minX = 99999; $maxX = -1; $minY = 99999; $maxY = -1
       for ($y = 0; $y -lt $b.Height; $y += 4) { for ($x = 0; $x -lt $b.Width; $x += 4) { $c = $b.GetPixel($x, $y); if ($c.R -lt 12 -and [Math]::Abs($c.G - 120) -lt 12 -and [Math]::Abs($c.B - 60) -lt 12) { if ($x -lt $minX) { $minX = $x }; if ($x -gt $maxX) { $maxX = $x }; if ($y -lt $minY) { $minY = $y }; if ($y -gt $maxY) { $maxY = $y } } } }
       Write-Host "        on screen: x $minX-$maxX y $minY-$maxY"
-      $b.Save("$OutDir/$percent-$shot.png"); $shot++; $g.Dispose(); $b.Dispose()
+      $b.Save("$OutDir/$case-$shot.png"); $shot++; $g.Dispose(); $b.Dispose()
     }
     Start-Sleep -Milliseconds 40
   }
   if (-not $p.HasExited) { $p.Kill() }
-  Get-Content "$OutDir/err-$percent.txt"
+  Get-Content "$OutDir/err-$case.txt"
 }
 [DisplayScale]::Set(100) | Out-Null
