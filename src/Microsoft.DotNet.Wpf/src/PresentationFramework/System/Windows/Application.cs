@@ -459,7 +459,7 @@ namespace System.Windows
                 // if not, this is a first time regular load of the component.
                 PackagePart part = GetResourceOrContentPart(resourceLocator);
                 ContentType contentType = new ContentType(part.ContentType);
-                stream = part.GetSeekableStream();
+                stream = GetStream(part);
                 bCloseStream = true;
 
                 //
@@ -536,7 +536,7 @@ namespace System.Windows
 
             PackagePart part = GetResourceOrContentPart(packUri);
             ContentType contentType = new ContentType(part.ContentType);
-            Stream stream = part.GetSeekableStream();
+            Stream stream = GetStream(part);
 
             ParserContext pc = new ParserContext
             {
@@ -651,7 +651,7 @@ namespace System.Windows
             }
 
             ResourcePart part = GetResourceOrContentPart(uriResource) as ResourcePart;
-            return (part == null) ? null : new StreamResourceInfo(part.GetSeekableStream(), part.ContentType);
+            return (part == null) ? null : new StreamResourceInfo(GetStream(part), part.ContentType);
         }
 
         /// <summary>
@@ -683,7 +683,7 @@ namespace System.Windows
             }
 
             ContentFilePart part = GetResourceOrContentPart(uriContent) as ContentFilePart;
-            return (part == null) ? null : new StreamResourceInfo(part.GetSeekableStream(), part.ContentType);
+            return (part == null) ? null : new StreamResourceInfo(GetStream(part), part.ContentType);
         }
 
         /// <summary>
@@ -2139,6 +2139,15 @@ namespace System.Windows
             }
 
             return part;
+        }
+
+        // The part is shared across threads like its container, and keeps a list of its open streams.
+        private static Stream GetStream(PackagePart part)
+        {
+            lock (part.Package)
+            {
+                return part.GetSeekableStream();
+            }
         }
 
         /// <summary> Helper for getting the pack://application or pack://siteoforigin resource package. </summary>
