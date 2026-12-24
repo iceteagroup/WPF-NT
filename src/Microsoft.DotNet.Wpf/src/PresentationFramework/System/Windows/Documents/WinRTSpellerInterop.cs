@@ -49,7 +49,7 @@ namespace System.Windows.Documents
             }
 
             _spellCheckers = new Dictionary<CultureInfo, Tuple<WordsSegmenter, SpellChecker>>();
-            _customDictionaryFiles = new Dictionary<string, List<string>>();
+            _customDictionaries = new SpellerDictionaries(Dispatcher.CurrentDispatcher);
 
             _defaultCulture = InputLanguageManager.Current?.CurrentInputLanguage ?? Thread.CurrentThread.CurrentCulture;
             _culture = null;
@@ -201,16 +201,10 @@ namespace System.Windows.Documents
         {
             if (_isDisposed) return;
 
-            var data = (Tuple<string, string>)token;
-            string ietfLanguageTag = data.Item1;
-            string filePath = data.Item2;
-
             using (new SpellerCOMActionTraceLogger(this, SpellerCOMActionTraceLogger.Actions.UnregisterUserDictionary))
             {
-                SpellCheckerFactory.UnregisterUserDictionary(filePath, ietfLanguageTag);
+                _customDictionaries.Unload((SpellerDictionaries.Copy)token);
             }
-
-            FileHelper.DeleteTemporaryFile(filePath);
         }
 
         /// <summary>
@@ -407,31 +401,27 @@ namespace System.Windows.Documents
         /// <param name="dictionaryLoadedCallback"></param>
         /// <param name="callbackParam"></param>
         /// <returns>
-        ///     A tuple of cultureinfo detected from <paramref name="lexiconFilePath"/> and
-        ///     a temp file path which holds a copy of <paramref name="lexiconFilePath"/>
+        ///     The registered copy of <paramref name="lexiconFilePath"/>, which all spellers of the process share.
         ///
         ///     If no culture is specified in the first line of <paramref name="lexiconFilePath"/>
         ///     in the format #LID nnnn (where nnnn = decimal LCID of the culture), then invariant
-        ///     culture is returned.
+        ///     culture is used.
         /// </returns>
         /// <remarks>
         ///     At the end of this method, we guarantee that <paramref name="lexiconFilePath"/>
         ///     can be reclaimed (i.e., potentially deleted) by the caller.
         /// </remarks>
-        private Tuple<string, string> LoadDictionaryImpl(string lexiconFilePath)
+        private SpellerDictionaries.Copy LoadDictionaryImpl(string lexiconFilePath)
         {
             if (_isDisposed)
             {
-                return new Tuple<string, string>(null, null);
+                return null;
             }
 
             if (!File.Exists(lexiconFilePath))
             {
                 throw new ArgumentException(SR.Format(SR.CustomDictionaryFailedToLoadDictionaryUri, lexiconFilePath));
             }
-
-            bool fileCopied = false;
-            string lexiconPrivateCopyPath = null;
 
             try
             {
@@ -450,41 +440,14 @@ namespace System.Windows.Documents
 
                 string ietfLanguageTag = culture.IetfLanguageTag;
 
-                // Make a temp file and copy the original file over.
-                // Ensure that the copy has Unicode (UTF16-LE) encoding
-                using (FileStream lexiconPrivateCopyStream = FileHelper.CreateAndOpenTemporaryFile(out lexiconPrivateCopyPath, extension: "dic"))
-                {
-                    WinRTSpellerInterop.CopyToUnicodeFile(lexiconFilePath, lexiconPrivateCopyStream);
-                    fileCopied = true;
-                }
-
-                // Add the temp file (with .dic extension) just created to a cache,
-                // then pass it along to IUserDictionariesRegistrar
-
-                if (!_customDictionaryFiles.ContainsKey(ietfLanguageTag))
-                {
-                    _customDictionaryFiles[ietfLanguageTag] = new List<string>();
-                }
-
-                _customDictionaryFiles[ietfLanguageTag].Add(lexiconPrivateCopyPath);
-
                 using (new SpellerCOMActionTraceLogger(this, SpellerCOMActionTraceLogger.Actions.RegisterUserDictionary))
                 {
-                    SpellCheckerFactory.RegisterUserDictionary(lexiconPrivateCopyPath, ietfLanguageTag);
+                    return _customDictionaries.Load(lexiconFilePath, ietfLanguageTag, WinRTSpellerInterop.CopyToUnicodeFile);
                 }
-
-                return new Tuple<string, string>(ietfLanguageTag, lexiconPrivateCopyPath);
             }
-            catch (Exception e) when ((e is ArgumentException) || !fileCopied)
+            catch (Exception e) when (e is ArgumentException or IOException or UnauthorizedAccessException)
             {
-                // IUserDictionariesRegistrar.RegisterUserDictionary can
-                // throw ArgumentException on failure. Cleanup the temp file if
-                // we successfully created one.
-                if (lexiconPrivateCopyPath != null)
-                {
-                    FileHelper.DeleteTemporaryFile(lexiconPrivateCopyPath);
-                }
-
+                // IUserDictionariesRegistrar.RegisterUserDictionary can throw ArgumentException on failure.
                 throw new ArgumentException(SR.Format(SR.CustomDictionaryFailedToLoadDictionaryUri, lexiconFilePath), e);
             }
         }
@@ -512,34 +475,17 @@ namespace System.Windows.Documents
                 return;
             }
 
-            if (_customDictionaryFiles != null)
+            if (_customDictionaries != null)
             {
-                foreach (KeyValuePair<string, List<string>> items in _customDictionaryFiles)
+                using (new SpellerCOMActionTraceLogger(this, SpellerCOMActionTraceLogger.Actions.UnregisterUserDictionary))
                 {
-                    string ietfLanguageTag = items.Key;
-                    foreach (string filePath in items.Value)
-                        try
-                        {
-                            using (new SpellerCOMActionTraceLogger(this, SpellerCOMActionTraceLogger.Actions.UnregisterUserDictionary))
-                            {
-                                SpellCheckerFactory.UnregisterUserDictionary(filePath, ietfLanguageTag);
-                            }
-
-                            FileHelper.DeleteTemporaryFile(filePath);
-                        }
-                        catch
-                        {
-                            // Do nothing - Continue to make a best effort
-                            // attempt at unregistering custom dictionaries
-                        }
+                    _customDictionaries.Clear();
                 }
-
-                _customDictionaryFiles.Clear();
             }
 
             if (disposing)
             {
-                _customDictionaryFiles = null;
+                _customDictionaries = null;
             }
         }
 
@@ -824,11 +770,9 @@ namespace System.Windows.Documents
         private CultureInfo _culture;
 
         /// <summary>
-        /// Cache of private dictionaries
-        /// Key: ietfLanguageTag
-        /// Values: List of file names that have been registered for <i>ietfLanguageTag</i>
+        /// The custom dictionaries that this speller loaded
         /// </summary>
-        private Dictionary<string, List<string>> _customDictionaryFiles;
+        private SpellerDictionaries _customDictionaries;
 
         /// <summary>
         /// <see cref="Dispatcher"/> associated with the thread on which this instance
