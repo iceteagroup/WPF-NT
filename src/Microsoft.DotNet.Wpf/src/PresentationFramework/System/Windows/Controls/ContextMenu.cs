@@ -565,6 +565,12 @@ namespace System.Windows.Controls
 
         private void OnPreProcessInputWhileDisabled(object sender, PreProcessInputEventArgs e)
         {
+            if (IsMenuMode)
+            {
+                // Enabled while it was open: the menu handles its input itself, that of its submenus included.
+                return;
+            }
+
             InputEventArgs input = e.StagingItem.Input;
             if (input is KeyEventArgs { Key: Key.Escape } && input.RoutedEvent == Keyboard.PreviewKeyDownEvent)
             {
