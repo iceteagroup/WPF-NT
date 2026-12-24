@@ -76,7 +76,8 @@ public sealed class FontIndexCacheTests : ModernTest
         // A face from the cache loads its font, and the index matches by name as before.
         object face = Faces(warm).First();
         True(face.GetType().GetMethod("LoadFace").Invoke(face, null) is not null, "face loads");
-        object match = warm.GetType().GetMethod("Match").Invoke(warm, [ "Liberation Sans", Enum.ToObject(Sdm.GetType("System.Drawing.Engine.Text.OpenType.FontStyleFlags", true), 0) ]);
+        Type flags = Sdm.GetType("System.Drawing.Engine.Text.OpenType.FontStyleFlags", true);
+        object match = warm.GetType().GetMethod("Match", [typeof(string), flags]).Invoke(warm, ["Liberation Sans", Enum.ToObject(flags, 0)]);
         True(match is not null, "Liberation Sans matched from the cache");
         True(Directory.GetFiles(t.CacheFolder, "*.tmp").Length == 0, "no temporary files left");
     }
