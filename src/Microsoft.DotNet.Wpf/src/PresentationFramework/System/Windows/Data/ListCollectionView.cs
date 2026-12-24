@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 //
 // Description: ICollectionView for collections implementing IList
@@ -2930,7 +2932,8 @@ namespace System.Windows.Data
             IComparer comparer = ActiveComparer;
             if (comparer != null)
             {
-                _group.ActiveComparer = comparer;
+                // moving an item within its group relies on the group having the order of the list
+                _group.ActiveComparer = new CollectionViewGroupInternal.SortedListComparer(comparer, InternalList);
             }
             else
             {
