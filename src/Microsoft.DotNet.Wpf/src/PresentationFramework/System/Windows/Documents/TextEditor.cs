@@ -149,17 +149,17 @@ namespace System.Windows.Documents
             SetSpellCheckEnabled(false);
 
             // Delete UndoManager
-            UndoManager undoManager = UndoManager.GetUndoManager(_uiScope);
-            if(undoManager != null)
+            if (_textContainer is TextContainer textContainer)
             {
-                if (_textContainer is TextContainer)
+                // GetUndoManager can't tell whether there is one: a scope inherits that of a text box around it
+                if (textContainer.UndoManager != null)
                 {
-                    ((TextContainer)_textContainer).DisableUndo(_uiScope);
+                    textContainer.DisableUndo(_uiScope);
                 }
-                else
-                {
-                    UndoManager.DetachUndoManager(_uiScope);
-                }
+            }
+            else if (UndoManager.GetUndoManager(_uiScope) != null)
+            {
+                UndoManager.DetachUndoManager(_uiScope);
             }
 
             // Release TextContainer
