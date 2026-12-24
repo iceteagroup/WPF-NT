@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 /***************************************************************************\
 *
@@ -1709,6 +1711,7 @@ namespace System.Windows.Markup
                     case DefinitionSubclass:
                     case DefinitionClassModifier:
                     case DefinitionShared:
+                    case DefinitionChildIndex:
                     case DefinitionTypeArgs:
                         return AttributeContext.Code;
                 }
@@ -4335,7 +4338,8 @@ namespace System.Windows.Markup
                 // Verify... "throw"s if we are "After" Content and
                 // returns false if there are multiple elements but
                 // the property is not a container.
-                if (!VerifyContentPropertySeesAnElement(ParentContext))
+                // An element that changes an inherited element stays where the base class put it: it is no content here.
+                if (!IsInheritedElement() && !VerifyContentPropertySeesAnElement(ParentContext))
                 {
                     //We need to error, do work to give a good error message.
                     string FirstTagName;
@@ -4423,6 +4427,18 @@ namespace System.Windows.Markup
 
             if (!isEmptyElement)
                 LoadContentPropertyInfo(currentObjectType);
+        }
+
+        // WPF NT: visual inheritance (PresentationBuildTasks, MarkupInheritance).
+        private bool IsInheritedElement()
+        {
+#if PBTCOMPILER
+            return ControllingXamlParser != null
+                && ControllingXamlParser.IsInheritedElement(
+                    XmlReader.GetAttribute(DefinitionRuntimeName, DefinitionNamespaceURI) ?? XmlReader.GetAttribute(DefinitionRuntimeName));
+#else
+            return false;
+#endif
         }
 
         #region ContentProperty

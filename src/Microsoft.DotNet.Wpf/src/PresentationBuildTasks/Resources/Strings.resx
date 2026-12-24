@@ -768,9 +768,6 @@
   <data name="MissingClassWithSubClass" xml:space="preserve">
     <value>MC6016: {0}:Class attribute is missing. It is required when a {0}:Subclass attribute is specified.</value>
   </data>
-  <data name="SubSubClassingNotAllowed" xml:space="preserve">
-    <value>MC6017: '{0}' cannot be the root of a XAML file because it was defined using XAML.</value>
-  </data>
   <data name="InvalidBaseClassName" xml:space="preserve">
     <value>MC6018: '{0}' class name is not valid for the locally defined XAML root element.</value>
   </data>
@@ -812,6 +809,15 @@
   </data>
   <data name="MissingClassWithFieldModifier" xml:space="preserve">
     <value>MC6031: {0}:FieldModifier attribute cannot be specified because a {0}:Class attribute is also required to generate a Name field with the specified access modifier. Either add a {0}:Class attribute on the root tag or remove the {0}:FieldModifier attribute.</value>
+  </data>
+  <data name="InheritedElementNotAccessible" xml:space="preserve">
+    <value>MC6032: '{0}' is not accessible: it is private or internal in '{1}'. Set {2}:FieldModifier="protected" on it in '{1}', or use a different name.</value>
+  </data>
+  <data name="InheritedElementTypeChanged" xml:space="preserve">
+    <value>MC6033: '{0}' is a '{1}' inherited from '{2}' and cannot become a '{3}'.</value>
+  </data>
+  <data name="ParserBadChildIndex" xml:space="preserve">
+    <value>MC6034: '{0}' is not a valid value for the ChildIndex attribute. It must be a number, 0 or greater.</value>
   </data>
   <data name="NamedResDictItemWarning" xml:space="preserve">
     <value>A '{0}' is named '{1}'. Do not name ResourceDictionary contents because their instantiation is deferred.</value>

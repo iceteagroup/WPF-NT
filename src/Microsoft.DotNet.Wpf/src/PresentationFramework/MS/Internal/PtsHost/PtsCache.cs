@@ -170,8 +170,10 @@ namespace MS.Internal.PtsHost
             // Look for the first free PTS Context.
             for (index = 0; index < _contextPool.Count; index++)
             {
+                // The formatting mode is fixed when the PTS Context is created.
                 if (!_contextPool[index].InUse &&
-                    _contextPool[index].IsOptimalParagraphEnabled == ptsContext.IsOptimalParagraphEnabled)
+                    _contextPool[index].IsOptimalParagraphEnabled == ptsContext.IsOptimalParagraphEnabled &&
+                    _contextPool[index].TextFormattingMode == textFormattingMode)
                 {
                     break;
                 }
@@ -183,6 +185,7 @@ namespace MS.Internal.PtsHost
             {
                 _contextPool.Add(new ContextDesc());
                 _contextPool[index].IsOptimalParagraphEnabled = ptsContext.IsOptimalParagraphEnabled;
+                _contextPool[index].TextFormattingMode = textFormattingMode;
                 _contextPool[index].PtsHost = new PtsHost();
                 _contextPool[index].PtsHost.Context = CreatePTSContext(index, textFormattingMode);
             }
@@ -733,6 +736,7 @@ namespace MS.Internal.PtsHost
             internal TextFormatter TextFormatter;
             internal TextPenaltyModule TextPenaltyModule;
             internal bool IsOptimalParagraphEnabled;
+            internal TextFormattingMode TextFormattingMode;
             internal WeakReference Owner;
             internal bool InUse;
         }

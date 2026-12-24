@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 using System.Buffers;
 using System.IO;
@@ -943,7 +945,12 @@ namespace System.Windows.Baml2006
             string value = _binaryReader.ReadString();
             Int16 stringId = _binaryReader.ReadInt16();
 
-            XamlMember property = BamlSchemaContext.GetXamlDirective(XamlLanguage.Xaml2006Namespace, BamlSchemaContext.GetString(stringId));
+            string name = BamlSchemaContext.GetString(stringId);
+            XamlMember property = BamlSchemaContext.GetXamlDirective(XamlLanguage.Xaml2006Namespace, name);
+            if (property == null && name == XamlReaderHelper.DefinitionChildIndex)
+            {
+                property = XamlReaderHelper.ChildIndex;
+            }
 
             if (property == XamlLanguage.Key)
             {

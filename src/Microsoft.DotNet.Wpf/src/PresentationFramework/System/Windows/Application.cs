@@ -459,7 +459,7 @@ namespace System.Windows
                 // if not, this is a first time regular load of the component.
                 PackagePart part = GetResourceOrContentPart(resourceLocator);
                 ContentType contentType = new ContentType(part.ContentType);
-                stream = part.GetSeekableStream();
+                stream = GetStream(part);
                 bCloseStream = true;
 
                 //
@@ -474,12 +474,26 @@ namespace System.Windows
 
             IStreamInfo bamlStream = stream as IStreamInfo;
 
-            if (bamlStream == null || bamlStream.Assembly != component.GetType().Assembly)
+            if (bamlStream == null || !IsAssemblyOfClass(component.GetType(), bamlStream.Assembly))
             {
                 throw new Exception(SR.Format(SR.UriNotMatchWithRootType, component.GetType( ), resourceLocator));
             }
 
             XamlReader.LoadBaml(stream, pc, component, bCloseStream);
+        }
+
+        // WPF NT: visual inheritance, a base class that is defined in XAML can be in another assembly.
+        private static bool IsAssemblyOfClass(Type type, Assembly assembly)
+        {
+            for (; type != null; type = type.BaseType)
+            {
+                if (type.Assembly == assembly)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         /// <summary>
@@ -522,7 +536,7 @@ namespace System.Windows
 
             PackagePart part = GetResourceOrContentPart(packUri);
             ContentType contentType = new ContentType(part.ContentType);
-            Stream stream = part.GetSeekableStream();
+            Stream stream = GetStream(part);
 
             ParserContext pc = new ParserContext
             {
@@ -637,7 +651,7 @@ namespace System.Windows
             }
 
             ResourcePart part = GetResourceOrContentPart(uriResource) as ResourcePart;
-            return (part == null) ? null : new StreamResourceInfo(part.GetSeekableStream(), part.ContentType);
+            return (part == null) ? null : new StreamResourceInfo(GetStream(part), part.ContentType);
         }
 
         /// <summary>
@@ -669,7 +683,7 @@ namespace System.Windows
             }
 
             ContentFilePart part = GetResourceOrContentPart(uriContent) as ContentFilePart;
-            return (part == null) ? null : new StreamResourceInfo(part.GetSeekableStream(), part.ContentType);
+            return (part == null) ? null : new StreamResourceInfo(GetStream(part), part.ContentType);
         }
 
         /// <summary>
@@ -2127,6 +2141,15 @@ namespace System.Windows
             return part;
         }
 
+        // The part is shared across threads like its container, and keeps a list of its open streams.
+        private static Stream GetStream(PackagePart part)
+        {
+            lock (part.Package)
+            {
+                return part.GetSeekableStream();
+            }
+        }
+
         /// <summary> Helper for getting the pack://application or pack://siteoforigin resource package. </summary>
         /// <param name="packageUri"> "application://" or "siteoforigin://" </param>
         private static Package GetResourcePackage(Uri packageUri)
@@ -2470,6 +2493,10 @@ namespace System.Windows
                                 isRootElement = BaseUriHelper.IsComponentEntryAssembly(component);
                             }
                         }
+                        else if (diff == 0)
+                        {
+                            isRootElement = IsSameComponent(bamlConvertUriSegments, curUriSegments);
+                        }
                     }
                 }
             }
@@ -2477,6 +2504,21 @@ namespace System.Windows
             return isRootElement;
         }
 
+        // InitializeComponent() names the assembly with its version when the project sets AssemblyVersion:
+        // /myapp;V1.2.3.4;component/page1.xaml is the same component as /myapp;component/page1.xaml.
+        private static bool IsSameComponent(string[] uriSegments, string[] otherUriSegments)
+        {
+            string[] assembly = uriSegments[1].Split(';');
+            string[] otherAssembly = otherUriSegments[1].Split(';');
+            if (assembly.Length == otherAssembly.Length || Math.Min(assembly.Length, otherAssembly.Length) != 2 ||
+                !string.Equals(assembly[0], otherAssembly[0], StringComparison.OrdinalIgnoreCase) ||
+                !string.Equals(assembly[^1], otherAssembly[^1], StringComparison.OrdinalIgnoreCase))
+            {
+                return false;
+            }
+
+            return uriSegments.AsSpan(2).SequenceEqual(otherUriSegments.AsSpan(2), StringComparer.OrdinalIgnoreCase);
+        }
 
         private object RunDispatcher(object ignore)
         {

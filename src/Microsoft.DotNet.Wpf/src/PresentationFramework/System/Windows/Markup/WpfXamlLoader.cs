@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 using MS.Internal.Xaml.Context;
 using MS.Utility;
@@ -25,20 +27,54 @@ namespace System.Windows.Markup
         }
 
         public static object LoadDeferredContent(System.Xaml.XamlReader xamlReader, IXamlObjectWriterFactory writerFactory,
-            bool skipJournaledProperties, Object rootObject, XamlObjectWriterSettings parentSettings, Uri baseUri)
+            bool skipJournaledProperties, Object rootObject, XamlObjectWriterSettings parentSettings, Uri baseUri,
+            WpfNt.Windows.Markup.InheritedMarkup inheritedMarkup = null)
         {
+            // WPF NT: visual inheritance, content that belongs to the markup of one of the root's classes.
+            if (inheritedMarkup != null)
+            {
+                xamlReader = inheritedMarkup.RewriteDeferred(xamlReader);
+                var previous = WpfNt.Windows.Markup.InheritedMarkup.SetCurrent(inheritedMarkup);
+                try
+                {
+                    return LoadDeferredContent(xamlReader, writerFactory, skipJournaledProperties, rootObject, parentSettings, baseUri);
+                }
+                finally
+                {
+                    WpfNt.Windows.Markup.InheritedMarkup.SetCurrent(previous);
+                }
+            }
+
             XamlObjectWriterSettings settings = XamlReader.CreateObjectWriterSettings(parentSettings);
             // Don't set settings.RootObject because this isn't the real root
             return Load(xamlReader, writerFactory, skipJournaledProperties, rootObject, settings, baseUri);
         }
 
         public static object LoadBaml(System.Xaml.XamlReader xamlReader, bool skipJournaledProperties,
-            Object rootObject, XamlAccessLevel accessLevel, Uri baseUri)
+            Object rootObject, XamlAccessLevel accessLevel, Uri baseUri, bool mostDerivedMarkup = false)
         {
             XamlObjectWriterSettings settings = XamlReader.CreateObjectWriterSettingsForBaml();
             settings.RootObjectInstance = rootObject;
             settings.AccessLevel = accessLevel;
-            object result = Load(xamlReader, null, skipJournaledProperties, rootObject, settings, baseUri);
+
+            // WPF NT: visual inheritance, the root has more than one class that is defined in XAML.
+            var inheritedMarkup = rootObject == null ? null : WpfNt.Windows.Markup.InheritedMarkup.Create(rootObject, mostDerivedMarkup);
+            if (inheritedMarkup != null)
+            {
+                xamlReader = inheritedMarkup.Rewrite(xamlReader);
+            }
+
+            object result;
+            var previous = WpfNt.Windows.Markup.InheritedMarkup.SetCurrent(inheritedMarkup);
+            try
+            {
+                result = Load(xamlReader, null, skipJournaledProperties, rootObject, settings, baseUri, isBaml: true);
+            }
+            finally
+            {
+                WpfNt.Windows.Markup.InheritedMarkup.SetCurrent(previous);
+            }
+
             EnsureXmlNamespaceMaps(result, xamlReader.SchemaContext);
             return result;
         }
@@ -67,7 +103,7 @@ namespace System.Windows.Markup
         }
 
         private static object Load(System.Xaml.XamlReader xamlReader, IXamlObjectWriterFactory writerFactory,
-            bool skipJournaledProperties, Object rootObject, XamlObjectWriterSettings settings, Uri baseUri)
+            bool skipJournaledProperties, Object rootObject, XamlObjectWriterSettings settings, Uri baseUri, bool isBaml = false)
         {
             XamlObjectWriter xamlWriter = null;
             XamlContextStack<WpfXamlFrame> stack = new XamlContextStack<WpfXamlFrame>(() => new WpfXamlFrame());
@@ -151,7 +187,39 @@ namespace System.Windows.Markup
                     shouldPassLineNumberInfo = true;
                 }
 
-                IStyleConnector styleConnector = rootObject as IStyleConnector;
+                IStyleConnector styleConnector = WpfNt.Windows.Markup.InheritedMarkup.GetCurrent(rootObject)?.StyleConnector
+                    ?? rootObject as IStyleConnector;
+
+                // WPF NT: visual inheritance. The root of markup that is loaded by its URI is created here. When its class
+                // derives from another one that is defined in XAML, the object has to exist before the markup is read:
+                // the elements in it may stand for inherited ones.
+                if (isBaml && rootObject == null)
+                {
+                    while (!xamlReader.IsEof && stack.CurrentFrame.Type == null)
+                    {
+                        TransformNodes(xamlReader, xamlWriter,
+                            true /*onlyLoadOneNode*/,
+                            skipJournaledProperties,
+                            shouldPassLineNumberInfo, xamlLineInfo, xamlLineInfoConsumer,
+                            stack, styleConnector);
+                    }
+
+                    XamlType rootType = stack.CurrentFrame.Type;
+                    if (rootType != null && WpfNt.Windows.Markup.InheritedMarkup.IsDerived(rootType.UnderlyingType))
+                    {
+                        object root = Activator.CreateInstance(rootType.UnderlyingType, nonPublic: true);
+                        if (WpfNt.Windows.Markup.InheritedMarkup.IsLoaded(root))
+                        {
+                            // Its constructor called InitializeComponent.
+                            return root;
+                        }
+
+                        return LoadBaml(
+                            WpfNt.Windows.Markup.InheritedMarkup.Restart(xamlReader, rootType, stack.CurrentFrame.XmlnsDictionary),
+                            skipJournaledProperties, root, settings.AccessLevel, baseUri, mostDerivedMarkup: true);
+                    }
+                }
+
                 TransformNodes(xamlReader, xamlWriter,
                     false /*onlyLoadOneNode*/,
                     skipJournaledProperties,
@@ -254,7 +322,8 @@ namespace System.Windows.Markup
                         // and the Baml2006Reader can produce space directives prematurely.
                         if (!(xamlReader.Member.IsDirective && xamlReader.Member == XamlReaderHelper.Freeze) &&
                             xamlReader.Member != XmlSpace.Value &&
-                            xamlReader.Member != XamlLanguage.Space)
+                            xamlReader.Member != XamlLanguage.Space &&
+                            xamlReader.Member != XamlReaderHelper.ChildIndex)
                         {
                             xamlWriter.WriteNode(xamlReader);
                         }
@@ -328,7 +397,8 @@ namespace System.Windows.Markup
                         // and the Baml2006Reader can produce space directives prematurely.
                         if (!(currentProperty.IsDirective && currentProperty == XamlReaderHelper.Freeze) &&
                             currentProperty != XmlSpace.Value &&
-                            currentProperty != XamlLanguage.Space)
+                            currentProperty != XamlLanguage.Space &&
+                            currentProperty != XamlReaderHelper.ChildIndex)
                         {
                             xamlWriter.WriteNode(xamlReader);
                         }
@@ -359,7 +429,7 @@ namespace System.Windows.Markup
                 {
                     if (!isShared)
                     {
-                        if (!(xamlReader is Baml2006Reader))
+                        if (!(xamlReader is Baml2006Reader) && !WpfNt.Windows.Markup.InheritedMarkup.IsLoading)
                         {
                             throw new XamlParseException(SR.SharedAttributeInLooseXaml);
                         }
@@ -383,6 +453,10 @@ namespace System.Windows.Markup
                     System.Diagnostics.Debug.Assert(xamlReader.Value is string, "XmlAttributeProperties.XmlSpaceProperty has the type string.");
                     stack.CurrentFrame.XmlSpace = (string)xamlReader.Value == "default";
                 }
+            }
+            // WPF NT: without inherited siblings the order in the markup is the order of the children.
+            else if (stack.CurrentFrame.Property == XamlReaderHelper.ChildIndex)
+            {
             }
             else
             {

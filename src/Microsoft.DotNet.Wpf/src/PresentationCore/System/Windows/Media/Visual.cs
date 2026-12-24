@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 // Description:
 //      Defines a node in the composition scene graph.
@@ -469,7 +471,9 @@ namespace System.Windows.Media
             for (int i = 0; i < count; i++)
             {
                 Visual child = GetVisualChild(i);
-                if (child != null)
+
+                // A collapsed element takes no space, but keeps the offsets and the drawings it had before.
+                if (child != null && !(child is UIElement { Visibility: Visibility.Collapsed }))
                 {
                     Rect bboxSubgraphChild = child.CalculateSubgraphBoundsOuterSpace(renderBounds);
 

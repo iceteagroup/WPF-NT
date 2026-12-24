@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 
 using System.Windows;
@@ -638,8 +640,23 @@ namespace MS.Internal.Ink
 
             if (DoubleUtil.IsZero(Vector.Determinant(spineVector, hitVector)))
             {
-                // hitVector and spineVector are parallel
-                findex = ClipTest(spineVector, beginRadius, endRadius, GetNearest(hitBegin, hitEnd));
+                // hitVector and spineVector are parallel: every point of the spine has the same distance to the line
+                // of the hitting segment, which so touches the ink where the radius reaches that distance.
+                double r = double.NaN;
+                findex = 0;
+                if (!DoubleUtil.AreClose(beginRadius, endRadius))
+                {
+                    double distance = (hitBegin + hitVector * GetProjectionFIndex(hitBegin, hitEnd)).Length;
+                    findex = (distance - beginRadius) / (endRadius - beginRadius);
+                    Vector S = spineVector * findex;
+                    r = GetProjectionFIndex(hitBegin - S, hitEnd - S);
+                }
+
+                if (!DoubleUtil.IsBetweenZeroAndOne(findex) || !DoubleUtil.IsBetweenZeroAndOne(r))
+                {
+                    // It touches it with one of its ends.
+                    findex = ClipTest(spineVector, beginRadius, endRadius, GetNearest(hitBegin, hitEnd));
+                }
                 System.Diagnostics.Debug.Assert(!double.IsNaN(findex));
             }
             else
@@ -770,8 +787,7 @@ namespace MS.Internal.Ink
             HitResult whereabout = HitResult.Right;
             Vector segVector = segEnd - segBegin;
 
-            if ((WhereIsVectorAboutVector(-segBegin, segVector) == HitResult.Left)
-                && !DoubleUtil.IsZero(Vector.Determinant(spine, segVector)))
+            if (WhereIsVectorAboutVector(-segBegin, segVector) == HitResult.Left)
             {
                 whereabout = HitResult.Left;
             }

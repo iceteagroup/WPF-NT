@@ -1432,7 +1432,8 @@ namespace System.Windows.Input
             if (uiElement != null && uiElement.IsVisible)
                 return true;
 
-            if (visual is IContentHost && !(visual is MS.Internal.Documents.UIElementIsland))
+            // A host that is not visible does not show its links.
+            if (uiElement == null && visual is IContentHost && !(visual is MS.Internal.Documents.UIElementIsland))
                 return true;
 
             UIElement3D uiElement3D = visual as UIElement3D;
@@ -1623,6 +1624,9 @@ namespace System.Windows.Input
             IContentHost ich = e as IContentHost;
             if (ich != null)
             {
+                if (e is UIElement { IsVisible: false })
+                    return null;
+
                 IEnumerator<IInputElement> enumerator = ich.HostedElements;
                 while (enumerator.MoveNext())
                 {
@@ -1690,6 +1694,9 @@ namespace System.Windows.Input
             IContentHost ich = e as IContentHost;
             if (ich != null)
             {
+                if (e is UIElement { IsVisible: false })
+                    return null;
+
                 IEnumerator<IInputElement> enumerator = ich.HostedElements;
                 IInputElement last = null;
                 while (enumerator.MoveNext())

@@ -13,7 +13,7 @@ namespace MS.Internal.Text.TextInterface
     /// <summary>
     /// A parsed font face (one face of a font file, or a named instance of a variable face) and the DirectWrite-style
     /// values derived from it: design metrics, weight/stretch/style and names. Faces are shared and cached by source,
-    /// index and instance.
+    /// index and instance. A file that was replaced is another source.
     /// </summary>
     internal sealed class FontData
     {
@@ -69,9 +69,13 @@ namespace MS.Internal.Text.TextInterface
         internal static FontData Load(Uri source, int faceIndex, float[] coordinates, IFontSourceFactory sourceFactory)
         {
             string instance = coordinates is null ? string.Empty : string.Join(",", coordinates);
-            return s_cache.GetOrAdd((source.AbsoluteUri, faceIndex, instance), _ =>
+            var fontFile = source.IsFile ? new FileInfo(source.LocalPath) : null;
+            string key = fontFile is { Exists: true }
+                ? string.Create(CultureInfo.InvariantCulture, $"{source.AbsoluteUri}|{fontFile.LastWriteTimeUtc.Ticks}|{fontFile.Length}")
+                : source.AbsoluteUri;
+            return s_cache.GetOrAdd((key, faceIndex, instance), _ =>
             {
-                System.Drawing.Engine.Text.OpenType.FontFile file = s_files.GetOrAdd(source.AbsoluteUri, _ => source.IsFile && File.Exists(source.LocalPath)
+                System.Drawing.Engine.Text.OpenType.FontFile file = s_files.GetOrAdd(key, _ => fontFile is { Exists: true }
                     ? System.Drawing.Engine.Text.OpenType.FontFile.Load(source.LocalPath)
                     : System.Drawing.Engine.Text.OpenType.FontFile.Load(ReadSource(source, sourceFactory)));
                 return new FontData(file.GetFace(faceIndex, coordinates), source, faceIndex, coordinates);

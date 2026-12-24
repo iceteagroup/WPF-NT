@@ -1,5 +1,7 @@
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 //----------------------------------------------------------------------------------------
 //
@@ -158,6 +160,14 @@ namespace MS.Internal
         internal string[] LocalXamlPages
         {
             get { return _mc.LocalXamlPages; }
+        }
+
+        // <summary>
+        // All the XAML pages of the project, also when only some are compiled again (visual inheritance).
+        // </summary>
+        internal string[] ProjectPages
+        {
+            set { _mc.ProjectPages = value; }
         }
 
 

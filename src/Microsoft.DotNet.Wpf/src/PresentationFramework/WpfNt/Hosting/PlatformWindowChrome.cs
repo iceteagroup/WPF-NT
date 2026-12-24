@@ -115,7 +115,7 @@ namespace MS.Internal.WpfNt.Hosting
             // The app asking for content to be client takes precedence over everything (WindowChromeWorker).
             if (_window.InputHitTest(point) is IInputElement element)
             {
-                if (WindowChrome.GetIsHitTestVisibleInChrome(element))
+                if (WindowChrome.IsClientInChrome(element))
                 {
                     return IsMaximizeButton(element) ? PlatformHitTest.MaximizeButton : PlatformHitTest.Client;
                 }

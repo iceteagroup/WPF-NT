@@ -77,6 +77,11 @@
     <None Remove="Assets/Import/**" />
   </ItemGroup>
   <ItemGroup>
+    <!-- XAML classes that derive from XAML classes (VisualInheritanceTests, docs/VISUAL-INHERITANCE.md). -->
+    <ProjectReference Include="../VisualInheritance/Library/VisualInheritance.Library.csproj" />
+    <ProjectReference Include="../VisualInheritance/Pages/VisualInheritance.Pages.csproj" />
+  </ItemGroup>
+  <ItemGroup>
     <!-- The native Windows backend's pure logic (WindowsPlatformTests) is tested on every operating system. -->
     <ProjectReference Include="$(WpfNtSourceDir)WpfNt.Platform.Windows/WpfNt.Platform.Windows.csproj" />
     <!-- The Win32 compatibility layer (Win32CompatTests), with its native library for this machine. -->

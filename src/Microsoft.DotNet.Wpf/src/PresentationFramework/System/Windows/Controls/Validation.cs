@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 //
 // Description:
@@ -388,7 +390,10 @@ namespace System.Windows.Controls
             object[] args = (object[])arg;
             DependencyObject targetElement = (DependencyObject)args[0];
             DependencyObject adornerSite = (DependencyObject)args[1];
-            bool show = (bool)args[2];
+
+            // The error can be gone by now: when it was cleared after the adorner layer had appeared, but before this ran,
+            // there was no adorner to remove yet.
+            bool show = (bool)args[2] && GetHasError(targetElement);
 
             // Check if the element is visible, if not try to show the adorner again once it gets visible.
             // This is needed because controls hosted in Expander or TabControl don't have a parent/AdornerLayer till the Expander is expanded or the TabItem is selected.

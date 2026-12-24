@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 //---------------------------------------------------------------------------
 //
@@ -1101,6 +1103,13 @@ namespace Microsoft.Build.Tasks.Windows
 
             _isCleanBuild = (CompilerAnalyzer.AnalyzeResult == RecompileCategory.All) ? true : false;
 
+            // The cache of the last build still tells whether a page without local types needs the InternalTypeHelper class.
+            if (!_isCleanBuild && CompilerLocalReference.CacheFileExists())
+            {
+                CompilerLocalReference.LoadCacheFile();
+                _lastBuildCheckedInternalTypeHelper = !string.IsNullOrEmpty(CompilerLocalReference.InternalTypeHelperFile);
+            }
+
         }
 
         //
@@ -1234,6 +1243,11 @@ namespace Microsoft.Build.Tasks.Windows
 
                     compilerWrapper.ContentFiles = CompilerAnalyzer.ContentFiles;
 
+                    if (PageMarkup != null)
+                    {
+                        compilerWrapper.ProjectPages = Array.ConvertAll(PageMarkup, page => Path.GetFullPath(page.ItemSpec));
+                    }
+
                     compilerWrapper.SupportCustomOutputPaths = SupportCustomOutputPaths;
 
                     // Process Reference list here.
@@ -1358,7 +1372,8 @@ namespace Microsoft.Build.Tasks.Windows
             // Only when all of below conditions are true, it requires Pass2 to further handling this wrapper class:
             //
             //    1.    InternalTypeHelper file exists.
-            //    2.    It is a CleanBuild.
+            //    2.    It is a CleanBuild, or the last build asked Pass2 too. An incremental build compiles all pages
+            //          with local types again, but not the other pages.
             //    3.    No any xaml files which don't contain local types contains internal types from friend assembly.
             //    4.    _requirePass2ForMainAssembly is true.
             //
@@ -1368,7 +1383,7 @@ namespace Microsoft.Build.Tasks.Windows
 
             bool existsInternalTypeHelper = TaskFileService.Exists(InternalTypeHelperFile);
 
-            if (IsCleanBuild && existsInternalTypeHelper && _requirePass2ForMainAssembly && !_hasInternals)
+            if ((IsCleanBuild || _lastBuildCheckedInternalTypeHelper) && existsInternalTypeHelper && _requirePass2ForMainAssembly && !_hasInternals)
             {
                 FurtherCheckInternalTypeHelper = true;
             }
@@ -1879,6 +1894,7 @@ namespace Microsoft.Build.Tasks.Windows
         private bool                       _requirePass2ForSatelliteAssembly = false;
 
         private bool                       _furtherCheckInternalTypeHelper = false;
+        private bool                       _lastBuildCheckedInternalTypeHelper = false;
 
         private CompilerState              _compilerState;
         private CompilerLocalReference     _compilerLocalRefCache;

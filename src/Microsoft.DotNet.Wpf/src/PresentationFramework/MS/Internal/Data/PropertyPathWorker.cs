@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 //
 // Description: Defines PropertyPathWorker object, workhorse for CLR bindings
@@ -1067,7 +1069,7 @@ namespace MS.Internal.Data
             if (cacheAccessor)
             {
                 AccessorInfo accessorInfo = Engine.AccessorTable[SVI[k].type, newType, SVI[k].name];
-                if (accessorInfo != null)
+                if (accessorInfo != null && _parent.CanUseCachedAccessor(k, accessorInfo.Accessor))
                 {
                     svs.info = accessorInfo.Accessor;
                     svs.type = accessorInfo.PropertyType;
@@ -1666,7 +1668,8 @@ namespace MS.Internal.Data
             string columnName = (pd != null) ? pd.Name :
                                 pi?.Name;
 
-            object arg = (columnName == "Item" && pi != null) ? _arySVS[Length - 1].args[0] : null;
+            // an indexer has arguments, an ordinary property with the name "Item" has none
+            object arg = (columnName == "Item" && pi != null) ? _arySVS[Length - 1].args?[0] : null;
 
             return SystemDataHelper.DetermineWhetherDBNullIsValid(item, columnName, arg);
         }

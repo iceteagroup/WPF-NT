@@ -1,0 +1,10 @@
+<lib:LibraryWindow x:Class="InheritancePages.FromLibraryWindow"
+                   xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                   xmlns:lib="clr-namespace:InheritanceLibrary;assembly=VisualInheritance.Library"
+                   Title="From library">
+    <StackPanel x:Name="panel" Margin="4">
+        <Button x:Name="ok" Content="Apply" Click="OnApply" />
+        <CheckBox x:Name="check" Content="New" x:ChildIndex="1" />
+    </StackPanel>
+</lib:LibraryWindow>

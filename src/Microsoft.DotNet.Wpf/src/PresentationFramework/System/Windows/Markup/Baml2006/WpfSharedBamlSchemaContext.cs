@@ -1,5 +1,7 @@
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 using System.Collections;
 using System.ComponentModel;
@@ -334,15 +336,13 @@ namespace System.Windows.Baml2006
 
         internal Baml2006ReaderSettings Settings { get; set; }
 
-        internal List<ThemeKnownTypeHelper> ThemeKnownTypeHelpers
+        // A theme assembly adds its helper when it loads, while other threads can look for types.
+        internal void AddThemeKnownTypeHelper(ThemeKnownTypeHelper helper)
         {
-            get
+            lock (_syncObject)
             {
-                if (_themeHelpers == null)
-                {
-                    _themeHelpers = new List<ThemeKnownTypeHelper>();
-                }
-                return _themeHelpers;
+                _themeHelpers ??= new List<ThemeKnownTypeHelper>();
+                _themeHelpers.Add(helper);
             }
         }
 

@@ -1,5 +1,7 @@
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 #nullable disable
 
@@ -59,8 +61,27 @@ namespace System.Xaml
             // System.Reflection.MetadataLoadContext Assembly cache
             _cachedMetadataLoadContextAssemblies = new Dictionary<string, Assembly>(StringComparer.OrdinalIgnoreCase);
             _cachedMetadataLoadContextAssembliesByNameNoExtension = new Dictionary<string, Assembly>(StringComparer.OrdinalIgnoreCase);
-            _metadataLoadContext = new MetadataLoadContext(new PathAssemblyResolver(assemblyPaths), MscorlibReflectionAssemblyName);
+            _metadataLoadContext = new MetadataLoadContext(new ReferenceAssemblyResolver(assemblyPaths), MscorlibReflectionAssemblyName);
             _localAssemblyName = string.Empty;
+        }
+
+        /// <summary>
+        /// Finds the referenced assemblies. The core library is found under any public key token:
+        /// the one of the .NET Compact Framework differs.
+        /// </summary>
+        private sealed class ReferenceAssemblyResolver(IEnumerable<string> assemblyPaths) : PathAssemblyResolver(assemblyPaths)
+        {
+            public override Assembly Resolve(MetadataLoadContext context, AssemblyName assemblyName)
+            {
+                Assembly assembly = base.Resolve(context, assemblyName);
+
+                if (assembly is null && string.Equals(assemblyName.Name, MscorlibReflectionAssemblyName, StringComparison.OrdinalIgnoreCase))
+                {
+                    assembly = base.Resolve(context, new AssemblyName(MscorlibReflectionAssemblyName));
+                }
+
+                return assembly;
+            }
         }
 
         internal static void Dispose()
@@ -119,7 +140,12 @@ namespace System.Xaml
 
         internal static bool IsNullableType(Type type)
         {
+#if PBTCOMPILER
+            // The types of a project come from a MetadataLoadContext, where Nullable<> is another object than typeof(Nullable<>).
+            return type.IsGenericType && type.GetGenericTypeDefinition().FullName == typeof(Nullable<>).FullName;
+#else
             return (type.IsGenericType && (type.GetGenericTypeDefinition() == typeof(Nullable<>)));
+#endif
         }
 
         internal static bool IsInternalType(Type type)

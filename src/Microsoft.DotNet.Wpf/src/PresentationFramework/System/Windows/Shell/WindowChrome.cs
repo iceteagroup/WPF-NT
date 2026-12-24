@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 
 
@@ -163,6 +165,44 @@ namespace Microsoft.Windows.Shell
                 throw new ArgumentException("The element must be a DependencyObject", nameof(inputElement));
             }
             dobj.SetValue(ResizeGripDirectionProperty, direction);
+        }
+
+        /// <summary>
+        /// Whether the element under the pointer is client area. Both properties are inherited: where an element has
+        /// both, the one that is set closer to it counts, so that a resize grip can lie over a caption button and a button in a grip.
+        /// </summary>
+        internal static bool IsClientInChrome(IInputElement inputElement)
+        {
+            if (!GetIsHitTestVisibleInChrome(inputElement))
+            {
+                return false;
+            }
+
+            if (GetResizeGripDirection(inputElement) == ResizeGripDirection.None)
+            {
+                return true;
+            }
+
+            for (DependencyObject d = (DependencyObject)inputElement; d != null; d = GetParent(d))
+            {
+                if (IsSetOn(d, IsHitTestVisibleInChromeProperty))
+                {
+                    return true;
+                }
+
+                if (IsSetOn(d, ResizeGripDirectionProperty))
+                {
+                    return false;
+                }
+            }
+
+            return true;
+
+            static DependencyObject GetParent(DependencyObject d)
+                => (d is System.Windows.Media.Visual or System.Windows.Media.Media3D.Visual3D ? System.Windows.Media.VisualTreeHelper.GetParent(d) : null) ?? LogicalTreeHelper.GetParent(d);
+
+            static bool IsSetOn(DependencyObject d, DependencyProperty property)
+                => DependencyPropertyHelper.GetValueSource(d, property).BaseValueSource is not (BaseValueSource.Default or BaseValueSource.Inherited);
         }
 
         #endregion

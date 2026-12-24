@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 //
 // Description: Defines BindingGroup object, manages a collection of bindings.
@@ -382,9 +384,12 @@ namespace System.Windows.Data
             }
 
             // update targets
-            for (int i=_bindingExpressions.Count - 1; i>=0; --i)
+            foreach (BindingExpressionBase bindingExpression in CopyBindingExpressions())
             {
-                _bindingExpressions[i].UpdateTarget();
+                if (bindingExpression.BindingGroup == this)
+                {
+                    bindingExpression.UpdateTarget();
+                }
             }
 
             // also update dependent targets.  These are one-way bindings that
@@ -1133,13 +1138,26 @@ namespace System.Windows.Data
             }
         }
 
+        // The bindings from the last to the first. Converters, source properties and validation rules can remove bindings
+        // from the group while it goes through them: the caller skips those.
+        private BindingExpressionBase[] CopyBindingExpressions()
+        {
+            BindingExpressionBase[] bindingExpressions = new BindingExpressionBase[_bindingExpressions.Count];
+            _bindingExpressions.CopyTo(bindingExpressions, 0);
+            Array.Reverse(bindingExpressions);
+            return bindingExpressions;
+        }
+
         // apply conversions to each binding in the group
         private bool ObtainConvertedProposedValues()
         {
             bool result = true;
-            for (int i=_bindingExpressions.Count-1; i>=0; --i)
+            foreach (BindingExpressionBase bindingExpression in CopyBindingExpressions())
             {
-                result = _bindingExpressions[i].ObtainConvertedProposedValue(this) && result;
+                if (bindingExpression.BindingGroup == this)
+                {
+                    result = bindingExpression.ObtainConvertedProposedValue(this) && result;
+                }
             }
 
             return result;
@@ -1150,9 +1168,12 @@ namespace System.Windows.Data
         {
             bool result = true;
 
-            for (int i=_bindingExpressions.Count-1; i>=0; --i)
+            foreach (BindingExpressionBase bindingExpression in CopyBindingExpressions())
             {
-                result = _bindingExpressions[i].UpdateSource(this) && result;
+                if (bindingExpression.BindingGroup == this)
+                {
+                    result = bindingExpression.UpdateSource(this) && result;
+                }
             }
 
             if (_proposedValueBindingExpressions != null)
@@ -1178,9 +1199,9 @@ namespace System.Windows.Data
             ClearValidationErrors(_validationStep);
 
             // check rules attached to the bindings
-            for (int i=_bindingExpressions.Count-1; i>=0; --i)
+            foreach (BindingExpressionBase bindingExpression in CopyBindingExpressions())
             {
-                if (!_bindingExpressions[i].CheckValidationRules(this, _validationStep))
+                if (bindingExpression.BindingGroup == this && !bindingExpression.CheckValidationRules(this, _validationStep))
                 {
                     result = false;
                 }
@@ -1408,7 +1429,7 @@ namespace System.Windows.Data
                     {
                         Source = entry.Item,
                         Mode = BindingMode.TwoWay,
-                        Path = new PropertyPath(entry.PropertyName, originalBinding.Path.PathParameters),
+                        Path = GetProposedValuePath(entry.PropertyName, originalBinding.Path.PathParameters),
 
                         ValidatesOnDataErrors = originalBinding.ValidatesOnDataErrors,
                         ValidatesOnNotifyDataErrors = originalBinding.ValidatesOnNotifyDataErrors,
@@ -1431,6 +1452,18 @@ namespace System.Windows.Data
                     _proposedValueBindingExpressions[i] = bindExpr;
                 }
             }
+        }
+
+        // the path from the item to the property of a proposed value
+        private static PropertyPath GetProposedValuePath(string propertyName, Collection<object> pathParameters)
+        {
+            // a property that was given as a parameter is passed on as one, because its name need not be valid in a path
+            if (pathParameters.Count > 0 && pathParameters[pathParameters.Count - 1] is PropertyDescriptor descriptor && descriptor.Name == propertyName)
+            {
+                return new PropertyPath("(0)", descriptor);
+            }
+
+            return new PropertyPath(propertyName, pathParameters);
         }
 
         // after a validate/update pass, reset the proposed values and related state

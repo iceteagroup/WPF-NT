@@ -124,6 +124,11 @@ namespace MS.Internal
             set { _hostInBrowser = value; }
         }
 
+        /// <summary>
+        /// All the XAML pages of the project, also when only some are compiled again: a class can derive from any.
+        /// </summary>
+        internal string[] ProjectPages { get; set; }
+
         ///<summary>Generate Debug information in the BAML file.</summary>
         public bool XamlDebuggingInformation
         {
@@ -440,6 +445,7 @@ namespace MS.Internal
         private void InitCompilerState()
         {
             _hasGeneratedInternalTypeHelper = false;
+            _projectPages = null;
             CompilerInfo = null;
             InitializeReflectionHelper();
             InitializeTypeMapper();
@@ -506,6 +512,7 @@ namespace MS.Internal
                 IsCodeNeeded = false;
 
                 _ccRoot = null;
+                _inheritance = null;
                 _hasLocalEvent = false;
                 _codeContexts = new Stack();
                 _parserContext = new ParserContext
@@ -865,6 +872,16 @@ namespace MS.Internal
 
 #region Baml Hookup Functions
 
+        // WPF NT: visual inheritance. An explicit implementation has no name of its own in C#, but one in Visual Basic,
+        // which the class generated for the base class has, too.
+        private void ShadowInheritedConnector(CodeMemberMethod connector)
+        {
+            if (IsLanguageVB && _inheritance?.IsDerivedFromXaml == true)
+            {
+                connector.Attributes |= MemberAttributes.New;
+            }
+        }
+
         private CodeMemberMethod EnsureStyleConnector()
         {
             if (_ccRoot.StyleConnectorFn == null)
@@ -1093,6 +1110,7 @@ namespace MS.Internal
                     _ccRoot.StyleConnectorFn.Statements.Add(css);
                 }
 
+                ShadowInheritedConnector(_ccRoot.StyleConnectorFn);
                 _ccRoot.CodeClass.Members.Add(_ccRoot.StyleConnectorFn);
                 _ccRoot.StyleConnectorFn = null;
             }
@@ -1145,7 +1163,8 @@ namespace MS.Internal
                 cc.IsAllowedNameScope = false;
             }
 
-            if ((elementName == null || !isAllowedNameScope) && (events == null || events.Count == 0))
+            bool hasEvents = events != null && events.Count > 0;
+            if (!hasEvents && (elementName == null || !isAllowedNameScope || _inheritance?.Find(elementName) != null))
             {
                 return;
             }
@@ -1178,6 +1197,12 @@ namespace MS.Internal
             CodeArgumentReferenceExpression careTarget = new CodeArgumentReferenceExpression(TARGET);
             CodeCastExpression cceTarget = new CodeCastExpression(cc.ElementTypeReference, careTarget);
             CodeExpression ceEvent = cceTarget;
+
+            // The field of an inherited element is already assigned: only the events are connected.
+            if (elementName != null && isAllowedNameScope && _inheritance?.Find(elementName) != null)
+            {
+                elementName = null;
+            }
 
             // Names in nested Name scopes not be hooked up via ICC.Connect() as no fields are generated in this case.
             if (elementName != null && isAllowedNameScope)
@@ -1268,10 +1293,16 @@ namespace MS.Internal
 
                 // _contentLoaded = true;
                 //
-                CodeFieldReferenceExpression cfreContentLoaded = new CodeFieldReferenceExpression(new CodeThisReferenceExpression(), CONTENT_LOADED);
-                CodeAssignStatement casContentLoaded = new CodeAssignStatement(cfreContentLoaded, new CodePrimitiveExpression(true));
-                _ccRoot.HookupFn.Statements.Add(casContentLoaded);
+                // Not in a class that derives from a XAML class: the content of the base class is loaded first, into the
+                // same object, and says nothing about the content of this class.
+                if (!_inheritance.IsDerivedFromXaml && !_inheritance.IsUnknown)
+                {
+                    CodeFieldReferenceExpression cfreContentLoaded = new CodeFieldReferenceExpression(new CodeThisReferenceExpression(), CONTENT_LOADED);
+                    CodeAssignStatement casContentLoaded = new CodeAssignStatement(cfreContentLoaded, new CodePrimitiveExpression(true));
+                    _ccRoot.HookupFn.Statements.Add(casContentLoaded);
+                }
 
+                ShadowInheritedConnector(_ccRoot.HookupFn);
                 _ccRoot.CodeClass.Members.Add(_ccRoot.HookupFn);
                 _ccRoot.HookupFn = null;
             }
@@ -2216,6 +2247,12 @@ namespace MS.Internal
                 return null;
             }
 
+            // The base class has the field of an inherited element.
+            if (_inheritance?.Find(name) != null)
+            {
+                return null;
+            }
+
             CodeMemberField field = new CodeMemberField
             {
                 Name = name,
@@ -2294,10 +2331,15 @@ namespace MS.Internal
                     }
 
                     // construct the type args list for the base class type to be generated
-                    _ccRoot.CodeClass.BaseTypes[0].TypeArguments.Add(new CodeTypeReference(_typeArgsList[i]));
+                    _ccRoot.CodeClass.BaseTypes[0].TypeArguments.Add(GlobalTypeReference(_typeArgsList[i]));
                 }
             }
         }
+
+        // A full type name that starts at the global namespace: in a class Recipes, "Recipes.UI.BasePage" would mean a
+        // member of that class.
+        private static CodeTypeReference GlobalTypeReference(string fullName)
+            => new CodeTypeReference(fullName, CodeTypeReferenceOptions.GlobalReference);
 
         private static CodeTypeReference GenerateConstructedTypeReference(Type t, string [] typeArgsList, string genericName)
         {
@@ -2334,11 +2376,11 @@ namespace MS.Internal
 #endif
                 }
 
-                ctrConstructedType = new CodeTypeReference(genericName);
+                ctrConstructedType = GlobalTypeReference(genericName);
             }
             else
             {
-                ctrConstructedType = new CodeTypeReference(t.FullName);
+                ctrConstructedType = GlobalTypeReference(t.FullName);
             }
 
             return ctrConstructedType;
@@ -2363,7 +2405,7 @@ namespace MS.Internal
                     genericName = genericName.Substring(0, bang);
                 }
 
-                ctrConstructedType = new CodeTypeReference(genericName);
+                ctrConstructedType = GlobalTypeReference(genericName);
 
                 // NOTE: For certain types like EventHandler delegate types, CodeDom seems
                 // to add bogus CodeTypeReferences as TypeArguments, so it needs to be cleared explicitly.
@@ -2402,7 +2444,7 @@ namespace MS.Internal
                                 string currTypeArg = typeArgsList[i];
 
                                 // and create a CodeTypeReference from it
-                                ctrTypeArg = new CodeTypeReference(currTypeArg);
+                                ctrTypeArg = GlobalTypeReference(currTypeArg);
                                 break;
                             }
                         }
@@ -2419,7 +2461,7 @@ namespace MS.Internal
                     }
                     else
                     {
-                        ctrTypeArg = new CodeTypeReference(typeParam);
+                        ctrTypeArg = new CodeTypeReference(typeParam, CodeTypeReferenceOptions.GlobalReference);
                     }
 
                     // construct the type args list for the base class type to be generated
@@ -2428,7 +2470,7 @@ namespace MS.Internal
             }
             else
             {
-                ctrConstructedType = new CodeTypeReference(t.FullName);
+                ctrConstructedType = GlobalTypeReference(t.FullName);
             }
 
             return ctrConstructedType;
@@ -2574,6 +2616,10 @@ namespace MS.Internal
                 ReturnType = new CodeTypeReference(typeof(Delegate)),
                 Attributes = MemberAttributes.Assembly | MemberAttributes.Final
             };
+            if (_inheritance.IsDerivedFromXaml)
+            {
+                cmmCD.Attributes |= MemberAttributes.New;
+            }
             AddDebuggerNonUserCodeAttribute(cmmCD);
             AddGeneratedCodeAttribute(cmmCD);
             AddSuppressMessageAttribute(cmmCD, "Microsoft.Performance", "CA1811:AvoidUncalledPrivateCode");
@@ -2624,6 +2670,11 @@ namespace MS.Internal
                 cmmLC = _ccRoot.EnsureInitializeComponentFn;
                 if (!isApp)
                 {
+                    if (_inheritance.IsDerivedFromXaml)
+                    {
+                        cmmLC.Attributes |= MemberAttributes.New;
+                    }
+
                     cmmLC.ImplementationTypes.Add(new CodeTypeReference(KnownTypes.Types[(int)KnownElements.IComponentConnector]));
                 }
             }
@@ -3051,11 +3102,10 @@ namespace MS.Internal
                     ThrowCompilerException(nameof(SR.MissingClassDefinitionForTypeArgs), rootClassName, DefinitionNSPrefix);
                 }
 
-                // Don't allow subclassing further from markup-subclasses with content
-                if (elementType != null && KnownTypes.Types[(int)KnownElements.IComponentConnector].IsAssignableFrom(elementType))
-                {
-                    ThrowCompilerException(nameof(SR.SubSubClassingNotAllowed), elementType.FullName);
-                }
+                // WPF NT: visual inheritance. The root can be a class that was defined in XAML.
+                _inheritance = elementType != null
+                    ? MarkupInheritance.FromType(elementType)
+                    : MarkupInheritance.FromProject(baseClassFullName, GetProjectPages(), GetTypeFromNamespace);
 
                 cc = GenerateSubClass(ref className, ref modifier, elementType, baseClassFullName);
                 Debug.Assert(_codeContexts.Count == 0, "mismatched codecontext");
@@ -3104,6 +3154,76 @@ namespace MS.Internal
             _codeContexts.Push(cc);
 
             return classFullName;
+        }
+
+        /// <summary>
+        /// True when an element with this name changes an element of the base class. In pass 1 also when the base class
+        /// is not known yet; pass 2 decides.
+        /// </summary>
+        internal bool IsInheritedElement(string name)
+        {
+            return !string.IsNullOrEmpty(name) && _inheritance != null && _codeContexts.Count > 0 && IsRootNameScope
+                && (_inheritance.IsUnknown || _inheritance.Find(name) != null);
+        }
+
+        /// <summary>Checks an element that has the name of an inherited element.</summary>
+        internal void VerifyInheritedElement(string name)
+        {
+            MarkupInheritance.Member member = _inheritance?.Find(name);
+            if (member == null || !IsRootNameScope)
+            {
+                return;
+            }
+
+            if (!member.IsAccessible)
+            {
+                ThrowCompilerException(nameof(SR.InheritedElementNotAccessible), name, member.DeclaringClass, DefinitionNSPrefix);
+            }
+
+            Type elementType = ((CodeContext)_codeContexts.Peek()).ElementType;
+            if (elementType != null && member.Type != null && !elementType.IsAssignableFrom(member.Type))
+            {
+                ThrowCompilerException(nameof(SR.InheritedElementTypeChanged), name, member.Type.Name, member.DeclaringClass, elementType.Name);
+            }
+        }
+
+        // The XAML classes of the project by their name, read when a class first derives from a class of the project.
+        private IReadOnlyDictionary<string, MarkupInheritance.Page> GetProjectPages()
+        {
+            if (_projectPages == null)
+            {
+                _projectPages = new Dictionary<string, MarkupInheritance.Page>(StringComparer.Ordinal);
+                foreach (string path in ProjectPages ?? Array.Empty<string>())
+                {
+                    if (!TaskFileService.Exists(path))
+                    {
+                        continue;
+                    }
+
+                    try
+                    {
+                        using (Stream stream = TaskFileService.GetContent(path))
+                        {
+                            MarkupInheritance.Page page = MarkupInheritance.ReadPage(stream, AssemblyName, out string className);
+                            if (page != null)
+                            {
+                                _projectPages[IsLanguageVB ? GetFullClassName(DefaultNamespace, className) : className] = page;
+                            }
+                        }
+                    }
+                    catch (XmlException)
+                    {
+                        // Reported when the file itself is compiled.
+                    }
+                }
+            }
+
+            return _projectPages;
+        }
+
+        private Type GetTypeFromNamespace(string xmlNamespace, string name)
+        {
+            return _typeMapper.GetTypeOnly(xmlNamespace, name)?.ObjectType;
         }
 
         internal void EndElement(bool pass2)
@@ -3566,6 +3686,8 @@ namespace MS.Internal
         private bool                    _isCodeNeeded = false;
         private bool                    _hasLocalEvent = false;
         private bool                    _hasGeneratedInternalTypeHelper = false;
+        private MarkupInheritance       _inheritance;
+        private Dictionary<string, MarkupInheritance.Page> _projectPages;
         private string                  _assemblyName = string.Empty;
         private string                  _assemblyVersion = string.Empty;
         private string                  _assemblyPublicKeyToken = string.Empty;
@@ -3614,7 +3736,7 @@ namespace MS.Internal
 
         // Generated identifiers
         private const string            CREATEDELEGATEHELPER = "_CreateDelegate";
-        private const string            CONTENT_LOADED = "_contentLoaded";
+        internal const string           CONTENT_LOADED = "_contentLoaded";
         private const string            CONNECT = "Connect";
         private const string            CONNECTIONID = "connectionId";
         private const string            TARGET = "target";
@@ -3634,7 +3756,7 @@ namespace MS.Internal
         private const string            SPLASHVAR = "splashScreen";
         private const string            SPLASHCLASSNAME = "SplashScreen";
         private const string            ARGS = "args";
-        private const string            INITIALIZE_COMPONENT = "InitializeComponent";
+        internal const string           INITIALIZE_COMPONENT = "InitializeComponent";
         private const string            SWITCH_STATEMENT = $"{INDENT12}switch ({CONNECTIONID})\r\n{INDENT12}{{";
         private const string            BREAK_STATEMENT = $"{INDENT12}break;";
         private const string            CASE_STATEMENT = $"{INDENT12}case ";

@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 #nullable disable
 
@@ -294,6 +296,17 @@ namespace MS.Internal.Xaml.Context
                 //
                 // Text/TypeConverter, we need to go up a frame
                 frame = frame.Previous as ObjectWriterFrame;
+            }
+            else if (frame.Member is null)
+            {
+                // A markup extension's ProvideValue: its value goes to the member of the frame above.
+                frame = frame.Previous as ObjectWriterFrame;
+            }
+
+            // No member: the value is the root, or the document is loaded already.
+            if (frame?.Member is null)
+            {
+                return null;
             }
 
             if (frame.Member == XamlLanguage.Initialization)

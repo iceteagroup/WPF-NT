@@ -469,6 +469,13 @@ namespace System.Windows.Controls
                 {
                     image.AttachBitmapSourceEvents(newBitmapSource);
                 }
+
+                if (newValue == null)
+                {
+                    // An image without a source draws nothing. Drop the old drawing now: an image that isn't part of a
+                    // visual tree gets no layout, and would keep the old source alive.
+                    using (image.RenderOpen()) { }
+                }
             }
         }
 

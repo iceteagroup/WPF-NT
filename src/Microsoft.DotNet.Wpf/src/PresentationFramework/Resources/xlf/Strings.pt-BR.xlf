@@ -2178,6 +2178,21 @@ Deseja substituí-lo?</target>
         <target state="translated">Não é possível usar Value indexado em PropertyDescriptor.</target>
         <note />
       </trans-unit>
+      <trans-unit id="InheritedElementCannotMove">
+        <source>The inherited element '{0}' cannot be placed in a new element, because it cannot be taken out of its parent of type '{1}'.</source>
+        <target state="new">The inherited element '{0}' cannot be placed in a new element, because it cannot be taken out of its parent of type '{1}'.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="InheritedElementNotAccessible">
+        <source>The inherited element '{0}' is private in '{1}'. Set x:FieldModifier="protected" on it to change it in a derived class.</source>
+        <target state="new">The inherited element '{0}' is private in '{1}'. Set x:FieldModifier="protected" on it to change it in a derived class.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="InheritedElementTypeChanged">
+        <source>The inherited element '{0}' is of type '{1}'. A derived class cannot change its type to '{2}'.</source>
+        <target state="new">The inherited element '{0}' is of type '{1}'. A derived class cannot change its type to '{2}'.</target>
+        <note />
+      </trans-unit>
       <trans-unit id="InkCanvasDeselectKeyDisplayString">
         <source>Esc</source>
         <target state="translated">Esc</target>

@@ -1994,6 +1994,7 @@ namespace System.Windows.Threading
                 if(_queue != null && operation._item.IsQueued)
                 {
                     _queue.ChangeItemPriority(operation._item, priority);
+                    operation._priority = priority;
                     notify = true;
 
                     if(notify)

@@ -1,5 +1,7 @@
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 
 using System.Collections.ObjectModel;
@@ -314,7 +316,8 @@ namespace System.Windows.Controls
             DataGridCellsPanel panel = GetParentPanelForCell(cell);
             if (panel != null)
             {
-                return panel.ComputeCellsPanelHorizontalOffset();
+                // Layout rounding can make this a little less than zero, and scrolling a cell into view would never end
+                return Math.Max(0.0, panel.ComputeCellsPanelHorizontalOffset());
             }
 
             return 0.0;

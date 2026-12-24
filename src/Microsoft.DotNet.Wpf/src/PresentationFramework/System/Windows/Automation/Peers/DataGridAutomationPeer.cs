@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 using System.Windows.Automation.Provider;
 using System.Windows.Controls;
@@ -385,7 +387,8 @@ namespace System.Windows.Automation.Peers
             if (AutomationPeer.ListenerExists(AutomationEvents.SelectionItemPatternOnElementSelected) &&
                 numSelected == 1 && numAdded == 1)
             {
-                ItemAutomationPeer peer = FindOrCreateItemAutomationPeer(this.OwningDataGrid.SelectedItem);
+                // SelectedItem can differ from the selected item, when a binding of it doesn't accept the value
+                ItemAutomationPeer peer = FindOrCreateItemAutomationPeer(e.AddedItems[0]);
                 peer?.RaiseAutomationEvent(AutomationEvents.SelectionItemPatternOnElementSelected);
             }
             else

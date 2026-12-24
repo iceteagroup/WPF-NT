@@ -1182,6 +1182,7 @@ namespace System.Windows
             _objectWriterSettings = deferrableContent.ObjectWriterParentSettings;
             _deferredLocationList = new List<KeyRecord>();
             _rootElement = deferrableContent.RootObject;
+            _inheritedMarkup = WpfNt.Windows.Markup.InheritedMarkup.GetCurrent(_rootElement);
 
             IList<KeyRecord> keys = reader.ReadKeys();
 
@@ -1457,7 +1458,7 @@ namespace System.Windows
             Uri baseUri = (_rootElement is IUriContext) ? ((IUriContext)_rootElement).BaseUri : _baseUri;
             return WpfXamlLoader.LoadDeferredContent(
                     xamlReader, _objectWriterFactory, false /*skipJournaledProperites*/,
-                    _rootElement, _objectWriterSettings, baseUri);
+                    _rootElement, _objectWriterSettings, baseUri, _inheritedMarkup);
         }
 
         // Moved "Lookup()" from 3.5 BamlRecordReader to 4.0 ResourceDictionary
@@ -1489,6 +1490,13 @@ namespace System.Windows
         // Add an owner for this dictionary
         internal void AddOwner(DispatcherObject owner)
         {
+            // An element's or the application's dictionary is no theme dictionary, also when it is created while the
+            // system resources are loaded (the constructor takes it for one then).
+            if (owner is FrameworkElement or FrameworkContentElement or Application)
+            {
+                IsThemeDictionary = false;
+            }
+
             if (_inheritanceContext == null)
             {
                 // the first owner gets to be the InheritanceContext for
@@ -2561,6 +2569,7 @@ namespace System.Windows
             _objectWriterFactory = loadedRD._objectWriterFactory;
             _objectWriterSettings = loadedRD._objectWriterSettings;
             _rootElement = loadedRD._rootElement;
+            _inheritedMarkup = loadedRD._inheritedMarkup;
             _reader = loadedRD._reader;
             _numDefer = loadedRD._numDefer;
             _deferredLocationList = loadedRD._deferredLocationList;
@@ -2671,6 +2680,8 @@ namespace System.Windows
 
         // The root element at the time the deferred content information was given to the dictionary.
         private object          _rootElement;
+        // WPF NT: visual inheritance, the class whose markup the deferred content is part of.
+        private WpfNt.Windows.Markup.InheritedMarkup _inheritedMarkup;
 
         // The number of keys that correspond to deferred content. When this reaches 0,
         // the stream can be closed.
