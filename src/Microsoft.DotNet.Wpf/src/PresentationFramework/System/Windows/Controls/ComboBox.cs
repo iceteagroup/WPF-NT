@@ -636,7 +636,7 @@ namespace System.Windows.Controls
         // (ignoring changes during compositions)
         private void OnEditableTextBoxSelectionChanged(object sender, RoutedEventArgs e)
         {
-            if (!Helper.IsComposing(EditableTextBoxSite))
+            if (!IsEditableTextBoxComposing)
             {
                 _textBoxSelectionStart = EditableTextBoxSite.SelectionStart;
             }
@@ -660,6 +660,12 @@ namespace System.Windows.Controls
             }
         }
 
+        // WPF NT: a composition on a platform window counts, too, not only TSF's. Completing the text or moving
+        // the selection while it is in progress would replace or drop what the user composes.
+        private bool IsEditableTextBoxComposing =>
+            Helper.IsComposing(EditableTextBoxSite) ||
+            EditableTextBoxSite is { TextEditor: { } editor } && MS.Internal.WpfNt.Hosting.PlatformImeComposition.IsComposingIn(editor);
+
         // If TextSearch is enabled search for an item matching the new text
         // (partial search if user is typing, exact search if setting Text)
         private void TextUpdated(string newText, bool textBoxUpdated)
@@ -668,11 +674,13 @@ namespace System.Windows.Controls
             if (!UpdatingText && !UpdatingSelectedItem)
             {
                 // if a composition is in progress, wait for it to complete
-                if (Helper.IsComposing(EditableTextBoxSite))
+                if (IsEditableTextBoxComposing)
                 {
                     IsWaitingForTextComposition = true;
                     return;
                 }
+
+                IsWaitingForTextComposition = false;
 
                 try
                 {
