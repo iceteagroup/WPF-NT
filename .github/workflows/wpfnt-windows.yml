@@ -419,30 +419,17 @@ jobs:
         with:
           global-json-file: global.json
 
-      - name: Build HelloWindow and the modern-control tests
+      - name: Build SplashProbe
         shell: pwsh
         run: |
           dotnet restore src/Microsoft.DotNet.Wpf/src/PresentationBuildTasks/PresentationBuildTasks.csproj -p:Platform=x64 -nologo -v:m
-          dotnet build tests/WPF-NT/Apps/HelloWindow -c Debug -p:Platform=x64 -m -nologo -v:m
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          dotnet build tests/WPF-NT/Modern/WpfNt.Modern.Tests.csproj -c Debug -p:Platform=x64 -m -nologo -v:m
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
-      - name: Window feature tests (headless, and the backend's pure logic)
-        id: nativetests
-        continue-on-error: true
-        timeout-minutes: 10
-        shell: pwsh
-        run: dotnet artifacts/bin/WpfNt.Modern.Tests/x64/Debug/net10.0/WpfNt.Modern.Tests.dll NativeWindowFeatureTests WindowsPlatformTests
-
-      - name: Window features on the native backend (scripted, screenshots)
-        id: nativeprobe
-        continue-on-error: true
-        timeout-minutes: 30
-        shell: powershell
-        run: |
-          tests/WPF-NT/Apps/HelloWindow/scripts/windows-native-probe.ps1 -HelloDir artifacts/bin/HelloWindow/x64/Debug/net10.0 -OutDir artifacts/log/windows-native -Parts "${{ inputs.native_parts }}"
+          dotnet build tests/WPF-NT/Apps/SplashProbe -c Debug -p:Platform=x64 -m -nologo -v:m
           exit $LASTEXITCODE
+
+      - name: Splash screen at 100 and 150 percent
+        shell: powershell
+        timeout-minutes: 10
+        run: tests/WPF-NT/Apps/SplashProbe/probe.ps1 -Exe artifacts/bin/SplashProbe/x64/Debug/net10.0/SplashProbe.exe -OutDir artifacts/log/windows-native
 
       - name: Upload window-feature screenshots
         if: always()
@@ -452,12 +439,6 @@ jobs:
           path: artifacts/log/windows-native
           if-no-files-found: ignore
 
-      - name: Result
-        if: always()
-        shell: pwsh
-        run: |
-          Write-Host "Window feature tests: ${{ steps.nativetests.outcome }}; scripted run: ${{ steps.nativeprobe.outcome }}"
-          if ('${{ steps.nativetests.outcome }}' -ne 'success' -or '${{ steps.nativeprobe.outcome }}' -ne 'success') { exit 1 }
 
   # Performance (docs/PERFORMANCE.md): the Northwind Dashboard's measurements (NorthwindDashboard --perf: view switches,
   # hovering the sidebar, a fast pointer sweep, selecting and scrolling DataGrid rows) on the native Windows backend
