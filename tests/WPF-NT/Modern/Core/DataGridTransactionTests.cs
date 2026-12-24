@@ -89,6 +89,57 @@ public sealed class DataGridTransactionTests : ModernTest
     }
 
     [Test]
+    public void NewItemsFromTheEditEvents_AreShown()
+    {
+        foreach (bool rowEvent in new[] { true, false })
+        foreach (bool onlyOnCommit in new[] { true, false })
+        foreach (bool sorted in new[] { false, true })
+        {
+            string name = $"rowEvent {rowEvent}, onlyOnCommit {onlyOnCommit}, sorted {sorted}";
+            ObservableCollection<Person> people = People("b", "a");
+            (DataGrid grid, HeadlessWindow window) = Show(people);
+            if (sorted)
+            {
+                grid.Items.SortDescriptions.Add(new SortDescription("Name", ListSortDirection.Ascending));
+                DoEvents();
+            }
+
+            int calls = 0;
+            void Load(DataGridEditAction action)
+            {
+                True(++calls < 10, $"{name}: the event is raised again for the edit it ends");
+                if (!onlyOnCommit || action == DataGridEditAction.Commit)
+                {
+                    grid.ItemsSource = People("c");
+                }
+            }
+
+            if (rowEvent)
+            {
+                grid.RowEditEnding += (_, e) => Load(e.EditAction);
+            }
+            else
+            {
+                grid.CellEditEnding += (_, e) => Load(e.EditAction);
+            }
+
+            Edit(grid, window, people[0], "typed");
+            grid.CommitEdit(DataGridEditingUnit.Row, true);
+            DoEvents();
+
+            Equal("c", ((Person)grid.Items[0]).Name);
+            True(ReferenceEquals(grid.Items[0], ((ObservableCollection<Person>)grid.ItemsSource)[0]), $"{name}: the items are not the ItemsSource's");
+            Equal(0, grid.Items.SortDescriptions.Count);
+            if (!sorted)
+            {
+                // In the event of the cell, its value is not in the item yet, and the cell is gone with the old items.
+                Equal(1, calls);
+                Equal(rowEvent ? "typed" : "b", people[0].Name);
+            }
+        }
+    }
+
+    [Test]
     public void DisabledWhileARowIsAdded_CancelsTheNewRow()
     {
         ObservableCollection<Person> people = People("a", "b");
