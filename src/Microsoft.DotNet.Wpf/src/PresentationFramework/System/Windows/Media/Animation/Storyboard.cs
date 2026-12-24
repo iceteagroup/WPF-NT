@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 /***************************************************************************\
 *
@@ -1049,7 +1051,13 @@ namespace System.Windows.Media.Animation
             }
         }
 */                
-        if (!entry.IsExpression)
+        if (entry.BaseValueSourceInternal == BaseValueSourceInternal.Inherited && !entry.IsExpression)
+        {
+            // DependencyObject.UpdateEffectiveValue drops an inherited value that has no modifier, because the
+            // inheritance parent has it already. The clone is on this object only.
+            entry.SetAnimatedValue(clonedValue, entry.Value);
+        }
+        else if (!entry.IsExpression)
         {
             entry.Value = clonedValue;
         }
