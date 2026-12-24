@@ -77,9 +77,10 @@ public sealed class DataGridTests
         Assert.Empty(grid.Items.SortDescriptions);
         if (!sorted)
         {
-            // Nothing has to end the edit here, so it is committed as usual.
+            // Nothing has to end the edit here, so it goes on: the row is committed after its event. In the event of the
+            // cell, its value is not in the item yet, and the cell is gone with the previous items.
             Assert.Equal(1, callCount);
-            Assert.Equal("typed", people[0].Name);
+            Assert.Equal(rowEvent ? "typed" : "b", people[0].Name);
         }
 
         void Load(DataGridEditAction action)

@@ -48,7 +48,9 @@ public sealed class PanelLayoutTests
 
         Layout(canvas);
 
+        // The arrange measures a child that was not measured, but without space for it.
         Assert.Equal(1, added.MeasureCount);
+        Assert.Equal(new Size(10, 10), added.DesiredSize);
         Assert.Equal(new Size(10, 10), added.RenderSize);
     }
 

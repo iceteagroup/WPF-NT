@@ -11,22 +11,22 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        fix: ['with', 'without']
+        fix: ['with', 'without', 'original']
     env:
       DOTNET_CLI_TELEMETRY_OPTOUT: 1
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 10 }
       - name: Take the fixes out
-        if: matrix.fix == 'without'
+        if: matrix.fix != 'with'
         shell: cmd
-        run: git checkout HEAD~2 -- src/Microsoft.DotNet.Wpf/src
+        run: git checkout ${{ matrix.fix == 'original' && 'HEAD~4' || 'HEAD~3' }} -- src/Microsoft.DotNet.Wpf/src
       - name: Build
         shell: cmd
         run: build.cmd -configuration Release /p:Platform=x64
       - name: New tests
         shell: pwsh
-        continue-on-error: ${{ matrix.fix == 'without' }}
+        continue-on-error: ${{ matrix.fix != 'with' }}
         run: |
           $t = (Get-ChildItem artifacts\bin\PresentationFramework.Tests -Recurse -Filter PresentationFramework.Tests.dll | Where-Object FullName -notmatch '\\ref\\' | Select-Object -First 1).FullName; $t
           & .dotnet\dotnet.exe $t --progress off --output Detailed --filter-class '*DataGridTests' '*DestinationTypeTests' '*PanelLayoutTests'
