@@ -201,6 +201,10 @@ namespace System.Windows
             // Get the transition Storyboard. Even if there are no transitions specified, there might
             // be properties that we're rolling back to their default values.
             VisualTransition transition = useTransitions ? VisualStateManager.GetTransition(stateGroupsRoot, group, lastState, state) : null;
+            if (transition != null && System.Windows.Media.FluentAnimations.IsSkipped(transition))
+            {
+                transition = null; // WPF NT: the user turned animations off.
+            }
 
             // Generate dynamicTransition Storyboard
             Storyboard dynamicTransition = GenerateDynamicTransitionAnimations(stateGroupsRoot, group, state, transition);

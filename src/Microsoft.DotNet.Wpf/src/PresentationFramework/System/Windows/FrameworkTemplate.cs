@@ -873,6 +873,9 @@ namespace System.Windows
             return true;
         }
 
+        // WPF NT: the template comes from the Fluent theme (FluentAnimations).
+        internal bool IsFluent { get; set; }
+
         // The ordering of how things are created and which methods are called are ABSOLUTELY critical
         // Getting this order slightly off will result in several issues that are very hard to debug.
         //
@@ -914,6 +917,11 @@ namespace System.Windows
                 delegate(object sender, System.Xaml.XamlObjectEventArgs args)
                 {
                     HandleAfterBeginInit(args.Instance, ref rootObject, container, feContainer, nameScope, nameEnumerator);
+                    if (IsFluent)
+                    {
+                        System.Windows.Media.FluentAnimations.Mark(args.Instance);
+                    }
+
                     if (XamlSourceInfoHelper.IsXamlSourceInfoEnabled)
                     {
                         XamlSourceInfoHelper.SetXamlSourceInfo(args.Instance, args, null);
