@@ -474,12 +474,26 @@ namespace System.Windows
 
             IStreamInfo bamlStream = stream as IStreamInfo;
 
-            if (bamlStream == null || bamlStream.Assembly != component.GetType().Assembly)
+            if (bamlStream == null || !IsAssemblyOfClass(component.GetType(), bamlStream.Assembly))
             {
                 throw new Exception(SR.Format(SR.UriNotMatchWithRootType, component.GetType( ), resourceLocator));
             }
 
             XamlReader.LoadBaml(stream, pc, component, bCloseStream);
+        }
+
+        // WPF NT: visual inheritance, a base class that is defined in XAML can be in another assembly.
+        private static bool IsAssemblyOfClass(Type type, Assembly assembly)
+        {
+            for (; type != null; type = type.BaseType)
+            {
+                if (type.Assembly == assembly)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         /// <summary>

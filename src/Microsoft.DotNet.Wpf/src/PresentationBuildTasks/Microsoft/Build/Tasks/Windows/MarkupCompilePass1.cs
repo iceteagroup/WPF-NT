@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 //---------------------------------------------------------------------------
 //
@@ -1233,6 +1235,11 @@ namespace Microsoft.Build.Tasks.Windows
                     }
 
                     compilerWrapper.ContentFiles = CompilerAnalyzer.ContentFiles;
+
+                    if (PageMarkup != null)
+                    {
+                        compilerWrapper.ProjectPages = Array.ConvertAll(PageMarkup, page => Path.GetFullPath(page.ItemSpec));
+                    }
 
                     compilerWrapper.SupportCustomOutputPaths = SupportCustomOutputPaths;
 

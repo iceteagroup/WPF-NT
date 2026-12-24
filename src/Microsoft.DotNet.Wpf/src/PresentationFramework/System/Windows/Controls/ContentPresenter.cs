@@ -394,6 +394,22 @@ namespace System.Windows.Controls
         /// <param name="newContentStringFormat">The new value of the ContentStringFormat property.</param>
         protected virtual void OnContentStringFormatChanged(String oldContentStringFormat, String newContentStringFormat)
         {
+            // The templates that show the content as text depend on the format, so choose again if one is in use.
+            // Other templates ignore the format and keep their visuals.
+            DataTemplate template = Template;
+            if (_templateIsCurrent && template != null &&
+                (template == DefaultContentTemplate ||
+                 template == StringContentTemplate ||
+                 template == AccessTextContentTemplate ||
+                 template == XmlNodeContentTemplate ||
+                 template == XMLFormattingTemplateField.GetValue(this) ||
+                 template == StringFormattingTemplateField.GetValue(this) ||
+                 template == AccessTextFormattingTemplateField.GetValue(this)))
+            {
+                _templateIsCurrent = false;
+                InvalidateMeasure();
+            }
+
             // force on-demand regeneration of the formatting templates for XML and String content
             XMLFormattingTemplateField.ClearValue(this);
             StringFormattingTemplateField.ClearValue(this);

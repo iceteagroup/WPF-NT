@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 /***************************************************************************\
 *
@@ -35,6 +37,7 @@ namespace System.Windows.Markup
         internal const string DefinitionName = "Key";
         internal const string DefinitionRuntimeName = "Name";
         internal const string DefinitionShared = "Shared";
+        internal const string DefinitionChildIndex = "ChildIndex"; // WPF NT: the place of an element among its siblings
         internal const string DefinitionSynchronousMode = "SynchronousMode";
         internal const string DefinitionAsyncRecords = "AsyncRecords";
         internal const string DefinitionContent = "Content";
@@ -72,6 +75,10 @@ namespace System.Windows.Markup
             }
         }
         private static System.Xaml.XamlDirective _freezeDirective;
+
+        // WPF NT: visual inheritance, the position of an element among the children of its parent.
+        internal static System.Xaml.XamlDirective ChildIndex { get; } =
+            new System.Xaml.XamlDirective(DefinitionNamespaceURI, DefinitionChildIndex);
 #endif 
     }
 }

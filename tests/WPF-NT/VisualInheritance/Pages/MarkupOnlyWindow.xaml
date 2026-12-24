@@ -1,0 +1,7 @@
+<local:BaseWindow x:Class="InheritancePages.MarkupOnlyWindow"
+                  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                  xmlns:local="clr-namespace:InheritancePages"
+                  Title="Markup only">
+    <Button x:Name="ok" Content="Loaded by URI" />
+</local:BaseWindow>

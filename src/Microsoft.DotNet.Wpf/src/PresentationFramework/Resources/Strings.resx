@@ -3822,6 +3822,15 @@ Do you want to replace it?</value>
   <data name="UntitledPrintJobDescription" xml:space="preserve">
     <value>Untitled</value>
   </data>
+  <data name="InheritedElementCannotMove" xml:space="preserve">
+    <value>The inherited element '{0}' cannot be placed in a new element, because it cannot be taken out of its parent of type '{1}'.</value>
+  </data>
+  <data name="InheritedElementNotAccessible" xml:space="preserve">
+    <value>The inherited element '{0}' is private in '{1}'. Set x:FieldModifier="protected" on it to change it in a derived class.</value>
+  </data>
+  <data name="InheritedElementTypeChanged" xml:space="preserve">
+    <value>The inherited element '{0}' is of type '{1}'. A derived class cannot change its type to '{2}'.</value>
+  </data>
   <data name="UriNotMatchWithRootType" xml:space="preserve">
     <value>The component '{0}' does not have a resource identified by the URI '{1}'.</value>
   </data>

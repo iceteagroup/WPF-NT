@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 
 using System.ComponentModel;
@@ -1186,7 +1188,21 @@ namespace System.Windows.Controls
             DataGridBoundColumn boundColumn = dataGridColumn as DataGridBoundColumn;
             if (boundColumn != null || comboBoxColumn != null)
             {
-                Binding binding = new Binding(itemProperty.Name);
+                Binding binding = CreateDefaultBinding(itemProperty);
+                if (binding.Path.PathParameters.Count > 0)
+                {
+                    // The path no longer holds the name, which is what sorting needs.
+                    dataGridColumn.SortMemberPath = itemProperty.Name;
+
+                    // A view can't sort by every name: it reads the name as a path too, and a DataView
+                    // doesn't take a comma in it.
+                    MS.Internal.Data.PathParser parser = new MS.Internal.Data.PathParser();
+                    if (parser.Parse(itemProperty.Name).Length == 0 || itemProperty.Name.Contains(','))
+                    {
+                        dataGridColumn.CanUserSort = false;
+                    }
+                }
+
                 if (comboBoxColumn != null)
                 {
                     comboBoxColumn.SelectedItemBinding = binding;
@@ -1220,6 +1236,20 @@ namespace System.Windows.Controls
             }
 
             return dataGridColumn;
+        }
+
+        /// <summary>
+        ///     The binding for a generated column. A name that has a meaning in a property path, such as "Size (mm)",
+        ///     can't be written in one, so its property is passed as a parameter of the path.
+        /// </summary>
+        private static Binding CreateDefaultBinding(ItemPropertyInfo itemProperty)
+        {
+            if (itemProperty.Descriptor is PropertyDescriptor && itemProperty.Name.AsSpan().IndexOfAny("()[]./") >= 0)
+            {
+                return new Binding { Path = new PropertyPath("(0)", itemProperty.Descriptor) };
+            }
+
+            return new Binding(itemProperty.Name);
         }
 
         #endregion

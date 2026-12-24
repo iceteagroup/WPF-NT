@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 /***************************************************************************\
 *
@@ -844,6 +846,16 @@ namespace System.Windows.Markup
             BamlRecordWriter?.WriteDefAttributeKeyType(xamlDefNode);
         }
 
+#if PBTCOMPILER
+        /// <summary>
+        /// True when an element with this name changes an element of the base class instead of creating one.
+        /// </summary>
+        internal virtual bool IsInheritedElement(string name)
+        {
+            return false;
+        }
+#endif
+
         /// <summary>
         /// WriteDefAttribute when attributes of the form x:Whatever are encountered
         /// </summary>
@@ -902,6 +914,19 @@ namespace System.Windows.Markup
                 case XamlReaderHelper.DefinitionName:
                     BamlRecordWriter?.WriteDefAttribute(xamlDefAttributeNode);
                     break;
+
+#if PBTCOMPILER
+                case XamlReaderHelper.DefinitionChildIndex:
+                    if (!int.TryParse(attributeValue, NumberStyles.None, CultureInfo.InvariantCulture, out _))
+                    {
+                        ThrowException(nameof(SR.ParserBadChildIndex), attributeValue,
+                                       xamlDefAttributeNode.LineNumber,
+                                       xamlDefAttributeNode.LinePosition);
+                    }
+
+                    BamlRecordWriter?.WriteDefAttribute(xamlDefAttributeNode);
+                    break;
+#endif
 
                 default:
                     string errorID;

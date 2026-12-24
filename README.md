@@ -51,6 +51,9 @@ every property, collection and event of WPF's elements and of the modern control
 alignment, bindings, styles and themes, in the namespace System.Windows.Controls.Markup. WinForms-NT and MAUI NT
 have the same methods. See [docs/MARKUP.md](docs/MARKUP.md) and samples/FluentMarkup.
 
+A window, page or user control defined in XAML can derive from another one defined in XAML: it shows the inherited
+elements, changes them by name and adds its own. See [docs/VISUAL-INHERITANCE.md](docs/VISUAL-INHERITANCE.md).
+
 SVG files are images like PNGs (&lt;Image Source="/Assets/save.svg"/&gt;, BitmapImage, ImageBrush, Window.Icon),
 drawn as vectors at any size and DPI and tintable to follow a control's foreground. See [docs/SVG.md](docs/SVG.md).
 
