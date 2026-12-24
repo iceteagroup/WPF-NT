@@ -142,6 +142,16 @@
         <target state="translated">MC6003: '{0}:{1}' contém '{2}'. '{0}:{1}' não pode apresentar conteúdo aninhado.</target>
         <note />
       </trans-unit>
+      <trans-unit id="InheritedElementNotAccessible">
+        <source>MC6032: '{0}' is not accessible: it is private or internal in '{1}'. Set {2}:FieldModifier="protected" on it in '{1}', or use a different name.</source>
+        <target state="new">MC6032: '{0}' is not accessible: it is private or internal in '{1}'. Set {2}:FieldModifier="protected" on it in '{1}', or use a different name.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="InheritedElementTypeChanged">
+        <source>MC6033: '{0}' is a '{1}' inherited from '{2}' and cannot become a '{3}'.</source>
+        <target state="new">MC6033: '{0}' is a '{1}' inherited from '{2}' and cannot become a '{3}'.</target>
+        <note />
+      </trans-unit>
       <trans-unit id="IntermediateDirectoryError">
         <source>UM1006: '{0}' directory does not exist and cannot be created.</source>
         <target state="translated">UM1006: o diretório '{0}' não existe e não pode ser criado.</target>
@@ -365,6 +375,11 @@
       <trans-unit id="ParserBadChild">
         <source>MC3008: An element of type '{0}' cannot be set on the complex property '{1}'. They are not compatible types.</source>
         <target state="translated">MC3008: um elemento do tipo '{0}' não pode ser definido na propriedade complexa '{1}'. Eles não são tipos compatíveis.</target>
+        <note />
+      </trans-unit>
+      <trans-unit id="ParserBadChildIndex">
+        <source>MC6034: '{0}' is not a valid value for the ChildIndex attribute. It must be a number, 0 or greater.</source>
+        <target state="new">MC6034: '{0}' is not a valid value for the ChildIndex attribute. It must be a number, 0 or greater.</target>
         <note />
       </trans-unit>
       <trans-unit id="ParserBadConstructorParams">
@@ -905,11 +920,6 @@
       <trans-unit id="StyleUnknownProp">
         <source>MC4009: The property '{0}' cannot be set on Style.</source>
         <target state="translated">MC4009: a propriedade '{0}' não pode ser definida em Style.</target>
-        <note />
-      </trans-unit>
-      <trans-unit id="SubSubClassingNotAllowed">
-        <source>MC6017: '{0}' cannot be the root of a XAML file because it was defined using XAML.</source>
-        <target state="translated">MC6017: '{0}' não pode ser a raiz de um arquivo XAML porque ele foi definido usando XAML.</target>
         <note />
       </trans-unit>
       <trans-unit id="TargetIsNotSupported">

@@ -1,0 +1,31 @@
+<Window x:Class="InheritancePages.BaseWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Base" Width="400" Height="300" WindowStyle="None">
+    <Window.Resources>
+        <SolidColorBrush x:Key="Shared" Color="Red" />
+        <SolidColorBrush x:Key="OnlyBase" Color="Green" />
+        <Style x:Key="Clicking" TargetType="Button">
+            <EventSetter Event="Click" Handler="OnBaseStyleClick" />
+        </Style>
+        <ContextMenu x:Key="Menu">
+            <MenuItem Header="Base item" Click="OnBaseMenuClick" />
+        </ContextMenu>
+        <DataTemplate x:Key="Template">
+            <Button Content="{Binding}" Click="OnBaseTemplateClick" />
+        </DataTemplate>
+    </Window.Resources>
+    <DockPanel x:Name="root">
+        <StackPanel x:Name="buttons" DockPanel.Dock="Bottom" Orientation="Horizontal">
+            <Button x:Name="ok" Content="OK" Click="OnOk" />
+            <Button x:Name="cancel" Content="Cancel" Click="OnCancel" />
+            <Button x:Name="styled" Content="Styled" Style="{StaticResource Clicking}" />
+        </StackPanel>
+        <Grid x:Name="content">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="100" />
+            </Grid.ColumnDefinitions>
+            <TextBox x:Name="name" Text="base" />
+        </Grid>
+    </DockPanel>
+</Window>

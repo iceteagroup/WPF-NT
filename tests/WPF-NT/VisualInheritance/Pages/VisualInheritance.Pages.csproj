@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- XAML classes that derive from XAML classes, here and in the other library (VisualInheritanceTests, tests/WPF-NT/Modern). -->
+  <PropertyGroup>
+    <IsShipping>false</IsShipping>
+    <Platforms>x64;x86;arm64</Platforms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <NoWarn>$(NoWarn);CS1591;IDE1006</NoWarn>
+    <RunAnalyzersDuringBuild>false</RunAnalyzersDuringBuild>
+    <EnableDefaultPageItems>false</EnableDefaultPageItems>
+    <InternalMarkupCompilation>true</InternalMarkupCompilation>
+    <NoInternalTypeHelper>true</NoInternalTypeHelper>
+  </PropertyGroup>
+  <Import Project="$(WpfNtRoot)eng/WPF-NT/WpfNtApp.targets" />
+  <ItemGroup>
+    <ProjectReference Include="../Library/VisualInheritance.Library.csproj" />
+    <Page Include="*.xaml" Generator="MSBuild:Compile" />
+  </ItemGroup>
+</Project>

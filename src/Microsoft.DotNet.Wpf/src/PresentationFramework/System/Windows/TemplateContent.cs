@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 using System.Xaml;
 using System.Xaml.Schema;
@@ -220,6 +222,7 @@ namespace System.Windows
             if (irop != null)
             {
                 TemplateLoadData.RootObject = irop.RootObject;
+                TemplateLoadData.InheritedMarkup = WpfNt.Windows.Markup.InheritedMarkup.GetCurrent(irop.RootObject);
             }
         }
 
@@ -234,7 +237,8 @@ namespace System.Windows
 
             TemplateLoadData.ServiceProviderWrapper.Frames = stack;
 
-            OwnerTemplate.StyleConnector = TemplateLoadData.RootObject as IStyleConnector;
+            OwnerTemplate.StyleConnector = TemplateLoadData.InheritedMarkup?.StyleConnector
+                ?? TemplateLoadData.RootObject as IStyleConnector;
             TemplateLoadData.RootObject = null;
 
             List<PropertyValue> sharedProperties = new List<PropertyValue>();
@@ -1555,6 +1559,7 @@ namespace System.Windows
 
         internal string RootName { get; set; }
         internal object RootObject { get; set; }
+        internal WpfNt.Windows.Markup.InheritedMarkup InheritedMarkup { get; set; }
         internal TemplateContent.ServiceProviderWrapper ServiceProviderWrapper { get; set; }
         internal XamlObjectWriter ObjectWriter { get; set; }
     }

@@ -1,5 +1,7 @@
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 //---------------------------------------------------------------------------
 //
@@ -151,6 +153,7 @@ namespace MS.Internal
                     _name = attributeValue;
                  }
 
+                 _compiler.VerifyInheritedElement(attributeValue);
                  if (_nameField != null || _compiler.IsRootNameScope)
                  {
                      WriteConnectionId();
@@ -345,7 +348,8 @@ namespace MS.Internal
                     _nameField = _compiler.AddNameField(attributeValue, xamlUnknownAttributeNode.LineNumber, xamlUnknownAttributeNode.LinePosition);
                     _name = attributeValue;
 
-                    if (_nameField != null)
+                    _compiler.VerifyInheritedElement(attributeValue);
+                    if (_nameField != null || _compiler.IsInheritedElement(attributeValue))
                     {
                         WriteConnectionId();
                     }
@@ -375,6 +379,11 @@ namespace MS.Internal
             }
 
             _compiler.IsBamlNeeded = true;
+        }
+
+        internal override bool IsInheritedElement(string name)
+        {
+            return _compiler.IsInheritedElement(name);
         }
 
         public override void WriteElementEnd(XamlElementEndNode xamlEndObjectNode)
@@ -789,6 +798,7 @@ namespace MS.Internal
                     _name = attributeValue;
                 }
 
+                _compiler.VerifyInheritedElement(attributeValue);
                 if (_nameField != null || _compiler.IsRootNameScope)
                 {
                     WriteConnectionId();

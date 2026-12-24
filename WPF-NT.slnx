@@ -404,6 +404,16 @@
       <Platform Solution="*|x86" Project="x86" />
       <Platform Solution="*|arm64" Project="arm64" />
     </Project>
+    <Project Path="tests/WPF-NT/VisualInheritance/Library/VisualInheritance.Library.csproj">
+      <Platform Solution="*|x64" Project="x64" />
+      <Platform Solution="*|x86" Project="x86" />
+      <Platform Solution="*|arm64" Project="arm64" />
+    </Project>
+    <Project Path="tests/WPF-NT/VisualInheritance/Pages/VisualInheritance.Pages.csproj">
+      <Platform Solution="*|x64" Project="x64" />
+      <Platform Solution="*|x86" Project="x86" />
+      <Platform Solution="*|arm64" Project="arm64" />
+    </Project>
     <Project Path="tests/WPF-NT/Interop/WpfNt.Interop.Tests.csproj">
       <Platform Solution="*|x64" Project="x64" />
       <Platform Solution="*|x86" Project="x86" />
