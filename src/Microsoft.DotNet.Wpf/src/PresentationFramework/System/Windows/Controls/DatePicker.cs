@@ -45,6 +45,7 @@ namespace System.Windows.Controls
         private bool _disablePopupReopen;
         private DatePickerTextBox _textBox;
         private IDictionary<DependencyProperty, bool> _isHandlerSuspended;
+        private bool _coercingSelectedDate;
         private DateTime? _originalSelectedDate;
 
         #endregion Data
@@ -500,7 +501,19 @@ namespace System.Windows.Controls
             DatePicker dp = d as DatePicker;
 
             // We set _calendar.SelectedDate in order to get _calendar to compute the coerced value
-            dp._calendar.SelectedDate = (DateTime?)value;
+            // The calendar tells its change while it does: setting SelectedDate from there too would raise
+            // SelectedDateChanged twice.
+            bool coercing = dp._coercingSelectedDate;
+            dp._coercingSelectedDate = true;
+            try
+            {
+                dp._calendar.SelectedDate = (DateTime?)value;
+            }
+            finally
+            {
+                dp._coercingSelectedDate = coercing;
+            }
+
             return dp._calendar.SelectedDate;
         }
 
@@ -977,6 +990,11 @@ namespace System.Windows.Controls
         private void Calendar_SelectedDatesChanged(object sender, SelectionChangedEventArgs e)
         {
             Debug.Assert(e.AddedItems.Count < 2);
+
+            if (_coercingSelectedDate)
+            {
+                return;
+            }
 
             if (e.AddedItems.Count > 0 && this.SelectedDate.HasValue && DateTime.Compare((DateTime)e.AddedItems[0], this.SelectedDate.Value) != 0)
             {
