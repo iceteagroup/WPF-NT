@@ -112,9 +112,13 @@ jobs:
 
       # Windows Forms interop (docs/INTEROP.md, "CI"): WindowsFormsIntegration, the sample and the interop tests compile
       # against the WinForms-NT package from nuget.org (eng/WPF-NT/WinFormsNt.targets); the tests run.
+      # Without the job's WPFNT_PREBUILT: Microsoft.Web.WebView2.WinForms joins WpfNtPrebuilt and WPFNT_PREBUILT into one
+      # path, so with both set it looks for WpfNt.Platform.dll under the prebuilt directory twice.
       - name: Windows Forms interop
         if: runner.os == 'Linux'
         run: |
+          unset WPFNT_PREBUILT
+          WPFNT_PREBUILT="${{ github.workspace }}/artifacts/prebuilt"; export -n WPFNT_PREBUILT
           dotnet build src/Microsoft.DotNet.Wpf/src/WindowsFormsIntegration -c Release -p:Platform=${{ matrix.platform }} -p:WpfNtPrebuilt="$WPFNT_PREBUILT" -v:q -nologo
           dotnet build samples/WinFormsInWpf -c Release -p:Platform=${{ matrix.platform }} -p:WpfNtPrebuilt="$WPFNT_PREBUILT" -v:q -nologo
           dotnet build tests/WPF-NT/Interop -c Release -p:Platform=${{ matrix.platform }} -p:WpfNtPrebuilt="$WPFNT_PREBUILT" -v:q -nologo
