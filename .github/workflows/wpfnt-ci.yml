@@ -96,8 +96,10 @@ jobs:
       - name: Build modern-control tests
         run: dotnet build tests/WPF-NT/Modern -c Release -p:Platform=${{ matrix.platform }} -p:WpfNtPrebuilt="$WPFNT_PREBUILT" -v:q -nologo
 
+      # Without the job's WPFNT_PLATFORM (the build platform here): the ThemeMode probes start a new application, which
+      # would take it for the name of a backend (PlatformServices).
       - name: Run modern-control tests
-        run: dotnet artifacts/bin/WpfNt.Modern.Tests/${{ matrix.platform }}/Release/net10.0/WpfNt.Modern.Tests.dll
+        run: env -u WPFNT_PLATFORM dotnet artifacts/bin/WpfNt.Modern.Tests/${{ matrix.platform }}/Release/net10.0/WpfNt.Modern.Tests.dll
 
       - name: Desktop themes are generated from their definitions (docs/themes/CUSTOM.md)
         if: runner.os == 'Linux'
