@@ -193,9 +193,14 @@ converted: `wpf-nt-import` does that, for
 
 1. **WinUI 3** (`Microsoft.UI.Xaml`, the Windows App SDK), including single-project multi-platform ones, and **UWP**
    (`Windows.UI.Xaml`; the same rules, with the UWP namespaces);
-2. **XAML dialects with their own property system and CSS-like selector styles** (`<Style Selector="Button.primary:pointerover">`,
-   `Classes="..."`, styled and direct properties). The tool finds the dialect's root namespace from the project (the
-   package its C# `using`s name), so it does not depend on one framework's names.
+2. **Uno Platform**, with the rules of WinUI, whose API it implements: single projects of the `Uno.Sdk` and the older
+   layout with a shared project (what is specific to it: "From Uno Platform" below);
+3. **Avalonia** (`.axaml`, `<Style Selector="Button.primary:pointerover">`, `Classes="..."`, styled and direct
+   properties), and other XAML dialects with their own property system and CSS-like selector styles. The tool finds the
+   framework's root namespace from the project (the package its C# `using`s name), so it does not depend on one
+   framework's names.
+
+The tool recognizes the source framework by itself: there is no option to choose it.
 
 It is a .NET tool (any OS with .NET 10); the converted project is a `<Project Sdk="IceTeaGroup.WPF-NT">` project that builds
 anywhere WPF NT does.
@@ -247,7 +252,7 @@ element (an unknown element then fails the build at that line), the C# a `#warni
 the statement or member (the build lists it; the error the code causes, if any, is on the next line). The report's
 headings are the rules, so each marker links to its explanation.
 
-## From WinUI 3 (Microsoft.UI.Xaml)
+## From WinUI 3, UWP and Uno Platform
 
 **XAML**
 
@@ -322,7 +327,19 @@ headings are the rules, so each marker links to its explanation.
 **Project**: `Microsoft.WindowsAppSDK`, `Microsoft.Windows.SDK.BuildTools`, CsWinRT and `*.WinUI*` packages are removed;
 `net8.0-windows10.0.x` becomes `net10.0`; `UseWinUI` and the package manifest go.
 
-## From other XAML frameworks with selector styles
+### From Uno Platform
+
+The tables above apply. In addition:
+
+| Uno Platform | WPF NT |
+|---|---|
+| `<Project Sdk="Uno.Sdk">`, its target frameworks (`net10.0-android`, `-ios`, `-browserwasm`, `-desktop`) | `<Project Sdk="IceTeaGroup.WPF-NT">`, `net10.0`; the usings and packages the SDK added implicitly are written out ("Packages" above) |
+| `Platforms/*` (the startup code of each platform) | not copied: one entry point, `App.xaml` |
+| `UnoFeatures` | reported (`PROJECT-FEATURES`): the .NET packages the code uses are referenced, Uno's own are not available |
+| Uno's own namespaces (`Uno.*`) | removed or reported |
+| the older layout with a head per platform and a shared project | import the head that builds for Windows: the shared project's files are converted with it |
+
+## From Avalonia (and other XAML frameworks with selector styles)
 
 **XAML**
 
