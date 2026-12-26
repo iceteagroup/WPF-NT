@@ -733,7 +733,7 @@ answer.Parts.Add(new ChatBoxPart("approval", order));             // a control b
   `Messages.InsertOlder` adds above it and the view stays where it is.
 - **Regions**: `Header`, `InputArea` and `EmptyView` (with templates) replace a whole region, `IsReadOnly` removes the
   input, and `Send(text)` sends from a replaced one.
-- **Colors**: palette names `ChatBox.*` and `Markdown.*`, set by the Android, iOS, Bootstrap and Breeze themes.
+- **Colors**: palette names `ChatBox.*` and `Markdown.*`, set by the Android, iOS, Bootstrap, Breeze and Neumorphic themes.
 
 Messages out of view are laid out and not drawn. Code is shown without syntax colors.
 

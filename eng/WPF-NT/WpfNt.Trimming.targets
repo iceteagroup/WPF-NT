@@ -44,7 +44,7 @@
   </ItemGroup>
 
   <!--
-    Theme assemblies selected by ThemeMode ("Native", "Android", "iOS", "Bootstrap", "Breeze", "System"...) are loaded by pack URI, which the
+    Theme assemblies selected by ThemeMode ("Native", "Android", "iOS", "Bootstrap", "Breeze", "Neumorphic", "System"...) are loaded by pack URI, which the
     trimmer cannot see: keep them whole. From source, or from the prebuilt folder when it has them (the iOS theme is
     there only when its project is in the tree), or all of them (WpfNtRootAllThemes: the WPF-NT project SDK, whose
     package has every theme).
@@ -63,6 +63,8 @@
                          Condition="('$(_WpfNtPrebuiltDir)' == '' And Exists('$(_WpfNtThemeSourceDir)Microsoft.DotNet.Wpf/src/Themes/PresentationFramework.Bootstrap/PresentationFramework.Bootstrap.csproj')) Or Exists('$(_WpfNtPrebuiltDir)lib/PresentationFramework.Bootstrap.dll') Or '$(WpfNtRootAllThemes)' == 'true'" />
     <TrimmerRootAssembly Include="PresentationFramework.Breeze" RootMode="All"
                          Condition="('$(_WpfNtPrebuiltDir)' == '' And Exists('$(_WpfNtThemeSourceDir)Microsoft.DotNet.Wpf/src/Themes/PresentationFramework.Breeze/PresentationFramework.Breeze.csproj')) Or Exists('$(_WpfNtPrebuiltDir)lib/PresentationFramework.Breeze.dll') Or '$(WpfNtRootAllThemes)' == 'true'" />
+    <TrimmerRootAssembly Include="PresentationFramework.Neumorphic" RootMode="All"
+                         Condition="('$(_WpfNtPrebuiltDir)' == '' And Exists('$(_WpfNtThemeSourceDir)Microsoft.DotNet.Wpf/src/Themes/PresentationFramework.Neumorphic/PresentationFramework.Neumorphic.csproj')) Or Exists('$(_WpfNtPrebuiltDir)lib/PresentationFramework.Neumorphic.dll') Or '$(WpfNtRootAllThemes)' == 'true'" />
   </ItemGroup>
 
   <!--

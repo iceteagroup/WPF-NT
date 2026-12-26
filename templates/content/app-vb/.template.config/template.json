@@ -71,6 +71,10 @@
         {
           "choice": "Breeze",
           "description": "KDE Plasma Breeze"
+        },
+        {
+          "choice": "Neumorphic",
+          "description": "Neumorphic (soft UI)"
         }
       ],
       "defaultValue": "None",

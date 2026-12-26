@@ -1,6 +1,6 @@
 # Themes
 
-WPF NT keeps WPF's themes and adds four: two that make applications look native on phones and tablets, and two
+WPF NT keeps WPF's themes and adds five: two that make applications look native on phones and tablets, and three
 desktop looks. An application selects one with the `ThemeMode` property of `Application` (every window) or `Window`
 (one window):
 
@@ -10,6 +10,7 @@ desktop looks. An application selects one with the `ThemeMode` property of `Appl
 | [iOS](IOS.md) | `PresentationFramework.iOS` (WPF NT) | `iOS`, `iOS.Light`, `iOS.Dark` | iOS / iPadOS (Human Interface Guidelines) |
 | [Bootstrap](BOOTSTRAP.md) | `PresentationFramework.Bootstrap` (WPF NT) | `Bootstrap`, `Bootstrap.Light`, `Bootstrap.Dark` | Bootstrap 5.3 (light and dark color modes) |
 | [Breeze](BREEZE.md) | `PresentationFramework.Breeze` (WPF NT) | `Breeze`, `Breeze.Light`, `Breeze.Dark` | KDE Plasma's Breeze, in the user's KDE color scheme |
+| [Neumorphic](NEUMORPHIC.md) | `PresentationFramework.Neumorphic` (WPF NT) | `Neumorphic`, `Neumorphic.Light`, `Neumorphic.Dark` | Soft UI: raised and inset parts of one matte surface |
 | Fluent | `PresentationFramework.Fluent` (WPF) | `System`, `Light`, `Dark` | Windows 11 |
 | Aero2 | `PresentationFramework.Aero2` (WPF) | `None` (the default) | Windows 10, WPF's default theme |
 
@@ -18,11 +19,11 @@ desktop looks. An application selects one with the `ThemeMode` property of `Appl
 ```
 
 ```csharp
-Application.Current.ThemeMode = ThemeMode.Native;            // also ThemeMode.Android, .iOS, .Bootstrap, .Breeze
+Application.Current.ThemeMode = ThemeMode.Native;            // also ThemeMode.Android, .iOS, .Bootstrap, .Breeze, .Neumorphic
 window.ThemeMode = new ThemeMode("Bootstrap.Dark");           // names are case-insensitive in XAML
 ```
 
-- `Android`, `iOS`, `Bootstrap`, `Breeze`, `System` and `Native` follow the system's light/dark setting (on Win32 the
+- `Android`, `iOS`, `Bootstrap`, `Breeze`, `Neumorphic`, `System` and `Native` follow the system's light/dark setting (on Win32 the
   registry, elsewhere the platform's `ISystemSettings.PrefersDarkTheme`: Android's night mode, iOS's appearance, the
   desktop's GTK or KDE theme); `.Light` and `.Dark` (and Fluent's `Light`, `Dark`) fix it. `Breeze` and `Native` on KDE
   Plasma go further and take the colors of the user's color scheme (BREEZE.md). `Native` is `Android` on Android, `iOS`
@@ -45,7 +46,8 @@ window.ThemeMode = new ThemeMode("Bootstrap.Dark");           // names are case-
   generated from a JSON definition that extends Bootstrap or Breeze, selected with `ThemeMode="<Name>"`
   ([CUSTOM.md](CUSTOM.md)), made with the theme builder or by hand ([THEME-BUILDER.md](THEME-BUILDER.md)).
 - `ThemeMode` is an experimental WPF API (`WPF0001`); WPF NT's added modes and static properties
-  (`ThemeMode.Android`, `ThemeMode.iOS`, `ThemeMode.Bootstrap`, `ThemeMode.Breeze`, `ThemeMode.Native`) are listed in
+  (`ThemeMode.Android`, `ThemeMode.iOS`, `ThemeMode.Bootstrap`, `ThemeMode.Breeze`, `ThemeMode.Neumorphic`,
+  `ThemeMode.Native`) are listed in
   docs/PATCHES.md.
 
 ## Common styles
@@ -54,19 +56,19 @@ Every theme styles the same controls; what differs is their look. Beyond each co
 mode's dictionary defines the same keyed styles, with the names of WPF's Fluent theme, so an application styles a
 control once and gets each theme's version of it:
 
-| Key | For | Fluent | Android | iOS | Bootstrap | Breeze |
-| --- | --- | --- | --- | --- | --- | --- |
-| `AccentButtonStyle` | `Button` | accent button | filled button | filled button | `btn-primary` | default button |
-| `SubtleButtonStyle` | `ButtonBase` | subtle button | text button | plain button | frameless button | flat button |
-| `DangerButtonStyle` | `ButtonBase` | critical fill | filled, error color | destructive filled button | `btn-danger` | negative color |
-| `SwitchStyle` | `ToggleButton`, `CheckBox` | ToggleSwitch | Material switch | UISwitch | `form-switch` | switch |
-| `DisplayTextBlockStyle` | `TextBlock` | Display | Display medium | Large title | `display` | display |
-| `TitleLargeTextBlockStyle` | `TextBlock` | Title large | Headline large | Title 1 | `h1` | heading 1 |
-| `TitleTextBlockStyle` | `TextBlock` | Title | Headline small | Title 2 | `h2` | heading 2 |
-| `SubtitleTextBlockStyle` | `TextBlock` | Subtitle | Title large | Title 3 | `h4` | heading 4 |
-| `BodyTextBlockStyle` | `TextBlock` | Body | Body medium | Body | body | body |
-| `BodyStrongTextBlockStyle` | `TextBlock` | Body strong | Label large | Headline | semibold body | semibold body |
-| `CaptionTextBlockStyle` | `TextBlock` | Caption | Body small | Caption 1 | `small` | small |
+| Key | For | Fluent | Android | iOS | Bootstrap | Breeze | Neumorphic |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `AccentButtonStyle` | `Button` | accent button | filled button | filled button | `btn-primary` | default button | raised, accent text |
+| `SubtleButtonStyle` | `ButtonBase` | subtle button | text button | plain button | frameless button | flat button | flat, raised on hover |
+| `DangerButtonStyle` | `ButtonBase` | critical fill | filled, error color | destructive filled button | `btn-danger` | negative color | critical fill |
+| `SwitchStyle` | `ToggleButton`, `CheckBox` | ToggleSwitch | Material switch | UISwitch | `form-switch` | switch | inset track, raised knob |
+| `DisplayTextBlockStyle` | `TextBlock` | Display | Display medium | Large title | `display` | display | display |
+| `TitleLargeTextBlockStyle` | `TextBlock` | Title large | Headline large | Title 1 | `h1` | heading 1 | heading 1 |
+| `TitleTextBlockStyle` | `TextBlock` | Title | Headline small | Title 2 | `h2` | heading 2 | heading 2 |
+| `SubtitleTextBlockStyle` | `TextBlock` | Subtitle | Title large | Title 3 | `h4` | heading 4 | heading 4 |
+| `BodyTextBlockStyle` | `TextBlock` | Body | Body medium | Body | body | body | body |
+| `BodyStrongTextBlockStyle` | `TextBlock` | Body strong | Label large | Headline | semibold body | semibold body | semibold body |
+| `CaptionTextBlockStyle` | `TextBlock` | Caption | Body small | Caption 1 | `small` | small | small |
 
 ```xml
 <Button Content="Delete" Style="{DynamicResource DangerButtonStyle}" />
@@ -86,7 +88,7 @@ The theme dictionaries are generated; edit their sources and run the theme's gen
 | --- | --- | --- |
 | Android | `PresentationFramework.Android/Resources`, `Styles` | `eng/WPF-NT/generate-android-theme.py` |
 | iOS | `PresentationFramework.iOS/Resources`, `Styles` | `PresentationFramework.iOS/generate-themes.py` |
-| Bootstrap, Breeze | `PresentationFramework.<Theme>/<Theme>.theme.json` (palette, tokens, metrics, glyphs), `Themes/DesktopShared/Styles` (shared), `Styles` (own) | `eng/WPF-NT/generate-desktop-themes.py` |
+| Bootstrap, Breeze, Neumorphic | `PresentationFramework.<Theme>/<Theme>.theme.json` (palette, tokens, metrics, glyphs), `Themes/DesktopShared/Styles` (shared), `Styles` (own) | `eng/WPF-NT/generate-desktop-themes.py` |
 
 ## Side by side
 
@@ -98,6 +100,7 @@ same for all of them. Android and iOS get more room for their touch-size control
 | --- | --- | --- |
 | Bootstrap | ![Bootstrap, light](../images/themes/bootstrap-light.png) | ![Bootstrap, dark](../images/themes/bootstrap-dark.png) |
 | Breeze | ![Breeze, light](../images/themes/breeze-light.png) | ![Breeze, dark](../images/themes/breeze-dark.png) |
+| Neumorphic | ![Neumorphic, light](../images/themes/neumorphic-light.png) | ![Neumorphic, dark](../images/themes/neumorphic-dark.png) |
 | Fluent | ![Fluent, light](../images/themes/gallery-fluent-light.png) | ![Fluent, dark](../images/themes/gallery-fluent-dark.png) |
 | Android | ![Android, light](../images/themes/gallery-android-light.png) | ![Android, dark](../images/themes/gallery-android-dark.png) |
 | iOS | ![iOS, light](../images/themes/gallery-ios-light.png) | ![iOS, dark](../images/themes/gallery-ios-dark.png) |

@@ -72,7 +72,7 @@
   </PropertyGroup>
   <ItemGroup Condition="'$(WpfNtBrowserLazyLoad)' != 'false'">
     <!-- The themes ThemeMode and the Windows theme names select (Aero2 is the default theme and stays). -->
-    <WpfNtBrowserLazyAssembly Include="PresentationFramework.Aero;PresentationFramework.AeroLite;PresentationFramework.Classic;PresentationFramework.Luna;PresentationFramework.Royale;PresentationFramework.Fluent;PresentationFramework.Android;PresentationFramework.iOS;PresentationFramework.Bootstrap;PresentationFramework.Breeze" />
+    <WpfNtBrowserLazyAssembly Include="PresentationFramework.Aero;PresentationFramework.AeroLite;PresentationFramework.Classic;PresentationFramework.Luna;PresentationFramework.Royale;PresentationFramework.Fluent;PresentationFramework.Android;PresentationFramework.iOS;PresentationFramework.Bootstrap;PresentationFramework.Breeze;PresentationFramework.Neumorphic" />
     <!-- Printing and XPS, UI Automation's client, the data-binding helpers for System.Data, System.Core and System.Drawing. -->
     <WpfNtBrowserLazyAssembly Include="ReachFramework;UIAutomationClient;UIAutomationClientSideProviders;PresentationFramework-SystemData;PresentationFramework-SystemCore;PresentationFramework-SystemDrawing;System.Windows.Presentation" />
     <!-- Framework assemblies WPF references and a page seldom runs. -->

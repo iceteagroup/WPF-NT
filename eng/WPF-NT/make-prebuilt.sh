@@ -57,8 +57,8 @@ translations() {
 translations "$app"
 [ -f "$out/lib/de/PresentationFramework.resources.dll" ] || { echo "make-prebuilt: the translations of PresentationFramework are missing from $app" >&2; exit 1; }
 # The theme assemblies ThemeMode loads by pack URI (eng/WPF-NT/WpfNtApp.targets references them): Fluent, Android,
-# Bootstrap, Breeze, and iOS when its project is in the tree.
-themes="PresentationFramework.Fluent PresentationFramework.Android PresentationFramework.Bootstrap PresentationFramework.Breeze"
+# Bootstrap, Breeze, Neumorphic, and iOS when its project is in the tree.
+themes="PresentationFramework.Fluent PresentationFramework.Android PresentationFramework.Bootstrap PresentationFramework.Breeze PresentationFramework.Neumorphic"
 [ -f "$root/src/Microsoft.DotNet.Wpf/src/Themes/PresentationFramework.iOS/PresentationFramework.iOS.csproj" ] && themes="$themes PresentationFramework.iOS"
 for theme in $themes; do
   [ -f "$out/lib/$theme.dll" ] || { echo "make-prebuilt: $theme.dll is missing from $out/lib" >&2; exit 1; }

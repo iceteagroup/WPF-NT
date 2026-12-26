@@ -1001,12 +1001,12 @@ namespace MS.Internal.WpfNt.Mcp
             return screen with { Bounds = Scaled(screen.Bounds), WorkArea = Scaled(screen.WorkArea), Scale = scale };
         }
 
-        /// <summary>The application's <see cref="Application.ThemeMode"/> (Light, Dark, System, Android, iOS, Bootstrap, Breeze, Native, None).</summary>
+        /// <summary>The application's <see cref="Application.ThemeMode"/> (Light, Dark, System, Android, iOS, Bootstrap, Breeze, Neumorphic, Native, None).</summary>
         internal static void SetTheme(string theme)
         {
             Application application = Application.Current ?? throw new McpToolException("the application has no Application object: the theme is set per window (ThemeMode)");
             // Every ThemeMode value, in any case: None, System, Light, Dark, Native, a WPF NT theme family (Android, iOS,
-            // Bootstrap, Breeze) or a registered one, each family also with .Light or .Dark (ThemeModeConverter).
+            // Bootstrap, Breeze, Neumorphic) or a registered one, each family also with .Light or .Dark (ThemeModeConverter).
             ThemeMode mode;
             try
             {
@@ -1021,7 +1021,7 @@ namespace MS.Internal.WpfNt.Mcp
 
             if (!ThemeManager.IsValidThemeMode(mode))
             {
-                throw new McpToolException($"unknown theme '{theme}' (None, System, Light, Dark, Native, Android, iOS, Bootstrap, Breeze or a registered theme, a family also with .Light or .Dark)");
+                throw new McpToolException($"unknown theme '{theme}' (None, System, Light, Dark, Native, Android, iOS, Bootstrap, Breeze, Neumorphic or a registered theme, a family also with .Light or .Dark)");
             }
 
             application.ThemeMode = mode;

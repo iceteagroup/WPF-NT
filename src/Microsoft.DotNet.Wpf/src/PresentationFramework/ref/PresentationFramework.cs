@@ -1861,6 +1861,7 @@ namespace System.Windows
         public static System.Windows.ThemeMode iOS { get { throw null; } }
         public static System.Windows.ThemeMode Light { get { throw null; } }
         public static System.Windows.ThemeMode Native { get { throw null; } }
+        public static System.Windows.ThemeMode Neumorphic { get { throw null; } }
         public static System.Windows.ThemeMode None { get { throw null; } }
         public static System.Windows.ThemeMode System { get { throw null; } }
         public string Value { get { throw null; } }

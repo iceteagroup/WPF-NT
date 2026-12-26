@@ -227,7 +227,7 @@ Notes:
   `RichTextBox` document reformats only the changed paragraphs.
 - Figures and floaters are placed beside a single line and do not move to the next column or page.
 - The XPS code is upstream WPF and builds, but is not covered by tests yet.
-- The Android, iOS, Bootstrap and Breeze themes do not style `DocumentViewer` and `FlowDocumentReader` (they keep the Aero2 look).
+- The Android, iOS, Bootstrap, Breeze and Neumorphic themes do not style `DocumentViewer` and `FlowDocumentReader` (they keep the Aero2 look).
 
 ### Imaging
 
@@ -325,6 +325,7 @@ winmm's and not routed; `SoundPlayerAction` plays through the media backend (abo
 | iOS theme (`ThemeMode="iOS"`, `iOS.Light`, `iOS.Dark`) | Supported | Supported | Supported | Supported | Supported |
 | Bootstrap theme (Bootstrap 5.3; `ThemeMode="Bootstrap"`, `Bootstrap.Light`, `Bootstrap.Dark`) | Partial | Partial | Partial | Partial | Partial |
 | Breeze theme (KDE Plasma; `ThemeMode="Breeze"`, `Breeze.Light`, `Breeze.Dark`; the user's KDE color scheme) | Partial | Partial | Partial | Partial | Partial |
+| Neumorphic theme (soft UI; `ThemeMode="Neumorphic"`, `Neumorphic.Light`, `Neumorphic.Dark`) | Partial | Partial | Partial | Partial | Partial |
 | `ThemeMode="Native"` (Android on Android, iOS on iOS, Breeze on KDE Plasma, Fluent elsewhere) | Supported | Supported | Supported | Supported | Supported |
 | Classic, Aero, AeroLite, Luna and Royale themes | Partial | Partial | Partial | Partial | Partial |
 | Ribbon (`System.Windows.Controls.Ribbon`: `Ribbon`, `RibbonWindow`, galleries, quick access toolbar) | Partial | Partial | Partial | Partial | Partial |
@@ -336,7 +337,7 @@ Notes:
   Windows 11), its icons (check marks, chevrons, carets, ...) come from a bundled stand-in built from Microsoft's Fluent
   UI System Icons (MIT); outside Windows the accent colors come from the platform's accent (macOS `controlAccentColor`, X11 XSETTINGS or KDE's `AccentColor`) with derived shades, else Windows 11's default blue palette. An application sets its own accent, live, with
   `WpfNt.Theming.Accent.Color` (null: the system's; docs/themes/README.md, "Accent color"; tests `AccentTests`). The Fluent theme is not yet covered by snapshot tests.
-- Bootstrap and Breeze: WPF NT additions, usable on any platform, sharing one set of control styles
+- Bootstrap, Breeze and Neumorphic: WPF NT additions, usable on any platform, sharing one set of control styles
   (`Themes/DesktopShared`). Partial: covered by the headless gallery and theme-mode tests only, not yet checked on a
   real KDE Plasma session; Breeze reads the user's color scheme when the theme is applied, not when it changes later.
   Screenshots: `docs/images/themes/`.

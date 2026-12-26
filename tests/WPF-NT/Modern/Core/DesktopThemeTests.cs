@@ -14,9 +14,9 @@ using WpfNt.Platform.Windowing;
 namespace WpfNt.Modern.Tests;
 
 /// <summary>
-/// The desktop themes, Bootstrap (PresentationFramework.Bootstrap) and Breeze (PresentationFramework.Breeze), and the
-/// theme modes that select them: galleries of the standard controls in light and dark
-/// (artifacts/snapshots/modern/Themes/{Bootstrap,Breeze}.{light,dark}.png), the ThemeMode plumbing, "Native" picking
+/// The desktop themes, Bootstrap (PresentationFramework.Bootstrap), Breeze (PresentationFramework.Breeze) and Neumorphic
+/// (PresentationFramework.Neumorphic), and the theme modes that select them: galleries of the standard controls in light and dark
+/// (artifacts/snapshots/modern/Themes/{Bootstrap,Breeze,Neumorphic}.{light,dark}.png), the ThemeMode plumbing, "Native" picking
 /// Breeze on KDE Plasma, and Breeze taking the colors of the user's KDE color scheme (kdeglobals).
 /// </summary>
 public sealed class DesktopThemeTests : ModernTest
@@ -89,11 +89,11 @@ public sealed class DesktopThemeTests : ModernTest
         }
     }
 
-    /// <summary>The four dictionaries load, every resource in them can be created, and they define the theme's parts.</summary>
+    /// <summary>The dictionaries load, every resource in them can be created, and they define the theme's parts.</summary>
     [Test]
     public void DictionariesLoad()
     {
-        foreach (string family in new[] { "Bootstrap", "Breeze" })
+        foreach (string family in new[] { "Bootstrap", "Breeze", "Neumorphic" })
         {
             foreach (string variant in new[] { "Light", "Dark" })
             {
@@ -145,7 +145,7 @@ public sealed class DesktopThemeTests : ModernTest
     [Test]
     public void EveryThemeHasTheCommonStyles()
     {
-        foreach (string mode in new[] { "Light", "Dark", "Android.Light", "Android.Dark", "iOS.Light", "iOS.Dark", "Bootstrap.Light", "Bootstrap.Dark", "Breeze.Light", "Breeze.Dark" })
+        foreach (string mode in new[] { "Light", "Dark", "Android.Light", "Android.Dark", "iOS.Light", "iOS.Dark", "Bootstrap.Light", "Bootstrap.Dark", "Breeze.Light", "Breeze.Dark", "Neumorphic.Light", "Neumorphic.Dark" })
         {
             try
             {
@@ -211,6 +211,7 @@ public sealed class DesktopThemeTests : ModernTest
         Equal("Breeze.Light", ((ThemeMode)converter.ConvertFromInvariantString("breeze.light")).Value);
         Equal(ThemeMode.Bootstrap, new ThemeMode("Bootstrap"));
         Equal(ThemeMode.Breeze, new ThemeMode("Breeze"));
+        Equal(ThemeMode.Neumorphic, new ThemeMode("Neumorphic"));
         Throws<ArgumentException>(() => new Window().ThemeMode = new ThemeMode("Breeze.Blue"));
     }
 
@@ -218,19 +219,21 @@ public sealed class DesktopThemeTests : ModernTest
     [Test]
     public void WindowThemeMode()
     {
-        // The window backgrounds: Bootstrap's body background, Breeze's window background.
+        // The window backgrounds: Bootstrap's body background, Breeze's and Neumorphic's window backgrounds.
         var expected = new Dictionary<string, Color>
         {
             ["Bootstrap.Light"] = Color.FromRgb(0xFF, 0xFF, 0xFF),
             ["Bootstrap.Dark"] = Color.FromRgb(0x21, 0x25, 0x29),
             ["Breeze.Light"] = Color.FromRgb(239, 240, 241),
             ["Breeze.Dark"] = Color.FromRgb(32, 35, 38),
+            ["Neumorphic.Light"] = Color.FromRgb(0xE3, 0xE6, 0xED),
+            ["Neumorphic.Dark"] = Color.FromRgb(0x24, 0x27, 0x2E),
         };
 
         // Breeze following the system must not pick up a KDE color scheme of the machine running the tests.
         WithEnvironment(new() { ["XDG_CURRENT_DESKTOP"] = "GNOME", ["KDE_FULL_SESSION"] = null }, () =>
         {
-            foreach (string family in new[] { "Bootstrap", "Breeze" })
+            foreach (string family in new[] { "Bootstrap", "Breeze", "Neumorphic" })
             {
                 try
                 {
@@ -262,6 +265,99 @@ public sealed class DesktopThemeTests : ModernTest
                 }
             }
         });
+    }
+
+    /// <summary>
+    /// The neumorphic theme's text does not rely on its shadows: every text color has a contrast of at least 4.5:1
+    /// (WCAG AA) on the surfaces it is drawn on, light and dark.
+    /// </summary>
+    [Test]
+    public void NeumorphicTextContrast()
+    {
+        static double Luminance(Color c)
+        {
+            static double Channel(byte v)
+            {
+                double s = v / 255.0;
+                return s <= 0.03928 ? s / 12.92 : Math.Pow((s + 0.055) / 1.055, 2.4);
+            }
+
+            return (0.2126 * Channel(c.R)) + (0.7152 * Channel(c.G)) + (0.0722 * Channel(c.B));
+        }
+
+        (string Text, string[] Surfaces)[] pairs =
+        {
+            ("WindowForeground", new[] { "WindowBackground", "PopupBackground", "HoverBackground", "SelectionBackground" }),
+            ("ControlForeground", new[] { "ControlBackground", "ControlHoverBackground", "ControlPressedBackground" }),
+            ("DefaultForeground", new[] { "DefaultBackground", "DefaultHoverBackground", "DefaultPressedBackground", "InputBackground" }),
+            ("InputForeground", new[] { "InputBackground" }), ("MutedForeground", new[] { "WindowBackground", "PopupBackground" }),
+            ("HeaderForeground", new[] { "HeaderBackground" }), ("TabForeground", new[] { "InputBackground" }),
+            ("TooltipForeground", new[] { "TooltipBackground" }), ("Link", new[] { "WindowBackground", "PopupBackground" }),
+            ("OnAccent", new[] { "Accent" }), ("OnAccentSoft", new[] { "AccentSoft" }), ("OnDangerFill", new[] { "DangerFill" }),
+            ("Danger", new[] { "WindowBackground", "DangerSoft" }), ("Success", new[] { "WindowBackground", "SuccessSoft" }),
+            ("Warning", new[] { "WindowBackground", "WarningSoft" }), ("Info", new[] { "WindowBackground", "InfoSoft" }),
+        };
+        foreach (string variant in new[] { "Light", "Dark" })
+        {
+            var dictionary = new ResourceDictionary { Source = new Uri(ThemesOf("Neumorphic") + "Neumorphic." + variant + ".xaml") };
+            foreach ((string text, string[] surfaces) in pairs)
+            {
+                foreach (string surface in surfaces)
+                {
+                    double a = Luminance((Color)dictionary["Neumorphic." + text]), b = Luminance((Color)dictionary["Neumorphic." + surface]);
+                    double contrast = (Math.Max(a, b) + 0.05) / (Math.Min(a, b) + 0.05);
+                    True(contrast >= 4.5, $"{variant}: {text} on {surface} is {contrast:0.00}:1");
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// Raised and inset parts (SoftBorder): a button has light above it and shade below, a text field shade inside its top
+    /// edge and light inside the bottom one; a checked toggle button is inset, a disabled button flat.
+    /// </summary>
+    [Test]
+    public void NeumorphicDepth()
+    {
+        foreach (string variant in new[] { "Light", "Dark" })
+        {
+            try
+            {
+                FrameworkElement At(FrameworkElement element, double left, double top)
+                {
+                    element.Width = 100;
+                    element.Height = 40;
+                    Canvas.SetLeft(element, left);
+                    Canvas.SetTop(element, top);
+                    return element;
+                }
+
+                var canvas = new Canvas();
+                canvas.Children.Add(At(new Button(), 40, 40));
+                canvas.Children.Add(At(new TextBox(), 200, 40));
+                canvas.Children.Add(At(new ToggleButton { IsChecked = true }, 40, 140));
+                canvas.Children.Add(At(new Button { IsEnabled = false }, 200, 140));
+                HeadlessWindow window = Show(new Window { Content = canvas }, "Neumorphic." + variant, 360, 240);
+                int Gray(int x, int y)
+                {
+                    Color c = PixelAt(window, x, y);
+                    return c.R + c.G + c.B;
+                }
+
+                int surface = Gray(170, 110);
+                True(Gray(90, 38) > surface, variant + ": light above the button");
+                True(Gray(90, 82) < surface, variant + ": shade below the button");
+                True(Gray(250, 43) < surface, variant + ": shade inside the top of the field");
+                True(Gray(250, 77) > surface, variant + ": light inside the bottom of the field");
+                True(Gray(90, 143) < surface, variant + ": the checked button is inset");
+                Equal(surface, Gray(90, 183));
+                Equal(surface, Gray(250, 183));
+            }
+            finally
+            {
+                CloseOwn();
+            }
+        }
     }
 
     /// <summary>Native is Breeze in a KDE Plasma session on Linux, Fluent in other desktop sessions.</summary>
@@ -528,7 +624,7 @@ public sealed class DesktopThemeTests : ModernTest
     {
         WithEnvironment(new() { ["XDG_CURRENT_DESKTOP"] = "GNOME", ["KDE_FULL_SESSION"] = null }, () =>
         {
-            foreach (string family in new[] { "Bootstrap", "Breeze" })
+            foreach (string family in new[] { "Bootstrap", "Breeze", "Neumorphic" })
             {
                 foreach (bool dark in new[] { false, true })
                 {
@@ -599,7 +695,7 @@ public sealed class DesktopThemeTests : ModernTest
     }
 
     /// <summary>
-    /// The gallery for every theme WPF NT supports besides Bootstrap and Breeze (Gallery above), with the same controls:
+    /// The gallery for every theme WPF NT supports besides Bootstrap, Breeze and Neumorphic (Gallery above), with the same controls:
     /// Android, iOS and Fluent in light and dark, and Aero2 (no theme mode).
     /// artifacts/snapshots/modern/Themes/Gallery.{Android,iOS,Fluent}.{light,dark}.png, Gallery.Aero2.png.
     /// </summary>

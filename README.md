@@ -35,7 +35,7 @@ compatibility layer: generated jump stubs (4,300 lines of C) and a signal handle
 What WPF NT supports on each platform: [docs/FEATURES.md](docs/FEATURES.md); the design: [docs/PLAN.md](docs/PLAN.md).
 
 Applications choose a look with WPF's ThemeMode: besides Aero2 and Fluent, WPF NT has Android (Material 3), iOS,
-Bootstrap and KDE Breeze themes, and ThemeMode="Native" picks the platform's own. See [docs/themes](docs/themes/README.md).
+Bootstrap, KDE Breeze and Neumorphic (soft UI) themes, and ThemeMode="Native" picks the platform's own. See [docs/themes](docs/themes/README.md).
 
 WPF NT also runs in web browsers, as WebAssembly (samples/HelloWasm and the Northwind Dashboard in Chromium). Every blocking call has an asynchronous form that works on all platforms (await app.RunAsync(window),
 await dialog.ShowDialogAsync(), await MessageBox.ShowAsync(...)), so one code base also runs in browsers without
@@ -224,7 +224,7 @@ hand).
     DirectWriteForwarder.Managed (the C++/CLI DirectWriteForwarder it was ported from is in dotnet/wpf) and
     System.Printing.Managed (upstream's System.Printing keeps its ref and Resources);
   - WindowsFormsIntegration (WPF NT's own, upstream's was removed) and the themes
-    Themes/PresentationFramework.{Android,iOS,Bootstrap,Breeze} (Bootstrap and Breeze share Themes/DesktopShared).
+    Themes/PresentationFramework.{Android,iOS,Bootstrap,Breeze,Neumorphic} (the last three share Themes/DesktopShared).
 - tests/WPF-NT/: WPF NT's tests and test applications.
 - Solution folders in WPF-NT.slnx: WPF-NT (WPF NT's own projects, including the modern controls WpfNt.Modern),
   upstream (dotnet/wpf's projects), samples, tests.

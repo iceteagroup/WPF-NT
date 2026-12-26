@@ -48,7 +48,7 @@ dotnet new wpf-nt -n MyApp --android --ios --reference sdk
 
 | Option | Values | Default |
 |---|---|---|
-| `--theme` | `None` (classic WPF look), or a `ThemeMode` value such as `System`, `Light`, `Dark`, `Native`, `Bootstrap`, `Breeze` | `None` |
+| `--theme` | `None` (classic WPF look), or a `ThemeMode` value such as `System`, `Light`, `Dark`, `Native`, `Bootstrap`, `Breeze`, `Neumorphic` | `None` |
 | `--ui` | `designer` (MainWindow.xaml + code-behind) or `markup` (fluent C# markup, no XAML window) | `designer` |
 | `--mcp` | `debug` calls `Application.EnableMcp()` in Debug builds only, `always` in every build, `off` never | `debug` |
 | `--android`, `--ios`, `--browser` | add the platform head (Android and iOS are target frameworks of the app; browser is a separate WebAssembly project) | off |

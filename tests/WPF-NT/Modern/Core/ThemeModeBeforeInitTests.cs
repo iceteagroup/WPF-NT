@@ -41,6 +41,9 @@ public sealed class ThemeModeBeforeInitTests : ModernTest
     public void Breeze_RightAfterNewApplication() => Expect("Breeze", "PresentationFramework.Breeze;component/Themes/Breeze.");
 
     [Test]
+    public void Neumorphic_RightAfterNewApplication() => Expect("Neumorphic", "PresentationFramework.Neumorphic;component/Themes/Neumorphic.");
+
+    [Test]
     public void BreezeDark_RightAfterNewApplication() => Expect("Breeze.Dark", "PresentationFramework.Breeze;component/Themes/Breeze.Dark.xaml");
 
     private static void Expect(string mode, string dictionary)

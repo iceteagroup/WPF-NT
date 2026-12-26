@@ -65,7 +65,7 @@ Each piece of WinForms-NT's design, and what it is in WPF NT:
 | Idle: `NTDispatcher.HasPendingWork`, `NTWindowManager.HasPendingPaint` | A probe at `DispatcherPriority.ApplicationIdle` (it runs only when no input, layout, render or data binding work is queued) and `RenderStatus.IsIdle` (every change rendered and presented), for a quiet period | `WpfNt.Platform/Windowing/RenderStatus.cs` |
 | `ScriptRunner` of the runner (`CompatHost.cs`) | None: WPF NT had no script engine. The engine is new, in the framework (`McpScript`, `McpEngine`) | `PresentationFramework/WpfNt/Mcp/Agent` |
 | The runner `winforms-nt` | The runner `wpf-nt` (Linux, macOS: unmodified Windows builds on WPF NT; `wpf-nt check`), now with the commands `run` and `mcp` | `WpfNt.Runner` |
-| Theme: `Application.SetTheme`, `WINFORMS_NT_THEME` | `Application.ThemeMode` (Fluent's `Light`/`Dark`/`System`, `Android`, `iOS`, `Bootstrap`, `Breeze`, `Native`; [themes](themes/README.md)); `WPFNT_THEME` at start | `PresentationFramework/.../ThemeMode.cs` |
+| Theme: `Application.SetTheme`, `WINFORMS_NT_THEME` | `Application.ThemeMode` (Fluent's `Light`/`Dark`/`System`, `Android`, `iOS`, `Bootstrap`, `Breeze`, `Neumorphic`, `Native`; [themes](themes/README.md)); `WPFNT_THEME` at start | `PresentationFramework/.../ThemeMode.cs` |
 | Controls, properties, text | `FrameworkElement` (`Name`, `AutomationProperties.AutomationId`), the logical tree (`LogicalTreeHelper`) and the visual tree (`VisualTreeHelper`), dependency properties, automation peers (`UIElementAutomationPeer`) and their patterns | WPF |
 | PNG pictures (`Bitmap.Save`) | `PngBitmapEncoder` (WPF NT's managed WIC) | `PresentationCore/WpfNt/Imaging` |
 
