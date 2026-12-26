@@ -884,7 +884,9 @@ internal sealed class Rewriter : CSharpSyntaxRewriter
 
         // The dialect's App.Initialize (it only loads the XAML): WPF's generated code does it.
         if (Dialect && name == "Initialize" && node.Modifiers.Any(SyntaxKind.OverrideKeyword) && node.ParameterList.Parameters.Count == 0
-            && node.Body?.Statements.All(s => s.ToString().Contains("XamlLoader.Load(this)", StringComparison.Ordinal)) == true)
+            && (node.Body?.Statements.All(s => s.ToString().Contains("XamlLoader.Load(this)", StringComparison.Ordinal)) == true
+                || (node.ExpressionBody?.Expression is InvocationExpressionSyntax { ArgumentList.Arguments: [{ Expression: ThisExpressionSyntax }] } load
+                    && load.Expression.ToString().EndsWith("XamlLoader.Load", StringComparison.Ordinal))))
         {
             _ctx.Add(ImportOutcome.Converted, "CS-INITIALIZE", line, "Application.Initialize (loading the XAML) removed: InitializeComponent does it");
             return null;

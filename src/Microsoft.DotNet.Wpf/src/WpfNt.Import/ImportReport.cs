@@ -65,7 +65,7 @@ public sealed class ImportReport
         md.AppendLine($"|---|---|---|");
         md.AppendLine($"| {Of(ImportOutcome.Converted).Count()} | {Of(ImportOutcome.Approximated).Count()} | {Of(ImportOutcome.Left).Count()} |");
         md.AppendLine();
-        md.AppendLine("Left items are marked in the files: `<!-- wpf-nt-import: RULE ... -->` in XAML, `#warning wpf-nt-import: RULE ...` in C# (a build lists them as warnings, each naming its rule below).");
+        md.AppendLine("Left items are marked in the files: `<!-- wpf-nt-import: RULE ... -->` in XAML, `#warning wpf-nt-import: RULE ...` in C#. A build lists only the C# ones as warnings, each naming its rule below; items of the project itself (packages, references) are only in this report.");
         md.AppendLine();
         md.AppendLine("Files are named as in the source project (XAML files of other extensions are .xaml now, .resw files .resx). Lines are the source file's, except for C# left items: the converted file's line of the marker.");
         foreach (ImportOutcome outcome in new[] { ImportOutcome.Left, ImportOutcome.Approximated, ImportOutcome.Converted })

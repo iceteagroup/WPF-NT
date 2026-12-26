@@ -209,8 +209,11 @@ anywhere WPF NT does.
 dotnet tool install -g IceTeaGroup.WPF-NT.Import --prerelease   # or: dotnet tool update -g IceTeaGroup.WPF-NT.Import --prerelease
 wpf-nt-import MyApp/MyApp.csproj                 # or the project's folder; writes MyApp.WpfNt/ next to it
 wpf-nt-import MyApp -o ../MyApp.WpfNt --force    # another folder; --force writes to a non-empty one
-cd MyApp.WpfNt && dotnet build                   # the left items are build warnings: "wpf-nt-import: RULE ..."
+cd MyApp.WpfNt && dotnet build                   # left items in C# are build warnings: "wpf-nt-import: RULE ..."
 ```
+
+Only the left items in C# are build warnings. Those in XAML are comments in the file, and those of the project itself
+(packages, references, features) are only in `IMPORT-REPORT.md`: read the report for the whole list.
 
 Options: `-o/--output <folder>`, `--force`, `--sdk-version <v>` (the WPF-NT version written to `global.json`; default
 the tool's), `--no-analyzers`, `--version`. The source project is never changed.

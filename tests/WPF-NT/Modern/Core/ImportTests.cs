@@ -602,6 +602,47 @@ public sealed class ImportTests : ModernTest
     }
 
     [Test]
+    public void Selector_AppInitializeThatOnlyLoadsTheXamlIsRemoved()
+    {
+        const string AppXaml = "<Application xmlns=\"https://acme.example/ui\" xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\" x:Class=\"App.App\" />\n";
+        foreach ((string shape, string initialize, bool removed) in new[]
+        {
+            ("expression", "public override void Initialize() => AcmeXamlLoader.Load(this);", true),
+            ("qualified", "public override void Initialize() => Acme.Markup.Xaml.AcmeXamlLoader.Load(this);", true),
+            ("block", "public override void Initialize() { AcmeXamlLoader.Load(this); }", true),
+            ("other", "public override void Initialize() => Configure(this);", false),
+        })
+        {
+            string root = WriteProject("initialize-" + shape,
+                ("App.csproj", "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><OutputType>WinExe</OutputType><TargetFramework>net8.0</TargetFramework></PropertyGroup><ItemGroup><PackageReference Include=\"Acme\" Version=\"11.0.0\" /></ItemGroup></Project>"),
+                ("App.axaml", AppXaml),
+                ("App.axaml.cs", "using Acme;\nusing Acme.Controls;\nusing Acme.Markup.Xaml;\nnamespace App;\npublic partial class App : Application\n{\n    " + initialize + "\n\n    public int Kept => 1;\n}\n"));
+            string output = root + "-out";
+            try
+            {
+                ImportReport report = Importer.Run(root, new ImportOptions { Output = output });
+                Equal(SourceKind.SelectorXaml, report.Source);
+                string cs = File.ReadAllText(Path.Combine(output, "App.xaml.cs"));
+
+                // WPF's Application has no Initialize to override (CS0115): the generated InitializeComponent loads the XAML.
+                True(cs.Contains("Initialize()", StringComparison.Ordinal) != removed, shape + ": " + cs);
+                True(!removed || !cs.Contains("InitializeComponent", StringComparison.Ordinal), shape + ": " + cs);
+                True(cs.Contains("public int Kept => 1;", StringComparison.Ordinal), shape + ": " + cs);
+                string[] entries = report.Entries.Where(e => e.Rule == "CS-INITIALIZE").Select(e => $"{e.Outcome} {e.File}:{e.Line} {e.Message}").ToArray();
+                Equal(removed ? "Converted App.axaml.cs:7 Application.Initialize (loading the XAML) removed: InitializeComponent does it" : string.Empty, string.Join("; ", entries));
+            }
+            finally
+            {
+                Directory.Delete(root, true);
+                if (Directory.Exists(output))
+                {
+                    Directory.Delete(output, true);
+                }
+            }
+        }
+    }
+
+    [Test]
     public void Samples_ProjectNamespaceUnderTheFrameworkRoot()
     {
         // An application whose own namespace starts with the framework's root (Acme.Store): it is kept, the framework's

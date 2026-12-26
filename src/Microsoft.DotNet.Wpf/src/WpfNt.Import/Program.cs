@@ -19,7 +19,8 @@ internal static class Program
           --no-analyzers          do not add the analyzers to the converted project
           --version               the tool's version
 
-        Then: cd <output>; dotnet build (left items are listed as warnings: wpf-nt-import: RULE, see IMPORT-REPORT.md).
+        Then: cd <output>; dotnet build. Left items in C# are listed as warnings (wpf-nt-import: RULE); those in XAML are
+        comments in the files, and those of the project itself are only in IMPORT-REPORT.md, which lists them all.
         """;
 
     private static int Main(string[] args)
