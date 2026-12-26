@@ -241,7 +241,10 @@ converted with the project's: import the head that builds for Windows.
 **Packages**: the source framework's are removed: for a selector-style dialect, every package with a part named after
 its root namespace (or starting with it: `Root`, `Root.Desktop`, `RootUI.Diagnostics`); a library's adapter to the
 framework (`Library.Root`) becomes the library itself, at the latest version (`Version="*"`, to pin). Versions kept
-centrally (`Directory.Packages.props`, `$(Property)` versions) are written to the project. A WinUI project built with a
+centrally (`Directory.Packages.props`, `$(Property)` versions) are written to the project, with
+`ManagePackageVersionsCentrally` off. `Nullable`, `ImplicitUsings` and `LangVersion` of a `Directory.Build.props` are
+written to it too; with `ImplicitUsings`, `ImportedGlobalUsings.cs` has the two usings WPF projects do not get
+(`System.IO`, `System.Net.Http`). A WinUI project built with a
 project SDK of its own (`<Project Sdk="Name.Sdk">`) got usings of the XAML namespaces and packages implicitly: the
 converted project has `ImplicitUsings`, `Nullable`, global usings of `System.IO` and WPF's namespaces (`System.Windows`,
 `.Controls`, `.Data`, `.Input`, `.Media`, `.Navigation`, in `ImportedGlobalUsings.cs`) and the `Microsoft.Extensions` packages (logging, dependency injection,
@@ -284,7 +287,12 @@ headings are the rules, so each marker links to its explanation.
 | `InfoBar`, `ProgressRing`, `ContentDialog`, `ToggleSwitch`, `ColorPicker`, `RatingControl`, `PersonPicture`, `SplitView`, icons | the `m:` controls of the same names (docs/MODERN.md) |
 | `NumberBox` (`SmallChange`, `LargeChange`, `SpinButtonPlacementMode`) | `m:NumericUpDown` (`Increment`, `LargeIncrement`, `SpinButtonPlacement`) |
 | `AutoSuggestBox` (`Text`, `PlaceholderText`, `Header`, `ItemsSource`, `ItemTemplate`, `TextMemberPath`, `QueryIcon`, `IsSuggestionListOpen`; `TextChanged`, `SuggestionChosen`, `QuerySubmitted`) | `m:AutoSuggestBox` (the same members and events, with WinUI's typed senders; docs/MODERN.md) |
-| `AppBarButton`, `CommandBar`, `HyperlinkButton`, `CalendarDatePicker`, `ItemsRepeater`... | approximated: `Button` (icon as content, label as tooltip), `ToolBar`, `Button`, `DatePicker`, `ItemsControl`... |
+| `AppBarButton`, `CommandBar`, `HyperlinkButton`, `CalendarDatePicker`... | approximated: `Button` (icon as content, label as tooltip), `ToolBar`, `Button`, `DatePicker`... |
+| `ItemsRepeater` | `ItemsControl` (approximated), its `Layout` as the `ItemsPanel`, as an `ItemsView`'s below |
+| a `Text` binding on a `Run`, a `Value` binding on a `ProgressBar` | the same with `Mode=OneWay` (WPF's two-way default fails on a read-only property) |
+| `Flyout` `Placement="BottomEdgeAlignedRight"`... | the side, `"Bottom"`; `Full` is `"Auto"` (approximated) |
+| `{prefix:Responsive Narrow=8, Wide=24}` of the platform's toolkit | `24`, the wide layout's value (approximated: `m:Adaptive.StateTriggers` for the narrow one) |
+| the platform toolkit's `TabBar`, `NavigationBar`, `ChipGroup`, `Chip` | left: `m:TabBar`, `m:NavigationBar`, `m:ChipGroup`, `m:ChipLabel` |
 | `NavigationView` (`MenuItems`, `FooterMenuItems`, `PaneTitle`, `Header`, its content), `NavigationViewItem` (`Icon`, also `Icon="Home"`) | `m:NavigationShell` (`MenuItems`, `FooterItems`, `PaneHeader`, `Header`, `Content`), `m:NavigationShellItem`; `PaneDisplayMode` → `DisplayMode` (`Top` approximated as `Left`); separators, headers, nested items, `AutoSuggestBox` and the pane's other parts left |
 | `SelectorBar`, `SelectorBarItem` (`Text`, `IsSelected`) | `m:SegmentedButton` with `m:Segment`s (`Text`; the selected one as `SelectedIndex`) |
 | `ScrollView` | `ScrollViewer` (approximated: scroll modes, zoom and anchoring are not converted) |
@@ -373,6 +381,10 @@ The tables above apply. In addition:
 | `{Binding #name.Prop}` | `{Binding Prop, ElementName=name}` |
 | `{Binding $parent[T].Prop}`, `$parent[T;1]`, `$self` | `RelativeSource AncestorType={x:Type T}` (`AncestorLevel`), `RelativeSource Self` |
 | `{Binding !Prop}` | `Converter={x:Static m:Converters.Not}` |
+| `StringConverters`, `ObjectConverters`, `BoolConverters` | `m:Converters` (`IsNotNullOrEmpty`: an `m:StringIsNullOrEmptyConverter` with `Invert` in the root's resources) |
+| `ThemeVariantScope RequestedThemeVariant="Dark"` | a `Decorator` with `m:ModernTheme.IsDark="True"` (approximated: WPF NT's own controls follow it, WPF's the window's `ThemeMode`) |
+| `Flyout` `Placement="BottomEdgeAlignedRight"`, `Pointer`... | the side, `"Bottom"`; `"Auto"` (approximated) |
+| `Text` binding on a `Run`, `Value` binding on a `ProgressBar` | the same with `Mode=OneWay` |
 | `Bounds.Width`/`Height` | `ActualWidth`/`ActualHeight` |
 | `{CompiledBinding}`, `x:DataType`, `x:CompileBindings` | `{Binding}`; removed |
 | `IsVisible="False"` / bound | `Visibility="Collapsed"` / `m:Visible.IsVisible` (`Mode=OneWay`) |
@@ -383,7 +395,7 @@ The tables above apply. In addition:
 | `ToggleSwitch IsChecked`, `Content` | `m:ToggleSwitch IsOn`, `Header` |
 | `NumericUpDown` (`ShowButtonSpinner="False"`) | `m:NumericUpDown` (`SpinButtonPlacement="Hidden"`) |
 | `RenderTransformOrigin="50%,50%"` | `"0.5,0.5"` |
-| `CanResize`, `SystemDecorations`, client-area hints | `ResizeMode`, `WindowStyle`; removed |
+| `CanResize`, `SystemDecorations`, `WindowDecorations`, client-area hints | `ResizeMode`, `WindowStyle`; removed |
 | `BoxShadow`, `Transitions`, `Style.Animations` | left (an `Effect`; WPF NT's Motion) |
 | `<name>res://Assembly/path` resource URIs | `pack://application:,,,/Assembly;component/path` |
 
@@ -410,8 +422,9 @@ The project's own namespaces are never mapped, even when they start with the dia
 | `Dispatcher.UIThread.Post(...)`, `InvokeAsync`, `CheckAccess` | `Application.Current.Dispatcher.BeginInvoke(new Action(...))`, `InvokeAsync`, `CheckAccess` |
 | `this.FindControl<T>("n")`, `e.NameScope.Find<T>("PART")`, `OnApplyTemplate(TemplateAppliedEventArgs)` | `(T)FindName("n")`, `GetTemplateChild("PART") as T`, `public override void OnApplyTemplate()` |
 | `*XamlLoader.Load(this)`, `Application.Initialize` | `InitializeComponent()`; removed |
-| `OnFrameworkInitializationCompleted` with the desktop lifetime's `MainWindow` | `OnStartup`: `MainWindow = ...; MainWindow.Show();` (other lifetimes dropped) |
-| `Main` with the app builder (`AppBuilder.Configure<App>()...StartWith...`) | `var app = new App(); app.InitializeComponent(); app.Run();` (`[STAThread]`, the project's `StartupObject`) |
+| `OnFrameworkInitializationCompleted` with the desktop lifetime's `MainWindow` | `OnStartup` with the same statements, on the application (`desktop.ShutdownMode` → `ShutdownMode`, `desktop` → `this`), and `MainWindow.Show();` at the end (other lifetimes dropped) |
+| `IClassicDesktopStyleApplicationLifetime`, `Application.Current.ApplicationLifetime` elsewhere | `Application`, `Application.Current` |
+| `Main` with the app builder (`AppBuilder.Configure<App>()...StartWith...`) | `var app = new App(); app.InitializeComponent(); app.Run();` (`[STAThread]`, the project's `StartupObject`); the statements around it are kept, and an application made in `Configure(() => new App { ... })` |
 | `Render(DrawingContext)`, `[TemplatePart("P", typeof(T))]`, `BindingOperations.DoNothing` | `OnRender(DrawingContext)`, `[TemplatePart(Name = "P", Type = typeof(T))]`, `Binding.DoNothing` |
 | `IMultiValueConverter.Convert(IList<object?> values, ...)` | WPF's interface (`object[]`, `ConvertBack`) implemented over it |
 | the class of a XAML file without `partial` | `partial` |
@@ -420,7 +433,7 @@ The project's own namespaces are never mapped, even when they start with the dia
 | `Design.IsDesignMode` | `DesignerProperties.GetIsInDesignMode(...)` |
 | `WindowNotificationManager` (`Show(content, NotificationType, expiration)`, `CloseAll`) | `m:WindowNotificationManager` (WPF NT, over `NotificationHost`) |
 | `Color.Parse`, `Brush.Parse`, `AssetLoader.Open` | `ColorConverter.ConvertFromString`, `new BrushConverter().ConvertFromString`, `Application.GetResourceStream(uri).Stream` |
-| `Classes.Add/Remove/Set`, storage provider pickers, lifetimes | left: `Classes.SetNames`, `Microsoft.Win32` dialogs with `ShowDialogAsync`, `Application` |
+| `Classes.Add/Remove/Set`, storage provider pickers, `ShutdownRequested`, single-view lifetimes | left: `Classes.SetNames`, `Microsoft.Win32` dialogs with `ShowDialogAsync`, `Application.Exit` or `Window.Closing`, `Application` |
 
 **Defaults made explicit** (WPF NT changes nothing; the tool writes the source framework's default where WPF's differs):
 `UpdateSourceTrigger=PropertyChanged` on `TextBox.Text` bindings, `Maximum="100"` on sliders, `ContentStringFormat`

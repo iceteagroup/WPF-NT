@@ -42,6 +42,18 @@ public sealed class XamlConverter
     private static readonly HashSet<string> s_panels = new(StringComparer.Ordinal) { "StackPanel", "Grid", "WrapPanel", "DockPanel", "Canvas", "UniformGrid", "VirtualizingStackPanel", "Panel" };
     private static readonly HashSet<string> s_textInputs = new(StringComparer.Ordinal) { "TextBox", "PasswordBox", "ComboBox", "DatePicker", "AutoCompleteBox", "MaskedTextBox" };
     private static readonly HashSet<string> s_popups = new(StringComparer.Ordinal) { "ContextMenu", "ToolTip", "Popup", "Flyout", "MenuFlyout" };
+
+    // The window widths of the platform toolkit's Responsive extension, the ones for a desktop window first.
+    private static readonly string[] s_responsiveWidths = { "Wide", "Widest", "Normal", "Narrow", "Narrowest" };
+
+    // The platform toolkit's controls WPF NT has its own of.
+    private static readonly Dictionary<string, string> s_platformControls = new(StringComparer.Ordinal)
+    {
+        ["TabBar"] = "m:TabBar (Placement=\"Top\" or \"Bottom\")", ["TabBarItem"] = "m:TabBarItem (Content, Icon, Badge)",
+        ["NavigationBar"] = "m:NavigationBar (Title, Content, PrimaryCommands, SecondaryCommands)",
+        ["ChipGroup"] = "m:ChipGroup", ["Chip"] = "m:ChipLabel",
+    };
+
     private static readonly Dictionary<string, string> s_events = new(StringComparer.Ordinal)
     {
         ["Tapped"] = "MouseLeftButtonUp", ["DoubleTapped"] = "MouseDoubleClick", ["RightTapped"] = "MouseRightButtonUp",
@@ -216,6 +228,14 @@ public sealed class XamlConverter
                     continue;
                 }
 
+                // A value per window width ({utu:Responsive Narrow=8, Wide=24}): the widest layout's, which WPF NT's windows start with.
+                if (ext is not null && ext.Name == prefix + ":Responsive" && s_responsiveWidths.Select(ext.Get).FirstOrDefault(v => v is not null) is { } wide)
+                {
+                    _ctx.Add(ImportOutcome.Approximated, "XAML-RESPONSIVE", Line(extension.Parent), $"{extension.Name.LocalName}=\"{extension.Value}\" → \"{wide}\" (the wide layout's value: use m:Adaptive.StateTriggers for the narrow one)");
+                    extension.Value = wide;
+                    continue;
+                }
+
                 _ctx.Add(ImportOutcome.Left, "XAML-PLATFORM", Line(extension.Parent), $"{extension.Name.LocalName}=\"{extension.Value}\" removed: the markup extension is the source platform's ({clr})");
                 extension.Remove();
             }
@@ -230,7 +250,7 @@ public sealed class XamlConverter
 
             foreach (XElement e in used.Where(e => !e.Name.LocalName.Contains('.', StringComparison.Ordinal)))
             {
-                Mark(e, "XAML-PLATFORM", $"<{decl.Name.LocalName}:{e.Name.LocalName}> is the source platform's ({clr}): no WPF NT counterpart; rewrite it with WPF elements");
+                Mark(e, "XAML-PLATFORM", $"<{decl.Name.LocalName}:{e.Name.LocalName}> is the source platform's ({clr}): {(s_platformControls.TryGetValue(e.Name.LocalName, out string? use) ? "WPF NT has " + use + "; its members differ" : "no WPF NT counterpart; rewrite it with WPF elements")}");
             }
         }
     }
@@ -367,6 +387,26 @@ public sealed class XamlConverter
                 }
             }
 
+            return;
+        }
+
+        if (local == "ThemeVariantScope")
+        {
+            el.Name = Presentation + "Decorator";
+            string theme = "no theme of its own";
+            if (el.Attribute("RequestedThemeVariant") is { } variant && !MarkupExtension.IsExtension(variant.Value))
+            {
+                if (variant.Value is "Dark" or "Light")
+                {
+                    theme = variant.Value == "Dark" ? "m:ModernTheme.IsDark=\"True\"" : "m:ModernTheme.IsDark=\"False\"";
+                    el.SetAttributeValue(Modern + "ModernTheme.IsDark", variant.Value == "Dark" ? "True" : "False");
+                    _needsModern = true;
+                }
+
+                variant.Remove();
+            }
+
+            _ctx.Add(ImportOutcome.Approximated, "XAML-THEME", Line(el), $"ThemeVariantScope → a Decorator, {theme} (it reaches WPF NT's own controls; WPF's controls and theme resources follow the window's ThemeMode)");
             return;
         }
 
@@ -841,14 +881,14 @@ public sealed class XamlConverter
                 el.SetAttributeValue("ResizeMode", "NoResize");
                 attr.Remove();
                 return;
-            case "SystemDecorations":
+            case "SystemDecorations" or "WindowDecorations":
                 if (attr.Value == "None")
                 {
                     el.SetAttributeValue("WindowStyle", "None");
                 }
 
                 attr.Remove();
-                _ctx.Add(ImportOutcome.Approximated, "XAML-WINDOW", line, $"SystemDecorations=\"{attr.Value}\" → WindowStyle");
+                _ctx.Add(ImportOutcome.Approximated, "XAML-WINDOW", line, $"{name}=\"{attr.Value}\" → {(attr.Value == "None" ? "WindowStyle=\"None\"" : "WPF's own decorations (WindowStyle)")}");
                 return;
             case "ExtendClientAreaToDecorationsHint" or "TransparencyLevelHint" or "ExtendClientAreaChromeHints" or "ExtendClientAreaTitleBarHeightHint" or "WindowDecorationMargin":
                 _ctx.Add(ImportOutcome.Approximated, "XAML-WINDOW", line, $"Window {name} removed (use WPF's WindowChrome for a custom title bar)");
@@ -868,6 +908,11 @@ public sealed class XamlConverter
                     attr.Remove();
                 }
 
+                return;
+            case "Placement" when el.Name.Namespace == Modern && local.EndsWith("Flyout", StringComparison.Ordinal) && !MarkupExtension.IsExtension(attr.Value) && attr.Value is not ("Auto" or "Top" or "Bottom" or "Left" or "Right"):
+                string side = Regex.Match(attr.Value, "^(Top|Bottom|Left|Right)EdgeAligned") is { Success: true } edge ? edge.Groups[1].Value : "Auto";
+                _ctx.Add(ImportOutcome.Approximated, "XAML-FLYOUT", line, $"{local}.Placement=\"{attr.Value}\" → \"{side}\" (WPF NT's flyouts are placed on a side of their target, not aligned with its edge)");
+                attr.Value = side;
                 return;
             case "BoxShadow":
                 Mark(el, "XAML-BOXSHADOW", $"BoxShadow=\"{attr.Value}\" removed: use an Effect (DropShadowEffect) on the element");
@@ -1190,15 +1235,18 @@ public sealed class XamlConverter
     // roots of the item templates are unwrapped (the ListBoxItem is the container).
     private void ConvertItemsViews()
     {
-        foreach (XElement view in _root.Descendants(Presentation + "ItemsView").ToList())
+        foreach (XElement view in _root.Descendants().Where(e => e.Name == Presentation + "ItemsView" || e.Name == Presentation + "ItemsRepeater").ToList())
         {
             int line = Line(view);
-            bool none = (string?)view.Attribute("SelectionMode") == "None";
+            // An ItemsRepeater has the same layouts, without selection or scrolling of its own.
+            string from = view.Name.LocalName;
+            bool repeater = from == "ItemsRepeater";
+            bool none = repeater || (string?)view.Attribute("SelectionMode") == "None";
             string list = none ? "ItemsControl" : "ListBox";
             view.Name = Presentation + list;
             if (none)
             {
-                view.Attribute("SelectionMode")!.Remove();
+                view.Attribute("SelectionMode")?.Remove();
             }
 
             var differs = new List<string>();
@@ -1221,20 +1269,20 @@ public sealed class XamlConverter
             XElement? layout = null;
             if (view.Attribute("Layout") is { } layoutAttribute)
             {
-                Mark(view, "XAML-ITEMSVIEW", $"ItemsView Layout=\"{layoutAttribute.Value}\" removed: set the {list}'s ItemsPanel (an ItemsPanelTemplate of a StackPanel, WrapPanel or UniformGrid)");
+                Mark(view, "XAML-ITEMSVIEW", $"{from} Layout=\"{layoutAttribute.Value}\" removed: set the {list}'s ItemsPanel (an ItemsPanelTemplate of a StackPanel, WrapPanel or UniformGrid)");
                 layoutAttribute.Remove();
             }
 
-            foreach (XElement child in view.Elements().Where(e => e.Name.Namespace == Presentation && e.Name.LocalName.StartsWith("ItemsView.", StringComparison.Ordinal)).ToList())
+            foreach (XElement child in view.Elements().Where(e => e.Name.Namespace == Presentation && e.Name.LocalName.StartsWith(from + ".", StringComparison.Ordinal)).ToList())
             {
-                string property = child.Name.LocalName.Substring("ItemsView.".Length);
+                string property = child.Name.LocalName.Substring(from.Length + 1);
                 if (property == "Layout")
                 {
                     layout = child;
                 }
                 else if (property is "ScrollView" or "ItemTransitionProvider" or "VerticalScrollController" or "HorizontalScrollController")
                 {
-                    Mark(child, "XAML-ITEMSVIEW", $"ItemsView.{property} removed: the {list} scrolls with its own ScrollViewer (set ScrollViewer.* attached properties on it)", remove: true);
+                    Mark(child, "XAML-ITEMSVIEW", $"{from}.{property} removed: the {list} scrolls with its own ScrollViewer (set ScrollViewer.* attached properties on it)", remove: true);
                 }
                 else
                 {
@@ -1248,7 +1296,7 @@ public sealed class XamlConverter
             {
                 XAttribute? a = source?.Attribute(name);
                 a?.Remove();
-                return a?.Value;
+                return a is not null && MarkupExtension.IsExtension(a.Value) ? ConvertExtension(view, name, a.Value) : a?.Value;
             }
 
             XElement? panel = null;
@@ -1261,7 +1309,7 @@ public sealed class XamlConverter
                     if (spacing is not null || horizontal)
                     {
                         // A StackPanel: WPF's VirtualizingStackPanel has no m:Layout.Spacing.
-                        panel = new XElement(Presentation + (spacing is null ? "VirtualizingStackPanel" : "StackPanel"));
+                        panel = new XElement(Presentation + (spacing is null && !repeater ? "VirtualizingStackPanel" : "StackPanel"));
                         if (horizontal)
                         {
                             panel.SetAttributeValue("Orientation", "Horizontal");
@@ -1384,12 +1432,16 @@ public sealed class XamlConverter
             if (none)
             {
                 // An ItemsControl does not scroll: a ScrollViewer around its items, as the ItemsView's.
-                AddChild(view, new XElement(Presentation + "ItemsControl.Template",
-                    new XElement(Presentation + "ControlTemplate", new XAttribute("TargetType", "ItemsControl"),
-                        new XElement(Presentation + "ScrollViewer", new XAttribute("Focusable", "False"),
-                            new XAttribute("HorizontalScrollBarVisibility", horizontalScroll ?? "Disabled"),
-                            new XAttribute("VerticalScrollBarVisibility", verticalScroll ?? "Auto"),
-                            new XElement(Presentation + "ItemsPresenter")))));
+                if (!repeater)
+                {
+                    AddChild(view, new XElement(Presentation + "ItemsControl.Template",
+                        new XElement(Presentation + "ControlTemplate", new XAttribute("TargetType", "ItemsControl"),
+                            new XElement(Presentation + "ScrollViewer", new XAttribute("Focusable", "False"),
+                                new XAttribute("HorizontalScrollBarVisibility", horizontalScroll ?? "Disabled"),
+                                new XAttribute("VerticalScrollBarVisibility", verticalScroll ?? "Auto"),
+                                new XElement(Presentation + "ItemsPresenter")))));
+                }
+
                 if (minWidth is not null || minHeight is not null)
                 {
                     var style = new XElement(Presentation + "Style", new XAttribute("TargetType", "ContentPresenter"));
@@ -1429,7 +1481,7 @@ public sealed class XamlConverter
 
             _needsModern |= panel?.Attributes().Any(a => a.Name.Namespace == Modern) == true;
             string panelText = panel is null ? "its own panel" : $"a {panel.Name.LocalName}";
-            _ctx.Add(ImportOutcome.Approximated, "XAML-ITEMSVIEW", line, $"ItemsView → {list}{(none ? " in a ScrollViewer (SelectionMode=\"None\")" : string.Empty)}, the {kind} as {panelText} in its ItemsPanel; the items are {(none ? "not selectable" : "ListBoxItems (WPF's selection and keyboard behavior, the selection as an accent border)")}{(differs.Count > 0 ? "; " + string.Join("; ", differs) : string.Empty)}");
+            _ctx.Add(ImportOutcome.Approximated, "XAML-ITEMSVIEW", line, $"{from} → {list}{(none && !repeater ? " in a ScrollViewer (SelectionMode=\"None\")" : string.Empty)}, the {kind} as {panelText} in its ItemsPanel; the items are {(none ? "not selectable" : "ListBoxItems (WPF's selection and keyboard behavior, the selection as an accent border)")}{(differs.Count > 0 ? "; " + string.Join("; ", differs) : string.Empty)}");
         }
 
         // The item templates' ItemContainer roots: the list's container is the ListBoxItem; the content is the template.
@@ -1515,6 +1567,18 @@ public sealed class XamlConverter
 
     // ---- Markup extensions ----------------------------------------------------------------------------------------------
 
+    // The key of the StringIsNullOrEmptyConverter with Invert that a file's root gets for StringConverters.IsNotNullOrEmpty.
+    private const string HasText = "ImportHasText";
+
+    // The dialects' ready-made converters: WPF NT's.
+    private static readonly Dictionary<string, string> s_staticConverters = new(StringComparer.Ordinal)
+    {
+        ["StringConverters.IsNullOrEmpty"] = "m:Converters.StringIsNullOrEmpty", ["StringConverters.IsNotNullOrEmpty"] = HasText,
+        ["ObjectConverters.IsNull"] = "m:Converters.IsNull", ["ObjectConverters.IsNotNull"] = "m:Converters.IsNotNull",
+        ["ObjectConverters.Equal"] = "m:Converters.EqualsParameter", ["ObjectConverters.NotEqual"] = "m:Converters.NotEqualsParameter",
+        ["BoolConverters.Not"] = "m:Converters.Not", ["BoolConverters.And"] = "m:Converters.And", ["BoolConverters.Or"] = "m:Converters.Or",
+    };
+
     /// <summary>Converts an attribute's markup extension; null removes the attribute (left, marked).</summary>
     private string? ConvertExtension(XElement el, string attribute, string value)
     {
@@ -1553,6 +1617,22 @@ public sealed class XamlConverter
             case "Binding":
                 ConvertBindingPath(el, attribute, ext);
                 break;
+            case "x:Static" when _ctx.Kind == SourceKind.SelectorXaml && ext.Positional.FirstOrDefault() is { } member && s_staticConverters.TryGetValue(member, out string? converter):
+                _needsModern = true;
+                if (converter == HasText)
+                {
+                    XElement resources = RootResources();
+                    if (!resources.Elements().Any(r => (string?)r.Attribute(X + "Key") == HasText))
+                    {
+                        resources.AddFirst(new XElement(Modern + "StringIsNullOrEmptyConverter", new XAttribute(X + "Key", HasText), new XAttribute("Invert", "True")));
+                    }
+
+                    _ctx.Add(ImportOutcome.Converted, "XAML-CONVERTER", line, $"{member} → an m:StringIsNullOrEmptyConverter with Invert ({HasText}) in the root's resources");
+                    return $"{{StaticResource {HasText}}}";
+                }
+
+                _ctx.Add(ImportOutcome.Converted, "XAML-CONVERTER", line, $"{member} → {converter} (WPF NT)");
+                return $"{{x:Static {converter}}}";
             case "OnPlatform" or "OnFormFactor":
                 string? pick = ext.Get("Default") ?? ext.Positional.FirstOrDefault() ?? ext.Get("Desktop") ?? ext.Get("Windows");
                 Mark(el, "XAML-ONPLATFORM", $"{{{ext.Name}}} on {attribute}: the default value is used ({pick ?? "none"}); WPF NT has no per-platform markup (use OperatingSystem in code)");
@@ -1720,6 +1800,13 @@ public sealed class XamlConverter
         {
             ext.Set("UpdateSourceTrigger", "PropertyChanged");
             _ctx.Add(ImportOutcome.Converted, "XAML-DEFAULTS", line, "TextBox.Text binding: UpdateSourceTrigger=PropertyChanged (the source's default; WPF's is LostFocus)");
+        }
+
+        // These two bind two-way by default in WPF, which fails at run time on a property without a setter.
+        if ((local, attribute) is ("Run", "Text") or ("ProgressBar", "Value") && ext.Get("Mode") is null)
+        {
+            ext.Set("Mode", "OneWay");
+            _ctx.Add(ImportOutcome.Converted, "XAML-DEFAULTS", line, $"{local}.{attribute} binding: Mode=OneWay (WPF's default is TwoWay, which fails on a read-only property)");
         }
 
         if (attribute is "Content" or "Header" && ext.Get("StringFormat") is { } format)

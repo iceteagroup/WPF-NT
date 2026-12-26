@@ -71,13 +71,15 @@ public sealed class CSharpConverter
             map.AddRange(new (string, string?)[]
             {
                 (r + ".Controls.Primitives", "System.Windows.Controls.Primitives"),
-                (r + ".Controls.ApplicationLifetimes", null),
+                (r + ".Controls.ApplicationLifetimes", "System.Windows"),
+                (r + ".Controls.Documents", "System.Windows.Documents"),
                 (r + ".Controls.Templates", "System.Windows.Controls.Modern"),
                 (r + ".Controls.Shapes", "System.Windows.Shapes"),
                 (r + ".Controls.Notifications", "System.Windows.Controls.Modern"),
                 (r + ".Controls.Presenters", "System.Windows.Controls"),
                 (r + ".Controls", "System.Windows.Controls"),
                 (r + ".Data.Converters", "System.Windows.Data"),
+                (r + ".Data.Core", null),
                 (r + ".Data", "System.Windows.Data"),
                 (r + ".Input", "System.Windows.Input"),
                 (r + ".Interactivity", "System.Windows"),
@@ -254,6 +256,7 @@ public sealed class CSharpConverter
         ("SuspendingEventArgs", "CS-LIFETIME", "suspension: WPF applications are not suspended (handle Application.Exit or Window.Closing to save state)"),
         ("Color.TryParse", "CS-COLOR", "color parsing: (Color)ColorConverter.ConvertFromString(text) in a try block"),
         ("Matrix.Create", "CS-MATRIX", "matrix factories: new Matrix(m11, m12, m21, m22, offsetX, offsetY), or Matrix.Scale/Rotate on a Matrix"),
+        ("BindingPlugins", "CS-VALIDATION", "binding validation plugins: remove the code; WPF's bindings validate with data annotations only through ValidationRules or INotifyDataErrorInfo"),
         ("ShutdownRequested", "CS-LIFETIME", "the shutdown request of the application lifetime: handle Application.Exit or Window.Closing"),
         ("ICustomDrawOperation", "CS-RENDER", "custom draw operations: draw in OnRender with WPF's DrawingContext (or a DrawingVisual)"),
         ("ImmediateDrawingContext", "CS-RENDER", "custom draw operations: draw in OnRender with WPF's DrawingContext (or a DrawingVisual)"),
@@ -282,7 +285,8 @@ public sealed class CSharpConverter
             string own = node is BlockSyntax ? string.Empty : OwnText(node);
             foreach ((string pattern, string rule, string message) in s_left)
             {
-                if (own.Contains(pattern, StringComparison.Ordinal))
+                // (Environment.SpecialFolder.ApplicationData is .NET's, not the source's ApplicationData.)
+                if (own.Replace("SpecialFolder.ApplicationData", string.Empty, StringComparison.Ordinal).Contains(pattern, StringComparison.Ordinal))
                 {
                     int line = source.Lines.GetLineFromPosition(node.SpanStart).LineNumber;
                     if (!lines.TryGetValue(line, out List<(string, string)>? list))
@@ -320,10 +324,11 @@ public sealed class CSharpConverter
         return source.WithChanges(changes).ToString();
     }
 
-    // A node's text without the statements and members nested in it (they are marked themselves).
+    // A node's text without its comments and the statements and members nested in it (they are marked themselves).
     private static string OwnText(SyntaxNode node)
     {
-        var nested = node.DescendantNodes().Where(n => n != node && (n is StatementSyntax and not BlockSyntax || n is MemberDeclarationSyntax)).Select(n => n.Span).ToList();
+        var nested = node.DescendantNodes().Where(n => n != node && (n is StatementSyntax and not BlockSyntax || n is MemberDeclarationSyntax)).Select(n => n.Span)
+            .Concat(node.DescendantTrivia().Where(t => t.IsKind(SyntaxKind.SingleLineCommentTrivia) || t.IsKind(SyntaxKind.MultiLineCommentTrivia)).Select(t => t.Span)).ToList();
         if (nested.Count == 0)
         {
             return node.ToString();

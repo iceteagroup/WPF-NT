@@ -1119,6 +1119,179 @@ public sealed class ImportTests : ModernTest
         True(cs.Contains("using System.Windows.Controls.Modern;", StringComparison.Ordinal) && !cs.Contains("#warning", StringComparison.Ordinal), cs);
     }
 
+    [Test]
+    public void SelectorCSharp_StartupAndMainKeepTheirCode()
+    {
+        static (string Text, ImportReport Report) Convert(string code)
+        {
+            var ctx = new ImportContext(SourceKind.SelectorXaml, new ImportReport()) { DialectRoot = "Acme" };
+            return (new WpfNt.Import.CSharp.CSharpConverter(ctx).Convert(code).Replace("\r\n", "\n", StringComparison.Ordinal), ctx.Report);
+        }
+
+        // Main: the builder's chain becomes the WPF application; what is around it stays.
+        (string main, ImportReport mainReport) = Convert("using Acme;\nnamespace App;\nclass Program\n{\n    public static int Main(string[] args)\n    {\n"
+            + "        if (args.Length > 0)\n        {\n            return Answer(args);\n        }\n\n        // Start.\n"
+            + "        return BuildApp(() => new App { Name = args.Length }).StartWithClassicDesktopLifetime(args);\n    }\n\n"
+            + "    static int Answer(string[] args) => 2;\n    static AppBuilder BuildApp(System.Func<App> app) => AppBuilder.Configure(app);\n}\n");
+        True(main.Contains("            return Answer(args);\n        }\n\n        // Start.\n        var app = new App { Name = args.Length };\n        app.InitializeComponent();\n        return app.Run();\n    }\n", StringComparison.Ordinal), main);
+        True(main.Contains("[STAThread]", StringComparison.Ordinal) && !main.Contains("AppBuilder", StringComparison.Ordinal), main);
+        True(Has(mainReport, ImportOutcome.Approximated, "CS-PROGRAM"), "the kept statements are reported to check");
+
+        (string nested, _) = Convert("using Acme;\nnamespace App;\nclass Program\n{\n    static void Main(string[] args)\n    {\n        var app = BuildApp();\n        try\n        {\n"
+            + "            app.StartWithClassicDesktopLifetime(args);\n        }\n        finally\n        {\n            Log.Close();\n        }\n    }\n\n    static AppBuilder BuildApp() => AppBuilder.Configure<App>();\n}\n");
+        True(nested.Contains("            var app = new App();\n            app.InitializeComponent();\n            app.Run();\n", StringComparison.Ordinal)
+            && nested.Contains("Log.Close();", StringComparison.Ordinal) && !nested.Contains("BuildApp", StringComparison.Ordinal), nested);
+
+        (string plain, ImportReport plainReport) = Convert("using Acme;\nnamespace App;\nclass Program\n{\n    static void Main(string[] args) => BuildApp().StartWithClassicDesktopLifetime(args);\n    static AppBuilder BuildApp() => AppBuilder.Configure<App>();\n}\n");
+        True(plain.Contains("app.Run();", StringComparison.Ordinal) && Has(plainReport, ImportOutcome.Converted, "CS-PROGRAM"), plain);
+
+        // The desktop lifetime is the application: its statements stay, the other lifetimes go.
+        (string app, ImportReport appReport) = Convert("using System.Threading.Tasks;\nusing Acme;\nusing Acme.Controls.ApplicationLifetimes;\nusing Acme.Data.Core.Plugins;\nnamespace App;\npublic partial class App : Application\n{\n"
+            + "    public override void OnFrameworkInitializationCompleted()\n    {\n        BindingPlugins.DataValidators.RemoveAt(0);\n        Services.Configure();\n"
+            + "        if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)\n        {\n            // Closing a window does not end it.\n"
+            + "            desktop.ShutdownMode = Acme.Controls.ShutdownMode.OnExplicitShutdown;\n            desktop.Exit += (_, e) => Services.Stop();\n"
+            + "            desktop.MainWindow = new MainWindow { Tag = desktop.Args };\n            _ = StartAsync(desktop);\n        }\n"
+            + "        else if (ApplicationLifetime is ISingleViewApplicationLifetime single)\n        {\n            single.MainView = new MainView();\n        }\n\n"
+            + "        base.OnFrameworkInitializationCompleted();\n    }\n\n"
+            + "    private async Task StartAsync(IClassicDesktopStyleApplicationLifetime desktop) { await Task.Yield(); desktop.Shutdown(1); }\n"
+            + "    static object Main1 => (Application.Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)?.MainWindow;\n}\n");
+        True(app.Contains("    protected override void OnStartup(StartupEventArgs startupArgs)\n    {\n        base.OnStartup(startupArgs);\n", StringComparison.Ordinal), app);
+        True(app.Contains("        Services.Configure();\n        // Closing a window does not end it.\n        ShutdownMode = ShutdownMode.OnExplicitShutdown;\n        Exit += (_, e) => Services.Stop();\n"
+            + "        MainWindow = new MainWindow { Tag = startupArgs.Args };\n        _ = StartAsync(this);\n        MainWindow.Show();\n    }\n", StringComparison.Ordinal), app);
+        True(app.Contains("StartAsync(Application desktop)", StringComparison.Ordinal) && app.Contains("(Application.Current as Application)?.MainWindow", StringComparison.Ordinal), app);
+        True(!app.Contains("MainView", StringComparison.Ordinal) && !app.Contains("Lifetime", StringComparison.Ordinal) && !app.Contains("#warning", StringComparison.Ordinal) && !app.Contains("Plugins;", StringComparison.Ordinal), app);
+        True(app.Contains("// wpf-nt-import: removed: BindingPlugins", StringComparison.Ordinal) && Has(appReport, ImportOutcome.Approximated, "CS-STARTUP"), app);
+
+        // No window assigned: said in the report; an empty startup says it in the file.
+        (string none, _) = Convert("using Acme;\nnamespace App;\npublic partial class App : Application\n{\n    public override void OnFrameworkInitializationCompleted()\n    {\n        base.OnFrameworkInitializationCompleted();\n    }\n}\n");
+        True(none.Contains("// wpf-nt-import: create and show the main window here", StringComparison.Ordinal), none);
+
+        // .NET's own ApplicationData folder and names in comments are not the source's APIs.
+        (string settings, ImportReport settingsReport) = Convert("using System;\nusing Acme;\nnamespace App;\nclass Paths\n{\n    // Not ApplicationData.Current.\n    string Folder()\n    {\n        // Nor ShutdownRequested.\n"
+            + "        return Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);\n    }\n}\n");
+        True(!settings.Contains("#warning", StringComparison.Ordinal) && !Has(settingsReport, ImportOutcome.Left, "CS-SETTINGS"), settings);
+    }
+
+    [Test]
+    public void SelectorXaml_ThemeScopesPlacementsDecorationsAndConverters()
+    {
+        var ctx = new ImportContext(SourceKind.SelectorXaml, new ImportReport()) { DialectRoot = "Acme" };
+        string xaml = new XamlConverter(ctx).Convert(
+            "<UserControl xmlns=\"https://acme.example/ui\" xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\">\n  <StackPanel>\n"
+            + "    <ThemeVariantScope RequestedThemeVariant=\"Dark\"><TextBlock x:Name=\"Note\" IsVisible=\"{Binding Text, Converter={x:Static StringConverters.IsNotNullOrEmpty}}\" /></ThemeVariantScope>\n"
+            + "    <TextBlock IsVisible=\"{Binding Text, Converter={x:Static StringConverters.IsNullOrEmpty}}\" />\n"
+            + "    <TextBlock IsVisible=\"{Binding Text, Converter={x:Static ObjectConverters.IsNotNull}}\" />\n"
+            + "    <TextBlock><Run x:Name=\"Total\" Text=\"{Binding Count}\" /></TextBlock>\n    <ProgressBar Value=\"{Binding Count}\" />\n"
+            + "    <Button Content=\"More\"><Button.Flyout><Flyout Placement=\"BottomEdgeAlignedRight\"><TextBlock Text=\"x\" /></Flyout></Button.Flyout></Button>\n"
+            + "    <Button Content=\"Else\"><Button.Flyout><Flyout Placement=\"Pointer\"><TextBlock Text=\"y\" /></Flyout></Button.Flyout></Button>\n  </StackPanel>\n</UserControl>\n");
+        XDocument doc = XDocument.Parse(xaml);
+        Equal("True", (string)doc.Descendants(P + "Decorator").Single().Attribute(M + "ModernTheme.IsDark"));
+        Equal("Bottom,Auto", string.Join(",", doc.Descendants(M + "Flyout").Select(f => (string)f.Attribute("Placement"))));
+        Equal("{Binding Count, Mode=OneWay}", (string)doc.Descendants(P + "Run").Single().Attribute("Text"));
+        Equal("{Binding Count, Mode=OneWay}", (string)doc.Descendants(P + "ProgressBar").Single().Attribute("Value"));
+        True(!xaml.Contains("StringConverters", StringComparison.Ordinal) && !xaml.Contains("ObjectConverters", StringComparison.Ordinal) && !xaml.Contains("wpf-nt-import", StringComparison.Ordinal), xaml);
+
+        // It loads, and binds to properties that cannot be set.
+        var control = (UserControl)XamlReader.Parse(Loose(xaml));
+        control.DataContext = new { Text = "abc", Count = 7 };
+        var window = new Window { Content = control, Width = 300, Height = 300, WindowStyle = WindowStyle.None };
+        window.Show();
+        try
+        {
+            DoEvents();
+            var note = (TextBlock)control.FindName("Note");
+            Equal("7", ((System.Windows.Documents.Run)control.FindName("Total")).Text);
+            True(note.IsVisible && System.Windows.Controls.Modern.ModernTheme.GetIsDark(note), "shown, in the dark scope");
+            control.DataContext = new { Text = string.Empty, Count = 8 };
+            DoEvents();
+            True(!note.IsVisible, "hidden without a text");
+        }
+        finally
+        {
+            window.Close();
+            CloseWindows();
+        }
+
+        var windowCtx = new ImportContext(SourceKind.SelectorXaml, new ImportReport()) { DialectRoot = "Acme" };
+        string frame = new XamlConverter(windowCtx).Convert("<Window xmlns=\"https://acme.example/ui\" xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\" WindowDecorations=\"None\" />\n");
+        True(frame.Contains("WindowStyle=\"None\"", StringComparison.Ordinal) && !frame.Contains("Decorations", StringComparison.Ordinal), frame);
+    }
+
+    [Test]
+    public void PlatformXaml_ItemsRepeatersResponsiveValuesAndToolkitControls()
+    {
+        var ctx = new ImportContext(SourceKind.WinUI, new ImportReport()) { PlatformRoot = "Contoso" };
+        string xaml = new XamlConverter(ctx).Convert(
+            "<Page xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\" xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\" xmlns:cu=\"using:Contoso.Toolkit.UI\">\n  <Grid>\n"
+            + "    <Grid.Resources><x:Double x:Key=\"Gap\">12</x:Double></Grid.Resources>\n"
+            + "    <Border x:Name=\"Card\" Grid.Column=\"{cu:Responsive Narrow=0, Wide=1}\" Width=\"{cu:Responsive Narrow=80, Wide={StaticResource Gap}}\" />\n"
+            + "    <Border x:Name=\"Small\" Height=\"{cu:Responsive Narrow=8, Normal=16}\" />\n"
+            + "    <ItemsRepeater x:Name=\"Rows\"><ItemsRepeater.Layout><StackLayout Spacing=\"{ThemeResource Gap}\" /></ItemsRepeater.Layout></ItemsRepeater>\n"
+            + "    <ItemsRepeater x:Name=\"Tiles\"><ItemsRepeater.Layout><UniformGridLayout MaximumRowsOrColumns=\"3\" /></ItemsRepeater.Layout></ItemsRepeater>\n"
+            + "    <ItemsRepeater x:Name=\"Default\" />\n  </Grid>\n</Page>\n");
+        XDocument doc = XDocument.Parse(xaml);
+        XElement Named(string name) => doc.Descendants().Single(e => (string)e.Attribute(X + "Name") == name);
+        True((string)Named("Card").Attribute("Grid.Column") == "1" && (string)Named("Card").Attribute("Width") == "{StaticResource Gap}" && (string)Named("Small").Attribute("Height") == "16", xaml);
+        Equal(3, ctx.Report.Entries.Count(e => e.Rule == "XAML-RESPONSIVE" && e.Outcome == ImportOutcome.Approximated));
+        Equal("{DynamicResource Gap}", (string)Named("Rows").Descendants(P + "StackPanel").Single().Attribute(M + "Layout.Spacing"));
+        Equal("3", (string)Named("Tiles").Descendants(P + "UniformGrid").Single().Attribute("Columns"));
+        True(new[] { "Rows", "Tiles", "Default" }.All(n => Named(n).Name == P + "ItemsControl") && !Named("Default").HasElements && !xaml.Contains("Layout>", StringComparison.Ordinal) && !xaml.Contains("ScrollViewer", StringComparison.Ordinal), xaml);
+
+        var page = (Page)XamlReader.Parse(Loose(xaml));
+        var rows = (ItemsControl)page.FindName("Rows");
+        rows.ItemsSource = new[] { "a", "b" };
+        var window = new Window { Content = page, Width = 300, Height = 300, WindowStyle = WindowStyle.None };
+        window.Show();
+        try
+        {
+            DoEvents();
+            var first = (FrameworkElement)rows.ItemContainerGenerator.ContainerFromIndex(0);
+            var second = (FrameworkElement)rows.ItemContainerGenerator.ContainerFromIndex(1);
+            Equal(first.ActualHeight + 12, second.TranslatePoint(default, first).Y);
+        }
+        finally
+        {
+            window.Close();
+            CloseWindows();
+        }
+
+        // The toolkit's controls WPF NT has: named in the report; the others have no counterpart.
+        var toolkit = new ImportContext(SourceKind.WinUI, new ImportReport()) { PlatformRoot = "Contoso" };
+        new XamlConverter(toolkit).Convert("<Page xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\" xmlns:cu=\"using:Contoso.Toolkit.UI\"><StackPanel><cu:TabBar /><cu:DrawerControl /></StackPanel></Page>\n");
+        string[] left = toolkit.Report.Entries.Where(e => e.Rule == "XAML-PLATFORM").Select(e => e.Message).ToArray();
+        True(left.Any(m => m.Contains("WPF NT has m:TabBar", StringComparison.Ordinal)) && left.Any(m => m.Contains("DrawerControl", StringComparison.Ordinal) && m.Contains("no WPF NT counterpart", StringComparison.Ordinal)), string.Join("\n", left));
+    }
+
+    [Test]
+    public void Project_CentralVersionsAndInheritedProperties()
+    {
+        string root = WriteProject("central",
+            ("Directory.Packages.props", "<Project><PropertyGroup><ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally></PropertyGroup><ItemGroup><PackageVersion Include=\"Contoso.Data\" Version=\"2.1.0\" /></ItemGroup></Project>"),
+            ("Directory.Build.props", "<Project><PropertyGroup><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable></PropertyGroup></Project>"),
+            ("App/App.csproj", "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><OutputType>WinExe</OutputType><UseWinUI>true</UseWinUI><Nullable>disable</Nullable></PropertyGroup><ItemGroup><PackageReference Include=\"Contoso.Data\" /></ItemGroup></Project>"),
+            ("App/MainPage.xaml", "<Page x:Class=\"App.MainPage\" xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\" xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\" />\n"));
+        string output = root + "-out";
+        try
+        {
+            Importer.Run(Path.Combine(root, "App"), new ImportOptions { Output = output });
+            XDocument project = XDocument.Load(Path.Combine(output, "App.csproj"));
+            Equal("false", project.Descendants("ManagePackageVersionsCentrally").Single().Value);
+            Equal("2.1.0", (string)project.Descendants("PackageReference").Single().Attribute("Version"));
+            Equal("enable", project.Descendants("ImplicitUsings").Single().Value);
+            Equal("disable", project.Descendants("Nullable").Single().Value);
+            string usings = File.ReadAllText(Path.Combine(output, "ImportedGlobalUsings.cs"));
+            True(usings.Contains("global using System.IO;", StringComparison.Ordinal) && usings.Contains("global using System.Net.Http;", StringComparison.Ordinal), usings);
+        }
+        finally
+        {
+            Directory.Delete(root, true);
+            if (Directory.Exists(output))
+            {
+                Directory.Delete(output, true);
+            }
+        }
+    }
+
     private static IEnumerable<DependencyObject> Descendants(DependencyObject root)
     {
         for (int i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)

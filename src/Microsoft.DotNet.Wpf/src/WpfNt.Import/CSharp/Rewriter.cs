@@ -84,6 +84,7 @@ internal sealed class Rewriter : CSharpSyntaxRewriter
                 ("PointerEventArgs", "MouseEventArgs"), ("PointerWheelEventArgs", "MouseWheelEventArgs"),
                 ("TextInputEventArgs", "TextCompositionEventArgs"), ("VisualTreeAttachmentEventArgs", "RoutedEventArgs"),
                 ("ImmutableSolidColorBrush", "SolidColorBrush"), ("PointerCaptureLostEventArgs", "MouseEventArgs"), ("KeyModifiers", "ModifierKeys"), ("IDataTemplate", "DataTemplate"),
+                ("IClassicDesktopStyleApplicationLifetime", "Application"),
             })
             {
                 _dialectTypes[from] = to;
@@ -337,6 +338,13 @@ internal sealed class Rewriter : CSharpSyntaxRewriter
         if (node.Parent is not MemberAccessExpressionSyntax && MapQualified(text, node) is { } mapped && (text.StartsWith("Microsoft.", StringComparison.Ordinal) || text.StartsWith("Windows.", StringComparison.Ordinal) || (Dialect && text.StartsWith(_ctx.DialectRoot + ".", StringComparison.Ordinal))))
         {
             return mapped;
+        }
+
+        // Application.Current.ApplicationLifetime: the application itself (MainWindow, ShutdownMode, Exit, Shutdown).
+        if (Dialect && node.Name.Identifier.Text == "ApplicationLifetime")
+        {
+            _ctx.Add(ImportOutcome.Converted, "CS-LIFETIME", line, $"{text} → {node.Expression} (WPF's Application is the desktop lifetime)");
+            return Visit(node.Expression)!.WithTriviaFrom(node);
         }
 
         // e.SourcePageType(.FullName) of navigation event arguments: WPF's have the Uri (and Content, ExtraData).
@@ -783,10 +791,29 @@ internal sealed class Rewriter : CSharpSyntaxRewriter
 
     // ---- Statements and members -----------------------------------------------------------------------------------------
 
+    // Application.Current?.ApplicationLifetime: the application itself.
+    public override SyntaxNode? VisitConditionalAccessExpression(ConditionalAccessExpressionSyntax node)
+    {
+        if (Dialect && node.WhenNotNull is MemberBindingExpressionSyntax { Name.Identifier.Text: "ApplicationLifetime" })
+        {
+            _ctx.Add(ImportOutcome.Converted, "CS-LIFETIME", CSharpConverter.Line(node), $"{node} → {node.Expression} (WPF's Application is the desktop lifetime)");
+            return Visit(node.Expression)!.WithTriviaFrom(node);
+        }
+
+        return base.VisitConditionalAccessExpression(node);
+    }
+
     public override SyntaxNode? VisitExpressionStatement(ExpressionStatementSyntax node)
     {
         int line = CSharpConverter.Line(node);
         string text = node.Expression.ToString();
+
+        // The templates' BindingPlugins.DataValidators.RemoveAt(0): WPF validates with data annotations only when asked to.
+        if (Dialect && text.StartsWith("BindingPlugins.", StringComparison.Ordinal))
+        {
+            _ctx.Add(ImportOutcome.Converted, "CS-STARTUP", line, $"{text}; removed (WPF's bindings have no validation plugins)");
+            return Removed(node);
+        }
 
         // AffectsRender<T>(...): folded into the registrations' metadata.
         if (Dialect && node.Expression is InvocationExpressionSyntax { Expression: GenericNameSyntax { Identifier.Text: "AffectsRender" or "AffectsMeasure" or "AffectsArrange" } })
@@ -982,14 +1009,8 @@ internal sealed class Rewriter : CSharpSyntaxRewriter
         if (Dialect && node.DescendantNodes().OfType<InvocationExpressionSyntax>().Any(i => i.Expression.ToString().Contains("StartWith", StringComparison.Ordinal)) && name == "Main")
         {
             HadEntryPoint = true;
-            _ctx.Add(ImportOutcome.Converted, "CS-PROGRAM", line, "Main: the app builder → new App(), InitializeComponent(), Run() (the project's StartupObject)");
+            MethodDeclarationSyntax main = ConvertMain(node);
             string indent = node.GetLeadingTrivia().LastOrDefault(t => t.IsKind(SyntaxKind.WhitespaceTrivia)).ToString();
-            string nl = "\n";
-            string returns = node.ReturnType.ToString() == "int" ? $"{nl}{indent}    return 0;" : string.Empty;
-            var block = (BlockSyntax)ParseStatement($"{{{nl}{indent}    var app = new App();{nl}{indent}    app.InitializeComponent();{nl}{indent}    app.Run();{returns}{nl}{indent}}}");
-            MethodDeclarationSyntax main = node.WithExpressionBody(null).WithSemicolonToken(Token(SyntaxKind.None))
-                .WithParameterList(node.ParameterList.WithTrailingTrivia(ElasticCarriageReturnLineFeed))
-                .WithBody(block.WithLeadingTrivia(Whitespace(indent)).WithTrailingTrivia(node.GetTrailingTrivia()));
             if (!node.AttributeLists.Any(a => a.ToString().Contains("STAThread", StringComparison.Ordinal)))
             {
                 main = main.WithAttributeLists(main.AttributeLists.Add(AttributeList(SingletonSeparatedList(Attribute(IdentifierName("STAThread"))))
@@ -1023,31 +1044,28 @@ internal sealed class Rewriter : CSharpSyntaxRewriter
             param = "e";
         }
 
+        if (Dialect && node.Body?.DescendantTokens().Any(t => t.IsKind(SyntaxKind.IdentifierToken) && t.Text == param) == true)
+        {
+            param = "startupArgs"; // a lambda's parameter cannot have the method parameter's name
+        }
+
         var statements = new List<string> { $"base.OnStartup({param});" };
         if (Dialect)
         {
-            // desktop.MainWindow = new MainWindow { ... };
-            AssignmentExpressionSyntax? main = node.DescendantNodes().OfType<AssignmentExpressionSyntax>().FirstOrDefault(a => a.Left.ToString().EndsWith("MainWindow", StringComparison.Ordinal));
-            if (main is not null)
+            string memberIndent = node.GetLeadingTrivia().LastOrDefault(t => t.IsKind(SyntaxKind.WhitespaceTrivia)).ToString() + "    ";
+            bool assignsMainWindow = AddLifetimeStatements(node, param, memberIndent, statements);
+            if (assignsMainWindow)
             {
-                // The window built in local statements before (var window = new MainWindow(); window.DataContext = ...;).
-                if (main.Right is IdentifierNameSyntax && main.Parent is ExpressionStatementSyntax assignment && assignment.Parent is BlockSyntax block)
-                {
-                    foreach (StatementSyntax before in block.Statements.TakeWhile(st => st != assignment))
-                    {
-                        statements.Add(((StatementSyntax)Visit(before)!).ToString());
-                    }
-                }
-
-                statements.Add($"MainWindow = {Visit(main.Right)};");
                 statements.Add("MainWindow.Show();");
             }
-            else
+            else if (statements.Count == 1)
             {
                 statements.Add("// wpf-nt-import: create and show the main window here (MainWindow = new MainWindow(); MainWindow.Show();)");
             }
 
-            _ctx.Add(ImportOutcome.Approximated, "CS-STARTUP", line, "OnFrameworkInitializationCompleted → OnStartup: the desktop lifetime's main window is created and shown; other lifetimes (single view, browser) are dropped");
+            _ctx.Add(ImportOutcome.Approximated, "CS-STARTUP", line, "OnFrameworkInitializationCompleted → OnStartup: "
+                + (assignsMainWindow ? "the desktop lifetime's statements, its main window shown at the end" : "the desktop lifetime's statements; no main window is assigned, check that one is shown")
+                + "; other lifetimes (single view, browser) are dropped");
         }
         else
         {
@@ -1071,7 +1089,210 @@ internal sealed class Rewriter : CSharpSyntaxRewriter
 
         string indent = node.GetLeadingTrivia().LastOrDefault(t => t.IsKind(SyntaxKind.WhitespaceTrivia)).ToString();
         string body = string.Concat(statements.Select(s => s.StartsWith('\u0001') ? "\n" + s.Substring(1).TrimStart('\r', '\n').TrimEnd() : "\n" + indent + "    " + s.Trim()));
-        return ParseMemberDeclaration($"protected override void OnStartup(StartupEventArgs {param})\n{indent}{{{body.TrimEnd()}\n{indent}}}")!
+        return ParseMemberDeclaration($"protected override {(node.Modifiers.Any(SyntaxKind.AsyncKeyword) ? "async " : string.Empty)}void OnStartup(StartupEventArgs {param})\n{indent}{{{body.TrimEnd()}\n{indent}}}")!
             .WithLeadingTrivia(node.GetLeadingTrivia()).WithTrailingTrivia(node.GetTrailingTrivia());
+    }
+
+    // Program.Main: the statement that starts the app builder → new App(), InitializeComponent(), Run(); the statements
+    // around it (command line, single instance, updates) stay.
+    private MethodDeclarationSyntax ConvertMain(MethodDeclarationSyntax node)
+    {
+        string indent = node.GetLeadingTrivia().LastOrDefault(t => t.IsKind(SyntaxKind.WhitespaceTrivia)).ToString();
+        var visited = (MethodDeclarationSyntax)base.VisitMethodDeclaration(node)!;
+        InvocationExpressionSyntax start = visited.DescendantNodes().OfType<InvocationExpressionSyntax>().First(i => i.Expression.ToString().Contains("StartWith", StringComparison.Ordinal));
+
+        // An application made by the builder's factory: Configure(() => new App { ... }).
+        string app = start.DescendantNodes().OfType<LambdaExpressionSyntax>().Select(l => l.ExpressionBody).OfType<ObjectCreationExpressionSyntax>().FirstOrDefault()?.ToString() ?? "new App()";
+        var builders = visited.DescendantNodes().OfType<LocalDeclarationStatementSyntax>().Where(IsBuilder).ToList();
+        var builderNames = builders.SelectMany(b => b.Declaration.Variables).Select(v => v.Identifier.Text).ToHashSet(StringComparer.Ordinal);
+        string name = visited.DescendantTokens().Any(t => t.IsKind(SyntaxKind.IdentifierToken) && t.Text == "app") && !builderNames.Contains("app") ? "application" : "app";
+        string[] create = { $"var {name} = {app};", $"{name}.InitializeComponent();" };
+
+        bool returns = node.ReturnType.ToString() != "void" && !node.ReturnType.ToString().EndsWith("Task", StringComparison.Ordinal);
+        StatementSyntax? statement = start.Ancestors().OfType<StatementSyntax>().FirstOrDefault();
+        MethodDeclarationSyntax main;
+        bool alone = statement is null || (statement.Parent == visited.Body && visited.Body!.Statements.All(s => s == statement || builders.Contains(s)));
+        if (alone && (statement is null or ExpressionStatementSyntax or ReturnStatementSyntax))
+        {
+            string body = string.Concat(create.Append($"{name}.Run();").Concat(returns ? new[] { "return 0;" } : Array.Empty<string>()).Select(l => $"\n{indent}    {l}"));
+            var block = (BlockSyntax)ParseStatement($"{{{body}\n{indent}}}");
+            main = node.WithExpressionBody(null).WithSemicolonToken(Token(SyntaxKind.None))
+                .WithParameterList(node.ParameterList.WithTrailingTrivia(ElasticCarriageReturnLineFeed))
+                .WithBody(block.WithLeadingTrivia(Whitespace(indent)).WithTrailingTrivia(node.GetTrailingTrivia()));
+            _ctx.Add(ImportOutcome.Converted, "CS-PROGRAM", CSharpConverter.Line(node), "Main: the app builder → new App(), InitializeComponent(), Run() (the project's StartupObject)");
+            return main;
+        }
+
+        // The builder's chain → app.Run() (it returns the exit code), after the statements that create the application.
+        StatementSyntax running = statement!.ReplaceNode(start, ParseExpression($"{name}.Run()").WithTriviaFrom(start));
+        string inner = statement.GetLeadingTrivia().LastOrDefault(t => t.IsKind(SyntaxKind.WhitespaceTrivia)).ToString();
+        var replacement = create.Select((l, i) => ParseStatement(l)
+            .WithLeadingTrivia(i == 0 ? statement.GetLeadingTrivia() : TriviaList(Whitespace(inner))).WithTrailingTrivia(LineFeed))
+            .Append(running.WithLeadingTrivia(Whitespace(inner))).ToList();
+        SyntaxNode body2 = visited.Body!.TrackNodes(builders.Cast<SyntaxNode>().Append(statement));
+        StatementSyntax tracked = body2.GetCurrentNode(statement)!;
+        body2 = tracked.Parent is BlockSyntax or SwitchSectionSyntax
+            ? body2.ReplaceNode(tracked, replacement)
+            : body2.ReplaceNode(tracked, Block(replacement).WithTrailingTrivia(statement.GetTrailingTrivia()));
+        foreach (LocalDeclarationStatementSyntax builder in builders)
+        {
+            if (body2.GetCurrentNode(builder) is { } declared)
+            {
+                body2 = body2.RemoveNode(declared, SyntaxRemoveOptions.KeepDirectives)!;
+            }
+        }
+
+        _ctx.Add(ImportOutcome.Approximated, "CS-PROGRAM", CSharpConverter.Line(node), "Main: the app builder → new App(), InitializeComponent(), Run() (the project's StartupObject); the statements around it are kept: check that they do not need the source framework");
+        return visited.WithBody((BlockSyntax)body2);
+
+        // var builder = BuildApp(); (or AppBuilder.Configure<App>()...), without the start itself.
+        bool IsBuilder(LocalDeclarationStatementSyntax local) => !local.Span.Contains(start.Span)
+            && (local.Declaration.Type.ToString() == "AppBuilder" || local.Declaration.Variables.Any(v => v.Initializer?.Value is { } value
+                && (value.ToString().StartsWith("AppBuilder.", StringComparison.Ordinal)
+                    || node.Parent!.ChildNodes().OfType<MethodDeclarationSyntax>().Any(m => m.ReturnType.ToString() == "AppBuilder" && value.ToString().StartsWith(m.Identifier.Text + "(", StringComparison.Ordinal)))));
+    }
+
+    // OnFrameworkInitializationCompleted's statements, those of its desktop lifetime branch at the same level: the lifetime
+    // is the Application itself (MainWindow, ShutdownMode, Exit, Shutdown). Returns whether the main window is assigned.
+    private bool AddLifetimeStatements(MethodDeclarationSyntax node, string param, string indent, List<string> output)
+    {
+        const string Desktop = "IClassicDesktopStyleApplicationLifetime";
+        var lifetimes = new HashSet<string>(StringComparer.Ordinal);
+        bool assigned = false;
+        AddBlock(node.Body);
+        return assigned;
+
+        void AddBlock(BlockSyntax? block)
+        {
+            foreach (StatementSyntax statement in block?.Statements ?? default)
+            {
+                AddStatement(statement);
+            }
+
+            if (block?.CloseBraceToken.LeadingTrivia is { } closing && closing.Any(t => t.IsDirective || t.ToString().TrimStart().StartsWith("//", StringComparison.Ordinal)))
+            {
+                AddText(closing.ToFullString());
+            }
+        }
+
+        void AddStatement(StatementSyntax statement)
+        {
+            string text = statement.ToString();
+            if (text.StartsWith("base.OnFrameworkInitializationCompleted(", StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            if (statement is IfStatementSyntax { Condition: IsPatternExpressionSyntax test } branch && test.Expression.ToString().EndsWith("ApplicationLifetime", StringComparison.Ordinal))
+            {
+                (string type, string? variable) = test.Pattern switch
+                {
+                    DeclarationPatternSyntax d => (d.Type.ToString(), (d.Designation as SingleVariableDesignationSyntax)?.Identifier.Text),
+                    RecursivePatternSyntax { PropertyPatternClause: null or { Subpatterns.Count: 0 } } r => (r.Type?.ToString() ?? string.Empty, (r.Designation as SingleVariableDesignationSyntax)?.Identifier.Text),
+                    _ => (string.Empty, null),
+                };
+                if (type.EndsWith(Desktop, StringComparison.Ordinal) && variable is not null)
+                {
+                    lifetimes.Add(variable);
+                    SyntaxTriviaList comments = branch.GetLeadingTrivia();
+                    if (comments.Any(t => t.IsDirective || t.ToString().TrimStart().StartsWith("//", StringComparison.Ordinal)))
+                    {
+                        AddText(comments.ToFullString());
+                    }
+
+                    if (branch.Statement is BlockSyntax inner)
+                    {
+                        AddBlock(inner);
+                    }
+                    else
+                    {
+                        AddStatement(branch.Statement);
+                    }
+
+                    if (branch.Else?.Statement is { } other)
+                    {
+                        AddStatement(other);
+                    }
+
+                    return;
+                }
+
+                if (type.EndsWith("ISingleViewApplicationLifetime", StringComparison.Ordinal))
+                {
+                    if (branch.Else?.Statement is { } other)
+                    {
+                        AddStatement(other);
+                    }
+
+                    return;
+                }
+            }
+
+            // var desktop = ApplicationLifetime as IClassicDesktop...;
+            if (statement is LocalDeclarationStatementSyntax { Declaration.Variables: [{ Initializer.Value: var value } declared] } && value.ToString().Contains(Desktop, StringComparison.Ordinal)
+                && value is BinaryExpressionSyntax or CastExpressionSyntax)
+            {
+                lifetimes.Add(declared.Identifier.Text);
+                return;
+            }
+
+            SyntaxNode visited = new LifetimeMembers(lifetimes, param).Visit((StatementSyntax)Visit(statement)!);
+            assigned |= visited.DescendantNodesAndSelf().OfType<AssignmentExpressionSyntax>().Any(a => a.Left.ToString() == "MainWindow");
+            AddText(visited.ToFullString());
+        }
+
+        // The statement at the method's indentation (it was in the lifetime's branch).
+        void AddText(string text)
+        {
+            text = text.Replace("\r\n", "\n", StringComparison.Ordinal).Trim('\n').TrimEnd();
+            int column = text.Split('\n').Where(l => l.Trim().Length > 0 && !l.StartsWith('#')).Select(l => l.Length - l.TrimStart().Length).DefaultIfEmpty(0).First();
+            int extra = Math.Max(0, column - indent.Length);
+            output.Add("\u0001" + string.Join("\n", text.Split('\n').Select(l => l.Substring(Math.Min(extra, l.Length - l.TrimStart(' ').Length)))));
+        }
+    }
+
+    // The members of the desktop lifetime as the application's own: desktop.MainWindow → MainWindow, desktop → this.
+    private sealed class LifetimeMembers : CSharpSyntaxRewriter
+    {
+        private readonly HashSet<string> _lifetimes;
+        private readonly string _args;
+
+        public LifetimeMembers(HashSet<string> lifetimes, string args) => (_lifetimes, _args) = (lifetimes, args);
+
+        public override SyntaxNode? VisitMemberAccessExpression(MemberAccessExpressionSyntax node)
+        {
+            // The type's name alone: ShutdownMode is in System.Windows. The dispatcher: the application's.
+            if (node.Expression is MemberAccessExpressionSyntax { Name.Identifier.Text: "ShutdownMode" } mode && !IsLifetime(mode.Expression))
+            {
+                return node.WithExpression(mode.Name.WithTriviaFrom(mode));
+            }
+
+            if (node.Name.Identifier.Text == "UIThread" && node.Expression.ToString().EndsWith("Dispatcher", StringComparison.Ordinal))
+            {
+                return IdentifierName("Dispatcher").WithTriviaFrom(node);
+            }
+
+            if (!IsLifetime(node.Expression))
+            {
+                return base.VisitMemberAccessExpression(node);
+            }
+
+            return node.Name.Identifier.Text switch
+            {
+                "Args" => ParseExpression(_args + ".Args").WithTriviaFrom(node),
+                "TryShutdown" => IdentifierName("Shutdown").WithTriviaFrom(node),
+                _ => node.Name.WithTriviaFrom(node),
+            };
+        }
+
+        public override SyntaxNode? VisitIdentifierName(IdentifierNameSyntax node) =>
+            IsLifetime(node) && node.Parent is not (MemberAccessExpressionSyntax or NameColonSyntax or NameEqualsSyntax) ? ThisExpression().WithTriviaFrom(node) : base.VisitIdentifierName(node);
+
+        private bool IsLifetime(ExpressionSyntax expression) => expression switch
+        {
+            IdentifierNameSyntax i => _lifetimes.Contains(i.Identifier.Text),
+            PostfixUnaryExpressionSyntax p when p.IsKind(SyntaxKind.SuppressNullableWarningExpression) => IsLifetime(p.Operand),
+            _ => false,
+        };
     }
 }

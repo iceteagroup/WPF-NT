@@ -383,6 +383,25 @@ public static class Importer
             }
         }
 
+        Dictionary<string, string> central = CentralVersions(Path.GetDirectoryName(sourceProject)!, source);
+
+        // The settings of a Directory.Build.props above the source: the converted project may be written outside of it.
+        foreach (string inherited in new[] { "Nullable", "ImplicitUsings", "LangVersion" })
+        {
+            if (Property(inherited) is null && central.TryGetValue("$(" + inherited + ")", out string? value) && !value.Contains("$(", StringComparison.Ordinal))
+            {
+                props.Add(new XElement(inherited, value));
+                ctx.Add(ImportOutcome.Converted, "PROJECT-PROPERTIES", 0, $"{inherited}={value} written in the project (it came from a Directory.Build.props)");
+            }
+        }
+
+        // The versions are written on the package references: a central Directory.Packages.props would refuse them (NU1008).
+        if (central.TryGetValue("$(ManagePackageVersionsCentrally)", out string? managed) && managed.Equals("true", StringComparison.OrdinalIgnoreCase))
+        {
+            props.Add(new XElement("ManagePackageVersionsCentrally", "false"));
+            ctx.Add(ImportOutcome.Converted, "PROJECT-PACKAGE", 0, "central package versions → the project's own (ManagePackageVersionsCentrally=false, a Version on each PackageReference)");
+        }
+
         if (startupObject is not null)
         {
             props.Add(new XElement("StartupObject", startupObject));
@@ -395,7 +414,6 @@ public static class Importer
         }
 
         // The packages: the source framework's are removed; versions kept central (Directory.Packages.props) are written.
-        Dictionary<string, string> central = CentralVersions(Path.GetDirectoryName(sourceProject)!, source);
         var packages = new XElement("ItemGroup");
         var kept = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (XElement reference in source.Descendants().Where(e => e.Name.LocalName == "PackageReference"))
@@ -450,12 +468,12 @@ public static class Importer
         // A platform SDK of the project's own adds implicit usings (the XAML namespaces) and packages (logging, hosting).
         if (ctx.PlatformSdk)
         {
-            if (Property("ImplicitUsings") is null)
+            if (props.Element("ImplicitUsings") is null)
             {
                 props.Add(new XElement("ImplicitUsings", "enable"));
             }
 
-            if (Property("Nullable") is null)
+            if (props.Element("Nullable") is null)
             {
                 props.Add(new XElement("Nullable", "enable"));
             }
@@ -505,6 +523,14 @@ public static class Importer
                 "// The namespaces the platform SDK imported in every file, as WPF's (written by wpf-nt-import).\n"
                 + string.Concat(s_platformUsings.Select(u => $"global using {u};\n")), new UTF8Encoding(false));
             ctx.Add(ImportOutcome.Converted, "PROJECT-USINGS", 0, "the platform SDK's implicit usings → ImportedGlobalUsings.cs: System.IO and WPF's System.Windows, .Controls, .Data, .Input, .Media, .Navigation");
+        }
+
+        else if (props.Element("ImplicitUsings")?.Value.Trim() is { } implicitUsings && (implicitUsings.Equals("enable", StringComparison.OrdinalIgnoreCase) || implicitUsings.Equals("true", StringComparison.OrdinalIgnoreCase)))
+        {
+            // The WPF SDK removes two of .NET's implicit usings, which the source's files may rely on.
+            File.WriteAllText(Path.Combine(Path.GetDirectoryName(target)!, "ImportedGlobalUsings.cs"),
+                "// The implicit usings of .NET that WPF projects do not have (written by wpf-nt-import).\nglobal using System.IO;\nglobal using System.Net.Http;\n", new UTF8Encoding(false));
+            ctx.Add(ImportOutcome.Converted, "PROJECT-USINGS", 0, "the implicit usings WPF projects do not have → ImportedGlobalUsings.cs: System.IO, System.Net.Http");
         }
 
         List<string> resourceItems = resources.ToList();
