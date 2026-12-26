@@ -122,6 +122,15 @@ export function setTouchListener(listener) {
 }
 
 /**
+ * The remote backend's local scrolling of a text box under the browser's own text field (setTextMirror): called when the
+ * field was scrolled, with the window, a point of the box in its surface and how far the text is scrolled down (device
+ * pixels), and the event's sequence number.
+ */
+export function setTextScrollListener(listener) {
+  state.textScrollListener = listener;
+}
+
+/**
  * A step of the page's fling after the finger with this pointer id was lifted: (dx, dy) CSS pixels in the finger's
  * direction, which the server applies to what the finger panned. Returns the step's sequence number.
  */
@@ -1300,6 +1309,10 @@ export function setKeyboard(editing, mode, hint, capitalize, touchUps = Infinity
 // has seen them all (ack).
 // ---------------------------------------------------------------------------------------------------------------------
 
+// How long the textarea rests after the user scrolled it before the box's own position applies to it: longer than a round
+// trip.
+const MIRROR_REST_MS = 1000;
+
 /** The style the textarea has away from a text box (restored when the mirror ends). */
 let inputStyle = '';
 
@@ -1374,7 +1387,7 @@ export function setTextMirror(id, values, text, font) {
     input.classList.add('wpfnt-mirror');
   }
 
-  state.mirror = { id, x, y };
+  state.mirror = { id, x, y, width, height, scroll: [scrollX, scrollY] };
   Object.assign(input.style, {
     width: `${Math.max(1, width)}px`, height: `${Math.max(1, height)}px`, opacity: '1', color: 'transparent',
     webkitTextFillColor: 'transparent', caretColor: 'transparent', background: 'transparent', textShadow: 'none',
@@ -1401,9 +1414,30 @@ export function setTextMirror(id, values, text, font) {
   }
 
   state.mirrorSelection = [input.selectionStart, input.selectionEnd, input.selectionDirection];
-  if (input.scrollLeft !== scrollX || input.scrollTop !== scrollY) {
-    input.scrollLeft = scrollX;
-    input.scrollTop = scrollY;
+  applyMirrorScroll();
+}
+
+/**
+ * Scrolls the textarea to where the box is. While the user scrolls the textarea, the box follows it a round trip later:
+ * its position waits until the textarea has rested.
+ */
+function applyMirrorScroll() {
+  const input = state.input;
+  clearTimeout(state.mirrorScrollTimer);
+  if (!state.mirror) {
+    return;
+  }
+
+  const rest = MIRROR_REST_MS - (performance.now() - (state.mirrorScrolled ?? -MIRROR_REST_MS));
+  if (rest > 0) {
+    state.mirrorScrollTimer = setTimeout(applyMirrorScroll, rest);
+    return;
+  }
+
+  const [x, y] = state.mirror.scroll;
+  if (input.scrollLeft !== x || input.scrollTop !== y) {
+    input.scrollLeft = x;
+    input.scrollTop = y;
   }
 
   state.mirrorScroll = [input.scrollLeft, input.scrollTop];
@@ -1462,7 +1496,15 @@ function mirrorScroll() {
   }
 
   state.mirrorScroll = [input.scrollLeft, input.scrollTop];
-  push(EV.TEXTSCROLL, input.scrollLeft, input.scrollTop);
+  state.mirrorScrolled = performance.now();
+  const seq = ++state.seq;
+  push(EV.TEXTSCROLL, input.scrollLeft, input.scrollTop, 0, 0, 0, 0, seq);
+  const m = state.mirror;
+  const canvas = state.windows.get(m.id)?.canvas;
+  if (state.textScrollListener && canvas && (!last || last[1] !== input.scrollTop)) {
+    const scale = canvas.width / (canvas.clientWidth || canvas.width);
+    state.textScrollListener(m.id, (m.x + m.width / 2) * scale, (m.y + m.height / 2) * scale, input.scrollTop * scale, seq);
+  }
 }
 
 function hookMirror(input) {

@@ -30,6 +30,49 @@ namespace WpfNt.Windows.Controls
     }
 
     /// <summary>
+    /// An <see cref="IScrollChainElement"/> that says what its scrolling moves, so that the page of the remote backend can
+    /// move it before the server answers (docs/REMOTE.md, "Local scrolling").
+    /// </summary>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public interface IScrollAreaElement : IScrollChainElement
+    {
+        /// <summary>Adds the areas that scroll now, as last drawn, an outer one before those inside it (the element's coordinates).</summary>
+        void GetScrollAreas(IList<ScrollArea> areas);
+    }
+
+    /// <summary>What scrolls in an <see cref="IScrollAreaElement"/>, in logical units.</summary>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public sealed class ScrollArea
+    {
+        /// <summary>Gets what tells the area from the element's others while it lives (a scroll bar, the element).</summary>
+        public object Key { get; init; }
+
+        /// <summary>Gets what moves: the viewport, with the headers beside it that move along (<see cref="Parts"/>).</summary>
+        public Rect Bounds { get; init; }
+
+        /// <summary>Gets how far it is scrolled.</summary>
+        public Point Position { get; init; }
+
+        /// <summary>Gets the largest <see cref="Position"/> (0 on an axis it does not scroll).</summary>
+        public Point Maximum { get; init; }
+
+        /// <summary>Gets what a wheel notch scrolls it down (0: nothing).</summary>
+        public double Wheel { get; init; }
+
+        /// <summary>Gets what a wheel notch scrolls it sideways, when the wheel does (<see cref="WheelTurns"/>).</summary>
+        public double WheelSideways { get; init; }
+
+        /// <summary>Gets whether the wheel scrolls it sideways.</summary>
+        public bool WheelTurns { get; init; }
+
+        /// <summary>Gets the parts that move and the axes they move on (none: all of it, on both).</summary>
+        public IReadOnlyList<(Rect Bounds, bool Horizontal, bool Vertical)> Parts { get; init; } = [];
+
+        /// <summary>Gets the scroll bar thumbs drawn over what moves.</summary>
+        public IReadOnlyList<Rect> Thumbs { get; init; } = [];
+    }
+
+    /// <summary>
     /// Scroll chaining, as browsers and mobile platforms do it: when the scrollable element under the pointer cannot
     /// scroll any further in the direction of a pan or of the mouse wheel (it is at that end, or does not scroll along
     /// that axis), the scrollable element around it scrolls instead. One mechanism for the wheel

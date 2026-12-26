@@ -25,10 +25,12 @@ const AXIS_X = 1, AXIS_Y = 2, CHAINS_X = 4, CHAINS_Y = 8;
 const LINES = 16;             // the vertical position counts rows
 const TURNS_WHEEL = 32;       // the vertical wheel scrolls it sideways
 const FLOORS_LINES = 64;      // under a finger: the row at the exact position (else: whole rows, the rest kept)
-// RemoteFrames.WheelRule: what a wheel event scrolls a list that scrolls by rows.
+const PAGES = 128;            // after a finger it settles on a multiple of line
+// RemoteFrames.WheelRule: what a wheel event scrolls (else its share of a notch, by pixels).
 const WHEEL_AT_LEAST_ONE = 1; // its share of a notch's rows, one at least
 const WHEEL_KEEPS_REST = 2;   // whole rows, the rest kept for the next event
 const WHEEL_WHOLE_NOTCHES = 3;
+const WHEEL_EACH_EVENT = 4;   // a notch, whatever its size
 
 const NOTCH = 120;            // wheel units
 const TOUCH_SLOP = 8;         // CSS pixels (the sum of both axes) a finger moves before a press becomes a pan
@@ -38,6 +40,8 @@ const WHEEL_TRANSACTION_MS = 400;
 const STALE_MIN_MS = 500, STALE_MAX_MS = 4000;
 // The strip the server has not sent yet has the region's color, and shimmers when its rows are later than this: on a fast
 // connection it lasts a few frames, where a shimmer would flicker.
+const PAGE_SPEED = 0.3;       // CSS pixels per ms: a finger faster than this turns the page
+const PAGE_MS = 250;
 const LATE_MS = 150;
 const SHIMMER_FADE_MS = 150;  // the shimmer comes in over this
 // A frame that has applied a scroll may not show all of it yet (a list lays its rows out in a later frame): the page keeps
@@ -278,12 +282,26 @@ export function createLocalScrolling(host, rules) {
     }
 
     const axis = axisOf(region);
-    const delta = axis === 'Y' && region.flags & LINES ? wheelLines(region, units) : units * (axis === 'Y' ? region.wheel : region.wheelX) / NOTCH;
+    const step = axis === 'Y' ? region.wheel : region.wheelX;
+    const delta = region.wheelRule === WHEEL_EACH_EVENT ? Math.sign(units) * step
+      : axis === 'Y' && region.flags & LINES ? wheelLines(region, units) : units * step / NOTCH;
     if (vertical) {
       lastWheel = { window: id, region: region.id, time };
     }
 
     return delta !== 0 && move(region, axis, delta, seq, false);
+  }
+
+  /**
+   * The browser's own text field over a text box scrolled it to top (device pixels of its text), as input event seq: the
+   * box at (x, y) of window id's surface goes there.
+   */
+  function onTextScroll(id, x, y, top, seq) {
+    const [r] = regionsAt(id, x, y);
+    if (r && !opaqueAt(r, x, y) && r.flags & AXIS_Y && move(r, 'Y', (r.flags & LINES ? Math.round(top / r.line) : Math.round(top)) - r.aheadY, seq, true)) {
+      drawRegions(id);
+      animate();
+    }
   }
 
   // --- A finger ------------------------------------------------------------------------------------------------------
@@ -315,7 +333,7 @@ export function createLocalScrolling(host, rules) {
       gesture = at && primary ? {
         finger, window: at.id, sx: at.x, sy: at.y, scale: at.scale, x0: x, y0: y, down: time, lastStill: time, firstMove: 0,
         mode: 'pending', axes: 0, lastX: x, lastY: y, restX: 0, restY: 0, latchX: undefined, latchY: undefined,
-        lineRegion: null, lineRest: 0, fingerLine: 0, taken: true, samples: [[time, x, y]],
+        lineRegion: null, lineRest: 0, fingerLine: 0, exactY: 0, taken: true, samples: [[time, x, y]],
       } : null;
       return;
     }
@@ -364,12 +382,32 @@ export function createLocalScrolling(host, rules) {
       // server's frames show it.
       const latched = g.latchY ?? g.latchX;
       const region = latched !== undefined && latched !== 'unknown' ? regions.get(g.window)?.get(latched) : null;
-      const curve = rules.fling(g, time, x, y, region?.deceleration ?? 0);
+      const curve = region && region.flags & PAGES ? turnPage(g, region, time, x, y) : rules.fling(g, time, x, y, region?.deceleration ?? 0);
       if (curve) {
         fling = { g, curve, start: time, lastX: 0, lastY: 0 };
         requestAnimationFrame(stepFling);
       }
     }
+  }
+
+  /** The way to the page region r settles on after gesture g (a carousel): the next one when the finger was fast. */
+  function turnPage(g, r, time, x, y) {
+    const sideways = !!(r.flags & AXIS_X);
+    const [t0, x0, y0] = g.samples[0];
+    const speed = (sideways ? x0 - x : y0 - y) / Math.max(1, time - t0);
+    const [ahead, max] = sideways ? [r.aheadX, r.maxX] : [r.aheadY, r.maxY];
+    const page = ahead / r.line;
+    const next = speed > PAGE_SPEED ? Math.ceil(page) : speed < -PAGE_SPEED ? Math.floor(page) : Math.round(page);
+    // Against the finger's direction of travel, with the pixels the pan has not moved yet.
+    const way = (ahead - clamp(Math.round(next * r.line), 0, max)) / g.scale + (sideways ? g.restX : g.restY);
+    g.axes = sideways ? AXIS_X : AXIS_Y;
+    return Math.abs(way) < 0.01 ? null : {
+      duration: PAGE_MS,
+      offset: (t) => {
+        const part = way * (1 - (1 - t / PAGE_MS) ** 3);
+        return sideways ? [part, 0] : [0, part];
+      },
+    };
   }
 
   /** A frame of the fling: what the curve moved since the last frame, sent to the server and predicted. */
@@ -422,13 +460,23 @@ export function createLocalScrolling(host, rules) {
       const unit = rules.cssSteps ? 1 : 1 / g.scale;
       g['rest' + axis] -= delta;
       const steps = rules.cssSteps ? Math.trunc(g['rest' + axis]) : Math.round(g['rest' + axis] / unit);
-      if (steps === 0) {
+      let rows = false;   // at the finger's exact position (panRegion): every movement counts
+      if (axis === 'Y') {
+        g.exactY -= delta * g.scale;
+        rows = !!(regions.get(g.window)?.get(g.latchY)?.flags & FLOORS_LINES);
+      }
+
+      if (steps === 0 && !rows) {
         taken = true;
         continue;
       }
 
       g['rest' + axis] -= steps * unit;
       const result = panAxis(g, axis, steps * unit * g.scale, seq);
+      if (axis === 'Y') {
+        g.exactY = 0;
+      }
+
       unknown ||= result === null;
       taken ||= result === true;
       atEnd ||= result === false;
@@ -485,6 +533,10 @@ export function createLocalScrolling(host, rules) {
   function panRegion(g, r, axis, pixels, seq) {
     if (axis === 'X' || !(r.flags & LINES)) {
       return move(r, axis, pixels, seq, true);
+    }
+
+    if (r.flags & FLOORS_LINES) {
+      pixels = g.exactY;
     }
 
     if (pixels > 0 ? r.aheadY >= r.maxY : r.aheadY <= 0 && !(r.flags & FLOORS_LINES && g.lineRest > 0)) {
@@ -717,7 +769,7 @@ export function createLocalScrolling(host, rules) {
   }
 
   return {
-    regions, readRegions, drawRegions, onWheel, onTouch,
+    regions, readRegions, drawRegions, onWheel, onTextScroll, onTouch,
     forget: (id) => regions.delete(id),
     get ackMs() { return ackMs; },
     get flinging() { return fling !== null; },

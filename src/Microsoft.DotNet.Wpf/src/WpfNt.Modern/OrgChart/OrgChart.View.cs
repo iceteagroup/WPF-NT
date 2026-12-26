@@ -12,7 +12,7 @@ namespace System.Windows.Controls;
 // web widget (top-down or left-right), node cards with tone avatars, connectors and "− N reports" expand buttons drawn
 // in OnRender; scrolling, panning by dragging the background, Ctrl+wheel zoom, drag and drop reparenting and tree
 // keyboard navigation. Only the visible cards are drawn.
-public partial class OrgChart : WpfNt.Windows.Controls.IScrollChainElement
+public partial class OrgChart : WpfNt.Windows.Controls.IScrollAreaElement
 {
     private const double NodeWidth = 184;
     private const double NodeHeight = 64;
@@ -760,6 +760,28 @@ public partial class OrgChart : WpfNt.Windows.Controls.IScrollChainElement
         }
 
         e.Handled = true;
+    }
+
+    /// <summary>What the page of the remote backend moves before the server answers.</summary>
+    void WpfNt.Windows.Controls.IScrollAreaElement.GetScrollAreas(IList<WpfNt.Windows.Controls.ScrollArea> areas)
+    {
+        EnsureLayout();
+        if (!_hScroll.IsNeeded && !_vScroll.IsNeeded)
+        {
+            return;
+        }
+
+        areas.Add(new WpfNt.Windows.Controls.ScrollArea
+        {
+            Key = this,
+            Bounds = new Rect(RenderSize),
+            Position = new Point(_hScroll.Value, _vScroll.Value),
+            Maximum = new Point(_hScroll.IsNeeded ? _hScroll.MaxValue : 0, _vScroll.IsNeeded ? _vScroll.MaxValue : 0),
+            Wheel = _vScroll.IsNeeded ? _vScroll.SmallChange : 0,
+            WheelSideways = _hScroll.IsNeeded ? _hScroll.SmallChange : 0,
+            WheelTurns = !_vScroll.IsNeeded,
+            Thumbs = [_hScroll.ThumbArea, _vScroll.ThumbArea],
+        });
     }
 
     // Scroll chaining (WpfNt.Windows.Controls.ScrollChaining): a finger pans the view through its bars, and a pan or a

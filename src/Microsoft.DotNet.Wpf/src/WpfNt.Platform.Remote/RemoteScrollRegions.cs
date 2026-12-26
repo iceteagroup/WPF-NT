@@ -29,9 +29,8 @@ namespace WpfNt.Platform.Remote;
 /// their largest values, the axes a finger pans it on and whether a pan at its end goes on to the region around it
 /// (<see cref="ScrollChaining"/>), what a wheel notch scrolls, the heights of the rows around the first one, the headers
 /// and frozen columns that move on one axis, its fling's deceleration, and the parts of it where something else takes the
-/// wheel or the finger: a grouped list that scrolls by items or a text box with something to scroll, a control that
-/// scrolls itself (<see cref="IScrollChainElement"/>: timelines, boards) or handles the wheel itself, scroll bars, thumbs
-/// and sliders. The page predicts nothing there: the server's answer comes with the next frame.
+/// wheel or the finger: a list that scrolls by items sideways, a control that scrolls itself without saying how
+/// (<see cref="IScrollAreaElement"/>: timelines and boards do) or handles the wheel itself, scroll bars, thumbs and sliders. The page predicts nothing there: the server's answer comes with the next frame.
 /// </remarks>
 internal static class RemoteScrollRegions
 {
@@ -46,7 +45,7 @@ internal static class RemoteScrollRegions
     // The most rows on each side of the first one whose distances a region gives (when their heights differ).
     private const int KnownRows = 64;
 
-    private static readonly ConditionalWeakTable<ScrollViewer, object> s_ids = new();
+    private static readonly ConditionalWeakTable<object, object> s_ids = new();
     private static readonly Dictionary<Type, bool> s_takesWheel = new();
     private static int s_nextId;
 
@@ -104,8 +103,7 @@ internal static class RemoteScrollRegions
         return [.. result];
     }
 
-    // rows: the list that scrolls the content, unless it is the presenter (a page). bounds: the viewport and the headers.
-    private sealed class Region(ScrollViewer viewer, VirtualizingStackPanel? rows, Rect bounds, RemoteFrames.ScrollPart[] parts)
+    private abstract class Region(Rect bounds)
     {
         internal Rect Bounds { get; } = bounds;
 
@@ -117,7 +115,40 @@ internal static class RemoteScrollRegions
         /// <summary>The thumbs of scroll bars over the content (overlay scroll bars).</summary>
         internal List<Rectangle> Fixed { get; } = [];
 
-        internal RemoteFrames.ScrollRegion ToScrollRegion(double scale)
+        internal abstract RemoteFrames.ScrollRegion ToScrollRegion(double scale);
+    }
+
+    // An area of a control that scrolls itself.
+    private sealed class AreaRegion(DependencyObject element, ScrollArea area, Rect bounds, RemoteFrames.ScrollPart[] parts) : Region(bounds)
+    {
+        internal override RemoteFrames.ScrollRegion ToScrollRegion(double scale)
+        {
+            RemoteFrames.RegionFlags flags = (area.Maximum.X > Epsilon ? RemoteFrames.RegionFlags.Horizontal : 0)
+                | (area.Maximum.Y > Epsilon ? RemoteFrames.RegionFlags.Vertical : 0)
+                | (area.WheelTurns ? RemoteFrames.RegionFlags.TurnsWheel : 0)
+                | (ScrollChaining.GetIsHorizontalScrollChainingEnabled(element) ? RemoteFrames.RegionFlags.ChainsHorizontally : 0)
+                | (ScrollChaining.GetIsVerticalScrollChainingEnabled(element) ? RemoteFrames.RegionFlags.ChainsVertically : 0);
+            return new RemoteFrames.ScrollRegion(
+                IdOf(area.Key),
+                Round(Bounds),
+                new System.Drawing.Point(Pixels(area.Position.X, scale), Pixels(area.Position.Y, scale)),
+                new System.Drawing.Point(Pixels(area.Maximum.X, scale), Pixels(area.Maximum.Y, scale)),
+                flags)
+            {
+                Wheel = (float)(area.Wheel * scale),
+                WheelX = (float)(area.WheelSideways * scale),
+                Parts = parts,
+                Opaque = [.. Opaque],
+                Fixed = [.. Fixed],
+            };
+        }
+    }
+
+    // rows: the list that scrolls the content, unless it scrolls by pixels as a page or a text box does. bounds: the
+    // viewport and the headers.
+    private sealed class ViewerRegion(ScrollViewer viewer, VirtualizingStackPanel? rows, Rect bounds, RemoteFrames.ScrollPart[] parts) : Region(bounds)
+    {
+        internal override RemoteFrames.ScrollRegion ToScrollRegion(double scale)
         {
             ScrollViewer v = viewer;
             ScrollChaining.GetTouchAxes(v, out bool horizontal, out bool vertical);
@@ -144,20 +175,21 @@ internal static class RemoteScrollRegions
 
             bool byItems = rows is not null && !IsPixelBased(rows);
             double notch = rows is null ? WheelStep : byItems ? SystemParameters.WheelScrollLines : SystemParameters.WheelScrollLines * LineStep;
-            if (s_handlesWheel?.GetValue(v) is false || !(v.ScrollableHeight > Epsilon))
+            bool text = v.TemplatedParent is TextBoxBase;   // it takes the wheel itself, a notch for each event
+            if ((!text && s_handlesWheel?.GetValue(v) is false) || !(v.ScrollableHeight > Epsilon))
             {
                 notch = 0;
             }
 
-            int id = (int)s_ids.GetValue(v, static _ => System.Threading.Interlocked.Increment(ref s_nextId));
             var region = new RemoteFrames.ScrollRegion(
-                id,
+                IdOf(v),
                 Round(Bounds),
                 new System.Drawing.Point(Pixels(v.HorizontalOffset, scale), Pixels(v.VerticalOffset, scale)),
                 new System.Drawing.Point(Pixels(v.ScrollableWidth, scale), Pixels(v.ScrollableHeight, scale)),
                 flags)
             {
                 Wheel = (float)(byItems ? notch : notch * scale),
+                WheelRule = text ? RemoteFrames.WheelRule.EachEvent : RemoteFrames.WheelRule.Pixels,
                 Deceleration = (float)v.PanningDeceleration,
                 Parts = parts,
                 Opaque = [.. Opaque],
@@ -172,9 +204,14 @@ internal static class RemoteScrollRegions
     {
         ItemsControl owner = ItemsControl.GetItemsOwner(rows);
         int first = (int)Math.Floor(viewer.VerticalOffset + Epsilon);
-        double? Height(int index) => index >= 0 && index < owner.Items.Count && owner.ItemContainerGenerator.ContainerFromIndex(index) is UIElement container
+        Func<int, double?> Height = index => index >= 0 && index < owner.Items.Count && owner.ItemContainerGenerator.ContainerFromIndex(index) is UIElement container
             ? container.DesiredSize.Height * scale : null;
         int? HeightOf(int index) => Height(index) is { } height ? (int)Math.Round(height) : null;
+        if (IsHierarchical(rows) && RowTops(rows) is var (tops, top))
+        {
+            Height = index => index - first + top is >= 0 and var at && at + 1 < tops.Count ? (tops[at + 1] - tops[at]) * scale : null;
+        }
+
         double line = Height(first) ?? 0;
         List<int> before = [];
         List<int> after = [];
@@ -211,12 +248,79 @@ internal static class RemoteScrollRegions
         };
     }
 
+    private static int IdOf(object scrolls) => (int)s_ids.GetValue(scrolls, static _ => System.Threading.Interlocked.Increment(ref s_nextId));
+
     private static bool IsPixelBased(VirtualizingStackPanel panel) => s_pixelBased?.GetValue(panel) is true;
 
-    // Whether the page knows how a list scrolls: vertical, by pixels, or by the items of one level (no groups).
+    // Whether the page knows how a list scrolls: by pixels, or up and down by items (of groups and trees: their rows, one
+    // of which is at the top).
     private static bool IsPredictable(VirtualizingStackPanel panel)
-        => panel.Orientation == Orientation.Vertical && SystemParameters.WheelScrollLines > 0
-            && (IsPixelBased(panel) || (ItemsControl.GetItemsOwner(panel) is { IsGrouping: false } and not (TreeView or TreeViewItem)));
+        => SystemParameters.WheelScrollLines > 0
+            && (IsPixelBased(panel) || (panel.Orientation == Orientation.Vertical && (!IsHierarchical(panel) || RowTops(panel) is not null)));
+
+    private static bool IsHierarchical(VirtualizingStackPanel panel) => ItemsControl.GetItemsOwner(panel) is { IsGrouping: true } or TreeView or TreeViewItem;
+
+    // The rows of a list with groups or of a tree that exist now, each group's and item's header and each item: how far
+    // they are below the viewport's top (logical units), and which is the first one shown; null when none is at the top.
+    private static (List<double> Tops, int First)? RowTops(VirtualizingStackPanel panel)
+    {
+        if (PresenterOf(panel) is not { } presenter)
+        {
+            return null;
+        }
+
+        var tops = new List<double>();
+        Add(panel);
+        int first = tops.FindIndex(static top => Math.Abs(top) <= 1);
+        return first >= 0 ? (tops, first) : null;
+
+        void Add(Panel rows)
+        {
+            // In the order of the items, not of the visual children (the generator recycles containers).
+            var found = new List<(double Top, Panel? Inner)>();
+            foreach (UIElement row in rows.Children)
+            {
+                if (row.IsVisible && row.RenderSize.Height > 0)
+                {
+                    found.Add((row.TransformToAncestor(presenter).Transform(default).Y, row is GroupItem or TreeViewItem ? InnerRows(row) : null));
+                }
+            }
+
+            found.Sort(static (a, b) => a.Top.CompareTo(b.Top));
+            foreach ((double top, Panel? inner) in found)
+            {
+                tops.Add(top);
+                if (inner is not null)
+                {
+                    Add(inner);
+                }
+            }
+        }
+
+        static Panel? InnerRows(DependencyObject d)
+        {
+            for (int i = 0, count = VisualTreeHelper.GetChildrenCount(d); i < count; i++)
+            {
+                DependencyObject child = VisualTreeHelper.GetChild(d, i);
+                if (child is UIElement { IsVisible: false })
+                {
+                    continue;
+                }
+
+                if (child is Panel { IsItemsHost: true } panel)
+                {
+                    return panel;
+                }
+
+                if (InnerRows(child) is { } inner)
+                {
+                    return inner;
+                }
+            }
+
+            return null;
+        }
+    }
 
     // The headers of a grid or a list with columns: beside the presenter, in the template of its scroll viewer.
     private static UIElement? Headers(DependencyObject parent, ScrollContentPresenter presenter)
@@ -254,7 +358,7 @@ internal static class RemoteScrollRegions
         headers.Intersect(clip);
         if (headers.IsEmpty && !(frozen > 0))
         {
-            return new Region(viewer, rows, bounds, []);
+            return new ViewerRegion(viewer, rows, bounds, []);
         }
 
         // The headers move sideways with the cells; the row headers and the frozen columns up and down with the rows.
@@ -276,7 +380,7 @@ internal static class RemoteScrollRegions
             bounds.Union(headers);
         }
 
-        return new Region(viewer, rows, bounds, [.. parts]);
+        return new ViewerRegion(viewer, rows, bounds, [.. parts]);
     }
 
     private static int Pixels(double logical, double scale) => (int)Math.Round(Math.Max(0, logical) * scale);
@@ -314,9 +418,11 @@ internal static class RemoteScrollRegions
             case ScrollViewer viewer when HasRange(viewer):
                 object? info = s_scrollInfo?.GetValue(viewer);
                 var rows = info as VirtualizingStackPanel;
-                if ((info as ScrollContentPresenter ?? (rows is not null && IsPredictable(rows) ? PresenterOf(rows) : null)) is not { } presenter)
+                DependencyObject? scrolls = rows is not null ? (IsPredictable(rows) ? rows : null)
+                    : info is ScrollContentPresenter || viewer.TemplatedParent is TextBoxBase ? info as DependencyObject : null;
+                if (scrolls is null || PresenterOf(scrolls) is not { } presenter)
                 {
-                    // A list that scrolls by items another way, or a text box: the server alone knows.
+                    // A list that scrolls by items another way: the server alone knows.
                     AddOpaque(region, d, root, scale);
                     return;
                 }
@@ -330,6 +436,14 @@ internal static class RemoteScrollRegions
                 region = inner;
                 regions.Add(region);
                 clip = region.Bounds;
+                break;
+            case IScrollAreaElement areas when d is Visual visual && HasRange(areas, d):
+                region = AddAreas(areas, visual, root, scale, clip, region, regions);
+                if (region is not null)
+                {
+                    clip.Intersect(region.Bounds);
+                }
+
                 break;
             case IScrollChainElement chained when HasRange(chained, d):
                 AddOpaque(region, d, root, scale);
@@ -349,9 +463,86 @@ internal static class RemoteScrollRegions
         }
     }
 
-    private static ScrollContentPresenter? PresenterOf(VirtualizingStackPanel panel)
+    // The regions of a control that scrolls itself; the one its elements are in (the outermost).
+    private static Region? AddAreas(IScrollAreaElement element, Visual visual, Visual root, double scale, Rect clip, Region? around, List<Region> regions)
     {
-        DependencyObject? d = panel;
+        var areas = new List<ScrollArea>();
+        element.GetScrollAreas(areas);
+        Rect whole = Rect.Intersect(Bounds(visual, root, scale), clip);
+        if (areas.Count == 0 || whole.IsEmpty)
+        {
+            AddOpaque(around, visual, root, scale);
+            return around;
+        }
+
+        Region? outer = null;
+        foreach (ScrollArea area in areas)
+        {
+            Rect bounds = Rect.Intersect(OnRoot(area.Bounds), whole);
+            if (bounds.IsEmpty || bounds.Width < 1 || bounds.Height < 1)
+            {
+                continue;
+            }
+
+            var parts = new List<RemoteFrames.ScrollPart>();
+            foreach ((Rect part, bool horizontal, bool vertical) in area.Parts)
+            {
+                Rect shown = Rect.Intersect(OnRoot(part), bounds);
+                if (!shown.IsEmpty && shown.Width >= 1 && shown.Height >= 1)
+                {
+                    parts.Add(new(Round(shown), horizontal, vertical));
+                }
+            }
+
+            var region = new AreaRegion((DependencyObject)element, area, bounds, [.. parts]) { Outer = outer ?? around };
+            foreach (Rect thumb in area.Thumbs)
+            {
+                Rect shown = thumb.IsEmpty ? thumb : Rect.Intersect(OnRoot(thumb), bounds);
+                if (!shown.IsEmpty && shown.Width >= 1 && shown.Height >= 1)
+                {
+                    region.Fixed.Add(Rectangle.Intersect(Outward(shown), Round(bounds)));
+                }
+            }
+
+            regions.Add(region);
+            outer ??= region;
+        }
+
+        if (around is not null && outer is not null)
+        {
+            // What is beside its areas (a toolbar, its scroll bars) pans the control too: the server's.
+            Rect b = outer.Bounds;
+            foreach (Rect beside in new[]
+            {
+                new Rect(whole.Left, whole.Top, whole.Width, Math.Max(0, b.Top - whole.Top)),
+                new Rect(whole.Left, Math.Min(b.Bottom, whole.Bottom), whole.Width, Math.Max(0, whole.Bottom - b.Bottom)),
+                new Rect(whole.Left, whole.Top, Math.Max(0, b.Left - whole.Left), whole.Height),
+                new Rect(Math.Min(b.Right, whole.Right), whole.Top, Math.Max(0, whole.Right - b.Right), whole.Height),
+            })
+            {
+                if (beside.Width > 0 && beside.Height > 0)
+                {
+                    around.Opaque.Add(Outward(beside));
+                }
+            }
+        }
+
+        return outer ?? around;
+
+        Rect OnRoot(Rect r)
+        {
+            if (visual != root && visual.TransformToAncestor(root) is { } transform)
+            {
+                r = transform.TransformBounds(r);
+            }
+
+            return new Rect(r.X * scale, r.Y * scale, r.Width * scale, r.Height * scale);
+        }
+    }
+
+    private static ScrollContentPresenter? PresenterOf(DependencyObject scrolls)
+    {
+        DependencyObject? d = scrolls;
         while (d is not null and not ScrollContentPresenter)
         {
             d = d is ScrollViewer ? null : VisualTreeHelper.GetParent(d);

@@ -13,7 +13,7 @@ namespace System.Windows.Controls;
 // (previous/today/next, the date, the view buttons), the day/week/work week time grid with an all-day row, the month
 // grid, the agenda and the resource timeline, all drawn in OnRender. Appointments are dragged (mouse capture) to move
 // them, dragged by their trailing edge to resize them, and empty slots are dragged to create appointments.
-public partial class SchedulerView : WpfNt.Windows.Controls.IScrollChainElement
+public partial class SchedulerView : WpfNt.Windows.Controls.IScrollAreaElement
 {
     private const double ToolbarHeight = 50;
     private const double SlotHeight = 24;
@@ -1287,6 +1287,25 @@ public partial class SchedulerView : WpfNt.Windows.Controls.IScrollChainElement
         bar.OnWheel(e.Delta);
         WpfNt.Windows.Controls.ScrollChaining.OnWheelScrolled(this, e);
         e.Handled = true;
+    }
+
+    /// <summary>What the page of the remote backend moves before the server answers.</summary>
+    void WpfNt.Windows.Controls.IScrollAreaElement.GetScrollAreas(IList<WpfNt.Windows.Controls.ScrollArea> areas)
+    {
+        EnsureLayout();
+        if (!_hScroll.IsNeeded && !_vScroll.IsNeeded)
+        {
+            return;
+        }
+
+        areas.Add(new WpfNt.Windows.Controls.ScrollArea
+        {
+            Key = this,
+            Bounds = Viewport,
+            Position = new Point(_hScroll.Value, _vScroll.Value),
+            Maximum = new Point(_hScroll.IsNeeded ? _hScroll.MaxValue : 0, _vScroll.IsNeeded ? _vScroll.MaxValue : 0),
+            Wheel = _vScroll.IsNeeded ? _vScroll.SmallChange : 0,
+        });
     }
 
     // Scroll chaining (WpfNt.Windows.Controls.ScrollChaining): a finger pans the view through its bars, and a pan or a

@@ -38,7 +38,7 @@ namespace System.Windows.Controls;
 [Description("Displays a contribution calendar with daily intensity cells.")]
 [Category("Modern")]
 [System.ComponentModel.ToolboxItem(true)]
-public partial class HeatmapCalendar : VisualControl, WpfNt.Windows.Controls.IScrollChainElement
+public partial class HeatmapCalendar : VisualControl, WpfNt.Windows.Controls.IScrollAreaElement
 {
     private const double CellGap = 3;
 
@@ -626,12 +626,9 @@ public partial class HeatmapCalendar : VisualControl, WpfNt.Windows.Controls.ISc
         dc.Pop();
 
         // A thin overlay scroll indicator when the calendar is wider than the control.
-        double max = MaxScroll;
-        if (max > 0)
+        if (MaxScroll > 0)
         {
-            double track = ActualWidth - 8, thumb = Math.Max(24, track * ActualWidth / g.Width);
-            double x = 4 + ((track - thumb) * _scrollX / max);
-            VisualPaint.FillRound(dc, VisualPaint.Alpha(label, 0.5), new Rect(x, ActualHeight - 5, thumb, 3), 1.5);
+            VisualPaint.FillRound(dc, VisualPaint.Alpha(label, 0.5), ScrollThumb(g), 1.5);
         }
 
         dc.Pop();
@@ -763,6 +760,31 @@ public partial class HeatmapCalendar : VisualControl, WpfNt.Windows.Controls.ISc
             ScrollTo(_scrollX - (e.Delta / 120.0 * GetGeometry().Step * 3));
             WpfNt.Windows.Controls.ScrollChaining.OnWheelScrolled(this, e);
             e.Handled = true;
+        }
+    }
+
+    private Rect ScrollThumb(CalendarGeometry g)
+    {
+        double track = ActualWidth - 8, thumb = Math.Max(24, track * ActualWidth / g.Width);
+        return new Rect(4 + ((track - thumb) * _scrollX / MaxScroll), ActualHeight - 5, thumb, 3);
+    }
+
+    /// <summary>What the page of the remote backend moves before the server answers.</summary>
+    void WpfNt.Windows.Controls.IScrollAreaElement.GetScrollAreas(IList<WpfNt.Windows.Controls.ScrollArea> areas)
+    {
+        if (MaxScroll > 0)
+        {
+            CalendarGeometry g = GetGeometry();
+            areas.Add(new WpfNt.Windows.Controls.ScrollArea
+            {
+                Key = this,
+                Bounds = new Rect(RenderSize),
+                Position = new Point(_scrollX, 0),
+                Maximum = new Point(MaxScroll, 0),
+                WheelSideways = g.Step * 3,
+                WheelTurns = true,
+                Thumbs = [ScrollThumb(g)],
+            });
         }
     }
 

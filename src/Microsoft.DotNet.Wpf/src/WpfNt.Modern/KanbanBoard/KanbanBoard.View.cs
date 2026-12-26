@@ -19,7 +19,7 @@ namespace System.Windows.Controls;
 // board drew them in before). Scrolling the board sideways (the wheel, the scroll bar, the auto-scroll under a dragged
 // card) only moves the container, whose lanes draw the same, so the renderer shifts their pixels instead of redrawing
 // the board; a drag step redraws the dragged card's old and new places and what changed in the lanes.
-public partial class KanbanBoard : WpfNt.Windows.Controls.IScrollChainElement
+public partial class KanbanBoard : WpfNt.Windows.Controls.IScrollAreaElement
 {
     private const double StripPadding = 4;
     private const double LaneGap = 16;
@@ -999,6 +999,42 @@ public partial class KanbanBoard : WpfNt.Windows.Controls.IScrollChainElement
     {
         EnsureLayout();
         return axis == Orientation.Horizontal ? _hScroll : _lanes.FirstOrDefault(l => l.Body.Contains(position))?.Scroll;
+    }
+
+    /// <summary>What the page of the remote backend moves before the server answers.</summary>
+    void WpfNt.Windows.Controls.IScrollAreaElement.GetScrollAreas(IList<WpfNt.Windows.Controls.ScrollArea> areas)
+    {
+        EnsureLayout();
+        if (_hScroll.IsNeeded)
+        {
+            // The wheel turns sideways where no lane takes it: with one that does, the server tells.
+            areas.Add(new WpfNt.Windows.Controls.ScrollArea
+            {
+                Key = _hScroll,
+                Bounds = new Rect(RenderSize),
+                Position = new Point(_hScroll.Value, 0),
+                Maximum = new Point(_hScroll.MaxValue, 0),
+                WheelSideways = _hScroll.SmallChange,
+                WheelTurns = !_lanes.Any(l => l.Scroll.IsNeeded),
+                Thumbs = [_hScroll.ThumbArea],
+            });
+        }
+
+        foreach (Lane lane in _lanes)
+        {
+            if (lane.Scroll.IsNeeded)
+            {
+                areas.Add(new WpfNt.Windows.Controls.ScrollArea
+                {
+                    Key = lane.Scroll,
+                    Bounds = lane.Body,
+                    Position = new Point(0, lane.Scroll.Value),
+                    Maximum = new Point(0, lane.Scroll.MaxValue),
+                    Wheel = lane.Scroll.SmallChange,
+                    Thumbs = [lane.Scroll.ThumbArea],
+                });
+            }
+        }
     }
 
     bool WpfNt.Windows.Controls.IScrollChainElement.CanScroll(Orientation axis, double delta, Point position) =>

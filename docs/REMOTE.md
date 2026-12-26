@@ -243,15 +243,23 @@ each remote client gives the script, so each stack flings as it does on the desk
 
 - **The regions.** With its pixels, a frame carries the window's scroll regions when they or the input applied changed
   (operation 5, `RemoteFrames.ScrollRegion`, collected by `RemoteScrollRegions`): every visible `ScrollViewer` whose
-  `ScrollContentPresenter` scrolls the content by pixels (a page, a panel) or whose `VirtualizingStackPanel` scrolls by
+  `ScrollContentPresenter` or text (`TextBox`, `RichTextBox`) scrolls by pixels or whose `VirtualizingStackPanel` scrolls by
   pixels or by items (`ListBox`, `ListView`, `DataGrid`; by items the position counts them, and the heights of the items
-  around the first one go with it) and has something to scroll, with its viewport, its offsets and their largest values (device pixels), the axes a finger pans
+  around the first one go with it; in a list with groups or a tree, the rows are the headers and the items as they are
+  shown) and has something to scroll, with its viewport, its offsets and their largest values (device pixels), the axes a finger pans
   it on (`ScrollChaining.GetTouchAxes`), whether a pan at its end goes on to the region around it (the scroll chaining
   properties), what a wheel event scrolls (WPF scrolls 48 logical units per event, whatever its delta), its fling's
   deceleration (`PanningDeceleration`), and the parts of it where something else takes the wheel or the finger: a
-  list the page cannot follow or a text box with something to scroll, a control that scrolls itself
-  (`IScrollChainElement`: the modern lists, timelines, boards) or handles the wheel itself, scroll bars, thumbs and
-  sliders. The page predicts nothing there.
+  list the page cannot follow, a control that scrolls itself without saying how (`IScrollChainElement` alone) or handles
+  the wheel itself, scroll bars, thumbs and sliders. The page predicts nothing there.
+- **Controls that scroll themselves** say what moves (`IScrollAreaElement.GetScrollAreas`: the viewport, the offsets, the
+  wheel's step, headers that move on one axis, the thumbs drawn over the content): the timelines and lists over
+  `WorkflowControl`, `SchedulerView`, `GanttView`, `OrgChart`, `HeatmapCalendar`, and `KanbanBoard` with a region for the
+  board and one for each lane. A `MapView` pans and zooms on the server.
+- **The focused text box on a phone or tablet** lies under the browser's own text field, which scrolls by itself, at
+  once: the page moves the box's pixels to the field's position (`onTextScroll`) and sends it (`TEXTSCROLL`, numbered);
+  the server's position goes to the field only after it rested for a second (`MIRROR_REST_MS`), so a late answer never
+  pulls it back.
 - **Regions with their pixels.** WPF NT renders on its own thread, so the scroll viewers' offsets on the UI thread can be
   ahead of the pixels being presented. The UI thread captures the regions and the input applied each time it commits a
   frame's changes to the composition (`CompositionFrames.Committing`, called by the channel's commit), the capture
@@ -297,8 +305,7 @@ each remote client gives the script, so each stack flings as it does on the desk
   page both keep for a whole gesture (as `ScrollViewer`'s own panning does), so they agree when items differ in height. A
   list lays its items out in a frame after the one that applied the scroll: the page keeps what it predicted for up to
   150 ms (`HOLD_MS`) before it goes to the server's position.
-- Not predicted: lists with groups, a `TreeView` that scrolls by items, horizontal lists, text boxes, the modern controls
-  that scroll themselves, touchpad momentum beyond what the wheel events say.
+- Not predicted: horizontal lists that scroll by items, a `MapView`, touchpad momentum beyond what the wheel events say.
 
 Measured in Chromium with Playwright (`Input.dispatchTouchEvent`), the content offset of the page's canvas recorded
 every animation frame by matching rows (Northwind's overview at iPhone 13 and Pixel 7 sizes; a slow drag of 300 CSS
@@ -307,7 +314,7 @@ device pixels behind the finger on average during a slow drag (59 to 641 at most
 estimate (989 device pixels where the finger's speed gives 485). Now, behind a local proxy of 40 and of 100 ms each
 way: at most one move behind the finger (10 device pixels), no frame went backwards, and the fling after the lift moved
 exactly what the finger's speed gives (327 of 327, 535 of 535). `tests/remote/scroll.js` checks it, and
-`tests/remote/lists.js` the lists and grids.
+`tests/remote/lists.js` the lists, grids, text boxes, trees and modern controls.
 
 ### The soft keyboard
 
@@ -473,7 +480,8 @@ not (`leave.js`); the key of the session, another browser and a replay refused, 
 hello rule and serve going on after garbage and a killed session (`hello.js`); several applications on one port and
 typing in Relay CRM (`features.js`); local scrolling behind a link of 100 ms each way in iPhone and Pixel emulation, on
 `tests/remote/apps/RemoteProbe` (a slow drag, a fling on the page and on a list inside it, a wheel notch: `scroll.js`); on
-`tests/remote/apps/ScrollProbe` a page, lists by items and by pixels, a list with columns and a grid (`lists.js`);
+`tests/remote/apps/ScrollProbe` a page, lists by items and by pixels, a list with columns, a grid, text boxes, trees and
+the modern controls that scroll themselves (`lists.js`);
 the browser API in a session, compared with the page's own answers (26 checks: `browser.js`);
 an unmodified Windows build (`tests/remote/apps/WindowsBuild`, net10.0-windows)
 on the desktop runtime (`compat.js`; the runtime is made when `artifacts/desktop-runtime` has none); ILSpy's official

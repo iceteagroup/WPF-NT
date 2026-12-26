@@ -23,8 +23,9 @@
 #      the lift as far as the finger's speed gives and ends on the server's position, a fling on the list moves the
 #      list, a wheel notch moves the page before the server answers (scroll.js);
 #      Then lists and grids (tests/remote/apps/ScrollProbe) behind the same link: a page, lists by items and by pixels, a
-#      list with columns, a grid and items of different heights move in the page before the server answers, and end where it
-#      does (lists.js: WinForms-NT's tests/remote/scroll.js);
+#      list with columns, a grid, items of different heights, text boxes, lists with groups, a tree and the WpfNt.Modern
+#      controls that scroll themselves (a timeline, a schedule, a chart, a board) move in the page before the server
+#      answers, and end where it does (lists.js: WinForms-NT's tests/remote/scroll.js);
 #   7. the browser API in a remote session (RemoteProbe's "Probe the browser"): Browser.Info, EvalAsync, Storage, Download,
 #      and every module of Device the page implements (preferences, links, a file downloaded, the share sheet, vibration,
 #      the location, the composers, dialer and map as links), compared with the page's own answers (browser.js);
@@ -202,6 +203,14 @@ if wants lists; then
   if start "$results/serve-lists.log" --leave 1 "$root/artifacts/bin/ScrollProbe/$platform/Release/net10.0/ScrollProbe.dll"; then
     node "$here/lists.js" "http://127.0.0.1:$port/" "$results" __wpfntScroll page items pixels columns grid variable || status=1
     tail -20 "$results/serve-lists.log"
+  fi
+  if SCROLL_PROBE_SET=text start "$results/serve-lists-text.log" --leave 1 "$root/artifacts/bin/ScrollProbe/$platform/Release/net10.0/ScrollProbe.dll"; then
+    node "$here/lists.js" "http://127.0.0.1:$port/" "$results" __wpfntScroll text rich field:field groups tree pixelgroups || status=1
+    tail -20 "$results/serve-lists-text.log"
+  fi
+  if SCROLL_PROBE_SET=modern start "$results/serve-lists-modern.log" --leave 1 "$root/artifacts/bin/ScrollProbe/$platform/Release/net10.0/ScrollProbe.dll"; then
+    node "$here/lists.js" "http://127.0.0.1:$port/" "$results" __wpfntScroll timeline scheduler gantt chart heatmap:turns board:finger lane || status=1
+    tail -20 "$results/serve-lists-modern.log"
   fi
 fi
 

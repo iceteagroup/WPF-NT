@@ -535,6 +535,7 @@ wf.setWheelListener((x, y, dx, dy, seq, time) => {
     scrolling.onWheel(at.id, at.x, at.y, 0, Math.round(-dy * 120), seq, time);
   }
 });
+wf.setTextScrollListener((id, x, y, top, seq) => scrolling.onTextScroll(id, x, y, top, seq));
 wf.setTouchListener((kind, pointer, x, y, time, seq, primary) =>
   scrolling.onTouch(kind, pointer, x, y, time, seq, primary, kind === 'down' ? wf.windowPoint(x, y) : null));
 

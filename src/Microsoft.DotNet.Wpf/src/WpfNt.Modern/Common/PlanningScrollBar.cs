@@ -228,6 +228,18 @@ internal sealed class PlanningScrollBar
         }
     }
 
+    /// <summary>The thumb as drawn over the owner's content (empty when hidden).</summary>
+    internal Rect ThumbArea => !IsNeeded || Bounds.IsEmpty ? Rect.Empty : PaintedThumb();
+
+    private Rect PaintedThumb()
+    {
+        Rect thumb = ThumbBounds;
+        double width = _hot || _tracking ? 8 : 6;
+        return Vertical
+            ? new Rect(thumb.Right - width - 2, thumb.Y + 2, width, Math.Max(0, thumb.Height - 4))
+            : new Rect(thumb.X + 2, thumb.Bottom - width - 2, Math.Max(0, thumb.Width - 4), width);
+    }
+
     /// <summary>Paints the thumb (a rounded bar, wider when hot or dragged).</summary>
     internal void Paint(DrawingContext dc)
     {
@@ -239,11 +251,8 @@ internal sealed class PlanningScrollBar
         bool dark = ModernTheme.UsesDark(_owner);
         Color color = ModernTheme.Get(_owner, "Planning.ScrollBar", "#8A94A6", "#6B7385");
         bool active = _hot || _tracking;
-        Rect thumb = ThumbBounds;
-        double width = active ? 8 : 6;
-        thumb = Vertical
-            ? new Rect(thumb.Right - width - 2, thumb.Y + 2, width, Math.Max(0, thumb.Height - 4))
-            : new Rect(thumb.X + 2, thumb.Bottom - width - 2, Math.Max(0, thumb.Width - 4), width);
+        Rect thumb = PaintedThumb();
+        double width = Vertical ? thumb.Width : thumb.Height;
         if (active)
         {
             Rect track = Vertical ? new Rect(thumb.X - 1, Bounds.Y, width + 2, Bounds.Height) : new Rect(Bounds.X, thumb.Y - 1, Bounds.Width, width + 2);

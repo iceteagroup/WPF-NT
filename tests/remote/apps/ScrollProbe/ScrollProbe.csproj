@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!--
     The application of tests/remote/lists.js (docs/REMOTE.md, "Local scrolling"): what scrolls (a page, lists by items and by
-    pixels, a list with columns, a grid with a frozen column), side by side. Built against WPF NT, like the samples.
+    pixels, a list with columns, a grid with a frozen column; text boxes, groups, trees; the modern controls), side by side. Built against WPF NT, like the samples.
   -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>

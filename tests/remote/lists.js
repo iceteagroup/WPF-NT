@@ -13,8 +13,10 @@
 //
 //   node lists.js <url of the probe> <results dir> <the page's scrolling object> <region...>
 //
-// A region: its name, with :x when it also scrolls sideways (the sideways wheel is tried too), or only sideways (:turns,
-// where the vertical wheel does it).
+// A region: its name, with :x when it also scrolls sideways (the sideways wheel is tried too), only sideways (:turns,
+// where the vertical wheel does it; :finger, where only a finger does: what is inside takes the wheel; :pages, sideways by pages it
+// settles on: a carousel), or a text box to try with the focus, under the browser's own text field, which scrolls
+// itself (:field).
 
 const { chromium } = require('playwright');
 const net = require('net');
@@ -130,7 +132,30 @@ const backwards = (frames, axis, sign) => frames.filter((f, i) => i > 0 && sign 
       const part = r.parts.reduce((a, b) => (b.w * b.h > a.w * a.h ? b : a));
       const x = (part.x + (part.w * 0.7)) / scale;
       const y = (part.y + (part.h * 0.6)) / scale;
-      for (const [label, dx, dy, axis] of [['wheel', 0, 100, how === 'turns' ? 0 : 1], ...(how === 'x' ? [['sideways wheel', 60, 0, 0]] : [])]) {
+      if (how === 'field') {
+        await page.touchscreen.tap(x, y);
+        await page.waitForTimeout(1200);
+        const field = () => page.evaluate(() => [document.activeElement.tagName, document.activeElement.scrollTop]);
+        await record(page, i);
+        await page.mouse.move(x, y);
+        await page.mouse.wheel(0, 100);
+        await until(async () => (await field())[1] > 0, 1000);
+        await page.waitForTimeout(40);
+        const first = (await recorded(page)).find((f) => f[5] !== f[3]);
+        await record(page, i);
+        const ok = await settled(page, i);
+        const frames = await recorded(page);
+        await page.waitForTimeout(1200);
+        const [tag, top] = await field();
+        const [end] = frames.slice(-1);
+        const row = r.flags & 16 ? r.line : 1;
+        check(tag === 'TEXTAREA' && !!first, `${name}: the browser's text field is over it, and the box moves with it before the server answers`);
+        check(ok && Math.abs(end[3] * row - top * scale) <= Math.max(row, 2), `${name}: the server ends where the field does (${end[3] * row}, ${top * scale})`);
+        check(backwards(frames, 1, 1) === 0, `${name}: it never goes backwards`);
+        continue;
+      }
+
+      for (const [label, dx, dy, axis] of [...(how === 'finger' || how === 'pages' ? [] : [['wheel', 0, 100, how === 'turns' ? 0 : 1]]), ...(how === 'x' ? [['sideways wheel', 60, 0, 0]] : [])]) {
         const position = 2 + axis, target = 4 + axis;
         await page.mouse.move(x, y);
         await page.waitForTimeout(100);
@@ -149,7 +174,7 @@ const backwards = (frames, axis, sign) => frames.filter((f, i) => i > 0 && sign 
       }
 
       // A finger: 120 CSS pixels in 110 ms, lifted while it moves.
-      const across = how === 'turns';
+      const across = ['turns', 'finger', 'pages'].includes(how);
       const point = (d) => (across ? { x: x - d, y, id: 1 } : { x, y: y - d, id: 1 });
       const touch = (type, d) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [point(d)] });
       const axis = across ? 0 : 1;
@@ -174,7 +199,8 @@ const backwards = (frames, axis, sign) => frames.filter((f, i) => i > 0 && sign 
         };
         const frame = () => new Promise((r) => requestAnimationFrame(r));
         const ahead = () => { const r = region(); return across ? r.showX - r.imageX : r.showY - r.imageY; };
-        while (ahead() < 17) await frame();   // the strip is above the scroll indicator at the edge
+        const start = performance.now();
+        while (ahead() < 17 && performance.now() < start + 3000) await frame();   // the strip is above the scroll indicator at the edge
         const early = region().lateSince === 0 ? new Set(pixels()).size : 0;
         const end = performance.now() + 1000;
         while (!region().lateSince && performance.now() < end) await frame();

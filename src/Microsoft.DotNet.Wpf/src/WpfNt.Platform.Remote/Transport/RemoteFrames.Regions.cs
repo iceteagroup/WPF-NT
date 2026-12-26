@@ -47,9 +47,12 @@ internal sealed partial class RemoteFrames
 
         /// <summary>Under a finger, the first row is the one at the exact position (else: whole rows, the rest kept).</summary>
         FloorsLines = 64,
+
+        /// <summary>After a finger it settles on a page: a multiple of the length that the row's height gives.</summary>
+        Pages = 128,
     }
 
-    /// <summary>What a wheel event scrolls a list that scrolls by rows (<see cref="RegionFlags.Lines"/>).</summary>
+    /// <summary>What a wheel event scrolls: by pixels, or a list that scrolls by rows (<see cref="RegionFlags.Lines"/>).</summary>
     internal enum WheelRule : byte
     {
         /// <summary>It scrolls by pixels: the event's share of a notch.</summary>
@@ -63,6 +66,9 @@ internal sealed partial class RemoteFrames
 
         /// <summary>A notch's rows for each whole notch, the rest kept.</summary>
         WholeNotches = 3,
+
+        /// <summary>A notch for each event, whatever its size.</summary>
+        EachEvent = 4,
     }
 
     /// <summary>A part of a region and the axes its pixels move on.</summary>

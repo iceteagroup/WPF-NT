@@ -12,7 +12,7 @@ namespace System.Windows.Controls;
 // timeline header, a scrolling chart drawn in OnRender (only the visible rows and days, so thousands of tasks stay
 // fast), dependency arrows, mouse drags with capture to move, resize, change progress and link tasks, keyboard
 // navigation and Ctrl+wheel time scale zoom (Days, Weeks, Months).
-public partial class GanttView : WpfNt.Windows.Controls.IScrollChainElement
+public partial class GanttView : WpfNt.Windows.Controls.IScrollAreaElement
 {
     private const double HeaderHeight = 37;
     private const double RowHeight = 52;
@@ -874,6 +874,33 @@ public partial class GanttView : WpfNt.Windows.Controls.IScrollChainElement
         }
 
         e.Handled = true;
+    }
+
+    /// <summary>What the page of the remote backend moves before the server answers.</summary>
+    void WpfNt.Windows.Controls.IScrollAreaElement.GetScrollAreas(IList<WpfNt.Windows.Controls.ScrollArea> areas)
+    {
+        EnsureRows();
+        if (!_hScroll.IsNeeded && !_vScroll.IsNeeded)
+        {
+            return;
+        }
+
+        // The time scale above the bars moves sideways, the task list beside them up and down.
+        Rect chart = ChartViewport;
+        areas.Add(new WpfNt.Windows.Controls.ScrollArea
+        {
+            Key = this,
+            Bounds = PlanningGraphics.LTRB(1, 1, chart.Right, chart.Bottom),
+            Position = new Point(_hScroll.Value, _vScroll.Value),
+            Maximum = new Point(_hScroll.IsNeeded ? _hScroll.MaxValue : 0, _vScroll.IsNeeded ? _vScroll.MaxValue : 0),
+            Wheel = _vScroll.IsNeeded ? _vScroll.SmallChange : 0,
+            Parts =
+            [
+                (chart, true, true),
+                (PlanningGraphics.LTRB(1, chart.Top, chart.Left, chart.Bottom), false, true),
+                (PlanningGraphics.LTRB(chart.Left, 1, chart.Right, chart.Top - 1), true, false),
+            ],
+        });
     }
 
     // Scroll chaining (WpfNt.Windows.Controls.ScrollChaining): a finger pans the view through its bars, and a pan or a

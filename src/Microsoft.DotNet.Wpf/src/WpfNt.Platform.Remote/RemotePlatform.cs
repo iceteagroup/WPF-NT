@@ -328,7 +328,7 @@ public sealed class RemotePlatform : IPlatform, IWindowingPlatform
         }
 
         int type = (int)e[0];
-        if (type is EventTouch or EventWheel or EventFling && e[7] > AppliedInput)
+        if (type is EventTouch or EventWheel or EventFling or EventTextScroll && e[7] > AppliedInput)
         {
             AppliedInput = (long)e[7];
         }

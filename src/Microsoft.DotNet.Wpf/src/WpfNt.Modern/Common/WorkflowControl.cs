@@ -14,7 +14,7 @@ namespace System.Windows.Controls.Modern;
 /// widgets build one focusable widget per part; here the control is one tab stop whose Tab key first moves through
 /// its parts. Parts are identified by keys (records, tuples) so the state survives a new layout.
 /// </summary>
-public abstract class WorkflowControl : ModernControl, WpfNt.Windows.Controls.IScrollChainElement
+public abstract class WorkflowControl : ModernControl, WpfNt.Windows.Controls.IScrollAreaElement
 {
     private const double LineStep = 24;
     internal const double ScrollBarWidth = 10;
@@ -364,6 +364,24 @@ public abstract class WorkflowControl : ModernControl, WpfNt.Windows.Controls.IS
         SetScroll(_scroll + delta);
         double used = _scroll - before;
         return Math.Abs(delta - used) < 1e-9 ? 0 : delta - used;
+    }
+
+    /// <summary>What the page of the remote backend moves before the server answers.</summary>
+    void WpfNt.Windows.Controls.IScrollAreaElement.GetScrollAreas(IList<WpfNt.Windows.Controls.ScrollArea> areas)
+    {
+        EnsureLayout();
+        if (_scrollVisible)
+        {
+            areas.Add(new WpfNt.Windows.Controls.ScrollArea
+            {
+                Key = this,
+                Bounds = ContentViewport(RenderSize),
+                Position = new Point(0, _scroll),
+                Maximum = new Point(0, MaxScroll),
+                Wheel = LineStep * 2,
+                Thumbs = [ThumbRect()],
+            });
+        }
     }
 
     internal void SetScroll(double value)
