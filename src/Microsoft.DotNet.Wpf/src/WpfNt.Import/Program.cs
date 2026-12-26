@@ -42,7 +42,7 @@ internal static class Program
         if (args[0] is "install-skill" or "uninstall-skill")
         {
             return AgentSkill.Run(args, Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
-                OperatingSystem.IsWindows() ? Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData) : null, Console.Out, Console.Error);
+                OperatingSystem.IsWindows() ? Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData) : null, AgentSkill.Download, Console.Out, Console.Error);
         }
 
         var options = new ImportOptions();

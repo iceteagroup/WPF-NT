@@ -6,9 +6,9 @@ using System.Text;
 namespace WpfNt.Import;
 
 /// <summary>
-/// The skill for AI agents (skills/wpf-nt-import/SKILL.md of this repository, embedded in the tool): how to import an
-/// application and finish it. <c>wpf-nt-import install-skill</c> writes it into the user's skills folders of the agents
-/// found, <c>uninstall-skill</c> removes it. A SKILL.md without <see cref="Marker"/> is the user's: never changed.
+/// The skill for AI agents (skills/wpf-nt-import/SKILL.md of this repository): how to import an application and finish
+/// it. <c>wpf-nt-import install-skill</c> writes the latest one (<see cref="Address"/>; the tool's own copy when that
+/// cannot be read) into the user's skills folders of the agents found, <c>uninstall-skill</c> removes it. A SKILL.md without <see cref="Marker"/> is the user's: never changed.
 /// </summary>
 internal static class AgentSkill
 {
@@ -17,6 +17,9 @@ internal static class AgentSkill
 
     /// <summary>The text that marks a SKILL.md as this tool's.</summary>
     public const string Marker = "<!-- The wpf-nt-import skill, ";
+
+    /// <summary>The latest skill: the repository's main branch.</summary>
+    public const string Address = "https://raw.githubusercontent.com/iceteagroup/WPF-NT/main/skills/wpf-nt-import/SKILL.md";
 
     /// <summary>
     /// The user's skills folders: Claude Code's; Copilot's (VS Code, Visual Studio, Copilot CLI); and the shared one the
@@ -34,7 +37,7 @@ internal static class AgentSkill
         };
     }
 
-    /// <summary>The skill's text.</summary>
+    /// <summary>The skill's text in the tool.</summary>
     public static string Content()
     {
         using Stream stream = typeof(AgentSkill).Assembly.GetManifestResourceStream("SKILL.md")
@@ -43,11 +46,30 @@ internal static class AgentSkill
         return reader.ReadToEnd().Replace("\r\n", "\n", StringComparison.Ordinal);
     }
 
+    /// <summary>The latest skill's text (<see cref="Address"/>); null when it cannot be read.</summary>
+    public static string? Download()
+    {
+        try
+        {
+            using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(15), MaxResponseContentBufferSize = 1 << 20 };
+            return client.GetStringAsync(new Uri(Address)).GetAwaiter().GetResult();
+        }
+        catch (Exception e) when (e is HttpRequestException or OperationCanceledException or InvalidOperationException)
+        {
+            return null;
+        }
+    }
+
+    // The skill, and not a sign-in page or an error that was served in its place.
+    private static bool IsSkill(string text) =>
+        text.StartsWith("---\nname: " + Name + "\n", StringComparison.Ordinal) && text.Contains(Marker, StringComparison.Ordinal);
+
     /// <summary>
     /// <c>install-skill [folder]</c> and <c>uninstall-skill [folder]</c>: in the folders of the agents found, or in the
-    /// skills folder named (a project's <c>.claude/skills</c>, another agent's). Returns the exit code.
+    /// skills folder named (a project's <c>.claude/skills</c>, another agent's). <paramref name="download"/> gives the
+    /// latest text (<see cref="Download"/>). Returns the exit code.
     /// </summary>
-    public static int Run(string[] args, string home, string? localAppData, TextWriter output, TextWriter error)
+    public static int Run(string[] args, string home, string? localAppData, Func<string?> download, TextWriter output, TextWriter error)
     {
         bool remove = args[0] == "uninstall-skill";
         if (args.Length > 2 || (args.Length == 2 && args[1].StartsWith('-')))
@@ -65,10 +87,21 @@ internal static class AgentSkill
             return 1;
         }
 
+        string? latest = remove ? null : download()?.Replace("\r\n", "\n", StringComparison.Ordinal);
+        if (latest is not null && !IsSkill(latest))
+        {
+            latest = null;
+        }
+
+        if (!remove)
+        {
+            output.WriteLine(latest is not null ? $"The latest skill, from {Address}" : $"The latest skill could not be read from {Address}: this tool's own copy is used where none is installed");
+        }
+
         int done = 0;
         foreach (SkillFolder folder in folders)
         {
-            done += Apply(folder, remove, output, error) ? 1 : 0;
+            done += Apply(folder, remove, latest, output, error) ? 1 : 0;
         }
 
         if (done > 0 && !remove)
@@ -83,7 +116,7 @@ internal static class AgentSkill
         return done == folders.Count ? 0 : 2;
     }
 
-    private static bool Apply(SkillFolder folder, bool remove, TextWriter output, TextWriter error)
+    private static bool Apply(SkillFolder folder, bool remove, string? latest, TextWriter output, TextWriter error)
     {
         string directory = Path.Combine(folder.Path, Name);
         string file = Path.Combine(directory, "SKILL.md");
@@ -111,7 +144,14 @@ internal static class AgentSkill
                 return true;
             }
 
-            string content = Content();
+            // Without the latest one, an installed skill stays: it may be newer than the tool's.
+            if (latest is null && before is not null)
+            {
+                output.WriteLine($"{folder.Agents}: kept the installed {file}");
+                return true;
+            }
+
+            string content = latest ?? Content();
             if (folder.ArgumentHint)
             {
                 content = content.Replace("name: " + Name + "\n", "name: " + Name + "\nargument-hint: \"[path to the project]\"\n", StringComparison.Ordinal);

@@ -222,8 +222,10 @@ the tool's), `--no-analyzers`, `--version`. The source project is never changed.
 Code; GitHub Copilot; Cursor, Codex, Gemini CLI and Junie, which share `~/.agents/skills`), or in the skills folder named
 after it; `uninstall-skill` removes it. Then "import MyApp to WPF NT" is enough (in Claude Code also `/wpf-nt-import MyApp`): the agent runs the tool, works through
 the report, fixes the build, runs the application and compares it with the original. The skill is
-[skills/wpf-nt-import/SKILL.md](../skills/wpf-nt-import/SKILL.md), embedded in the tool;
-`eng/WPF-NT/import/pack-skill.sh <folder>` writes it as the website serves it (the page and a zip).
+[skills/wpf-nt-import/SKILL.md](../skills/wpf-nt-import/SKILL.md): the command installs the latest one from this
+repository's `main`, and the copy in the tool when GitHub cannot be reached (an installed skill then stays). Run it again
+to update the skill. `skills/wpf-nt-import.zip` is the download, for agents that take skill files: after a change to the
+skill, run `eng/WPF-NT/import/pack-skill.sh`.
 
 ## What it writes
 

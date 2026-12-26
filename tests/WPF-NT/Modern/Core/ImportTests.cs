@@ -1296,11 +1296,12 @@ public sealed class ImportTests : ModernTest
     public void AgentSkill_InstallsForTheAgentsFoundAndKeepsOthersFiles()
     {
         string home = Path.Combine(Path.GetTempPath(), "wpfnt-import-skill-" + Guid.NewGuid().ToString("N")[..8]);
+        string latest = null; // GitHub cannot be reached
         (int Code, string Out, string Error) Run(params string[] args)
         {
             var output = new StringWriter();
             var error = new StringWriter();
-            int code = AgentSkill.Run(args, home, null, output, error);
+            int code = AgentSkill.Run(args, home, null, () => latest, output, error);
             return (code, output.ToString(), error.ToString());
         }
 
@@ -1324,11 +1325,31 @@ public sealed class ImportTests : ModernTest
             // Claude Code and Codex: their folders, not Copilot's.
             Directory.CreateDirectory(Path.Combine(home, ".claude"));
             Directory.CreateDirectory(Path.Combine(home, ".codex"));
-            Equal(0, Run("install-skill").Code);
+            var offline = Run("install-skill");
+            True(offline.Code == 0 && offline.Out.Contains("could not be read", StringComparison.Ordinal), offline.Out);
             Equal(claude, File.ReadAllText(Skill(".claude")));
             Equal(content, File.ReadAllText(Skill(".agents")));
             True(!Directory.Exists(Path.Combine(home, ".copilot")), "Copilot is not there");
+            True(Run("install-skill").Out.Contains("kept the installed", StringComparison.Ordinal), "again, offline");
+
+            // The latest one is installed over it; what is not the skill (a sign-in page) is not.
+            latest = content + "\nNewer.\n";
+            var newer = Run("install-skill");
+            True(newer.Out.Contains("The latest skill, from https://", StringComparison.Ordinal) && newer.Out.Contains("updated", StringComparison.Ordinal), newer.Out);
+            Equal(claude + "\nNewer.\n", File.ReadAllText(Skill(".claude")));
+            Equal(latest, File.ReadAllText(Skill(".agents")));
             True(Run("install-skill").Out.Contains("up to date", StringComparison.Ordinal), "again");
+            latest = "<html>Sign in</html>";
+            True(Run("install-skill").Out.Contains("kept the installed", StringComparison.Ordinal) && File.ReadAllText(Skill(".agents")).EndsWith("Newer.\n", StringComparison.Ordinal), "not the skill");
+            latest = content;
+
+            // The download in the repository holds the same text (eng/WPF-NT/import/pack-skill.sh).
+            using (System.IO.Compression.ZipArchive zip = System.IO.Compression.ZipFile.OpenRead(Path.Combine(FindRepoRoot(), "skills", "wpf-nt-import.zip")))
+            using (var reader = new StreamReader(zip.Entries.Single().Open()))
+            {
+                Equal("wpf-nt-import/SKILL.md", zip.Entries.Single().FullName);
+                Equal(content, reader.ReadToEnd());
+            }
 
             // An older one is replaced; one of the user's own stays, by install and uninstall.
             File.WriteAllText(Skill(".claude"), AgentSkill.Marker + "old -->");

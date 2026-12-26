@@ -50,6 +50,7 @@ dotnet tool update -g IceTeaGroup.WPF-NT.Import --prerelease   # installs it whe
 wpf-nt-import <path to the .csproj or the folder it is in>     # writes <Name>.WpfNt next to it
 ```
 
+Run the first line even when the tool is installed: this skill describes the latest version.
 If the command is not found, it is in `~/.dotnet/tools`. Leave the converted folder next to the original, so that
 relative project references still resolve. Import each referenced project that uses the source UI framework too, and
 point the reference at its converted folder. Plain .NET libraries stay as they are.
