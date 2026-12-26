@@ -40,10 +40,21 @@ public sealed class WindowNotificationManager : FrameworkElement
     public static readonly DependencyProperty MaxItemsProperty = DependencyProperty.Register(
         nameof(MaxItems), typeof(int), typeof(WindowNotificationManager), new PropertyMetadata(3, (d, e) => ((WindowNotificationManager)d).Apply()));
 
+    private readonly DependencyObject _anchor;
+
     /// <summary>Initializes a manager.</summary>
     public WindowNotificationManager()
     {
         Visibility = Visibility.Collapsed;
+    }
+
+    /// <summary>Initializes a manager for a window, in code (it need not be in the window's content).</summary>
+    /// <param name="window">The window, or an element in it.</param>
+    public WindowNotificationManager(DependencyObject window)
+        : this()
+    {
+        ArgumentNullException.ThrowIfNull(window);
+        _anchor = window;
     }
 
     /// <summary>Gets or sets where the notifications are stacked.</summary>
@@ -67,20 +78,17 @@ public sealed class WindowNotificationManager : FrameworkElement
     /// <summary>Shows a notification with a title.</summary>
     public Notification Show(string title, string message, NotificationType type = NotificationType.Information, TimeSpan? expiration = null, Action onClick = null, Action onClose = null)
     {
-        InfoBarSeverity severity = type switch
-        {
-            NotificationType.Success => InfoBarSeverity.Success,
-            NotificationType.Warning => InfoBarSeverity.Warning,
-            NotificationType.Error => InfoBarSeverity.Error,
-            _ => InfoBarSeverity.Informational,
-        };
-        return Host().Show(title, message, severity, expiration, onClick, onClose);
+        return Host().Show(title, message, Severity(type), expiration, onClick, onClose);
     }
+
+    /// <summary>Shows a notification made with its constructor.</summary>
+    /// <param name="notification">The notification.</param>
+    public void Show(Notification notification) => Host().Show(notification);
 
     /// <summary>Closes the notifications shown.</summary>
     public void CloseAll()
     {
-        if (Window.GetWindow(this) is null)
+        if (Anchor() is null)
         {
             return;
         }
@@ -95,9 +103,24 @@ public sealed class WindowNotificationManager : FrameworkElement
     /// <summary>A list, as the notification host it stands for (the element itself is never shown).</summary>
     protected override AutomationPeer OnCreateAutomationPeer() => new ModernAutomationPeer(this, AutomationControlType.List);
 
+    internal static InfoBarSeverity Severity(NotificationType type) => type switch
+    {
+        NotificationType.Success => InfoBarSeverity.Success,
+        NotificationType.Warning => InfoBarSeverity.Warning,
+        NotificationType.Error => InfoBarSeverity.Error,
+        _ => InfoBarSeverity.Informational,
+    };
+
+    // The window (or the element in it) with the notifications, once it has content.
+    private DependencyObject Anchor()
+    {
+        DependencyObject anchor = _anchor ?? Window.GetWindow(this);
+        return anchor is not null && OverlayHost.Root(anchor) is not null ? anchor : null;
+    }
+
     private NotificationHost Host()
     {
-        NotificationHost host = NotificationHost.For((DependencyObject)Window.GetWindow(this) ?? this);
+        NotificationHost host = NotificationHost.For(_anchor ?? (DependencyObject)Window.GetWindow(this) ?? this);
         host.Position = Position;
         host.MaxItems = MaxItems;
         return host;
@@ -105,7 +128,7 @@ public sealed class WindowNotificationManager : FrameworkElement
 
     private void Apply()
     {
-        if (Window.GetWindow(this) is not null)
+        if (Anchor() is not null)
         {
             Host();
         }

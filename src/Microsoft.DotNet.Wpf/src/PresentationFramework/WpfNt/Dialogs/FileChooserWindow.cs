@@ -47,7 +47,7 @@ namespace MS.Internal.WpfNt.Dialogs
             MinWidth = 480;
             MinHeight = 320;
             ShowInTaskbar = false;
-            SetResourceReference(BackgroundProperty, SystemColors.WindowBrushKey);
+            PlatformDialogHost.SetBrush(this, BackgroundProperty, "WindowBackground", SystemColors.WindowBrushKey);
 
             var root = new Grid { Margin = new Thickness(12) };
             root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
@@ -132,7 +132,7 @@ namespace MS.Internal.WpfNt.Dialogs
             root.Children.Add(middle);
 
             _status = new TextBlock { Margin = new Thickness(0, 4, 0, 0), Visibility = Visibility.Collapsed, Name = "Status" };
-            _status.SetResourceReference(TextBlock.ForegroundProperty, SystemColors.GrayTextBrushKey);
+            PlatformDialogHost.SetBrush(_status, TextBlock.ForegroundProperty, "TextFillColorSecondaryBrush", SystemColors.GrayTextBrushKey);
             Grid.SetRow(_status, 2);
             root.Children.Add(_status);
 

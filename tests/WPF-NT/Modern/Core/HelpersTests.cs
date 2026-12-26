@@ -208,6 +208,86 @@ public sealed class HelpersTests : ModernTest
     }
 
     [Test]
+    public void ThemeDictionaries_FollowTheApplicationTheme()
+    {
+        const string xaml = """
+            <ResourceDictionary {0}>
+              <ResourceDictionary.MergedDictionaries>
+                <m:ThemeDictionaries>
+                  <m:ThemeDictionaries.Light>
+                    <ResourceDictionary><Color x:Key="PageColor">White</Color><SolidColorBrush x:Key="PageBrush" Color="{{StaticResource PageColor}}" /></ResourceDictionary>
+                  </m:ThemeDictionaries.Light>
+                  <m:ThemeDictionaries.Dark>
+                    <ResourceDictionary><Color x:Key="PageColor">Black</Color><SolidColorBrush x:Key="PageBrush" Color="{{StaticResource PageColor}}" /></ResourceDictionary>
+                  </m:ThemeDictionaries.Dark>
+                </m:ThemeDictionaries>
+                <m:ResourceAliases>
+                  <m:ResourceAlias x:Key="PageColor.Brush" Target="PageColor" AsBrush="True" Opacity="0.5" />
+                </m:ResourceAliases>
+              </ResourceDictionary.MergedDictionaries>
+              <SolidColorBrush x:Key="Taken" Color="{{StaticResource PageColor}}" />
+            </ResourceDictionary>
+            """;
+        Application app = Application.Current;
+#pragma warning disable WPF0001
+        ThemeMode before = app.ThemeMode;
+        var resources = (ResourceDictionary)XamlReader.Parse(string.Format(xaml, Ns));
+        app.Resources.MergedDictionaries.Add(resources);
+        var page = new Border();
+        page.SetResourceReference(Border.BackgroundProperty, "PageBrush");
+        var alias = new Border();
+        alias.SetResourceReference(Border.BackgroundProperty, "PageColor.Brush");
+        Window window = Show(new StackPanel { Children = { page, alias } });
+        try
+        {
+            app.ThemeMode = ThemeMode.Light;
+            DoEvents();
+            Equal(Colors.White, ((SolidColorBrush)page.Background).Color);
+            Equal(Colors.White, ((SolidColorBrush)alias.Background).Color);
+            Equal(0.5, alias.Background.Opacity);
+            app.ThemeMode = ThemeMode.Dark;
+            DoEvents();
+            Equal(Colors.Black, ((SolidColorBrush)page.Background).Color);
+            Equal(Colors.Black, ((SolidColorBrush)alias.Background).Color);
+
+            // A dictionary read while the dark theme is on takes its values at once (StaticResource).
+            var read = (ResourceDictionary)XamlReader.Parse(string.Format(xaml, Ns));
+            Equal(Colors.Black, ((SolidColorBrush)read["Taken"]).Color);
+        }
+        finally
+        {
+            Close(window);
+            app.ThemeMode = before;
+            app.Resources.MergedDictionaries.Remove(resources);
+        }
+#pragma warning restore WPF0001
+    }
+
+    [Test]
+    public void Notifications_MadeWithTheirConstructor()
+    {
+        Window window = Show(new Border());
+        try
+        {
+            bool closed = false;
+            var manager = new WindowNotificationManager(window) { Position = NotificationPosition.BottomRight };
+            var saved = new Notification("Saved", "The file was saved.", NotificationType.Success, TimeSpan.Zero, onClose: () => closed = true);
+            manager.Show(saved);
+            NotificationHost host = NotificationHost.For(window);
+            Equal(1, host.Shown.Count);
+            Equal(InfoBarSeverity.Success, host.Shown[0].Severity);
+            Equal(NotificationPosition.BottomRight, host.Position);
+            saved.Close();
+            True(closed && saved.IsClosed);
+            Equal(0, host.Shown.Count);
+        }
+        finally
+        {
+            Close(window);
+        }
+    }
+
+    [Test]
     public void ResourceAliases_FollowTheirTargets()
     {
         const string xaml = """

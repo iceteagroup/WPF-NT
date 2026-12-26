@@ -50,6 +50,7 @@ internal static class ThemeManager
             finally
             {
                 SkipAppThemeModeSyncing = false;
+                ApplicationThemeApplied?.Invoke(); // WPF NT
             }
 
         }
@@ -108,8 +109,18 @@ internal static class ThemeManager
         finally
         {
             SkipAppThemeModeSyncing = false;
+            ApplicationThemeApplied?.Invoke();
         }
     }
+
+    /// <summary>
+    /// WPF NT: raised when the application's theme changed (its ThemeMode, or the system's light and dark setting it
+    /// follows): WpfNt.Modern's ThemeDictionaries exchange their resources.
+    /// </summary>
+    internal static event Action ApplicationThemeApplied;
+
+    /// <summary>WPF NT: whether the application's theme is a dark one.</summary>
+    internal static bool IsApplicationDark => Application.Current is { } application && !GetUseLightColors(application.ThemeMode);
 
     internal static void OnWindowThemeChanged(Window window, ThemeMode oldThemeMode, ThemeMode newThemeMode)
     {

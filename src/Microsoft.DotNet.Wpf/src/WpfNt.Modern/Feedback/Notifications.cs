@@ -40,6 +40,20 @@ public sealed class Notification
 {
     private readonly NotificationHost _host;
 
+    /// <summary>
+    /// Initializes a notification to show with <see cref="WindowNotificationManager.Show(Notification)"/>.
+    /// </summary>
+    /// <param name="title">The title.</param>
+    /// <param name="message">The message.</param>
+    /// <param name="type">The kind of message.</param>
+    /// <param name="expiration">How long it is shown (null: 5 seconds; <see cref="TimeSpan.Zero"/>: until closed).</param>
+    /// <param name="onClick">Called when it is clicked (it then closes).</param>
+    /// <param name="onClose">Called when it closes (expired, closed, clicked).</param>
+    public Notification(string title, string message, NotificationType type = NotificationType.Information, TimeSpan? expiration = null, Action onClick = null, Action onClose = null)
+        : this(null, title, message, WindowNotificationManager.Severity(type), expiration ?? TimeSpan.FromSeconds(5), onClick, onClose)
+    {
+    }
+
     internal Notification(NotificationHost host, string title, string message, InfoBarSeverity severity, TimeSpan expiration, Action onClick, Action onClose)
     {
         _host = host;
@@ -75,10 +89,13 @@ public sealed class Notification
 
     internal InfoBar Card { get; set; }
 
+    // The host that shows a notification made with the public constructor.
+    internal NotificationHost Host { get; set; }
+
     internal DispatcherTimer Timer { get; set; }
 
     /// <summary>Closes it (or removes it from the queue).</summary>
-    public void Close() => _host.Close(this);
+    public void Close() => (Host ?? _host)?.Close(this);
 }
 
 /// <summary>
@@ -166,6 +183,23 @@ public sealed partial class NotificationHost : FrameworkElement
     public Notification Show(string title, string message, InfoBarSeverity severity = InfoBarSeverity.Informational, TimeSpan? expiration = null, Action onClick = null, Action onClose = null)
     {
         var notification = new Notification(this, title, message, severity, expiration ?? DefaultExpiration, onClick, onClose);
+        Add(notification);
+        return notification;
+    }
+
+    /// <summary>Shows a notification made with its constructor (or queues it); one shown before is shown again.</summary>
+    /// <param name="notification">The notification.</param>
+    public void Show(Notification notification)
+    {
+        ArgumentNullException.ThrowIfNull(notification);
+        notification.Close();
+        notification.IsClosed = false;
+        notification.Host = this;
+        Add(notification);
+    }
+
+    private void Add(Notification notification)
+    {
         if (_shown.Count >= Math.Max(1, MaxItems))
         {
             _queue.Enqueue(notification);
@@ -174,8 +208,6 @@ public sealed partial class NotificationHost : FrameworkElement
         {
             Display(notification);
         }
-
-        return notification;
     }
 
     internal void Close(Notification notification)

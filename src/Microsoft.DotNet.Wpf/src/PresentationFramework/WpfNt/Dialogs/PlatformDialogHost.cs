@@ -21,6 +21,14 @@ namespace MS.Internal.WpfNt.Dialogs
     /// </summary>
     internal static class PlatformDialogHost
     {
+        /// <summary>
+        /// Gives a dialog's element a brush of the application's theme: the Fluent theme's, light or dark, where it is on
+        /// (its controls draw with them; the system colors stay the light ones), else the system color, which the other
+        /// WPF NT themes define.
+        /// </summary>
+        internal static void SetBrush(FrameworkElement element, DependencyProperty property, string fluentKey, ResourceKey systemKey) =>
+            element.SetResourceReference(property, Application.Current?.TryFindResource(fluentKey) is System.Windows.Media.Brush ? fluentKey : systemKey);
+
         /// <summary>The owner handle of a window for <c>MessageBox</c> and <c>CommonDialog</c>: its platform window's outside Win32.</summary>
         internal static IntPtr OwnerHandle(Window owner)
         {

@@ -31,6 +31,14 @@ public static class WindowDialogs
         return completion.Task;
     }
 
+    /// <summary>Shows the window over its owner (not modal): sets <see cref="Window.Owner"/>, then shows it.</summary>
+    public static void Show(this Window window, Window owner)
+    {
+        ArgumentNullException.ThrowIfNull(window);
+        window.Owner = owner;
+        window.Show();
+    }
+
     /// <summary>Closes the window with a result (the result of <see cref="ShowDialog{T}(Window, Window)"/>).</summary>
     public static void Close(this Window window, object result)
     {

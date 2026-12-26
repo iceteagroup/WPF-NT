@@ -300,6 +300,57 @@ public sealed class PlatformDialogTests : ModernTest
         True(File.Exists(shot), "snapshot");
     }
 
+    /// <summary>With the Fluent theme, the dialogs drawn by WPF take its colors: light text on a dark window in the dark variant.</summary>
+    [Test]
+    public void FallbackDialogs_FluentTheme_ReadableInLightAndDark()
+    {
+        ThemeMode before = Application.Current.ThemeMode;
+        string folder = TempFolder();
+        Directory.CreateDirectory(Path.Combine(folder, "Projects"));
+        try
+        {
+            foreach (string mode in new[] { "Dark", "Light" })
+            {
+                Dialogs.Reset();
+                Application.Current.ThemeMode = new ThemeMode(mode);
+                Host(new Border(), 400, 300);
+                RunInDialog(() =>
+                {
+                    Window chooser = DialogWindow("Open");
+                    Snapshot(WindowOf(chooser), "Dialogs", "filechooser.fluent-" + mode.ToLowerInvariant());
+                    Readable(chooser.Background, chooser.Foreground, mode, "file dialog");
+                    var places = (ListBox)LogicalTreeHelper.FindLogicalNode(chooser, "Places");
+                    Readable(chooser.Background, ((ListBoxItem)places.Items[0]).Foreground, mode, "places");
+                    chooser.Close();
+                });
+                new OpenFileDialog { InitialDirectory = folder }.ShowDialog();
+
+                RunInDialog(() =>
+                {
+                    Window box = DialogWindow("Question");
+                    Snapshot(WindowOf(box), "Dialogs", "messagebox.fluent-" + mode.ToLowerInvariant());
+                    var text = (TextBlock)LogicalTreeHelper.FindLogicalNode(box, "Message");
+                    Readable(box.Background, text.Foreground, mode, "message box");
+                    var button = (Button)LogicalTreeHelper.FindLogicalNode(box, "ButtonNo");
+                    var band = (Border)((StackPanel)button.Parent).Parent;
+                    Readable(band.Background, button.Foreground, mode, "message box buttons");
+                    box.Close();
+                });
+                MessageBox.Show("Continue?", "Question", MessageBoxButton.YesNoCancel, MessageBoxImage.Question);
+            }
+        }
+        finally
+        {
+            Application.Current.ThemeMode = before;
+        }
+
+        static void Readable(System.Windows.Media.Brush background, System.Windows.Media.Brush text, string mode, string what)
+        {
+            static int Light(System.Windows.Media.Brush brush) => brush is System.Windows.Media.SolidColorBrush { Color: var c } ? (c.R + c.G + c.B) / 3 : -1;
+            True(mode == "Dark" ? Light(background) is >= 0 and < 80 && Light(text) > 170 : Light(background) > 200 && Light(text) is >= 0 and < 80, $"{mode} {what}: {text} on {background}");
+        }
+    }
+
     [Test]
     public void FallbackFileChooser_SaveAndFolder()
     {
