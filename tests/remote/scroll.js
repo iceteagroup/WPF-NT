@@ -9,7 +9,7 @@
 //   server put it (the region's position, the scroll viewer's offset read through the application's MCP);
 // - a fling: the content keeps moving after the lift, as far as the finger's speed gives (the page runs the fling and the
 //   server applies its steps: one curve), never backwards, and the page ends on the server's position;
-// - a fling on the list inside the page (where the page cannot predict): it keeps moving after the lift, the page not;
+// - a fling on the list inside the page (a region of its own, by whole items): it keeps moving after the lift, the page not;
 // - a wheel notch (a desktop browser): the page moves by WPF's wheel step before the server's frame comes.
 //
 //   node scroll.js <url of the probe> <results dir> <MCP name> <wpf-nt command...>
@@ -53,7 +53,17 @@ async function record(page, strip) {
       const data = context.getImageData(x0, y0, x1 - x0, y1 - y0).data;
       const width = x1 - x0;
       const out = [];
+      // The strips the server has not sent yet: their shimmer moves by itself, and is no content.
+      const strips = [...([...globalThis.__wpfntScroll.regions.values()][0]?.values() ?? [])].map((r) => {
+        const shift = Math.round(r.showY - r.imageY);
+        return shift > 0 ? [r.y + r.h - shift, r.y + r.h] : [r.y, r.y - shift];
+      });
       for (let y = 0; y < y1 - y0; y++) {
+        if (strips.some(([from, to]) => y0 + y >= from && y0 + y < to)) {
+          out.push(null);
+          continue;
+        }
+
         let h = 2166136261, first = -1, flat = true;
         for (let x = 0; x < width; x += 2) {
           const o = (y * width + x) * 4;
@@ -167,6 +177,12 @@ const region = (page) => page.evaluate(() => {
   return r ? { posY: r.posY, targetY: r.targetY, showY: r.showY, maxY: r.maxY, wheel: r.wheel, pending: r.pending.length, opaque: r.opaque, x: r.x, y: r.y, w: r.w, h: r.h } : null;
 });
 
+/** The list inside the page: the region inside the page's, in CSS pixels [x, y, w, h]. */
+const listOf = (page) => page.evaluate(() => {
+  const all = [...([...globalThis.__wpfntScroll.regions.values()][0]?.values() ?? [])].sort((a, b) => b.w * b.h - a.w * a.h);
+  return all.length > 1 ? [all[1].x, all[1].y, all[1].w, all[1].h].map((v) => v / devicePixelRatio) : null;
+});
+
 const settled = (page) => until(async () => {
   const r = await region(page);
   return r && r.pending === 0 && r.posY === r.targetY && Math.abs(r.showY - r.targetY) < 1 && !(await page.evaluate(() => globalThis.__wpfntScroll.flinging));
@@ -229,11 +245,11 @@ async function serverOffset(scale) {
       check(Math.abs(s.end - (r.posY - beforeSlow)) <= 2 * scale, `${device}: the page moved as far as the server scrolled (${s.end}, ${r.posY - beforeSlow})`);
       check(Math.abs((await serverOffset(scale)) - r.posY) <= 1, `${device}: the region's position is the scroll viewer's offset`);
 
-      // The list inside the page: a fling there keeps moving after the lift (the page cannot predict it: the server's
-      // frames show it), and the page does not move.
+      // The list inside the page: a fling there keeps moving after the lift (the page runs
+      // it, by whole items), and the page does not move.
       let list = null;
       for (let i = 0; i < 40; i++) {
-        list = (await region(page))?.opaque.filter((o) => o[2] > 50 * scale).map((o) => o.map((v) => v / scale))[0];
+        list = await listOf(page);
         if (list && list[1] < h * 0.3 && list[3] > 200) {
           break;
         }

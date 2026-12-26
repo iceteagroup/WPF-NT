@@ -347,6 +347,14 @@ public sealed class RemotePlatform : IPlatform, IWindowingPlatform
                 {
                     double start = StatsEnabled ? StatsNow : 0;
                     PixelPoint p = target.ScreenPosition;
+
+                    // A list that scrolls by items counts a notch from its last layout: laid out between notches that come
+                    // together, as on a slow link, it scrolls all of them (as the page has).
+                    if (target.Client is System.Windows.PresentationSource { RootVisual: System.Windows.UIElement root })
+                    {
+                        root.UpdateLayout();
+                    }
+
                     target.Client.OnPointer(new PointerEvent(PointerEventKind.Wheel, (e[2] * Scale) - p.X, (e[3] * Scale) - p.Y, PointerButton.None, 0, e[4], e[5], (KeyModifiers)(int)e[6], Environment.TickCount));
                     if (StatsEnabled)
                     {

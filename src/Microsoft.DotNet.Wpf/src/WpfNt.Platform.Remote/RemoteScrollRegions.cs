@@ -23,13 +23,14 @@ namespace WpfNt.Platform.Remote;
 /// the positions are those of the pixels.
 /// </summary>
 /// <remarks>
-/// A region is a visible <see cref="ScrollViewer"/> that scrolls by pixels (its <see cref="ScrollContentPresenter"/>
-/// scrolls the content: a page, a panel; not a virtualizing list that scrolls by items) and has something to scroll:
-/// its viewport, its offsets and their largest values, the axes a finger pans it on and whether a pan at its end goes on
-/// to the region around it (<see cref="ScrollChaining"/>), what a wheel event scrolls (WPF scrolls 48 logical units per
-/// event, whatever its delta), its fling's deceleration, and the parts of it where something else takes the wheel or
-/// the finger: a scroll viewer that scrolls by items or a text box with something to scroll, a control that scrolls
-/// itself (<see cref="IScrollChainElement"/>: lists, timelines, boards) or handles the wheel itself, scroll bars, thumbs
+/// A region is a visible <see cref="ScrollViewer"/> that has something to scroll and scrolls by pixels (its
+/// <see cref="ScrollContentPresenter"/> scrolls the content: a page, a panel; or a virtualizing list that scrolls by
+/// pixels) or by items (a virtualizing list or grid: <see cref="VirtualizingStackPanel"/>): its viewport, its offsets and
+/// their largest values, the axes a finger pans it on and whether a pan at its end goes on to the region around it
+/// (<see cref="ScrollChaining"/>), what a wheel notch scrolls, the heights of the rows around the first one, the headers
+/// and frozen columns that move on one axis, its fling's deceleration, and the parts of it where something else takes the
+/// wheel or the finger: a grouped list that scrolls by items or a text box with something to scroll, a control that
+/// scrolls itself (<see cref="IScrollChainElement"/>: timelines, boards) or handles the wheel itself, scroll bars, thumbs
 /// and sliders. The page predicts nothing there: the server's answer comes with the next frame.
 /// </remarks>
 internal static class RemoteScrollRegions
@@ -37,7 +38,13 @@ internal static class RemoteScrollRegions
     // WPF's wheel step (ScrollViewer._mouseWheelDelta): what MouseWheelUp/Down of a ScrollContentPresenter scrolls.
     internal const double WheelStep = 48;
 
+    // ScrollViewer._scrollLineDelta: what VirtualizingStackPanel scrolls by pixels for each of the wheel's lines.
+    private const double LineStep = 16;
+
     private const double Epsilon = 1e-6;
+
+    // The most rows on each side of the first one whose distances a region gives (when their heights differ).
+    private const int KnownRows = 64;
 
     private static readonly ConditionalWeakTable<ScrollViewer, object> s_ids = new();
     private static readonly Dictionary<Type, bool> s_takesWheel = new();
@@ -46,6 +53,9 @@ internal static class RemoteScrollRegions
     // ScrollViewer's ScrollInfo and HandlesMouseWheelScrolling (protected): what scrolls its content, whether it takes the wheel.
     private static readonly PropertyInfo? s_scrollInfo = typeof(ScrollViewer).GetProperty("ScrollInfo", BindingFlags.Instance | BindingFlags.NonPublic);
     private static readonly PropertyInfo? s_handlesWheel = typeof(ScrollViewer).GetProperty("HandlesMouseWheelScrolling", BindingFlags.Instance | BindingFlags.NonPublic);
+
+    // VirtualizingStackPanel's IsPixelBased (internal): whether it scrolls by pixels or by items.
+    private static readonly PropertyInfo? s_pixelBased = typeof(VirtualizingStackPanel).GetProperty("IsPixelBased", BindingFlags.Instance | BindingFlags.NonPublic);
 
     /// <summary>What a frame shows: the input applied and the regions of each window, as of the commit that made it.</summary>
     internal sealed class FrameState(long applied, Dictionary<int, RemoteFrames.ScrollRegion[]> regions)
@@ -94,17 +104,22 @@ internal static class RemoteScrollRegions
         return [.. result];
     }
 
-    private sealed class Region(ScrollViewer viewer, Rect bounds)
+    // rows: the list that scrolls the content, unless it is the presenter (a page). bounds: the viewport and the headers.
+    private sealed class Region(ScrollViewer viewer, VirtualizingStackPanel? rows, Rect bounds, RemoteFrames.ScrollPart[] parts)
     {
-        internal ScrollViewer Viewer { get; } = viewer;
-
         internal Rect Bounds { get; } = bounds;
+
+        /// <summary>The region around this one.</summary>
+        internal Region? Outer { get; set; }
 
         internal List<Rectangle> Opaque { get; } = [];
 
+        /// <summary>The thumbs of scroll bars over the content (overlay scroll bars).</summary>
+        internal List<Rectangle> Fixed { get; } = [];
+
         internal RemoteFrames.ScrollRegion ToScrollRegion(double scale)
         {
-            ScrollViewer v = Viewer;
+            ScrollViewer v = viewer;
             ScrollChaining.GetTouchAxes(v, out bool horizontal, out bool vertical);
             var flags = RemoteFrames.RegionFlags.None;
             if (horizontal && v.ScrollableWidth > Epsilon)
@@ -127,18 +142,141 @@ internal static class RemoteScrollRegions
                 flags |= RemoteFrames.RegionFlags.ChainsVertically;
             }
 
-            float wheel = s_handlesWheel?.GetValue(v) is not false && v.ScrollableHeight > Epsilon ? (float)(WheelStep * scale) : 0;
+            bool byItems = rows is not null && !IsPixelBased(rows);
+            double notch = rows is null ? WheelStep : byItems ? SystemParameters.WheelScrollLines : SystemParameters.WheelScrollLines * LineStep;
+            if (s_handlesWheel?.GetValue(v) is false || !(v.ScrollableHeight > Epsilon))
+            {
+                notch = 0;
+            }
+
             int id = (int)s_ids.GetValue(v, static _ => System.Threading.Interlocked.Increment(ref s_nextId));
-            return new RemoteFrames.ScrollRegion(
+            var region = new RemoteFrames.ScrollRegion(
                 id,
                 Round(Bounds),
                 new System.Drawing.Point(Pixels(v.HorizontalOffset, scale), Pixels(v.VerticalOffset, scale)),
                 new System.Drawing.Point(Pixels(v.ScrollableWidth, scale), Pixels(v.ScrollableHeight, scale)),
-                flags,
-                wheel,
-                (float)v.PanningDeceleration,
-                [.. Opaque]);
+                flags)
+            {
+                Wheel = (float)(byItems ? notch : notch * scale),
+                Deceleration = (float)v.PanningDeceleration,
+                Parts = parts,
+                Opaque = [.. Opaque],
+                Fixed = [.. Fixed],
+            };
+            return byItems ? ByItems(region, v, rows!, scale) : region;
         }
+    }
+
+    // The region of a list that scrolls by items: its position counts them (the first one shown is the one at the offset).
+    private static RemoteFrames.ScrollRegion ByItems(RemoteFrames.ScrollRegion region, ScrollViewer viewer, VirtualizingStackPanel rows, double scale)
+    {
+        ItemsControl owner = ItemsControl.GetItemsOwner(rows);
+        int first = (int)Math.Floor(viewer.VerticalOffset + Epsilon);
+        double? Height(int index) => index >= 0 && index < owner.Items.Count && owner.ItemContainerGenerator.ContainerFromIndex(index) is UIElement container
+            ? container.DesiredSize.Height * scale : null;
+        int? HeightOf(int index) => Height(index) is { } height ? (int)Math.Round(height) : null;
+        double line = Height(first) ?? 0;
+        List<int> before = [];
+        List<int> after = [];
+        bool differ = false;
+        for (int n = 1, distance = 0; n <= KnownRows && HeightOf(first - n) is { } height; n++)
+        {
+            differ |= Math.Abs(height - line) > 1;
+            before.Add(distance += height);
+        }
+
+        for (int n = 0, distance = 0; n < KnownRows && HeightOf(first + n) is { } height; n++)
+        {
+            differ |= Math.Abs(height - line) > 1;
+            after.Add(distance += height);
+        }
+
+        if (!(line >= 1))
+        {
+            line = Math.Max(1, after.Count > 0 ? (double)after[^1] / after.Count : 20 * scale);
+        }
+
+        // Past the rows that exist now, their average height.
+        return region with
+        {
+            Position = new System.Drawing.Point(region.Position.X, first),
+            Max = new System.Drawing.Point(region.Max.X, Math.Max(first, (int)Math.Floor(viewer.ScrollableHeight + Epsilon))),
+            Flags = region.Flags | RemoteFrames.RegionFlags.Lines | RemoteFrames.RegionFlags.FloorsLines,
+            WheelRule = RemoteFrames.WheelRule.WholeNotches,
+            Line = (float)(differ && after.Count > 0 ? (double)after[^1] / after.Count : line),
+            // ScrollChaining: a finger scrolls the viewport's items over the panel's height.
+            FingerLine = viewer.ViewportHeight > 0 && rows.ActualHeight > 0 ? (float)(rows.ActualHeight / viewer.ViewportHeight * scale) : 0,
+            Before = differ ? [.. before] : [],
+            After = differ ? [.. after] : [],
+        };
+    }
+
+    private static bool IsPixelBased(VirtualizingStackPanel panel) => s_pixelBased?.GetValue(panel) is true;
+
+    // Whether the page knows how a list scrolls: vertical, by pixels, or by the items of one level (no groups).
+    private static bool IsPredictable(VirtualizingStackPanel panel)
+        => panel.Orientation == Orientation.Vertical && SystemParameters.WheelScrollLines > 0
+            && (IsPixelBased(panel) || (ItemsControl.GetItemsOwner(panel) is { IsGrouping: false } and not (TreeView or TreeViewItem)));
+
+    // The headers of a grid or a list with columns: beside the presenter, in the template of its scroll viewer.
+    private static UIElement? Headers(DependencyObject parent, ScrollContentPresenter presenter)
+    {
+        int count = parent == presenter ? 0 : VisualTreeHelper.GetChildrenCount(parent);
+        for (int i = 0; i < count; i++)
+        {
+            DependencyObject child = VisualTreeHelper.GetChild(parent, i);
+            if (child is DataGridColumnHeadersPresenter { IsVisible: true } or ScrollViewer { IsVisible: true, Content: GridViewHeaderRowPresenter })
+            {
+                return (UIElement)child;
+            }
+
+            if (Headers(child, presenter) is { } found)
+            {
+                return found;
+            }
+        }
+
+        return null;
+    }
+
+    // The region of a viewer, its viewport and headers clipped to what is around it; null when nothing of it shows.
+    private static Region? RegionOf(ScrollViewer viewer, ScrollContentPresenter presenter, VirtualizingStackPanel? rows, Visual root, double scale, Rect clip)
+    {
+        Rect bounds = Bounds(presenter, root, scale);
+        bounds.Intersect(clip);
+        if (bounds.IsEmpty || bounds.Width < 1 || bounds.Height < 1)
+        {
+            return null;
+        }
+
+        double frozen = viewer.TemplatedParent is DataGrid grid ? grid.NonFrozenColumnsViewportHorizontalOffset * scale : 0;
+        Rect headers = Headers(viewer, presenter) is { } element ? Bounds(element, root, scale) : Rect.Empty;
+        headers.Intersect(clip);
+        if (headers.IsEmpty && !(frozen > 0))
+        {
+            return new Region(viewer, rows, bounds, []);
+        }
+
+        // The headers move sideways with the cells; the row headers and the frozen columns up and down with the rows.
+        double cells = Math.Clamp(bounds.Left + frozen, bounds.Left, bounds.Right);
+        List<RemoteFrames.ScrollPart> parts = [new(Round(new Rect(cells, bounds.Top, bounds.Right - cells, bounds.Height)), true, true)];
+        if (cells > bounds.Left)
+        {
+            parts.Add(new(Round(new Rect(bounds.Left, bounds.Top, cells - bounds.Left, bounds.Height)), false, true));
+        }
+
+        if (!headers.IsEmpty)
+        {
+            double left = Math.Max(headers.Left, cells);
+            if (headers.Right > left)
+            {
+                parts.Add(new(Round(new Rect(left, headers.Top, headers.Right - left, headers.Height)), true, false));
+            }
+
+            bounds.Union(headers);
+        }
+
+        return new Region(viewer, rows, bounds, [.. parts]);
     }
 
     private static int Pixels(double logical, double scale) => (int)Math.Round(Math.Max(0, logical) * scale);
@@ -156,31 +294,42 @@ internal static class RemoteScrollRegions
 
         switch (d)
         {
+            case ScrollBar { Track.Thumb: { IsVisible: true } thumb } when region is not null:
+                Rect over = Rect.Intersect(Bounds(thumb, root, scale), region.Bounds);
+                if (!over.IsEmpty && over.Width >= 1 && over.Height >= 1)
+                {
+                    region.Fixed.Add(Rectangle.Intersect(Outward(over), Round(region.Bounds)));
+                }
+
+                AddOpaque(region, d, root, scale);
+                return;
             case ScrollBar or Thumb or Slider:
                 // Dragged with the finger: the server does not pan there.
                 AddOpaque(region, d, root, scale);
                 return;
-            case ScrollViewer viewer:
-                if (s_scrollInfo?.GetValue(viewer) is ScrollContentPresenter presenter && HasRange(viewer))
+            case ScrollViewer { Content: GridViewHeaderRowPresenter }:
+                // The headers of a list with columns: they scroll with it (RegionOf), dragged or scrolled by the server alone.
+                AddOpaque(region, d, root, scale);
+                return;
+            case ScrollViewer viewer when HasRange(viewer):
+                object? info = s_scrollInfo?.GetValue(viewer);
+                var rows = info as VirtualizingStackPanel;
+                if ((info as ScrollContentPresenter ?? (rows is not null && IsPredictable(rows) ? PresenterOf(rows) : null)) is not { } presenter)
                 {
-                    Rect bounds = Bounds(presenter, root, scale);
-                    bounds.Intersect(clip);
-                    if (bounds.IsEmpty || bounds.Width < 1 || bounds.Height < 1)
-                    {
-                        return;
-                    }
-
-                    region = new Region(viewer, bounds);
-                    regions.Add(region);
-                    clip = bounds;
-                }
-                else if (HasRange(viewer))
-                {
-                    // Scrolls by items (a virtualizing list), or a text box: the server alone knows.
+                    // A list that scrolls by items another way, or a text box: the server alone knows.
                     AddOpaque(region, d, root, scale);
                     return;
                 }
 
+                if (RegionOf(viewer, presenter, rows, root, scale, clip) is not { } inner)
+                {
+                    return;
+                }
+
+                inner.Outer = region;
+                region = inner;
+                regions.Add(region);
+                clip = region.Bounds;
                 break;
             case IScrollChainElement chained when HasRange(chained, d):
                 AddOpaque(region, d, root, scale);
@@ -200,6 +349,17 @@ internal static class RemoteScrollRegions
         }
     }
 
+    private static ScrollContentPresenter? PresenterOf(VirtualizingStackPanel panel)
+    {
+        DependencyObject? d = panel;
+        while (d is not null and not ScrollContentPresenter)
+        {
+            d = d is ScrollViewer ? null : VisualTreeHelper.GetParent(d);
+        }
+
+        return d as ScrollContentPresenter;
+    }
+
     private static void AddOpaque(Region? region, DependencyObject d, Visual root, double scale)
     {
         if (region is null || d is not Visual visual)
@@ -207,11 +367,16 @@ internal static class RemoteScrollRegions
             return;
         }
 
-        Rect bounds = Bounds(visual, root, scale);
-        bounds.Intersect(region.Bounds);
-        if (!bounds.IsEmpty && bounds.Width > 0 && bounds.Height > 0)
+        // What is beside a region (its scroll bars) is in the one around it.
+        Rect whole = Bounds(visual, root, scale);
+        for (Region? r = region; r is not null; r = r.Outer)
         {
-            region.Opaque.Add(Outward(bounds));
+            Rect bounds = Rect.Intersect(whole, r.Bounds);
+            if (!bounds.IsEmpty && bounds.Width > 0 && bounds.Height > 0)
+            {
+                r.Opaque.Add(Outward(bounds));
+                return;
+            }
         }
     }
 

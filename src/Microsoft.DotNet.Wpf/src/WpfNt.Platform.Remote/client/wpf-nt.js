@@ -547,9 +547,9 @@ export function init() {
     // A notch of a mouse wheel is 100 CSS pixels (deltaMode 0) or 3 lines; WPF takes notches, positive away from the user.
     const unit = e.deltaMode === 1 ? 3 : e.deltaMode === 2 ? 1 : 100;
     const seq = ++state.seq;
-    if (state.wheelListener) {
+    if (state.wheelListener && !e.ctrlKey) {
       try {
-        state.wheelListener(e.clientX, e.clientY, -e.deltaY / unit, seq, e.timeStamp);
+        state.wheelListener(e.clientX, e.clientY, -e.deltaX / unit, -e.deltaY / unit, seq, e.timeStamp);
       } catch (error) {
         console.error(LOG, error);
       }

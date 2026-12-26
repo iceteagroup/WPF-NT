@@ -107,7 +107,7 @@ follows), its pan (no fling), its long press.
 
 Both pages already sent every finger with its pointer id (`EV.TOUCH`, WinForms NT's event 26 `FINGER` is the same thing),
 captured on `pointerdown`. While a second finger is down, the remote page stops scrolling locally under the first
-(`wpf-nt-remote.js`) and does not fling after the lift.
+(`remote-scroll.js`) and does not fling after the lift.
 
 Safari (iPhone, iPad) starts its own pinch on a second finger even with `touch-action: none`, and cancels the pointers:
 the application never saw the pinch ("nothing zooms" on a real iPhone; headless Chromium does not show it). Both pages

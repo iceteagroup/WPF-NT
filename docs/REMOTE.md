@@ -158,7 +158,7 @@ Anything else is logged ("unexpected error") and is a bug: at startup it is exit
 3. **The display client** (`client/`): `wpf-nt.js` (the browser backend's script without its WebAssembly parts: the
    windows, the DOM events as numbers, the IME text field, touch, the soft keyboard, plus drops, uploads, the
    clipboard read and the status line from WinForms-NT's client), `wpf-nt-remote.js` (WinForms-NT's connection: the
-   calls, the frames, the queued events, reconnecting, the end page) and `remote-key.js` (WinForms-NT's, the key of
+   calls, the frames, the queued events, reconnecting, the end page), `remote-scroll.js` (local scrolling) and `remote-key.js` (WinForms-NT's, the key of
    the session and the signatures), with `index.html`.
 
 ## The protocol
@@ -237,14 +237,19 @@ The wheel or a finger over a scroll viewer moves it in the page at once, before 
 to wait a round trip for the server's pixels. The page scrolls the pixels it already has; the server's frames then bring
 the rows that came in. WinForms-NT's design (its docs/REMOTE.md, "Local scrolling"), on WPF NT's own types.
 
+`remote-scroll.js` and `RemoteFrames.Regions.cs` (the wire format) are the same in WinForms-NT, WPF NT and MAUI NT: change
+them in all three. What differs (when a press becomes a pan, the release velocity, the curve of a fling) is in the rules
+each remote client gives the script, so each stack flings as it does on the desktop.
+
 - **The regions.** With its pixels, a frame carries the window's scroll regions when they or the input applied changed
   (operation 5, `RemoteFrames.ScrollRegion`, collected by `RemoteScrollRegions`): every visible `ScrollViewer` whose
-  `ScrollContentPresenter` scrolls the content by pixels (a page, a panel; not a list that scrolls by items) and has
-  something to scroll, with its viewport, its offsets and their largest values (device pixels), the axes a finger pans
+  `ScrollContentPresenter` scrolls the content by pixels (a page, a panel) or whose `VirtualizingStackPanel` scrolls by
+  pixels or by items (`ListBox`, `ListView`, `DataGrid`; by items the position counts them, and the heights of the items
+  around the first one go with it) and has something to scroll, with its viewport, its offsets and their largest values (device pixels), the axes a finger pans
   it on (`ScrollChaining.GetTouchAxes`), whether a pan at its end goes on to the region around it (the scroll chaining
   properties), what a wheel event scrolls (WPF scrolls 48 logical units per event, whatever its delta), its fling's
   deceleration (`PanningDeceleration`), and the parts of it where something else takes the wheel or the finger: a
-  scroll viewer that scrolls by items or a text box with something to scroll, a control that scrolls itself
+  list the page cannot follow or a text box with something to scroll, a control that scrolls itself
   (`IScrollChainElement`: the modern lists, timelines, boards) or handles the wheel itself, scroll bars, thumbs and
   sliders. The page predicts nothing there.
 - **Regions with their pixels.** WPF NT renders on its own thread, so the scroll viewers' offsets on the UI thread can be
@@ -258,7 +263,12 @@ the rows that came in. WinForms-NT's design (its docs/REMOTE.md, "Local scrollin
   else the innermost one at the point that can still scroll that way (scroll chaining), and moves its target by the
   wheel step; the position shown follows the target (most of the way each animation frame, a step in about 100 ms).
   The window's pixels stay what the server sent: the region is drawn on the canvas from them, moved by the distance
-  between the position shown and the frame's position, with the color of the edge it leaves in the gap.
+  between the position shown and the frame's position.
+- **The strip that came in.** What the server has not sent yet has the region's background color at first (the most
+  common color in it), so nothing flickers on a fast link; when its rows are later than 150 ms (`LATE_MS`) it shimmers, a
+  light that crosses the region, until they come (a plain tint with reduced motion). RDP shows the old pixels twice there.
+- **What stays in place.** Headers and frozen columns are parts of the region that move on one axis or not at all; scroll
+  indicators drawn over the content are drawn again where they are.
 - **Under a finger** the page applies the server's rules (`RemoteTouchInput`, `TouchPress`, `ScrollChain`): a press
   becomes a pan after 8 CSS pixels unless the finger was held still 450 ms, the first movement's direction locks the
   pan to an axis (within about 26 degrees), each axis latches to the innermost region at the point where the finger
@@ -283,8 +293,12 @@ the rows that came in. WinForms-NT's design (its docs/REMOTE.md, "Local scrollin
   another element, or nothing, or further) lasts one round trip, and the gap shown is never more than the input in
   flight uncovers. A local scroll no frame acknowledges (the server did not repaint) is forgotten after four times the
   measured acknowledgement time (0.5 to 4 s).
-- Not predicted: lists and grids that scroll by items (they repaint), the modern controls that scroll themselves,
-  touchpad momentum beyond what the wheel events say.
+- **Lists by items.** A finger scrolls the items of the viewport over its height, a ratio that `ScrollChaining` and the
+  page both keep for a whole gesture (as `ScrollViewer`'s own panning does), so they agree when items differ in height. A
+  list lays its items out in a frame after the one that applied the scroll: the page keeps what it predicted for up to
+  150 ms (`HOLD_MS`) before it goes to the server's position.
+- Not predicted: lists with groups, a `TreeView` that scrolls by items, horizontal lists, text boxes, the modern controls
+  that scroll themselves, touchpad momentum beyond what the wheel events say.
 
 Measured in Chromium with Playwright (`Input.dispatchTouchEvent`), the content offset of the page's canvas recorded
 every animation frame by matching rows (Northwind's overview at iPhone 13 and Pixel 7 sizes; a slow drag of 300 CSS
@@ -292,7 +306,8 @@ pixels in 1.5 s, a fling of 250 CSS pixels in 100 ms). Before, on the deployed s
 device pixels behind the finger on average during a slow drag (59 to 641 at most), the fling after the lift was the server's own
 estimate (989 device pixels where the finger's speed gives 485). Now, behind a local proxy of 40 and of 100 ms each
 way: at most one move behind the finger (10 device pixels), no frame went backwards, and the fling after the lift moved
-exactly what the finger's speed gives (327 of 327, 535 of 535). `tests/remote/scroll.js` checks it.
+exactly what the finger's speed gives (327 of 327, 535 of 535). `tests/remote/scroll.js` checks it, and
+`tests/remote/lists.js` the lists and grids.
 
 ### The soft keyboard
 
@@ -451,13 +466,14 @@ window (which boxes, their keyboard, clipped by a scrolled viewer, in CSS pixels
 `BrowserApiTests`: no page on the desktop,
 the page's info, the remote page's hello, scripts and storage over a WebSocket.
 
-`tests/remote/run.sh [northwind leave keys hello features scroll browser compat ilspy keyboard]`: the end-to-end tests of serve in headless Chromium
+`tests/remote/run.sh [northwind leave keys hello features scroll lists browser compat ilspy keyboard]`: the end-to-end tests of serve in headless Chromium
 (Playwright), checked from the server side through each session's MCP: Northwind as the page with the application's
 pixels, clicks, a reload to the same instance and the end (`e2e.js`); closing the tab ends the session, a reload does
 not (`leave.js`); the key of the session, another browser and a replay refused, an insecure page (`keys.js`); the
 hello rule and serve going on after garbage and a killed session (`hello.js`); several applications on one port and
 typing in Relay CRM (`features.js`); local scrolling behind a link of 100 ms each way in iPhone and Pixel emulation, on
-`tests/remote/apps/RemoteProbe` (a slow drag, a fling on the page and on a list inside it, a wheel notch: `scroll.js`);
+`tests/remote/apps/RemoteProbe` (a slow drag, a fling on the page and on a list inside it, a wheel notch: `scroll.js`); on
+`tests/remote/apps/ScrollProbe` a page, lists by items and by pixels, a list with columns and a grid (`lists.js`);
 the browser API in a session, compared with the page's own answers (26 checks: `browser.js`);
 an unmodified Windows build (`tests/remote/apps/WindowsBuild`, net10.0-windows)
 on the desktop runtime (`compat.js`; the runtime is made when `artifacts/desktop-runtime` has none); ILSpy's official

@@ -22,6 +22,9 @@
 #      in iPhone and Pixel emulation: a slow drag follows the finger and never goes backwards, a fling goes on after
 #      the lift as far as the finger's speed gives and ends on the server's position, a fling on the list moves the
 #      list, a wheel notch moves the page before the server answers (scroll.js);
+#      Then lists and grids (tests/remote/apps/ScrollProbe) behind the same link: a page, lists by items and by pixels, a
+#      list with columns, a grid and items of different heights move in the page before the server answers, and end where it
+#      does (lists.js: WinForms-NT's tests/remote/scroll.js);
 #   7. the browser API in a remote session (RemoteProbe's "Probe the browser"): Browser.Info, EvalAsync, Storage, Download,
 #      and every module of Device the page implements (preferences, links, a file downloaded, the share sheet, vibration,
 #      the location, the composers, dialer and map as links), compared with the page's own answers (browser.js);
@@ -43,8 +46,8 @@
 #      (also after the first finger began a pan), WPF's ManipulationDelta.Scale on an element with
 #      IsManipulationEnabled, nothing scrolls under a pinch, Safari's own pinch is cancelled (touch.js).
 #
-#   tests/remote/run.sh [step...]      (steps: northwind leave keys hello features scroll browser compat ilspy keyboard
-#                                       touch; default: all)
+#   tests/remote/run.sh [step...]      (steps: northwind leave keys hello features scroll lists browser compat ilspy
+#                                       keyboard touch; default: all)
 #
 # Needs Node.js with Playwright and Chromium (NODE_PATH: where Playwright is, default the global modules) and the .NET
 # SDK (DOTNET, default the repository's .dotnet/dotnet, else dotnet). The compat step needs the desktop runtime:
@@ -61,7 +64,7 @@ export NODE_PATH="${NODE_PATH:-$(npm root -g)}"
 platform="${WPFNT_BUILD_PLATFORM:-x64}"
 results="$root/artifacts/remote"
 steps=("$@")
-[ ${#steps[@]} -eq 0 ] && steps=(northwind leave keys hello features scroll browser compat ilspy keyboard touch)
+[ ${#steps[@]} -eq 0 ] && steps=(northwind leave keys hello features scroll lists browser compat ilspy keyboard touch)
 wants() { [[ " ${steps[*]} " == *" $1 "* ]]; }
 rm -rf "$results"
 mkdir -p "$results"
@@ -85,6 +88,9 @@ if wants scroll || wants browser; then
   build "$here/apps/RemoteProbe" -c Release -p:Platform="$platform"
 fi
 probe="$root/artifacts/bin/RemoteProbe/$platform/Release/net10.0/RemoteProbe.dll"
+if wants lists; then
+  build "$here/apps/ScrollProbe" -c Release -p:Platform="$platform"
+fi
 if wants touch; then
   build "$here/apps/TouchProbe" -c Release -p:Platform="$platform"
 fi
@@ -188,6 +194,14 @@ if wants scroll; then
   if WPF_NT_MCP=Probe start "$results/serve-scroll.log" --leave 1 "$probe"; then
     node "$here/scroll.js" "http://127.0.0.1:$port/" "$results" Probe "${runner[@]}" || status=1
     tail -20 "$results/serve-scroll.log"
+  fi
+fi
+
+if wants lists; then
+  echo "== local scrolling of lists and grids behind a slow link"
+  if start "$results/serve-lists.log" --leave 1 "$root/artifacts/bin/ScrollProbe/$platform/Release/net10.0/ScrollProbe.dll"; then
+    node "$here/lists.js" "http://127.0.0.1:$port/" "$results" __wpfntScroll page items pixels columns grid variable || status=1
+    tail -20 "$results/serve-lists.log"
   fi
 fi
 

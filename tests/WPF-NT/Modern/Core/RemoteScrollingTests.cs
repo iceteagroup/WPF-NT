@@ -34,7 +34,12 @@ public sealed class RemoteScrollingTests : ModernTest
 
     private static RemoteFrames.ScrollRegion Region(int y, int max = 900) => new(
         7, new System.Drawing.Rectangle(0, 20, 128, 44), new System.Drawing.Point(0, y), new System.Drawing.Point(0, max),
-        RemoteFrames.RegionFlags.Vertical | RemoteFrames.RegionFlags.ChainsVertically, 96, 0.001f, [new System.Drawing.Rectangle(10, 30, 20, 10)]);
+        RemoteFrames.RegionFlags.Vertical | RemoteFrames.RegionFlags.ChainsVertically)
+    {
+        Wheel = 96,
+        Deceleration = 0.001f,
+        Opaque = [new System.Drawing.Rectangle(10, 30, 20, 10)],
+    };
 
     /// <summary>The regions go with the pixels of the same present, once; a new input applied alone sends them again.</summary>
     [Test]
@@ -86,7 +91,7 @@ public sealed class RemoteScrollingTests : ModernTest
 
     /// <summary>
     /// The regions of a window: a scroll viewer that scrolls by pixels, its viewport, position and largest position in
-    /// device pixels, WPF's wheel step; where a list that scrolls by items, or a slider, is, the page predicts nothing.
+    /// device pixels, WPF's wheel step; a list inside it, its position in items; where a slider is, the page predicts nothing.
     /// </summary>
     [Test]
     public void Regions_APageWithAListAndASlider()
@@ -113,7 +118,7 @@ public sealed class RemoteScrollingTests : ModernTest
         var root = (Visual)PresentationSource.FromVisual(page).RootVisual;
         int width = (int)Math.Round(300 * scale), height = (int)Math.Round(300 * scale);
         RemoteFrames.ScrollRegion[] regions = RemoteScrollRegions.Collect(root, scale, width, height);
-        Equal(1, regions.Length);
+        Equal(2, regions.Length);
         RemoteFrames.ScrollRegion region = regions[0];
         Equal(new System.Drawing.Rectangle(0, 0, width, height), region.Bounds);
         Equal(0, region.Position.Y);
@@ -122,8 +127,13 @@ public sealed class RemoteScrollingTests : ModernTest
         True(region.Flags.HasFlag(RemoteFrames.RegionFlags.ChainsVertically), "chains");
         Near(48 * scale, region.Wheel, 1e-3);
         Near(0.002, region.Deceleration, 1e-6);
-        Equal(2, region.Opaque.Length);
-        True(region.Opaque.Any(r => Math.Abs(r.Y - (50 * scale)) <= 3 * scale && Math.Abs(r.Height - (100 * scale)) <= 5 * scale), "the list: " + string.Join(", ", region.Opaque));
+        RemoteFrames.ScrollRegion items = regions[1];
+        True(Math.Abs(items.Bounds.Y - (50 * scale)) <= 3 * scale && Math.Abs(items.Bounds.Height - (100 * scale)) <= 5 * scale, "the list: " + items.Bounds);
+        True(items.Flags.HasFlag(RemoteFrames.RegionFlags.Lines | RemoteFrames.RegionFlags.FloorsLines | RemoteFrames.RegionFlags.Vertical), items.Flags.ToString());
+        Equal(RemoteFrames.WheelRule.WholeNotches, items.WheelRule);
+        Equal((float)SystemParameters.WheelScrollLines, items.Wheel);
+        Equal(0, items.Position.Y);
+        True(items.Max.Y > 20 && items.Max.Y < 40 && items.Line > 10 * scale, $"in items: {items.Max.Y}, {items.Line}");
         True(region.Opaque.Any(r => Math.Abs(r.Y - (150 * scale)) <= 1 && Math.Abs(r.Height - (30 * scale)) <= 2), "the slider: " + string.Join(", ", region.Opaque));
 
         // Scrolled: the position, and the opaque parts move with the content (clipped to the viewport).
@@ -131,15 +141,22 @@ public sealed class RemoteScrollingTests : ModernTest
         DoEvents();
         region = RemoteScrollRegions.Collect(root, scale, width, height)[0];
         Equal((int)Math.Round(60 * scale), region.Position.Y);
-        True(region.Opaque.Any(r => r.Y == 0 && Math.Abs(r.Height - (90 * scale)) <= 5 * scale), "the list, scrolled: " + string.Join(", ", region.Opaque));
+        items = RemoteScrollRegions.Collect(root, scale, width, height)[1];
+        True(items.Bounds.Y == 0 && Math.Abs(items.Bounds.Height - (90 * scale)) <= 5 * scale, "the list, the page scrolled: " + items.Bounds);
+        list.ScrollIntoView(list.Items[39]);
+        DoEvents();
+        items = RemoteScrollRegions.Collect(root, scale, width, height)[1];
+        Equal(items.Max.Y, items.Position.Y);
 
-        // A pan that does not go beyond the page (ScrollChaining), and nothing to scroll: no region.
+        // A pan that does not go beyond the page (ScrollChaining), and a page that fits: no region of its own.
         WpfNt.Windows.Controls.ScrollChaining.SetIsVerticalScrollChainingEnabled(page, false);
         False(RemoteScrollRegions.Collect(root, scale, width, height)[0].Flags.HasFlag(RemoteFrames.RegionFlags.ChainsVertically), "contained");
         rows.Children.RemoveRange(2, rows.Children.Count - 2);
         list.Height = 30;
         DoEvents();
-        Equal(0, RemoteScrollRegions.Collect(root, scale, width, height).Length);
+        regions = RemoteScrollRegions.Collect(root, scale, width, height);
+        Equal(1, regions.Length);
+        True(regions[0].Flags.HasFlag(RemoteFrames.RegionFlags.Lines), "the list alone");
     }
 
     /// <summary>

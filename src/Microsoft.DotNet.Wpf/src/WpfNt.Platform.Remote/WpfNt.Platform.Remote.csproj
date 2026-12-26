@@ -43,7 +43,7 @@
   </ItemGroup>
   <!--
     The page and the scripts it serves to the browser: index.html, wpf-nt.js (the windows, the input), wpf-nt-remote.js
-    (the connection, the frames), remote-key.js (the key that signs the page's messages). wpf-nt serve (WpfNt.Runner)
+    (the connection, the frames), remote-scroll.js (local scrolling, the same file in WinForms-NT and MAUI NT), remote-key.js (the key that signs the page's messages). wpf-nt serve (WpfNt.Runner)
     embeds the same files.
   -->
   <ItemGroup>

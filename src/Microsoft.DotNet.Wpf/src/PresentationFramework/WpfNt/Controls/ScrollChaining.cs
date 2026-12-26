@@ -355,6 +355,8 @@ namespace WpfNt.Windows.Controls
             private readonly bool _vertical;
             private double _x;
             private double _y;
+            private double _unitsX;
+            private double _unitsY;
 
             internal ViewerLink(ScrollViewer viewer, bool horizontal, bool vertical)
             {
@@ -388,7 +390,11 @@ namespace WpfNt.Windows.Controls
                 // The offsets are kept here from the gesture's start (a scroll viewer applies a new offset at its next
                 // layout, which several moves may come before).
                 ref double offset = ref vertical ? ref _y : ref _x;
-                double unitsPerPixel = UnitsPerPixel(vertical);
+
+                // As the gesture found it, like ScrollViewer's own panning: when items differ in size, the number in the
+                // viewport changes as it scrolls, and the remote page, which scrolls ahead, counts with the same one.
+                ref double units = ref vertical ? ref _unitsY : ref _unitsX;
+                double unitsPerPixel = units > 0 ? units : units = UnitsPerPixel(vertical);
                 offset = Math.Clamp(offset, 0, max);
                 double target = Math.Clamp(offset + (delta * unitsPerPixel), 0, max);
                 if (Math.Abs(target - offset) < Epsilon)
