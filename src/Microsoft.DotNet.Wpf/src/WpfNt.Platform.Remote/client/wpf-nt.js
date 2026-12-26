@@ -432,6 +432,7 @@ export function init() {
         state.touchTarget = null;
       }
 
+      suspendMirror();
       try { desktop.setPointerCapture(e.pointerId); } catch { /* the pointer is gone */ }
       const seq = ++state.seq;
       push(EV.TOUCH, 1, e.clientX, e.clientY, e.pointerId, e.isPrimary ? 1 : 0, e.timeStamp | 0, seq);
@@ -1319,6 +1320,24 @@ let inputStyle = '';
 /** Whether an event is on the textarea while it lies over a text box (the browser handles it there, not WPF). */
 function onMirror(e) {
   return !!state.mirror && e.target === state.input;
+}
+
+/**
+ * A finger went down beside the text box: it may take the focus from it, which the page learns a round trip later. Until
+ * then a tap on the box is WPF's again (it gives the focus back), not the textarea's, which would keep it to itself.
+ */
+function suspendMirror() {
+  if (!state.mirror) {
+    return;
+  }
+
+  state.input.style.pointerEvents = 'none';
+  clearTimeout(state.mirrorSuspended);
+  state.mirrorSuspended = setTimeout(() => {
+    if (state.mirror) {
+      state.input.style.pointerEvents = '';
+    }
+  }, MIRROR_REST_MS);
 }
 
 function mirrorStyleSheet() {

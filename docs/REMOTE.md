@@ -260,6 +260,9 @@ each remote client gives the script, so each stack flings as it does on the desk
   once: the page moves the box's pixels to the field's position (`onTextScroll`) and sends it (`TEXTSCROLL`, numbered);
   the server's position goes to the field only after it rested for a second (`MIRROR_REST_MS`), so a late answer never
   pulls it back.
+  A finger elsewhere may take the focus from the box, which the page learns a round trip later: until then (at most a
+  second) the field lets taps through (`suspendMirror`), so a quick tap back on the box reaches the server and the keyboard
+  stays open.
 - **Regions with their pixels.** WPF NT renders on its own thread, so the scroll viewers' offsets on the UI thread can be
   ahead of the pixels being presented. The UI thread captures the regions and the input applied each time it commits a
   frame's changes to the composition (`CompositionFrames.Committing`, called by the channel's commit), the capture
