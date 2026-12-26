@@ -102,6 +102,11 @@ Sdk="IceTeaGroup.WPF-NT" with global.json) in place of Microsoft.NET.Sdk, keepin
 UseWPF, UseWindowsForms and packages; its Win32, registry and WebView2 calls are answered on Linux and macOS. See
 [docs/MIGRATION.md](docs/MIGRATION.md).
 
+A WinUI 3, UWP, Avalonia or Uno Platform project is converted by the wpf-nt-import tool
+(dotnet tool install -g IceTeaGroup.WPF-NT.Import --prerelease), which rewrites its XAML, C# and project file and reports what
+is left to do by hand:
+[docs/MIGRATION.md](docs/MIGRATION.md#converting-other-xaml-projects-wpf-nt-import).
+
 ## Running unmodified Windows WPF applications
 
 wpf-nt, the WPF NT runner, starts .NET applications built for Windows (WPF, and Windows Forms with an add-on) from

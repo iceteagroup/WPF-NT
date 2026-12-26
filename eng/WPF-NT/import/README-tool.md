@@ -4,7 +4,7 @@
 
 # IceTeaGroup.WPF-NT.Import
 
-**Convert a WinUI 3 or UWP project, or a project of a XAML dialect with selector styles, to a WPF NT project.**
+**Convert a WinUI 3, UWP, Avalonia or Uno Platform project to a WPF NT project.**
 wpf-nt-import rewrites the project, its XAML and its C# for [WPF-NT](https://www.nuget.org/packages/IceTeaGroup.WPF-NT), WPF
 rebuilt for every platform, and writes a report of what it converted, what it approximated and what it left for you.
 The converted project is an ordinary WPF NT project: it builds and runs wherever WPF NT does.
@@ -29,10 +29,13 @@ change and where it was made (file and line).
 
 ## What it converts
 
-- **WinUI 3** (Microsoft.UI.Xaml, Windows App SDK), including single-project multi-platform apps, and **UWP**
-  (Windows.UI.Xaml).
-- **XAML dialects with CSS-like selector styles** (&lt;Style Selector="Button.primary:pointerover"&gt;, Classes="...").
-  The tool finds the dialect's namespaces from the project itself.
+- **WinUI 3** (Microsoft.UI.Xaml, Windows App SDK) and **UWP** (Windows.UI.Xaml).
+- **Uno Platform**, with the rules of WinUI, whose API it implements: Uno.Sdk single projects and the older layout with a
+  shared project.
+- **Avalonia** (.axaml, &lt;Style Selector="Button.primary:pointerover"&gt;, Classes="..."), and other XAML dialects with
+  CSS-like selector styles.
+
+The tool recognizes the source framework by itself: there is no option to choose it.
 
 For each project it converts:
 

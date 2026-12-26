@@ -361,9 +361,9 @@ Notes:
   `FontIcon`, `BitmapIcon`, `ImageIcon`), `ProgressRing`, `ContentDialog` (`ShowAsync` without a nested loop),
   `OverlayHost`, `InfoBar`, `NotificationHost`, `Snackbar`, `Flyout` and `MenuFlyout` on buttons and context requests, in
   the Fluent, Aero2, Material 3 and iOS looks. Verified by headless tests (`FeedbackTests`) on Windows.
-- wpf-nt-import (docs/MIGRATION.md, "Converting other XAML projects"): converts WinUI 3 (and UWP) projects and projects
-  of XAML dialects with selector styles to WPF-NT projects (XAML tree rewrite, Roslyn C# rewrite, project, report with
-  markers in the files), with analyzers of the silent differences (WPFNT1001 to WPFNT1007 in XAML, WPFNT2001 to
+- wpf-nt-import (docs/MIGRATION.md, "Converting other XAML projects"): converts WinUI 3, UWP, Uno
+  Platform and Avalonia projects (and other XAML dialects with selector styles) to WPF-NT projects (XAML tree
+  rewrite, Roslyn C# rewrite, project, report with markers in the files), with analyzers of the silent differences (WPFNT1001 to WPFNT1007 in XAML, WPFNT2001 to
   WPFNT2003 in C#). Verified by headless tests (`ImportTests`) on Windows: a WinUI and a selector-style project are
   converted, their XAML loads and shows in WPF NT, their C# compiles except at the marked left items; the tool package
   installs and runs as a .NET tool.
