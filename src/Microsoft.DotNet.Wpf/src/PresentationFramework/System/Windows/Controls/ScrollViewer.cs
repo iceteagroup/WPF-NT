@@ -1127,7 +1127,7 @@ namespace System.Windows.Controls
                 // WPF NT: a delta that is not whole notches (a touchpad, a smooth-scrolling mouse) scrolls by its
                 // share of a notch (WheelByFraction); WPF scrolled a whole notch for each of them, so a touchpad, which
                 // sends many small deltas, scrolled many times too far. Whole notches (a mouse wheel) scroll as in WPF.
-                if (e.Delta % Mouse.MouseWheelDeltaForOneLine != 0 && !s_wheelNotchesOnly)
+                if (IsWheelFraction(e.Delta))
                 {
                     WheelByFraction(e.Delta, e.Timestamp);
                 }
@@ -1139,15 +1139,18 @@ namespace System.Windows.Controls
             e.Handled = true;
         }
 
+        // WPF NT: whether a wheel delta is not whole notches (TextBoxBase takes the wheel itself).
+        internal static bool IsWheelFraction(int delta) => delta % Mouse.MouseWheelDeltaForOneLine != 0 && !s_wheelNotchesOnly;
+
         // WPF NT: a wheel delta of a fraction of a notch. Pixel scrolling moves by that fraction of a notch's 48 pixels,
         // from where the previous delta of the same movement left the offset (a scroll viewer applies a new offset at its
         // next layout, which several deltas may come before), shown on whole device pixels (the renderer then shifts the
         // pixels and paints the uncovered strip). Item scrolling (a virtualizing list) adds the deltas up and scrolls a
         // notch for each whole notch. The AppContext switch WpfNt.Input.WheelNotchesOnly=true restores WPF's behaviour.
-        private void WheelByFraction(int delta, int timestamp)
+        internal void WheelByFraction(int delta, int timestamp)
         {
             IScrollInfo info = ScrollInfo;
-            bool pixels = !CanContentScroll || info is ScrollContentPresenter || info is VirtualizingStackPanel { IsPixelBased: true };
+            bool pixels = !CanContentScroll || TemplatedParent is TextBoxBase || info is ScrollContentPresenter || info is VirtualizingStackPanel { IsPixelBased: true };
             if (!pixels)
             {
                 if (Math.Sign(delta) != Math.Sign(_wheelUnits))

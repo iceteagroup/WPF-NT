@@ -175,7 +175,7 @@ internal static class RemoteScrollRegions
 
             bool byItems = rows is not null && !IsPixelBased(rows);
             double notch = rows is null ? WheelStep : byItems ? SystemParameters.WheelScrollLines : SystemParameters.WheelScrollLines * LineStep;
-            bool text = v.TemplatedParent is TextBoxBase;   // it takes the wheel itself, a notch for each event
+            bool text = v.TemplatedParent is TextBoxBase;   // it takes the wheel itself, as a page does
             if ((!text && s_handlesWheel?.GetValue(v) is false) || !(v.ScrollableHeight > Epsilon))
             {
                 notch = 0;
@@ -189,7 +189,6 @@ internal static class RemoteScrollRegions
                 flags)
             {
                 Wheel = (float)(byItems ? notch : notch * scale),
-                WheelRule = text ? RemoteFrames.WheelRule.EachEvent : RemoteFrames.WheelRule.Pixels,
                 Deceleration = (float)v.PanningDeceleration,
                 Parts = parts,
                 Opaque = [.. Opaque],

@@ -365,6 +365,37 @@ public sealed class ScrollChainingTests : GridTest
     }
 
     [Test]
+    public void Wheel_TextBoxes_ScrollATouchpadsShareOfANotch()
+    {
+        string text = string.Join("\n", Enumerable.Range(0, 80).Select(i => "Line " + i));
+        var plain = new TextBox { Height = 100, AcceptsReturn = true, Text = text, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
+        var rich = new RichTextBox { Height = 100, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
+        rich.AppendText(text);
+        HeadlessWindow window = Host(new StackPanel { Children = { plain, rich } }, 300, 300);
+        foreach (System.Windows.Controls.Primitives.TextBoxBase box in new System.Windows.Controls.Primitives.TextBoxBase[] { plain, rich })
+        {
+            WheelAt(window, box, -1);
+            Near(48, box.VerticalOffset, 0.01);
+
+            // Ten steps of a tenth of a notch are a notch, down and back up.
+            for (int i = 0; i < 10; i++)
+            {
+                WheelAt(window, box, -0.1);
+            }
+
+            Near(96, box.VerticalOffset, 1);
+            for (int i = 0; i < 10; i++)
+            {
+                WheelAt(window, box, 0.1);
+            }
+
+            Near(48, box.VerticalOffset, 1);
+            WheelAt(window, box, 1);
+            Near(0, box.VerticalOffset, 1);
+        }
+    }
+
+    [Test]
     public void Touch_PanningModeSetByTheApplication_IsHonoured()
     {
         ScrollViewer inner = Tall(100, 200);

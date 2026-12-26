@@ -1046,7 +1046,12 @@ namespace System.Windows.Controls.Primitives
                 if ((e.Delta > 0 && VerticalOffset != 0) /* scrolling up */ || (e.Delta < 0 && VerticalOffset < this.ScrollViewer.ScrollableHeight) /* scrolling down */ )
                 {
                     Invariant.Assert(this.RenderScope is IScrollInfo);
-                    if (e.Delta > 0)
+                    // WPF NT: a delta that is not whole notches (a touchpad) scrolls by its share of a notch, as in a ScrollViewer.
+                    if (ScrollViewer.IsWheelFraction(e.Delta))
+                    {
+                        this.ScrollViewer.WheelByFraction(e.Delta, e.Timestamp);
+                    }
+                    else if (e.Delta > 0)
                     {
                         ((IScrollInfo)this.RenderScope).MouseWheelUp();
                     }

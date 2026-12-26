@@ -30,7 +30,6 @@ const PAGES = 128;            // after a finger it settles on a multiple of line
 const WHEEL_AT_LEAST_ONE = 1; // its share of a notch's rows, one at least
 const WHEEL_KEEPS_REST = 2;   // whole rows, the rest kept for the next event
 const WHEEL_WHOLE_NOTCHES = 3;
-const WHEEL_EACH_EVENT = 4;   // a notch, whatever its size
 
 const NOTCH = 120;            // wheel units
 const TOUCH_SLOP = 8;         // CSS pixels (the sum of both axes) a finger moves before a press becomes a pan
@@ -283,8 +282,7 @@ export function createLocalScrolling(host, rules) {
 
     const axis = axisOf(region);
     const step = axis === 'Y' ? region.wheel : region.wheelX;
-    const delta = region.wheelRule === WHEEL_EACH_EVENT ? Math.sign(units) * step
-      : axis === 'Y' && region.flags & LINES ? wheelLines(region, units) : units * step / NOTCH;
+    const delta = axis === 'Y' && region.flags & LINES ? wheelLines(region, units) : units * step / NOTCH;
     if (vertical) {
       lastWheel = { window: id, region: region.id, time };
     }

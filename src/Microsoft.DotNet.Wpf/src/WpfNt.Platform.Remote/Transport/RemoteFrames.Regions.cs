@@ -66,9 +66,6 @@ internal sealed partial class RemoteFrames
 
         /// <summary>A notch's rows for each whole notch, the rest kept.</summary>
         WholeNotches = 3,
-
-        /// <summary>A notch for each event, whatever its size.</summary>
-        EachEvent = 4,
     }
 
     /// <summary>A part of a region and the axes its pixels move on.</summary>

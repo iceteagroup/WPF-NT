@@ -461,7 +461,8 @@ delta, return what it did not use", over the scrollable elements from the one un
   content raced past many times faster than the fingers, to its end in a short swipe. A delta that is not whole notches
   now scrolls by its share of a notch (pixel scrolling, on whole device pixels; item scrolling adds the deltas up and
   scrolls a notch for each whole one), and the part of a delta smaller than one unit (1/120 of a notch) is kept for the
-  next instead of being lost or read as a step up. Whole notches (a mouse wheel) scroll as in WPF.
+  next instead of being lost or read as a step up. Text boxes, which take the wheel themselves, do the same. Whole notches
+  (a mouse wheel) scroll as in WPF.
   `AppContext.SetSwitch("WpfNt.Input.WheelNotchesOnly", true)` restores WPF's behaviour.
 - **WPF's touch manipulation (desktop touch screens).** Where WPF manipulates a scroll viewer itself (a touch screen
   on Windows, X11 or the headless platform), the platform's policy applies. Windows hands over: the touched scroll
