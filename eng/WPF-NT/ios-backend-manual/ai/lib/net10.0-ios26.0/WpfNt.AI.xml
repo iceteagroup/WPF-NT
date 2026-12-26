@@ -1,0 +1,198 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>WpfNt.AI</name>
+    </assembly>
+    <members>
+        <member name="T:WpfNt.Devices.BridgeChatClient">
+            <summary>
+             The <see cref="T:Microsoft.Extensions.AI.IChatClient"/> over a native bridge of the model (Android/NTAIBridge.java, iOS/Native/NTAI): the
+             conversation goes to the bridge as JSON (<c>{"messages":[{"role":"system|user|assistant","text":"..."}],
+             "temperature":0.7,"maxTokens":200}</c>), the text comes back through a <see cref="T:WpfNt.Devices.BridgeResponse"/>.
+            </summary>
+            <remarks>
+             Text, streaming, system instructions, temperature and maximum output tokens. Tools, structured (JSON schema)
+             responses and non-text content throw <see cref="T:System.NotSupportedException"/>.
+            </remarks>
+        </member>
+        <member name="M:WpfNt.Devices.BridgeChatClient.Start(System.String,System.Boolean,WpfNt.Devices.BridgeResponse)">
+            <summary>Starts a request; <paramref name="response"/> receives the deltas and the end. Disposing the result cancels it.</summary>
+        </member>
+        <member name="M:WpfNt.Devices.BridgeChatClient.CreateRequest(System.Collections.Generic.IEnumerable{Microsoft.Extensions.AI.ChatMessage},Microsoft.Extensions.AI.ChatOptions)">
+            <summary>The JSON request of the bridge: text messages, temperature, maximum output tokens.</summary>
+        </member>
+        <member name="T:WpfNt.Devices.BridgeResponse">
+            <summary>The response of a bridge: its deltas into a channel, its end into a task.</summary>
+        </member>
+        <member name="T:WpfNt.Devices.DeviceAI">
+            <summary>
+             The on-device language model: Gemini Nano on Android (ML Kit GenAI, through AICore), Apple
+             Intelligence on iOS (Foundation Models). No cloud service is used. The model is exposed as a
+             <c>Microsoft.Extensions.AI</c> <see cref="T:Microsoft.Extensions.AI.IChatClient"/> (<see cref="P:WpfNt.Devices.DeviceAI.ChatClient"/>), so that the code written for it
+             also works with any other chat client.
+            </summary>
+            <remarks>
+             <para>
+             This is the IceTeaGroup.WPF-NT.AI package: it adds <c>Device.AI</c> to <see cref="T:WpfNt.Devices.Device"/> (a C# 14 extension member) and
+             <see cref="P:WpfNt.Devices.DeviceAI.Current"/> for the languages without extension members (Visual Basic).
+             </para>
+             <para>
+             Check <see cref="M:WpfNt.Devices.DeviceAI.GetStatusAsync(System.Threading.CancellationToken)"/> before offering a feature that needs the model: the device may not be eligible,
+             the user may have turned the model off, or (Android) the model may still have to be downloaded with
+             <see cref="M:WpfNt.Devices.DeviceAI.DownloadModelAsync(System.IProgress{System.Double},System.Threading.CancellationToken)"/>. Generating never downloads the model.
+             </para>
+             <para>
+             Android needs API 26 or later and a device with AICore; iOS needs iOS 26 or later and a device with Apple
+             Intelligence turned on. On other platforms and older systems <see cref="P:WpfNt.Devices.DeviceAI.IsSupported"/> is
+             <see langword="false"/> and <see cref="P:WpfNt.Devices.DeviceAI.ChatClient"/> throws <see cref="T:System.PlatformNotSupportedException"/>.
+             </para>
+             <para>
+             The tasks complete on the thread pool; awaited on a UI thread, the code after the <see langword="await"/> runs on
+             that thread as usual.
+             </para>
+            </remarks>
+        </member>
+        <member name="P:WpfNt.Devices.DeviceAI.Current">
+            <summary>The on-device language model of the current platform (the same object as <c>Device.AI</c>).</summary>
+        </member>
+        <member name="P:WpfNt.Devices.DeviceAI.IsSupported">
+            <summary>Whether the platform has an on-device language model (the device may still not be eligible: see <see cref="M:WpfNt.Devices.DeviceAI.GetStatusAsync(System.Threading.CancellationToken)"/>).</summary>
+        </member>
+        <member name="P:WpfNt.Devices.DeviceAI.ModelName">
+            <summary>The name of the model ("Gemini Nano", "Apple Intelligence"), or <see langword="null"/> when not supported.</summary>
+        </member>
+        <member name="P:WpfNt.Devices.DeviceAI.ChatClient">
+            <summary>The chat client of the on-device model. Its methods can be called from any thread.</summary>
+            <exception cref="T:System.PlatformNotSupportedException">The platform has no on-device model (<see cref="P:WpfNt.Devices.DeviceAI.IsSupported"/>).</exception>
+        </member>
+        <member name="M:WpfNt.Devices.DeviceAI.GetStatusAsync(System.Threading.CancellationToken)">
+            <summary>
+             Whether the model can be used now, and what it can do; without platform support,
+             <see cref="F:WpfNt.Devices.AIModelAvailability.NotSupported"/>. It never downloads the model.
+            </summary>
+        </member>
+        <member name="M:WpfNt.Devices.DeviceAI.DownloadModelAsync(System.IProgress{System.Double},System.Threading.CancellationToken)">
+            <summary>
+             Downloads the model when its status is <see cref="F:WpfNt.Devices.AIModelAvailability.Downloadable"/> (Android), reporting the
+             progress from 0 to 1, and completes with whether the model is now available. Start it only after an explicit
+             decision of the application or of the user: the model is large (it is shared by the applications of the device).
+             On iOS the system manages the model, and this only reports whether it is available.
+            </summary>
+            <exception cref="T:System.PlatformNotSupportedException">The platform has no on-device model (<see cref="P:WpfNt.Devices.DeviceAI.IsSupported"/>).</exception>
+        </member>
+        <member name="M:WpfNt.Devices.DeviceAI.AskAsync(System.String,System.String,System.Threading.CancellationToken)">
+            <summary>
+             Sends <paramref name="prompt"/> (with optional system <paramref name="instructions"/>) to the model and completes
+             with the text of its answer, or with <see langword="null"/> when <paramref name="cancellationToken"/> cancels it.
+             For a conversation, streaming, tools or structured responses, use <see cref="P:WpfNt.Devices.DeviceAI.ChatClient"/>.
+            </summary>
+            <exception cref="T:System.PlatformNotSupportedException">The platform has no on-device model (<see cref="P:WpfNt.Devices.DeviceAI.IsSupported"/>).</exception>
+        </member>
+        <member name="T:WpfNt.Devices.DeviceAIExtensions">
+            <summary>Adds <c>Device.AI</c> to <see cref="T:WpfNt.Devices.Device"/> (the IceTeaGroup.WPF-NT.AI package).</summary>
+        </member>
+        <member name="M:WpfNt.Devices.DeviceAIExtensions.get_AI">
+            <inheritdoc cref="P:WpfNt.Devices.DeviceAIExtensions.&lt;G&gt;$CBA292ABFEEDD0CE03F9B4240AE2AE7F.AI"/>
+        </member>
+        <member name="P:WpfNt.Devices.DeviceAIExtensions.&lt;G&gt;$CBA292ABFEEDD0CE03F9B4240AE2AE7F.AI">
+            <summary>The on-device language model (Gemini Nano on Android, Apple Intelligence on iOS) as an <c>IChatClient</c>.</summary>
+        </member>
+        <member name="T:WpfNt.Devices.AIModelAvailability">
+            <summary>Whether the on-device language model can be used (<see cref="M:WpfNt.Devices.DeviceAI.GetStatusAsync(System.Threading.CancellationToken)"/>).</summary>
+        </member>
+        <member name="F:WpfNt.Devices.AIModelAvailability.Unknown">
+            <summary>The status could not be read.</summary>
+        </member>
+        <member name="F:WpfNt.Devices.AIModelAvailability.Available">
+            <summary>The model is ready.</summary>
+        </member>
+        <member name="F:WpfNt.Devices.AIModelAvailability.Downloadable">
+            <summary>The model is not on the device yet; <see cref="M:WpfNt.Devices.DeviceAI.DownloadModelAsync(System.IProgress{System.Double},System.Threading.CancellationToken)"/> downloads it (Android).</summary>
+        </member>
+        <member name="F:WpfNt.Devices.AIModelAvailability.Downloading">
+            <summary>The model is being downloaded or prepared by the system.</summary>
+        </member>
+        <member name="F:WpfNt.Devices.AIModelAvailability.NotEnabled">
+            <summary>The device can run the model, but the user turned it off (iOS: Apple Intelligence is not enabled).</summary>
+        </member>
+        <member name="F:WpfNt.Devices.AIModelAvailability.DeviceNotEligible">
+            <summary>The device cannot run the model (hardware, region, or a missing system component such as AICore).</summary>
+        </member>
+        <member name="F:WpfNt.Devices.AIModelAvailability.NotSupported">
+            <summary>The platform or the system version has no on-device model.</summary>
+        </member>
+        <member name="T:WpfNt.Devices.AIModelCapabilities">
+            <summary>What the on-device language model can do.</summary>
+        </member>
+        <member name="F:WpfNt.Devices.AIModelCapabilities.None">
+            <summary>Nothing known.</summary>
+        </member>
+        <member name="F:WpfNt.Devices.AIModelCapabilities.Text">
+            <summary>Text generation.</summary>
+        </member>
+        <member name="F:WpfNt.Devices.AIModelCapabilities.Streaming">
+            <summary>Streamed responses (<c>IChatClient.GetStreamingResponseAsync</c>).</summary>
+        </member>
+        <member name="F:WpfNt.Devices.AIModelCapabilities.ImageInput">
+            <summary>Images in the prompt.</summary>
+        </member>
+        <member name="F:WpfNt.Devices.AIModelCapabilities.ToolCalling">
+            <summary>Tool (function) calling.</summary>
+        </member>
+        <member name="F:WpfNt.Devices.AIModelCapabilities.StructuredOutput">
+            <summary>Responses that follow a JSON schema.</summary>
+        </member>
+        <member name="F:WpfNt.Devices.AIModelCapabilities.Reasoning">
+            <summary>A reasoning (thinking) mode.</summary>
+        </member>
+        <member name="T:WpfNt.Devices.AIModelStatus">
+            <summary>The status of the on-device language model (<see cref="M:WpfNt.Devices.DeviceAI.GetStatusAsync(System.Threading.CancellationToken)"/>).</summary>
+            <param name="Availability">Whether the model can be used now.</param>
+            <param name="Capabilities">What the model (and the client of the platform) can do.</param>
+        </member>
+        <member name="M:WpfNt.Devices.AIModelStatus.#ctor(WpfNt.Devices.AIModelAvailability,WpfNt.Devices.AIModelCapabilities)">
+            <summary>The status of the on-device language model (<see cref="M:WpfNt.Devices.DeviceAI.GetStatusAsync(System.Threading.CancellationToken)"/>).</summary>
+            <param name="Availability">Whether the model can be used now.</param>
+            <param name="Capabilities">What the model (and the client of the platform) can do.</param>
+        </member>
+        <member name="P:WpfNt.Devices.AIModelStatus.Availability">
+            <summary>Whether the model can be used now.</summary>
+        </member>
+        <member name="P:WpfNt.Devices.AIModelStatus.Capabilities">
+            <summary>What the model (and the client of the platform) can do.</summary>
+        </member>
+        <member name="P:WpfNt.Devices.AIModelStatus.IsAvailable">
+            <summary>Whether <see cref="P:WpfNt.Devices.AIModelStatus.Availability"/> is <see cref="F:WpfNt.Devices.AIModelAvailability.Available"/>.</summary>
+        </member>
+        <member name="T:WpfNt.Devices.IDeviceAIBackend">
+            <summary>The model of a platform.</summary>
+        </member>
+        <member name="T:WpfNt.Devices.AppleIntelligenceBackend">
+            <summary>
+             Apple Intelligence (Foundation Models, iOS 26+). Foundation Models has a Swift-only API: the NTAI framework
+             (iOS/Native/NTAI, built by the <c>XcodeProject</c> item of this project's iOS target) exposes it as Objective-C
+             classes, called here through the Objective-C runtime. <see cref="T:WpfNt.Devices.DeviceAI"/> creates it only on iOS 26 or later,
+             when the framework is linked (<see cref="P:WpfNt.Devices.AppleIntelligenceBackend.IsPresent"/>).
+            </summary>
+            <remarks>
+             The chat client (<see cref="T:WpfNt.Devices.BridgeChatClient"/>) supports text, streaming, system instructions, temperature and
+             maximum output tokens. iOS manages the model: <see cref="M:WpfNt.Devices.AppleIntelligenceBackend.DownloadModelAsync(System.IProgress{System.Double},System.Threading.CancellationToken)"/> only reports whether it is available.
+            </remarks>
+        </member>
+        <member name="P:WpfNt.Devices.AppleIntelligenceBackend.IsPresent">
+            <summary>Whether the NTAI framework is linked into the application.</summary>
+        </member>
+        <member name="T:WpfNt.Devices.AppleIntelligenceBackend.Cancellation">
+            <summary>Cancels the request (NTAICancellation) and keeps its handler alive until then.</summary>
+        </member>
+        <member name="M:WpfNt.Devices.AppleIntelligenceBackend.Cancellation.#ctor(Foundation.NSObject,WpfNt.Devices.AppleIntelligenceBackend.ResponseHandler)">
+            <summary>Cancels the request (NTAICancellation) and keeps its handler alive until then.</summary>
+        </member>
+        <member name="T:WpfNt.Devices.AppleIntelligenceBackend.ResponseHandler">
+            <summary>The NTAIResponseHandler protocol of the bridge, forwarded to a <see cref="T:WpfNt.Devices.BridgeResponse"/>.</summary>
+        </member>
+        <member name="M:WpfNt.Devices.AppleIntelligenceBackend.ResponseHandler.#ctor(WpfNt.Devices.BridgeResponse)">
+            <summary>The NTAIResponseHandler protocol of the bridge, forwarded to a <see cref="T:WpfNt.Devices.BridgeResponse"/>.</summary>
+        </member>
+    </members>
+</doc>

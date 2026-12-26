@@ -64,6 +64,10 @@ on:
         description: IceTeaGroup.WPF-NT.Templates version, e.g. 1.0.0-preview.1 (empty - the templates are not packed); its projects reference this run's WPF-NT, and with "Packages for nuget.org" it joins the artifact nuget-org
         type: string
         default: ''
+      ios-backend-dir:
+        description: With Include iOS, a folder in the repository holding an iOS backend built on another Mac (WpfNt.Platform.iOS.dll and optionally ai/), used instead of building it on GitHub's macOS (empty - build it here)
+        type: string
+        default: ''
       sdk_switch_apps:
         description: SDK switch check (open-source WPF applications switched to the new package, built on Linux, macOS and Windows; run on Linux)
         type: boolean
@@ -362,32 +366,50 @@ jobs:
     name: iOS backend (macOS)
     needs: packages
     if: ${{ !cancelled() && (github.event_name == 'push' || inputs.ios) && needs.packages.result == 'success' }}
-    runs-on: macos-15-intel  # macOS arm64 runners had no capacity on 2026-12-21; this image has Xcode 26.2 too
+    # With ios-backend-dir the iOS backend was built on another Mac and committed: this job only uploads it, on Linux.
+    runs-on: ${{ inputs.ios-backend-dir != '' && 'ubuntu-24.04' || 'macos-15-intel' }}  # macOS arm64 runners had no capacity on 2026-12-21; this image has Xcode 26.2 too
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
 
+      - name: iOS backend built on another Mac
+        if: inputs.ios-backend-dir != ''
+        env:
+          DIR: ${{ inputs.ios-backend-dir }}
+        run: |
+          set -euo pipefail
+          [ -f "$DIR/WpfNt.Platform.iOS.dll" ] || { echo "::error::$DIR has no WpfNt.Platform.iOS.dll"; exit 1; }
+          mkdir -p artifacts
+          cp -R "$DIR" artifacts/ios-backend
+          find artifacts/ios-backend -type f | sort
+          shasum -a 256 artifacts/ios-backend/WpfNt.Platform.iOS.dll
+
       - uses: actions/setup-dotnet@v4
+        if: inputs.ios-backend-dir == ''
         with:
           global-json-file: global.json
 
       - name: Xcode
+        if: inputs.ios-backend-dir == ''
         run: |
           xcode=/Applications/Xcode_26.2.app
           [ -d "$xcode" ] || xcode="$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
           sudo xcode-select -s "$xcode"
 
       - name: iOS workload
+        if: inputs.ios-backend-dir == ''
         run: |
           dotnet workload config --update-mode manifests
           dotnet workload install ios --skip-sign-check --from-rollback-file eng/WPF-NT/ios-workload-rollback.json --source https://api.nuget.org/v3/index.json
 
       - uses: actions/download-artifact@v4
+        if: inputs.ios-backend-dir == ''
         with:
           name: wpfnt-prebuilt-x64
           path: ${{ runner.temp }}/wpfnt-prebuilt
 
       - name: Build
+        if: inputs.ios-backend-dir == ''
         run: |
           dotnet build src/Microsoft.DotNet.Wpf/src/WpfNt.Platform.iOS -c Release -nologo -p:WpfNtPrebuilt="$RUNNER_TEMP/wpfnt-prebuilt" \
             -p:OutDir="$RUNNER_TEMP/ios-backend/"
