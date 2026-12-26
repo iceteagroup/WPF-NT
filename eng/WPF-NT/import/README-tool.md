@@ -21,7 +21,7 @@ The WinUI 3 sample of WPF NT's tests, converted, its two left items fixed by han
 dotnet tool install -g IceTeaGroup.WPF-NT.Import --version @VERSION@
 wpf-nt-import MyApp/MyApp.csproj        # or the project's folder: writes MyApp.WpfNt/ next to it
 cd MyApp.WpfNt
-dotnet build                            # what was left shows as build warnings "wpf-nt-import: RULE ..."
+dotnet build                            # what was left in C# shows as build warnings "wpf-nt-import: RULE ..."
 ```
 
 Your source project is never changed. Open IMPORT-REPORT.md in the converted folder: each rule there explains one
@@ -58,7 +58,8 @@ For each project it converts:
 | .wpf-nt-import/ | analyzers that warn, at build time, about differences between WPF and the source framework |
 
 **Left** items are marked where they occur: a &lt;!-- wpf-nt-import: RULE --&gt; comment in XAML, a
-#warning wpf-nt-import: RULE in C#. Each marker links to its rule in the report. The conversion works on names: the
+#warning wpf-nt-import: RULE in C#. Only the C# ones show as build warnings; items of the project itself (packages,
+references) are only in the report. Each marker links to its rule in the report. The conversion works on names: the
 source framework does not need to be installed.
 
 ## Options
