@@ -2153,7 +2153,18 @@ namespace System.Windows
                 DoDialogHide();
             }
 
-            InternalDispose();
+            try
+            {
+                // WPF NT: DestroyWindow deactivates an active window first (WM_ACTIVATE), so Deactivated comes before Closed.
+                if (_platformHost is not null)
+                {
+                    HandleActivate(false);
+                }
+            }
+            finally
+            {
+                InternalDispose();
+            }
 
             // raise Closed event
             OnClosed(EventArgs.Empty);

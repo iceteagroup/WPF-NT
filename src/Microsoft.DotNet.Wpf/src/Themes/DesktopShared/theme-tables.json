@@ -1640,6 +1640,10 @@
    "Danger"
   ],
   [
+   "Stepper.MarkerText",
+   "OnAccent"
+  ],
+  [
    "Stepper.Muted",
    "MutedForeground"
   ],

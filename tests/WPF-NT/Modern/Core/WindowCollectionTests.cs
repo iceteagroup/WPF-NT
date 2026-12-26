@@ -22,6 +22,21 @@ public sealed class WindowCollectionTests : ModernTest
         Equal(second, windows[0]);
     }
 
+    [Test]
+    public void Close_DeactivatesAnActiveWindow_BeforeClosed()
+    {
+        // DestroyWindow sends WM_ACTIVATE to an active window: what listens to Deactivated (menus, key tips) ends its work.
+        var window = new Window { Width = 200, Height = 100 };
+        var events = new List<string>();
+        window.Deactivated += (_, _) => events.Add("Deactivated " + window.IsActive);
+        window.Closed += (_, _) => events.Add("Closed");
+        window.Show();
+        DoEvents();
+        True(window.IsActive, "active");
+        window.Close();
+        Equal("Deactivated False, Closed", string.Join(", ", events));
+    }
+
     private static void Call(WindowCollection windows, string method, object argument) =>
         typeof(WindowCollection).GetMethod(method, BindingFlags.Instance | BindingFlags.NonPublic).Invoke(windows, [argument]);
 }

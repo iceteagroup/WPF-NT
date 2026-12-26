@@ -89,7 +89,7 @@ def modern_role(name):
         "CommandPalette.Icon": "OnSurfaceVariant",
         "SegmentedButton.Selected": "SecondaryContainer", "SegmentedButton.Text": "OnSurface",
         "SegmentedButton.Border": "Outline", "SegmentedButton.Track": "Surface",
-        "SegmentedButton.PrimaryText": "OnPrimary",
+        "SegmentedButton.PrimaryText": "OnPrimary", "Stepper.MarkerText": "OnPrimary",
         "Workflow.ButtonBackground": "SurfaceContainerLow", "Workflow.ButtonBorder": "Outline",
         "Workflow.ButtonHover": "SurfaceContainerHigh", "Workflow.ButtonPressed": "SurfaceContainerHighest",
         "Workflow.ButtonText": "Primary", "Workflow.ScrollThumb": "Outline", "Planning.ScrollBar": "Outline",

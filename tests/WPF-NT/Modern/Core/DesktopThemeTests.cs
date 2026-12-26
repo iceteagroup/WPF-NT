@@ -309,6 +309,13 @@ public sealed class DesktopThemeTests : ModernTest
                     True(contrast >= 4.5, $"{variant}: {text} on {surface} is {contrast:0.00}:1");
                 }
             }
+
+            foreach (string marker in new[] { "Primary", "Success", "Error" })
+            {
+                double a = Luminance((Color)dictionary["Stepper.MarkerText"]), b = Luminance((Color)dictionary["Stepper." + marker]);
+                double contrast = (Math.Max(a, b) + 0.05) / (Math.Min(a, b) + 0.05);
+                True(contrast >= 4.5, $"{variant}: a stepper's number on {marker} is {contrast:0.00}:1");
+            }
         }
     }
 
