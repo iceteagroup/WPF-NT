@@ -379,8 +379,8 @@ public class ThemeDictionaries : ResourceDictionary
 /// An alias is resolved each time it is looked up (it is not cached): <c>{DynamicResource CardBackgroundBrush}</c> follows
 /// the target when the application's theme changes, <c>{StaticResource CardBackgroundBrush}</c>
 /// takes its value once. Replacing only the target's own value (<c>Resources["Target"] = ...</c>) refreshes the references
-/// to that key, not to its aliases: call <see cref="Refresh"/> then. The targets are looked up in the application's resources (with its theme; a window's
-/// own theme mode is not seen); an alias of an alias is resolved too.
+/// to that key, not to its aliases: call <see cref="Refresh"/> then. The targets are looked up from the element whose resources
+/// the aliases are in, or in the application's resources; an alias of an alias is resolved too.
 /// </para>
 /// </remarks>
 public class ResourceAliases : ResourceDictionary
@@ -451,6 +451,23 @@ public class ResourceAliases : ResourceDictionary
         return this;
     }
 
+    // From the element the aliases are resources of (its own resources, its ancestors', the application's), else the application.
+    private object FindTarget(object target)
+    {
+        if (ResourceOwners is { } owners)
+        {
+            foreach (object owner in owners)
+            {
+                if ((owner as FrameworkElement)?.TryFindResource(target) is { } found)
+                {
+                    return found;
+                }
+            }
+        }
+
+        return Application.Current?.TryFindResource(target);
+    }
+
     /// <inheritdoc />
     protected override void OnGettingValue(object key, ref object value, out bool canCache)
     {
@@ -474,7 +491,7 @@ public class ResourceAliases : ResourceDictionary
 
         try
         {
-            value = Application.Current?.TryFindResource(alias.Target);
+            value = FindTarget(alias.Target);
             if (alias.AsBrush && value is Color color)
             {
                 var brush = new SolidColorBrush(color) { Opacity = alias.Opacity };

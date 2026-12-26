@@ -40,6 +40,12 @@ public sealed class Notification
 {
     private readonly NotificationHost _host;
 
+    /// <summary>Initializes an information without text, for an object initializer.</summary>
+    public Notification()
+        : this(null, null)
+    {
+    }
+
     /// <summary>
     /// Initializes a notification to show with <see cref="WindowNotificationManager.Show(Notification)"/>.
     /// </summary>
@@ -65,17 +71,30 @@ public sealed class Notification
         OnClose = onClose;
     }
 
-    /// <summary>Gets the title.</summary>
-    public string Title { get; }
+    /// <summary>Gets or sets the title (before it is shown).</summary>
+    public string Title { get; set; }
 
-    /// <summary>Gets the message.</summary>
-    public string Message { get; }
+    /// <summary>Gets or sets the message (before it is shown).</summary>
+    public string Message { get; set; }
+
+    /// <summary>Gets or sets the kind of message, as <see cref="Severity"/> (before it is shown).</summary>
+    public NotificationType Type
+    {
+        get => Severity switch
+        {
+            InfoBarSeverity.Success => NotificationType.Success,
+            InfoBarSeverity.Warning => NotificationType.Warning,
+            InfoBarSeverity.Error => NotificationType.Error,
+            _ => NotificationType.Information,
+        };
+        set => Severity = WindowNotificationManager.Severity(value);
+    }
 
     /// <summary>Gets the severity.</summary>
-    public InfoBarSeverity Severity { get; }
+    public InfoBarSeverity Severity { get; private set; }
 
-    /// <summary>Gets how long it is shown (<see cref="TimeSpan.Zero"/>: until closed).</summary>
-    public TimeSpan Expiration { get; }
+    /// <summary>Gets or sets how long it is shown (<see cref="TimeSpan.Zero"/>: until closed; before it is shown).</summary>
+    public TimeSpan Expiration { get; set; }
 
     /// <summary>Gets whether it is shown (false while queued, and after it closed).</summary>
     public bool IsShown => Card is not null;
@@ -83,9 +102,11 @@ public sealed class Notification
     /// <summary>Gets whether it closed (or expired).</summary>
     public bool IsClosed { get; internal set; }
 
-    internal Action OnClick { get; }
+    /// <summary>Gets or sets what is called when it is clicked (it then closes).</summary>
+    public Action OnClick { get; set; }
 
-    internal Action OnClose { get; }
+    /// <summary>Gets or sets what is called when it closes (expired, closed, clicked).</summary>
+    public Action OnClose { get; set; }
 
     internal InfoBar Card { get; set; }
 

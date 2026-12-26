@@ -104,6 +104,6 @@ internal static class XamlNames
         "AutomationProperties", "KeyboardNavigation", "FocusManager", "Validation", "Panel", "Selector", "TextOptions",
         "RenderOptions", "Typography", "NumberSubstitution", "SpellCheck", "VirtualizingPanel", "ScrollViewer", "Thickness",
         "CornerRadius", "FontFamily", "WebView2", "Glyphs", "BitmapImage", "Visual", "TextBoxBase", "ButtonBase", "RangeBase",
-        "DrawingImage", "DrawingGroup", "GeometryDrawing", "ImageDrawing", "GlyphRunDrawing",
+        "FontWeight", "FontStyle", "FontStretch", "GridLength", "Duration", "TimeSpan", "DrawingImage", "DrawingGroup", "GeometryDrawing", "ImageDrawing", "GlyphRunDrawing",
     };
 }

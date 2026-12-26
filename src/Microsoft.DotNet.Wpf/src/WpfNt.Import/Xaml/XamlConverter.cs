@@ -59,7 +59,7 @@ public sealed class XamlConverter
         ["Tapped"] = "MouseLeftButtonUp", ["DoubleTapped"] = "MouseDoubleClick", ["RightTapped"] = "MouseRightButtonUp",
         ["PointerEntered"] = "MouseEnter", ["PointerExited"] = "MouseLeave", ["PointerPressed"] = "MouseDown",
         ["PointerReleased"] = "MouseUp", ["PointerMoved"] = "MouseMove", ["PointerWheelChanged"] = "MouseWheel",
-        ["PointerCaptureLost"] = "LostMouseCapture", ["Holding"] = "TouchDown",
+        ["PointerCaptureLost"] = "LostMouseCapture", ["CellEditEnded"] = "CellEditEnding", ["PositionChanged"] = "LocationChanged", ["Holding"] = "TouchDown",
     };
 
     // Properties of the source frameworks that WPF's elements do not have and that change nothing essential.
@@ -121,6 +121,7 @@ public sealed class XamlConverter
         IsApplication = _root.Name.LocalName == "Application";
 
         MapNamespaces();
+        PrepareResources();
         ConvertSelectorStyles();
         ConvertDataTemplateCollections();
         ConvertNavigationControls();
@@ -203,6 +204,17 @@ public sealed class XamlConverter
         foreach (XAttribute decl in _root.DescendantsAndSelf().SelectMany(e => e.Attributes()).Where(a => a.IsNamespaceDeclaration && a.Value.StartsWith("clr-namespace:", StringComparison.Ordinal)).ToList())
         {
             string clr = decl.Value.Substring("clr-namespace:".Length).Split(';')[0];
+            if (clr.StartsWith("LiveChartsCore.", StringComparison.Ordinal))
+            {
+                XNamespace charts = decl.Value;
+                foreach (XElement chart in _root.DescendantsAndSelf().Where(e => e.Name.Namespace == charts && !e.Name.LocalName.Contains('.', StringComparison.Ordinal)).ToList())
+                {
+                    Mark(chart, "XAML-CHART", $"<{decl.Name.LocalName}:{chart.Name.LocalName}> is LiveCharts' control for the source framework: rewrite it with WPF NT's m:ChartView");
+                }
+
+                continue;
+            }
+
             if (!_ctx.IsSourceFramework(clr))
             {
                 continue;
@@ -211,6 +223,13 @@ public sealed class XamlConverter
             XNamespace ns = decl.Value;
             foreach (XAttribute attached in _root.DescendantsAndSelf().SelectMany(e => e.Attributes()).Where(a => a.Name.Namespace == ns).ToList())
             {
+                if (attached.Name.LocalName.StartsWith("SafeArea.", StringComparison.Ordinal))
+                {
+                    _ctx.Add(ImportOutcome.Converted, "XAML-PLATFORM", Line(attached.Parent), $"{decl.Name.LocalName}:{attached.Name.LocalName} removed (a window has no unsafe area)");
+                    attached.Remove();
+                    continue;
+                }
+
                 _ctx.Add(ImportOutcome.Left, "XAML-PLATFORM", Line(attached.Parent), $"{decl.Name.LocalName}:{attached.Name.LocalName}=\"{attached.Value}\" removed: {clr} is the source platform's (no WPF NT counterpart)");
                 attached.Remove();
             }
@@ -250,7 +269,39 @@ public sealed class XamlConverter
 
             foreach (XElement e in used.Where(e => !e.Name.LocalName.Contains('.', StringComparison.Ordinal)))
             {
+                if (_ctx.Theme is not null && PlatformTheme.IsTheme(e.Name.LocalName))
+                {
+                    e.ReplaceWith(new XElement(Presentation + "ResourceDictionary", new XAttribute("Source", "pack://application:,,,/" + PlatformTheme.FileName)));
+                    _ctx.Add(ImportOutcome.Approximated, "XAML-PLATFORM-THEME", Line(e), $"<{prefix}:{e.Name.LocalName}> → {PlatformTheme.FileName}: the colors its seeds give in light and dark, the spacing, corner and type scales and the card styles, those the application uses. Compare them with the original");
+                    continue;
+                }
+
+                if (e.Name.LocalName == "CardContentControl")
+                {
+                    foreach (XElement property in e.Elements().Where(p => p.Name.Namespace == ns && p.Name.LocalName.StartsWith("CardContentControl.", StringComparison.Ordinal)))
+                    {
+                        property.Name = Presentation + ("ContentControl" + property.Name.LocalName.Substring("CardContentControl".Length));
+                    }
+
+                    e.Name = Presentation + "ContentControl";
+                    DropAttributes(e, "XAML-PLATFORM", "IsClickable", "Elevation", "ShadowColor", "SupportingContent", "MediaContent", "AvatarContent", "HeaderContent", "SubHeaderContent");
+                    _ctx.Add(ImportOutcome.Approximated, "XAML-PLATFORM", Line(e), $"<{prefix}:CardContentControl> → a ContentControl with the card style: the elevation's shadow, hover and press are not drawn");
+                    continue;
+                }
+
+                if (e.Document is null)
+                {
+                    continue; // in a theme that was replaced
+                }
+
                 Mark(e, "XAML-PLATFORM", $"<{decl.Name.LocalName}:{e.Name.LocalName}> is the source platform's ({clr}): {(s_platformControls.TryGetValue(e.Name.LocalName, out string? use) ? "WPF NT has " + use + "; its members differ" : "no WPF NT counterpart; rewrite it with WPF elements")}");
+            }
+
+            // All of them replaced: the declaration too (another namespace of the platform may still be used in them).
+            if (used.Count > 0 && !_root.DescendantsAndSelf().Any(e => e.Name.Namespace == ns)
+                && !_root.DescendantsAndSelf().SelectMany(e => e.Attributes()).Any(a => !a.IsNamespaceDeclaration && a.Value.Contains(prefix + ":", StringComparison.Ordinal)))
+            {
+                decl.Remove();
             }
         }
     }
@@ -268,6 +319,248 @@ public sealed class XamlConverter
             _root.SetAttributeValue(XNamespace.Xmlns + "sys", SystemClr);
         }
     }
+
+    // ---- Resources ------------------------------------------------------------------------------------------------------
+
+    // The resources of this file that became aliases, with whether they give a color as a brush.
+    private readonly Dictionary<string, (string Target, bool AsBrush)> _aliases = new(StringComparer.Ordinal);
+
+    // Resource dictionaries as WPF takes them, before the elements are converted: light and dark dictionaries, resources
+    // that only name another one, and the resources beside an explicit dictionary moved into it.
+    private void PrepareResources()
+    {
+        _aliases.Clear();
+        foreach (XElement themes in _root.Descendants(Presentation + "ResourceDictionary.ThemeDictionaries").ToList())
+        {
+            ConvertThemeDictionaries(themes);
+        }
+
+        foreach (XElement holder in _root.Descendants().Where(e => e.Name.LocalName.EndsWith(".Resources", StringComparison.Ordinal) && e.Name.LocalName != "Styles.Resources").ToList())
+        {
+            NormalizeResources(holder);
+        }
+
+        foreach (XElement resource in _root.Descendants().Where(e => e.Name.Namespace == Presentation && e.Attribute(X + "Key") is not null).ToList())
+        {
+            // <StaticResource x:Key="A" ResourceKey="B" />: another name of a resource.
+            if (resource.Name.LocalName is "StaticResource" or "ThemeResource" && resource.Attribute("ResourceKey") is { } target)
+            {
+                string to = LegacyThemeKeys.TryGetValue(target.Value, out string? themeKey) ? themeKey : target.Value;
+                ToAlias(resource, to, asBrush: false);
+                continue;
+            }
+
+            // A brush of a color that follows the theme: a dynamic reference on a brush's Color fails in compiled XAML.
+            if (resource.Name.LocalName == "SolidColorBrush" && !resource.HasElements && resource.Attributes().All(a => a.Name.LocalName is "Key" or "Color" or "Opacity")
+                && (resource.Attribute("Opacity") is not { } opacity || !MarkupExtension.IsExtension(opacity.Value))
+                && MarkupExtension.Parse((string?)resource.Attribute("Color") ?? string.Empty) is { Name: "DynamicResource" or "ThemeResource" } color
+                && (color.Positional.FirstOrDefault() ?? color.Get("ResourceKey")) is { } colorKey)
+            {
+                ToAlias(resource, colorKey, asBrush: true);
+            }
+        }
+    }
+
+    private void ToAlias(XElement resource, string target, bool asBrush)
+    {
+        // The dictionary it is in: the enclosing one, or the resources element (which gets one).
+        XElement? dictionary = resource.Parent;
+        if (dictionary is null || (dictionary.Name.LocalName != "ResourceDictionary" && !dictionary.Name.LocalName.EndsWith(".Resources", StringComparison.Ordinal)))
+        {
+            return;
+        }
+
+        string key = (string)resource.Attribute(X + "Key")!;
+        string? opacity = (string?)resource.Attribute("Opacity");
+        int line = Line(resource);
+        resource.Remove();
+        XElement merged = MergedDictionaries(dictionary);
+        XElement? aliases = merged.Element(Modern + "ResourceAliases");
+        if (aliases is null)
+        {
+            aliases = new XElement(Modern + "ResourceAliases");
+            AddTo(merged, aliases);
+        }
+
+        aliases.Add(new XElement(Modern + "ResourceAlias", new XAttribute(X + "Key", key), new XAttribute("Target", target),
+            asBrush ? new XAttribute("AsBrush", "True") : null, opacity is null ? null : new XAttribute("Opacity", opacity)));
+        _aliases[key] = (target, asBrush);
+        _needsModern = true;
+        _ctx.Add(ImportOutcome.Converted, "XAML-ALIAS", line, asBrush
+            ? $"the brush {key} of the color {target} → m:ResourceAlias with AsBrush (it follows the theme)"
+            : $"{key}, another name of {target} → m:ResourceAlias");
+    }
+
+    // The light and the dark dictionary → WPF NT's m:ThemeDictionaries, merged: it exchanges them with the application's theme.
+    private void ConvertThemeDictionaries(XElement themes)
+    {
+        XElement dictionary = themes.Parent!;
+        int line = Line(themes);
+        var named = themes.Elements().Where(e => e.Name.LocalName is "ResourceDictionary" or "ResourceInclude").ToDictionary(e => ((string?)e.Attribute(X + "Key") ?? string.Empty).Split('.').Last().TrimEnd('}'), e => e, StringComparer.Ordinal);
+        named.TryGetValue("Light", out XElement? light);
+        named.TryGetValue("Dark", out XElement? dark);
+        if (named.TryGetValue("Default", out XElement? fallback))
+        {
+            // Default is the theme that has no dictionary of its own.
+            if (light is not null)
+            {
+                dark ??= fallback;
+            }
+            else
+            {
+                light = fallback;
+            }
+        }
+
+        string[] dropped = named.Where(n => n.Value != light && n.Value != dark).Select(n => n.Key).ToArray();
+        themes.Remove();
+        if (dropped.Length > 0)
+        {
+            _ctx.Add(ImportOutcome.Approximated, "XAML-THEMEDICTIONARIES", line, $"the resources of {string.Join(", ", dropped)} are not converted (m:ThemeDictionaries has Light and Dark)");
+        }
+
+        light?.Attribute(X + "Key")?.Remove();
+        dark?.Attribute(X + "Key")?.Remove();
+        if (dark is null)
+        {
+            if (light is not null)
+            {
+                // The same in both themes: plain resources.
+                foreach (XElement resource in light.Elements().ToList())
+                {
+                    AddResource(dictionary, resource);
+                }
+            }
+
+            return;
+        }
+
+        var converted = new XElement(Modern + "ThemeDictionaries");
+        if (light is not null)
+        {
+            converted.Add(new XElement(Modern + "ThemeDictionaries.Light", light));
+        }
+
+        converted.Add(new XElement(Modern + "ThemeDictionaries.Dark", dark));
+        _needsModern = true;
+        XElement merged = MergedDictionaries(dictionary);
+        AddTo(merged, converted);
+        _ctx.Add(ImportOutcome.Converted, "XAML-THEMEDICTIONARIES", line, "theme dictionaries → m:ThemeDictionaries (Light and Dark, exchanged with the application's ThemeMode)");
+    }
+
+    // Resources beside an explicit dictionary (the source merges them): WPF takes the one dictionary only.
+    private void NormalizeResources(XElement holder)
+    {
+        List<XElement> dictionaries = holder.Elements().Where(IsIncluded).ToList();
+        if (dictionaries.Count == 0 || (holder.Elements().Count() == 1 && dictionaries[0].Name.LocalName == "ResourceDictionary"))
+        {
+            return;
+        }
+
+        XElement? main = dictionaries.FirstOrDefault(d => d.Name.LocalName == "ResourceDictionary" && d.Attribute("Source") is null);
+        List<XElement> others = holder.Elements().Where(e => e != main).ToList();
+        if (main is null)
+        {
+            main = new XElement(Presentation + "ResourceDictionary");
+            others[0].AddBeforeSelf(main);
+        }
+
+        foreach (XElement other in others)
+        {
+            RemoveIndented(other);
+            AddResource(main, other);
+        }
+
+        _ctx.Add(ImportOutcome.Converted, "XAML-RESOURCES", Line(holder), $"{holder.Name.LocalName}: the resources beside its ResourceDictionary moved into it");
+    }
+
+    // A dictionary (or an include of one) that is no resource itself.
+    private static bool IsIncluded(XElement e) =>
+        e.Name.LocalName is "ResourceDictionary" or "ResourceInclude" or "MergeResourceInclude" && e.Attribute(X + "Key") is null;
+
+    // Adds a resource; what is in a dictionary without a key is added itself, a dictionary of another file is merged.
+    private void AddResource(XElement target, XElement resource)
+    {
+        if (resource.Parent is not null)
+        {
+            resource.Remove();
+        }
+
+        if (!IsIncluded(resource))
+        {
+            AddTo(Dictionary(target), resource);
+        }
+        else if (resource.Attribute("Source") is not null)
+        {
+            AddTo(MergedDictionaries(target), resource);
+        }
+        else
+        {
+            foreach (XElement child in resource.Elements().ToList())
+            {
+                if (child.Name.LocalName == "ResourceDictionary.MergedDictionaries")
+                {
+                    foreach (XElement merged in child.Elements().ToList())
+                    {
+                        merged.Remove();
+                        AddTo(MergedDictionaries(target), merged);
+                    }
+                }
+                else
+                {
+                    AddResource(target, child);
+                }
+            }
+        }
+    }
+
+    // The explicit dictionary in a resources element, or the element.
+    private static XElement Dictionary(XElement target) =>
+        target.Name.LocalName == "ResourceDictionary" ? target
+            : target.Elements(Presentation + "ResourceDictionary").FirstOrDefault(d => d.Attribute(X + "Key") is null) ?? target;
+
+    // Adds an element after the last one, on a line of its own when the others are.
+    private static void AddTo(XElement parent, XElement child)
+    {
+        XNode? last = parent.Nodes().LastOrDefault(n => n is not XText);
+        XText? space = parent.Nodes().OfType<XText>().FirstOrDefault(t => string.IsNullOrWhiteSpace(t.Value) && t.Value.Contains('\n', StringComparison.Ordinal) && t.NextNode is not null);
+        if (last is null || space is null)
+        {
+            parent.Add(child);
+            return;
+        }
+
+        last.AddAfterSelf(new XText(space.Value.Substring(space.Value.LastIndexOf('\n'))), child);
+    }
+
+    // Adds a resource before the others (after the merged dictionaries, which must come first).
+    private static void AddFirstResource(XElement resources, XElement resource)
+    {
+        if (resources.Element(Presentation + "ResourceDictionary.MergedDictionaries") is { } merged)
+        {
+            merged.AddAfterSelf(resource);
+        }
+        else
+        {
+            resources.AddFirst(resource);
+        }
+    }
+
+    // Removes an element with the white space before it.
+    private static void RemoveIndented(XElement el)
+    {
+        if (el.PreviousNode is XText space && string.IsNullOrWhiteSpace(space.Value))
+        {
+            space.Remove();
+        }
+
+        el.Remove();
+    }
+
+    // Whether a pack or component URI names an assembly of the source framework (its themes: WPF NT has its own).
+    private bool IsFrameworkSource(string source) =>
+        Regex.Match(source, @"^(pack://application:,,,)?/(?<assembly>[\w.]+);component/|^[a-z]+res://(?<assembly>[^/]+)/|^ms-appx:///(?<assembly>\w+\.[\w.]+)/", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase) is { Success: true } m
+        && _ctx.IsSourceFramework(m.Groups["assembly"].Value);
 
     // ---- Elements -------------------------------------------------------------------------------------------------------
 
@@ -332,6 +625,30 @@ public sealed class XamlConverter
             _ctx.Add(ImportOutcome.Converted, "XAML-THEME", Line(el), "XamlControlsResources removed: the Fluent theme is the application's ThemeMode");
             SetApplicationTheme("System");
             RemoveWithEmptyParents(el);
+            return;
+        }
+
+        if (local == "SelectableTextBlock")
+        {
+            ConvertSelectableText(el);
+            return;
+        }
+
+        if (local == "MenuItem" && (string?)el.Attribute("Header") == "-")
+        {
+            el.Name = Presentation + "Separator";
+            el.Attribute("Header")!.Remove();
+            _ctx.Add(ImportOutcome.Converted, "XAML-MENU", Line(el), "MenuItem Header=\"-\" → Separator");
+            return;
+        }
+
+        // The dialects' ColorPicker is a button that opens the picker; WinUI's is the picker itself.
+        if (local == "ColorPicker" && _ctx.Kind == SourceKind.SelectorXaml)
+        {
+            el.Name = Modern + "ColorPickerButton";
+            _needsModern = true;
+            _ctx.Add(ImportOutcome.Converted, "XAML-CONTROL", Line(el), "ColorPicker → m:ColorPickerButton (a button that opens the picker, as the source's)");
+            DropAttributes(el, "XAML-CONTROL", s_colorPickerOptions);
             return;
         }
 
@@ -416,6 +733,13 @@ public sealed class XamlConverter
             return;
         }
 
+        if (local is "ResourceInclude" or "MergeResourceInclude" or "ResourceDictionary" && (string?)el.Attribute("Source") is { } include && IsFrameworkSource(include))
+        {
+            _ctx.Add(ImportOutcome.Converted, "XAML-RESOURCEINCLUDE", Line(el), $"{local} {include} removed: the source framework's own resources (WPF NT's theme has the styles of its controls)");
+            RemoveWithEmptyParents(el);
+            return;
+        }
+
         if (local is "ResourceInclude" or "MergeResourceInclude")
         {
             el.Name = Presentation + "ResourceDictionary";
@@ -448,6 +772,83 @@ public sealed class XamlConverter
             _ctx.Add(ImportOutcome.Left, "XAML-UNKNOWN", Line(el), $"<{local}> is not a WPF element the importer knows: check that it exists (or comes from a library)");
         }
     }
+
+    // Text that can be selected: a TextBox that cannot be edited, without its border. Formatted text stays a TextBlock.
+    private void ConvertSelectableText(XElement el)
+    {
+        List<XElement> inlines = el.Elements().Where(e => !e.Name.LocalName.Contains('.', StringComparison.Ordinal)).ToList();
+        bool plain = inlines.All(i => i.Name.LocalName == "LineBreak" || (i.Name.LocalName == "Run" && !i.HasElements && i.Attributes().All(a => a.Name.LocalName == "Text" && !MarkupExtension.IsExtension(a.Value))));
+        if (!plain || el.Elements().Any(e => e.Name.LocalName.EndsWith(".Inlines", StringComparison.Ordinal)))
+        {
+            el.Name = Presentation + "TextBlock";
+            foreach (XElement property in el.Elements().Where(e => e.Name.LocalName.StartsWith("SelectableTextBlock.", StringComparison.Ordinal)))
+            {
+                property.Name = Presentation + ("TextBlock" + property.Name.LocalName.Substring("SelectableTextBlock".Length));
+            }
+
+            DropAttributes(el, "XAML-TEXT", "SelectionBrush", "SelectionForegroundBrush", "SelectionStart", "SelectionEnd");
+            _ctx.Add(ImportOutcome.Approximated, "XAML-TEXT", Line(el), "SelectableTextBlock with formatted text → TextBlock: the text cannot be selected (use a read-only RichTextBox if it must be)");
+            return;
+        }
+
+        el.Name = Presentation + "TextBox";
+        if (el.Attribute("Text") is null && el.Nodes().Any(n => n is XText || (n is XElement e && inlines.Contains(e))))
+        {
+            // Lines as the source shows them: white space of the markup is one space, a LineBreak starts a line.
+            var text = new System.Text.StringBuilder();
+            foreach (XNode node in el.Nodes().ToList())
+            {
+                text.Append(node switch
+                {
+                    XText t => Regex.Replace(t.Value, @"\s+", " "),
+                    XElement { Name.LocalName: "LineBreak" } => "\n",
+                    XElement { Name.LocalName: "Run" } run => (string?)run.Attribute("Text") ?? run.Value,
+                    _ => string.Empty,
+                });
+                if (node is XText || (node is XElement e && inlines.Contains(e)))
+                {
+                    node.Remove();
+                }
+            }
+
+            string value = Regex.Replace(text.ToString(), " *\n *", "\n").Trim(' ');
+            if (value.Length > 0)
+            {
+                el.SetAttributeValue("Text", value);
+            }
+        }
+
+        foreach (XElement property in el.Elements().Where(e => e.Name.LocalName.StartsWith("SelectableTextBlock.", StringComparison.Ordinal)))
+        {
+            property.Name = Presentation + ("TextBox" + property.Name.LocalName.Substring("SelectableTextBlock".Length));
+        }
+
+        // A binding to a property without a setter fails two-way, a TextBox's default.
+        if (el.Attribute("Text") is { } bound && MarkupExtension.Parse(bound.Value) is { } binding && binding.Name.EndsWith("Binding", StringComparison.Ordinal) && binding.Get("Mode") is null)
+        {
+            binding.Set("Mode", "OneWay");
+            bound.Value = binding.ToString();
+        }
+
+        DropAttributes(el, "XAML-TEXT", "TextTrimming", "LineHeight", "LineSpacing", "SelectionForegroundBrush", "Inlines");
+        foreach ((string name, string value) in new[] { ("IsReadOnly", "True"), ("BorderThickness", "0"), ("Background", "Transparent"), ("Padding", "0") })
+        {
+            if (el.Attribute(name) is null)
+            {
+                el.SetAttributeValue(name, value);
+            }
+        }
+
+        _ctx.Add(ImportOutcome.Converted, "XAML-TEXT", Line(el), "SelectableTextBlock → a read-only TextBox without a border");
+    }
+
+    private static readonly string[] s_colorPickerOptions =
+    {
+        "Palette", "PaletteColors", "PaletteColumnCount", "HsvColor", "ColorModel", "ColorSpectrumComponents", "ColorSpectrumShape", "HexInputAlphaPosition",
+        "IsAccentColorsVisible", "IsAlphaEnabled", "IsAlphaVisible", "IsColorComponentsVisible", "IsColorModelVisible", "IsColorPaletteVisible", "IsColorPreviewVisible",
+        "IsColorSpectrumVisible", "IsColorSpectrumSliderVisible", "IsComponentSliderVisible", "IsComponentTextInputVisible", "IsHexInputVisible",
+        "MaxHue", "MaxSaturation", "MaxValue", "MinHue", "MinSaturation", "MinValue", "SelectedIndex",
+    };
 
     private void ConvertPropertyElement(XElement el, string owner, string property)
     {
@@ -518,9 +919,6 @@ public sealed class XamlConverter
 
                 _ctx.Add(ImportOutcome.Converted, "XAML-VISUALSTATE", Line(el), "VisualState.Setters → m:Adaptive.Setters with m:StateSetter");
                 break;
-            case ("ResourceDictionary", "ThemeDictionaries"):
-                FlattenThemeDictionaries(el);
-                break;
             case (_, "SystemBackdrop"):
                 _ctx.Add(ImportOutcome.Approximated, "XAML-BACKDROP", Line(el), "the system backdrop is removed: WPF NT's Fluent theme draws the window's own (ThemeMode)");
                 el.Remove();
@@ -562,6 +960,25 @@ public sealed class XamlConverter
         {
             content[0].Remove();
             el.Add(new XElement(Presentation + (local + (local == "Setter" ? ".Value" : ".Geometry")), content[0]));
+        }
+
+        // The dialects' lists stretch their items' content and do not scroll horizontally.
+        if (local == "ListBox" && _ctx.Kind == SourceKind.SelectorXaml && !el.Descendants(Presentation + "ItemsPanelTemplate").Any())
+        {
+            var set = new List<string>();
+            foreach ((string name, string value) in new[] { ("HorizontalContentAlignment", "Stretch"), ("ScrollViewer.HorizontalScrollBarVisibility", "Disabled") })
+            {
+                if (el.Attribute(name) is null && !el.Elements(Presentation + "ListBox." + name).Any())
+                {
+                    el.SetAttributeValue(name, value);
+                    set.Add($"{name}=\"{value}\"");
+                }
+            }
+
+            if (set.Count > 0)
+            {
+                _ctx.Add(ImportOutcome.Converted, "XAML-DEFAULTS", Line(el), $"ListBox: {string.Join(" ", set)} (the source's defaults; WPF's lists align their items' content to the left and scroll horizontally)");
+            }
         }
 
         // A wrapping items panel: the source frameworks' lists do not scroll horizontally around it; WPF's do.
@@ -781,6 +1198,19 @@ public sealed class XamlConverter
                 string mappedType = Approximations.TryGetValue(targetName, out (string Name, string Note) a) ? a.Name : "m:" + ToModern[targetName];
                 _needsModern |= mappedType.StartsWith("m:", StringComparison.Ordinal);
                 attr.Value = attr.Value.Contains("x:Type", StringComparison.Ordinal) ? $"{{x:Type {mappedType}}}" : mappedType;
+                if (name == "TargetType" && el.Attribute("BasedOn") is { } basedOn && basedOn.Value == $"{{StaticResource {{x:Type {targetName}}}}}")
+                {
+                    // WPF NT's own controls have no style resource to add to.
+                    if (mappedType.StartsWith("m:", StringComparison.Ordinal))
+                    {
+                        basedOn.Remove();
+                    }
+                    else
+                    {
+                        basedOn.Value = $"{{StaticResource {{x:Type {mappedType}}}}}";
+                    }
+                }
+
                 _ctx.Add(ImportOutcome.Approximated, "XAML-CONTROL", line, $"{name}=\"{targetName}\" → {mappedType}");
                 return;
             case "TextWrapping" when attr.Value == "WrapWholeWords":
@@ -858,6 +1288,17 @@ public sealed class XamlConverter
             case "IsTextSelectionEnabled" or "CharacterSpacing" or "OpticalMarginAlignment" or "TextLineBounds" or "IsColorFontEnabled" or "TextReadingOrder":
                 _ctx.Add(ImportOutcome.Approximated, "XAML-TEXT", line, $"{local}.{name} removed (no WPF counterpart)");
                 attr.Remove();
+                return;
+            case "InputGesture" when local == "MenuItem":
+                if (MarkupExtension.IsExtension(attr.Value))
+                {
+                    Mark(el, "XAML-INPUT", $"MenuItem.InputGesture=\"{attr.Value}\" removed: write the shortcut's text in InputGestureText");
+                    attr.Remove();
+                    return;
+                }
+
+                Move(attr, XNamespace.None + "InputGestureText");
+                _ctx.Add(ImportOutcome.Converted, "XAML-INPUT", line, $"MenuItem.InputGesture → InputGestureText=\"{attr.Value}\" (it shows the shortcut, as the source's)");
                 return;
             case "PlaceholderText" or "Watermark" when s_textInputs.Contains(local):
                 Move(attr, Modern + "TextInput.Placeholder");
@@ -988,11 +1429,21 @@ public sealed class XamlConverter
             return false;
         }
 
+        // A color that follows the theme: an alias of it as a brush, in the application's resources.
+        if (ext!.Name == "DynamicResource" && (IsApplication || _root.Name.LocalName == "ResourceDictionary" || !_root.Descendants(Presentation + "Color").Any(c => (string?)c.Attribute(X + "Key") == key)))
+        {
+            string alias = key + ".Brush";
+            _ctx.BrushAliases[alias] = key;
+            attr.Value = $"{{DynamicResource {alias}}}";
+            _ctx.Add(ImportOutcome.Converted, "XAML-COLOR-BRUSH", Line(el), $"{{DynamicResource {key}}} on a brush property → {{DynamicResource {alias}}}: the color as a brush (WPF does not convert a Color to a Brush), which follows the theme");
+            return true;
+        }
+
         XName element = local == "Setter" ? el.Name.Namespace + "Setter.Value" : el.Name.Namespace + (local + "." + name);
         attr.Remove();
 
         // A static reference: a dynamic one on a brush's Color fails in compiled XAML (the brush is frozen in BAML).
-        bool dynamic = ext!.Name == "DynamicResource";
+        bool dynamic = ext.Name == "DynamicResource";
         ext.Name = "StaticResource";
         el.AddFirst(new XElement(element, new XElement(Presentation + "SolidColorBrush", new XAttribute("Color", ext.ToString()))));
         _ctx.Add(dynamic ? ImportOutcome.Approximated : ImportOutcome.Converted, "XAML-COLOR-BRUSH", Line(el), $"{property}=\"{{{(dynamic ? "DynamicResource" : "StaticResource")} {key}}}\": the color resource as a SolidColorBrush (WPF does not convert a Color to a Brush){(dynamic ? "; a static reference: the brush does not follow theme changes" : string.Empty)}");
@@ -1607,6 +2058,19 @@ public sealed class XamlConverter
                 break;
             case "StaticResource" or "DynamicResource":
                 AliasKey(ext);
+                if (ext.Name == "StaticResource" && ext.Positional.Count == 1 && _aliases.TryGetValue(ext.Positional[0], out (string Target, bool AsBrush) alias))
+                {
+                    // An alias of this file is not there yet while the file is read: its target, or a reference that follows it.
+                    if (alias.AsBrush)
+                    {
+                        ext.Name = "DynamicResource";
+                    }
+                    else
+                    {
+                        ext.Positional[0] = alias.Target;
+                    }
+                }
+
                 break;
             case "x:Bind":
                 return ConvertXBind(el, attribute, ext);
@@ -1624,7 +2088,7 @@ public sealed class XamlConverter
                     XElement resources = RootResources();
                     if (!resources.Elements().Any(r => (string?)r.Attribute(X + "Key") == HasText))
                     {
-                        resources.AddFirst(new XElement(Modern + "StringIsNullOrEmptyConverter", new XAttribute(X + "Key", HasText), new XAttribute("Invert", "True")));
+                        AddFirstResource(resources, new XElement(Modern + "StringIsNullOrEmptyConverter", new XAttribute(X + "Key", HasText), new XAttribute("Invert", "True")));
                     }
 
                     _ctx.Add(ImportOutcome.Converted, "XAML-CONVERTER", line, $"{member} → an m:StringIsNullOrEmptyConverter with Invert ({HasText}) in the root's resources");
@@ -1792,6 +2256,11 @@ public sealed class XamlConverter
     }
 
     // What WPF does differently with a binding where it is: text update trigger, string format on content, bindings in popups.
+    // Whether the element of a name is in the same control or data template: a template has its own names, in its popups too.
+    private static bool InTemplateOf(XElement el, string name) =>
+        el.Ancestors().FirstOrDefault(a => a.Name.LocalName.EndsWith("Template", StringComparison.Ordinal) && !a.Name.LocalName.Contains('.', StringComparison.Ordinal)) is { } template
+        && template.Descendants().Any(d => (string?)d.Attribute(X + "Name") == name || (string?)d.Attribute("Name") == name);
+
     private void FinishBinding(XElement el, string attribute, MarkupExtension ext)
     {
         int line = Line(el);
@@ -1817,12 +2286,13 @@ public sealed class XamlConverter
         }
 
         if (ext.Get("ElementName") is { } elementName && ext.Get("Source") is null
+            && !InTemplateOf(el, elementName)
             && el.AncestorsAndSelf().Any(a => s_popups.Contains(a.Name.LocalName) || a.Name.LocalName.EndsWith(".ContextMenu", StringComparison.Ordinal) || a.Name.LocalName.EndsWith(".ToolTip", StringComparison.Ordinal) || a.Name.LocalName.EndsWith("Flyouts.Flyout", StringComparison.Ordinal)))
         {
             // Menus, tooltips and popups are not in the window's name scope: a proxy in the root's resources carries the element.
             string key = "ImportProxy" + ++_proxies;
             XElement resources = RootResources();
-            resources.AddFirst(new XElement(Modern + "BindingProxy", new XAttribute(X + "Key", key), new XAttribute("Data", $"{{Binding ElementName={elementName}}}")));
+            AddFirstResource(resources, new XElement(Modern + "BindingProxy", new XAttribute(X + "Key", key), new XAttribute("Data", $"{{Binding ElementName={elementName}}}")));
             _needsModern = true;
             ext.Remove("ElementName");
             string? path = ext.Path;
@@ -1865,7 +2335,7 @@ public sealed class XamlConverter
             }
             else if (container.Name.LocalName == "Styles")
             {
-                target = container.Parent ?? _root; // a Styles element inside another
+                target = ResourcesOf(container.Parent ?? _root); // a Styles element inside another
             }
             else
             {
@@ -1874,6 +2344,7 @@ public sealed class XamlConverter
             }
 
             ConvertStylesIn(container, target);
+            BaseClassStyles(target);
             if (container != _root)
             {
                 container.Remove();
@@ -1897,9 +2368,28 @@ public sealed class XamlConverter
             else if (local == "StyleInclude")
             {
                 string source = ConvertUri((string?)child.Attribute("Source") ?? string.Empty) ?? (string?)child.Attribute("Source") ?? string.Empty;
-                XElement merged = MergedDictionaries(target);
-                merged.Add(new XElement(Presentation + "ResourceDictionary", new XAttribute("Source", source)));
-                _ctx.Add(ImportOutcome.Approximated, "XAML-STYLEINCLUDE", Line(child), $"StyleInclude {source} → a merged ResourceDictionary (convert that file too)");
+                if (IsFrameworkSource(source))
+                {
+                    _ctx.Add(ImportOutcome.Converted, "XAML-STYLEINCLUDE", Line(child), $"StyleInclude {source} removed: WPF NT's theme has the styles of these controls");
+                }
+                else
+                {
+                    AddTo(MergedDictionaries(target), new XElement(Presentation + "ResourceDictionary", new XAttribute("Source", source)));
+                    _ctx.Add(ImportOutcome.Approximated, "XAML-STYLEINCLUDE", Line(child), $"StyleInclude {source} → a merged ResourceDictionary (convert that file too)");
+                }
+
+                if (container == target)
+                {
+                    child.Remove();
+                }
+            }
+            else if (local is "Styles.Resources")
+            {
+                foreach (XElement resource in child.Elements().ToList())
+                {
+                    AddResource(target, resource);
+                }
+
                 if (container == target)
                 {
                     child.Remove();
@@ -1924,7 +2414,7 @@ public sealed class XamlConverter
             }
             else if (container != target)
             {
-                target.Add(child); // a resource among the styles
+                AddResource(target, child); // a resource among the styles
             }
         }
     }
@@ -1982,7 +2472,14 @@ public sealed class XamlConverter
     private bool ApplySelector(XElement source, string selector, XElement? target, XElement? fixedStyle)
     {
         SelectorPart[]? chain = SelectorPart.Parse(selector);
-        if (chain is null || chain.Length == 0 || chain.Length > 2 || (chain.Length == 2 && chain[1].Combinator != "/template/"))
+        if (chain is null || chain.Length == 0 || chain.Length > 2)
+        {
+            return false;
+        }
+
+        // The elements in a control (Button.tool > Path): an implicit style in the resources of the control's style.
+        SelectorPart? descendant = chain.Length == 2 && chain[1].Combinator != "/template/" ? chain[1] : null;
+        if (descendant is not null && (descendant.Type is null || descendant.Classes.Count > 0 || descendant.Name is not null || descendant.Pseudos.Count > 0 || descendant.Attributes.Count > 0))
         {
             return false;
         }
@@ -2051,19 +2548,44 @@ public sealed class XamlConverter
                 {
                     style.SetAttributeValue(X + "Key", key);
                 }
-                else if (!head.Type.Contains(':', StringComparison.Ordinal) && !head.Type.Contains('|', StringComparison.Ordinal))
+                else if (!s_noThemeStyle.Contains(head.Type) && !head.Type.Contains(':', StringComparison.Ordinal) && !head.Type.Contains('|', StringComparison.Ordinal))
                 {
                     // The source's styles add to the theme's; a WPF implicit style replaces it unless based on it (the
                     // application's own controls have no theme style).
                     style.SetAttributeValue("BasedOn", $"{{StaticResource {{x:Type {head.Type}}}}}");
                 }
 
-                target.Add(style);
+                AddTo(Dictionary(target), style);
                 _selectorStyles[dictKey] = style;
             }
         }
 
-        string? part = chain.Length == 2 ? (chain[1].Name ?? chain[1].Type) : null;
+        XElement control = style;
+        if (descendant is not null)
+        {
+            XElement? resources = style.Element(Presentation + "Style.Resources");
+            if (resources is null)
+            {
+                resources = new XElement(Presentation + "Style.Resources");
+                style.AddFirst(resources);
+            }
+
+            XElement? inner = resources.Elements(Presentation + "Style").FirstOrDefault(s => (string?)s.Attribute("TargetType") == descendant.Type);
+            if (inner is null)
+            {
+                inner = new XElement(Presentation + "Style", new XAttribute("TargetType", descendant.Type!));
+                if (!s_noThemeStyle.Contains(descendant.Type!) && !descendant.Type!.Contains(':', StringComparison.Ordinal))
+                {
+                    inner.SetAttributeValue("BasedOn", $"{{StaticResource {{x:Type {descendant.Type}}}}}");
+                }
+
+                resources.Add(inner);
+            }
+
+            style = inner;
+        }
+
+        string? part = descendant is null && chain.Length == 2 ? (chain[1].Name ?? chain[1].Type) : null;
         var setters = new List<XElement>();
         foreach (XElement setter in source.Elements(Presentation + "Setter"))
         {
@@ -2120,7 +2642,16 @@ public sealed class XamlConverter
             }
 
             XElement trigger;
-            if (conditions.Count == 1)
+            if (descendant is not null)
+            {
+                // The state is the control's, not the styled element's.
+                string Of((string Property, string Value) c) => $"{{Binding {c.Property}, RelativeSource={{RelativeSource AncestorType={{x:Type {(string)control.Attribute("TargetType")!}}}}}}}";
+                trigger = conditions.Count == 1
+                    ? new XElement(Presentation + "DataTrigger", new XAttribute("Binding", Of(conditions[0])), new XAttribute("Value", conditions[0].Value))
+                    : new XElement(Presentation + "MultiDataTrigger", new XElement(Presentation + "MultiDataTrigger.Conditions",
+                        conditions.Select(c => new XElement(Presentation + "Condition", new XAttribute("Binding", Of(c)), new XAttribute("Value", c.Value)))));
+            }
+            else if (conditions.Count == 1)
             {
                 trigger = new XElement(Presentation + "Trigger", new XAttribute("Property", conditions[0].Property), new XAttribute("Value", conditions[0].Value));
             }
@@ -2134,35 +2665,49 @@ public sealed class XamlConverter
             triggers.Add(trigger);
         }
 
+        if (descendant is not null)
+        {
+            _ctx.Add(ImportOutcome.Converted, "XAML-SELECTOR", Line(source), $"Selector=\"{selector}\" → an implicit {descendant.Type} style in the resources of the {head.Type}{(head.Classes.Count == 1 ? "." + head.Classes[0] : string.Empty)} style{(conditions.Count > 0 ? ", with a trigger on the " + head.Type + "'s " + string.Join(", ", conditions.Select(c => c.Property)) : string.Empty)}");
+            return true;
+        }
+
         _ctx.Add(ImportOutcome.Converted, "XAML-SELECTOR", Line(source), $"Selector=\"{selector}\" → Style {(head.Classes.Count == 1 ? $"x:Key=\"{head.Type}.{head.Classes[0]}\" (m:Classes.Names=\"{head.Classes[0]}\")" : $"TargetType=\"{head.Type}\"")}{(conditions.Count > 0 ? " with a trigger on " + string.Join(", ", conditions.Select(c => c.Property)) : string.Empty)}");
         return true;
+    }
+
+    // Elements no theme has a style of (a BasedOn of it fails when the style is read).
+    private static readonly HashSet<string> s_noThemeStyle = new(StringComparer.Ordinal)
+    {
+        "Path", "Rectangle", "Ellipse", "Line", "Polygon", "Polyline", "Shape", "Border", "Decorator", "Image", "Viewbox", "ContentPresenter", "ItemsPresenter",
+        "Grid", "StackPanel", "WrapPanel", "DockPanel", "Canvas", "UniformGrid", "VirtualizingStackPanel", "Panel", "Control", "FrameworkElement", "Run", "Span",
+    };
+
+    // The class styles add to the type's own style of the same resources (as they do for the elements the source styles with both).
+    private static void BaseClassStyles(XElement target)
+    {
+        XElement dictionary = Dictionary(target);
+        foreach (XElement style in dictionary.Elements(Presentation + "Style").Where(s => (string?)s.Attribute(X + "Key") is { } key && key.Contains('.', StringComparison.Ordinal) && s.Attribute("BasedOn") is null).ToList())
+        {
+            string type = (string?)style.Attribute("TargetType") ?? string.Empty;
+            XElement? own = dictionary.Elements(Presentation + "Style").FirstOrDefault(s => s.Attribute(X + "Key") is null && (string?)s.Attribute("TargetType") == type);
+            if (own is null || !((string)style.Attribute(X + "Key")!).StartsWith(type + ".", StringComparison.Ordinal))
+            {
+                continue;
+            }
+
+            style.SetAttributeValue("BasedOn", $"{{StaticResource {{x:Type {type}}}}}");
+            if (own.IsAfter(style))
+            {
+                RemoveIndented(own); // a static reference finds what comes before it
+                XNode? space = style.PreviousNode is XText t && string.IsNullOrWhiteSpace(t.Value) ? new XText(t.Value) : null;
+                style.AddBeforeSelf(own, space);
+            }
+        }
     }
 
     private static string TriggerSignature(XElement trigger) => trigger.Name.LocalName == "Trigger"
         ? (string?)trigger.Attribute("Property") + "=" + (string?)trigger.Attribute("Value")
         : string.Join("|", trigger.Descendants(Presentation + "Condition").Select(c => (string?)c.Attribute("Property") + "=" + (string?)c.Attribute("Value")));
-
-    // ---- Theme dictionaries ---------------------------------------------------------------------------------------------
-
-    private void FlattenThemeDictionaries(XElement themeDictionaries)
-    {
-        XElement dictionary = themeDictionaries.Parent!;
-        XElement? light = themeDictionaries.Elements().FirstOrDefault(d => (string?)d.Attribute(X + "Key") is "Light" or "Default");
-        var others = themeDictionaries.Elements().Where(d => d != light).Select(d => (string?)d.Attribute(X + "Key")).ToList();
-        if (light is not null)
-        {
-            foreach (XElement resource in light.Elements().ToList())
-            {
-                resource.Remove();
-                themeDictionaries.AddBeforeSelf(resource);
-            }
-        }
-
-        _ctx.Add(ImportOutcome.Approximated, "XAML-THEMEDICTIONARIES", Line(themeDictionaries),
-            $"theme dictionaries: the {(light is null ? "(none)" : (string?)light.Attribute(X + "Key"))} resources are used; {string.Join(", ", others.Where(o => o is not null))} are not (WPF has no per-theme dictionaries: switch a merged dictionary when the theme changes, or use WPF NT's theme resources, which follow the theme)");
-        themeDictionaries.Remove();
-        _ = dictionary;
-    }
 
     // ---- Helpers --------------------------------------------------------------------------------------------------------
 
@@ -2211,6 +2756,11 @@ public sealed class XamlConverter
 
         XName name = owner.Name.Namespace + (owner.Name.LocalName + ".Resources");
         XElement? resources = owner.Element(name);
+        if (resources is not null && resources.HasElements)
+        {
+            return Dictionary(resources);
+        }
+
         if (resources is null)
         {
             resources = new XElement(name);
@@ -2225,16 +2775,18 @@ public sealed class XamlConverter
             }
         }
 
-        return resources.Elements(Presentation + "ResourceDictionary").FirstOrDefault() is { } dict && resources.Elements().Count() == 1 ? dict : resources;
+        return resources;
     }
 
     private static XElement MergedDictionaries(XElement target)
     {
-        XElement dict = target;
-        if (target.Name.LocalName != "ResourceDictionary")
+        XElement dict = Dictionary(target);
+        if (dict.Name.LocalName != "ResourceDictionary")
         {
-            dict = new XElement(Presentation + "ResourceDictionary", target.Elements().ToList());
-            target.Elements().Remove();
+            // The elements as they are laid out, one level deeper.
+            List<XNode> nodes = target.Nodes().ToList();
+            target.RemoveNodes();
+            dict = new XElement(Presentation + "ResourceDictionary", nodes.Where(n => n is not XText));
             target.Add(dict);
         }
 

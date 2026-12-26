@@ -127,7 +127,7 @@ public sealed class ImportTests : ModernTest
             True(md.Contains("## Left", StringComparison.Ordinal) && md.Contains("## Approximated", StringComparison.Ordinal) && md.Contains("## Converted", StringComparison.Ordinal), "sections");
             True(md.Contains("### XAML-UNSUPPORTED", StringComparison.Ordinal) && md.Contains("TeachingTip", StringComparison.Ordinal), "TeachingTip left");
             True(Has(report, ImportOutcome.Left, "XAML-XBIND-EVENT") && Has(report, ImportOutcome.Left, "CS-PICKER") && Has(report, ImportOutcome.Left, "XAML-UID"), "left items");
-            True(Has(report, ImportOutcome.Approximated, "XAML-THEMEDICTIONARIES") && Has(report, ImportOutcome.Approximated, "CS-STARTUP"), "approximated items");
+            True(Has(report, ImportOutcome.Converted, "XAML-THEMEDICTIONARIES") && Has(report, ImportOutcome.Approximated, "CS-STARTUP"), "approximated items");
             True(File.ReadAllText(Path.Combine(output, "import-report.json")).Contains("\"rule\": \"XAML-XBIND\"", StringComparison.Ordinal), "JSON report");
         }
         finally
@@ -196,18 +196,19 @@ public sealed class ImportTests : ModernTest
                 CloseWindows();
             }
 
-            // App.xaml: the theme's light resources, typed primitives, the Fluent theme as ThemeMode.
+            // App.xaml: the theme's light and dark resources, typed primitives, the Fluent theme as ThemeMode.
             XDocument app = XDocument.Load(Path.Combine(output, "App.xaml"));
             Equal("System", (string)app.Root!.Attribute("ThemeMode"));
             True(!app.ToString().Contains("XamlControlsResources", StringComparison.Ordinal), "XamlControlsResources removed");
             XElement dictionary = app.Root.Element(P + "Application.Resources")!.Element(P + "ResourceDictionary")!;
             True(dictionary.Element(P + "ResourceDictionary.ThemeDictionaries") is null, "no theme dictionaries");
-            var loose = new XElement(P + "ResourceDictionary", new XAttribute(XNamespace.Xmlns + "x", X.NamespaceName), new XAttribute(XNamespace.Xmlns + "sys", XamlNames.SystemClr),
-                dictionary.Elements().Where(e => e.Name.LocalName != "ResourceDictionary.MergedDictionaries"));
+            var loose = new XElement(P + "ResourceDictionary", new XAttribute(XNamespace.Xmlns + "x", X.NamespaceName), new XAttribute(XNamespace.Xmlns + "sys", XamlNames.SystemClr), dictionary.Elements());
             var resources = (ResourceDictionary)XamlReader.Parse(loose.ToString());
             Equal(240.0, resources["CardWidth"]);
             Equal("Orders", resources["AppTitle"]);
-            Equal(Colors.White, ((SolidColorBrush)resources["CardBrush"]).Color);
+            ThemeDictionaries themes = resources.MergedDictionaries.OfType<ThemeDictionaries>().Single();
+            Equal(Colors.White, ((SolidColorBrush)themes.Light["CardBrush"]).Color);
+            Equal(Color.FromRgb(0x20, 0x20, 0x20), ((SolidColorBrush)themes.Dark["CardBrush"]).Color);
         }
         finally
         {
@@ -450,6 +451,7 @@ public sealed class ImportTests : ModernTest
                   </Button.ContextMenu>
                 </Button>
                 <ListBox><ListBox.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ListBox.ItemsPanel></ListBox>
+                <Button><Button.Template><ControlTemplate TargetType="Button"><Grid><ToggleButton x:Name="Open" /><Popup IsOpen="{Binding IsChecked, ElementName=Open}" /></Grid></ControlTemplate></Button.Template></Button>
                 <PasswordBox Password="{Binding Secret}" />
                 <Path Data="M0,0 L10,10" Width="16" Height="16" />
                 <Path Data="M0,0 L10,10" Width="16" Height="16" Stretch="Uniform" />
@@ -487,6 +489,247 @@ public sealed class ImportTests : ModernTest
         ImmutableArray<Diagnostic> diagnostics = compilation.WithAnalyzers(ImmutableArray.Create<DiagnosticAnalyzer>(new CodeAnalyzer())).GetAnalyzerDiagnosticsAsync().GetAwaiter().GetResult();
         Equal("WPFNT2001 WPFNT2002 WPFNT2003", string.Join(" ", diagnostics.Select(d => d.Id).OrderBy(i => i, StringComparer.Ordinal)));
         Equal(7, diagnostics.Single(d => d.Id == "WPFNT2001").Location.GetLineSpan().StartLinePosition.Line + 1);
+    }
+
+    private static (string Text, ImportReport Report) ConvertSelectorCode(string code)
+    {
+        var ctx = new ImportContext(SourceKind.SelectorXaml, new ImportReport()) { DialectRoot = "Acme" };
+        return (new WpfNt.Import.CSharp.CSharpConverter(ctx).Convert(code).Replace("\r\n", "\n", StringComparison.Ordinal), ctx.Report);
+    }
+
+    private static (string Text, XDocument Document, ImportReport Report) ConvertSelectorXaml(string xaml)
+    {
+        var ctx = new ImportContext(SourceKind.SelectorXaml, new ImportReport()) { DialectRoot = "Acme" };
+        string text = new XamlConverter(ctx).Convert(xaml);
+        return (text, XDocument.Parse(text), ctx.Report);
+    }
+
+    [Test]
+    public void SelectorXaml_ResourcesOfTheThemesAndAliases()
+    {
+        (string xaml, XDocument doc, ImportReport report) = ConvertSelectorXaml(
+            "<UserControl xmlns=\"https://acme.example/ui\" xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\">\n  <UserControl.Resources>\n    <Color x:Key=\"Plain\">#FF112233</Color>\n"
+            + "    <ResourceDictionary>\n      <ResourceDictionary.ThemeDictionaries>\n        <ResourceDictionary x:Key=\"Light\"><Color x:Key=\"Ink\">#FF000000</Color></ResourceDictionary>\n"
+            + "        <ResourceDictionary x:Key=\"Dark\"><Color x:Key=\"Ink\">#FFFFFFFF</Color></ResourceDictionary>\n      </ResourceDictionary.ThemeDictionaries>\n"
+            + "      <StaticResource x:Key=\"Other\" ResourceKey=\"Plain\" />\n      <SolidColorBrush x:Key=\"InkBrush\" Color=\"{DynamicResource Ink}\" Opacity=\"0.5\" />\n    </ResourceDictionary>\n  </UserControl.Resources>\n"
+            + "  <Border x:Name=\"Card\" Background=\"{DynamicResource InkBrush}\" />\n</UserControl>\n");
+        XElement dictionary = doc.Root!.Element(P + "UserControl.Resources")!.Elements().Single();
+        Equal(P + "ResourceDictionary", dictionary.Name);
+        True(dictionary.Elements(P + "Color").Any(c => (string)c.Attribute(X + "Key") == "Plain"), "the resource beside the dictionary is in it");
+        XElement[] aliases = doc.Descendants(M + "ResourceAlias").ToArray();
+        Equal("Other Plain  |InkBrush Ink True 0.5", string.Join("|", aliases.Select(a => $"{(string)a.Attribute(X + "Key")} {(string)a.Attribute("Target")} {(string)a.Attribute("AsBrush")} {(string)a.Attribute("Opacity")}")));
+        True(Has(report, ImportOutcome.Converted, "XAML-ALIAS") && Has(report, ImportOutcome.Converted, "XAML-RESOURCES") && !Has(report, ImportOutcome.Left, "XAML-ALIAS"), xaml);
+
+        // The brush follows the theme's color.
+        var control = (UserControl)XamlReader.Parse(Loose(xaml));
+        var window = new Window { Content = control, Width = 200, Height = 200, WindowStyle = WindowStyle.None };
+        window.Show();
+        try
+        {
+            DoEvents();
+            var brush = (SolidColorBrush)((Border)control.FindName("Card")).Background;
+            Equal(Colors.Black, brush.Color);
+            Near(0.5, brush.Opacity, 0.001);
+        }
+        finally
+        {
+            window.Close();
+            CloseWindows();
+        }
+
+        // A dictionary for one theme only, and the default one: the same resources in both.
+        (string one, XDocument oneDoc, _) = ConvertSelectorXaml("<ResourceDictionary xmlns=\"https://acme.example/ui\" xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\">\n  <ResourceDictionary.ThemeDictionaries>\n"
+            + "    <ResourceDictionary x:Key=\"Default\"><Color x:Key=\"Ink\">#FF000000</Color></ResourceDictionary>\n  </ResourceDictionary.ThemeDictionaries>\n</ResourceDictionary>\n");
+        True(oneDoc.Root!.Elements(P + "Color").Count() == 1 && !one.Contains("ThemeDictionaries", StringComparison.Ordinal), one);
+    }
+
+    [Test]
+    public void SelectorXaml_ControlsWithOtherDefaultsAndDescendantStyles()
+    {
+        (string xaml, XDocument doc, ImportReport report) = ConvertSelectorXaml(
+            "<UserControl xmlns=\"https://acme.example/ui\" xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\">\n  <UserControl.Styles>\n"
+            + "    <Style Selector=\"Button.tool\"><Setter Property=\"Width\" Value=\"40\" /></Style>\n    <Style Selector=\"Button.tool > TextBlock\"><Setter Property=\"FontSize\" Value=\"20\" /></Style>\n"
+            + "    <Style Selector=\"Button.tool:pointerover > TextBlock\"><Setter Property=\"FontSize\" Value=\"30\" /></Style>\n  </UserControl.Styles>\n  <StackPanel>\n"
+            + "    <SelectableTextBlock x:Name=\"Copy\" Text=\"{Binding Text}\" />\n    <SelectableTextBlock x:Name=\"Lines\">One<LineBreak />Two</SelectableTextBlock>\n"
+            + "    <SelectableTextBlock x:Name=\"Rich\"><Bold>x</Bold></SelectableTextBlock>\n    <ListBox x:Name=\"List\" />\n    <ColorPicker x:Name=\"Pick\" IsAlphaVisible=\"False\" />\n"
+            + "    <Button x:Name=\"Tool\" Classes=\"tool\"><TextBlock x:Name=\"Inner\" Text=\"t\" /></Button>\n"
+            + "    <Menu><MenuItem Header=\"File\"><MenuItem Header=\"Open\" InputGesture=\"Ctrl+O\" /><MenuItem Header=\"-\" /></MenuItem></Menu>\n  </StackPanel>\n</UserControl>\n");
+        XElement Named(string name) => doc.Descendants().Single(e => (string)e.Attribute(X + "Name") == name);
+        True(Named("Copy").Name == P + "TextBox" && (string)Named("Copy").Attribute("IsReadOnly") == "True" && ((string)Named("Copy").Attribute("Text")).Contains("Mode=OneWay", StringComparison.Ordinal), xaml);
+        Equal("One\nTwo", (string)Named("Lines").Attribute("Text"));
+        Equal(P + "TextBlock", Named("Rich").Name);
+        Equal(M + "ColorPickerButton", Named("Pick").Name);
+        True((string)Named("List").Attribute("HorizontalContentAlignment") == "Stretch" && (string)Named("List").Attribute("ScrollViewer.HorizontalScrollBarVisibility") == "Disabled", xaml);
+        XElement open = doc.Descendants(P + "MenuItem").Single(m => (string)m.Attribute("Header") == "Open");
+        True((string)open.Attribute("InputGestureText") == "Ctrl+O" && open.ElementsAfterSelf().Single().Name == P + "Separator", xaml);
+        True(!Has(report, ImportOutcome.Left, "XAML-SELECTOR"), string.Join("\n", report.Of(ImportOutcome.Left).Select(e => e.Message)));
+
+        var control = (UserControl)XamlReader.Parse(Loose(xaml));
+        control.DataContext = new { Text = "abc" };
+        var window = new Window { Content = control, Width = 300, Height = 400, WindowStyle = WindowStyle.None };
+        window.Show();
+        try
+        {
+            DoEvents();
+            Equal("abc", ((TextBox)control.FindName("Copy")).Text);
+            Equal(40.0, ((Button)control.FindName("Tool")).ActualWidth);
+            Equal(20.0, ((TextBlock)control.FindName("Inner")).FontSize);
+        }
+        finally
+        {
+            window.Close();
+            CloseWindows();
+        }
+    }
+
+    [Test]
+    public void SelectorCSharp_WindowsInputThemeAndClipboard()
+    {
+        (string code, ImportReport report) = ConvertSelectorCode("""
+            using Acme;
+            using Acme.Controls;
+            using Acme.Input;
+            using Acme.Interactivity;
+            using Acme.Markup.Xaml;
+            using Acme.Media;
+            using Acme.Media.Imaging;
+            using Acme.Styling;
+            namespace App;
+            public partial class View : Window
+            {
+                public View()
+                {
+                    InitializeComponent();
+                    Opened += (s, e) => Load();
+                    AddHandler(KeyDownEvent, OnKey, RoutingStrategies.Tunnel);
+                    Bar.PointerPressed += (s, e) => BeginMoveDrag(e);
+                }
+
+                private void InitializeComponent() => AcmeXamlLoader.Load(this);
+
+                protected override void OnPointerPressed(PointerPressedEventArgs e) => base.OnPointerPressed(e);
+
+                private void OnKey(object sender, KeyEventArgs e)
+                {
+                    if (e.KeyModifiers == KeyModifiers.Control) Close(true);
+                }
+
+                private async void Load()
+                {
+                    await Clipboard!.SetTextAsync("x");
+                    Application.Current!.RequestedThemeVariant = ThemeVariant.Dark;
+                    Position = new PixelPoint(10, 20);
+                    Note.FontWeight = FontWeight.Bold;
+                    Box.SelectionStart = Box.SelectionEnd = 3;
+                    int end = Box.SelectionEnd;
+                    Picture.Source = new Bitmap("a.png");
+                    FocusManager?.ClearFocus();
+                    var other = new View();
+                    await other.ShowDialog(this);
+                }
+            }
+            """);
+        foreach (string expected in new[]
+        {
+            "ContentRendered += (s, e) => Load();", "AddHandler(UIElement.PreviewKeyDownEvent, new KeyEventHandler(OnKey));", "Bar.MouseDown += (s, e) => DragMove();",
+            "protected override void OnMouseDown(MouseButtonEventArgs e) => base.OnMouseDown(e);", "Keyboard.Modifiers == ModifierKeys.Control", "this.Close(true)", "Clipboard.SetText(\"x\");",
+            ".ThemeMode = ThemeMode.Dark;", "Left = 10; Top = 20;", "FontWeights.Bold", "Box.Select(3, 0);", "Box.SelectionStart + Box.SelectionLength", "Bitmaps.Load(\"a.png\")", "Keyboard.ClearFocus();",
+            "await other.ShowDialog(this);", "using System.Windows.Controls.Modern;",
+        })
+        {
+            True(code.Contains(expected, StringComparison.Ordinal), expected + "\n" + code);
+        }
+
+        True(!code.Contains("XamlLoader", StringComparison.Ordinal) && !code.Contains("#warning", StringComparison.Ordinal), code);
+        True(Has(report, ImportOutcome.Converted, "CS-OVERRIDE") && Has(report, ImportOutcome.Converted, "CS-ROUTEDEVENT") && Has(report, ImportOutcome.Approximated, "CS-WINDOW"), "report");
+
+        // What has no conversion is marked, a tray icon once in a member.
+        (string left, ImportReport leftReport) = ConvertSelectorCode("using Acme;\nusing Acme.Controls;\nnamespace App;\nclass Tray\n{\n    void Add()\n    {\n        var icon = new TrayIcon();\n        TrayIcon other = null;\n        var menu = new NativeMenu();\n    }\n}\n");
+        Equal(1, leftReport.Entries.Count(e => e.Rule == "CS-TRAY" && e.Outcome == ImportOutcome.Left));
+        True(left.Contains("#warning wpf-nt-import: CS-TRAY", StringComparison.Ordinal), left);
+    }
+
+    [Test]
+    public void PlatformTheme_ColorsOfTheSeedsInLightAndDark()
+    {
+        string root = WriteProject("theme",
+            ("App/App.csproj", "<Project Sdk=\"Contoso.Sdk\"><PropertyGroup><TargetFrameworks>net9.0-desktop</TargetFrameworks><OutputType>Exe</OutputType><ContosoFeatures>Material;Mvvm;</ContosoFeatures></PropertyGroup></Project>"),
+            ("App/App.xaml", "<Application x:Class=\"App.App\" xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\" xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\" xmlns:t=\"using:Contoso.Toolkit.UI.Simple\">\n"
+                + "  <Application.Resources><ResourceDictionary><ResourceDictionary.MergedDictionaries><t:SimpleToolkitTheme><t:SimpleToolkitTheme.ColorOverrideDictionary><ResourceDictionary><ResourceDictionary.ThemeDictionaries>\n"
+                + "    <ResourceDictionary x:Key=\"Light\"><Color x:Key=\"PrimaryColor\">#FF6750A4</Color></ResourceDictionary>\n    <ResourceDictionary x:Key=\"Dark\"><Color x:Key=\"PrimaryColor\">#FFD0BCFF</Color></ResourceDictionary>\n"
+                + "  </ResourceDictionary.ThemeDictionaries></ResourceDictionary></t:SimpleToolkitTheme.ColorOverrideDictionary></t:SimpleToolkitTheme></ResourceDictionary.MergedDictionaries></ResourceDictionary></Application.Resources>\n</Application>\n"),
+            ("App/App.xaml.cs", "using Microsoft.UI.Xaml;\nnamespace App;\npublic partial class App : Application { public App() { InitializeComponent(); } protected override void OnLaunched(LaunchActivatedEventArgs args) { new MainWindow().Activate(); } }\n"),
+            ("App/MainPage.xaml", "<Page x:Class=\"App.MainPage\" xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\" xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\" Background=\"{ThemeResource BackgroundBrush}\">\n"
+                + "  <TextBlock Foreground=\"{ThemeResource PrimaryBrush}\" Style=\"{StaticResource TitleLarge}\" Text=\"x\" />\n</Page>\n"),
+            ("App/MainPage.xaml.cs", "using Microsoft.UI.Xaml.Controls;\nnamespace App;\npublic sealed partial class MainPage : Page { public MainPage() { InitializeComponent(); } }\n"));
+        string output = Path.Combine(Path.GetTempPath(), "wpfnt-import-theme-" + Guid.NewGuid().ToString("N")[..8]);
+        try
+        {
+            ImportReport report = Importer.Run(Path.Combine(root, "App"), new ImportOptions { Output = output });
+            string text = File.ReadAllText(Path.Combine(output, "PlatformTheme.xaml"));
+            True(Has(report, ImportOutcome.Approximated, "XAML-PLATFORM-THEME"), text);
+            var theme = (ResourceDictionary)XamlReader.Parse(text);
+            ThemeDictionaries themes = theme.MergedDictionaries.OfType<ThemeDictionaries>().Single();
+            Equal(Color.FromRgb(0x67, 0x50, 0xA4), ((SolidColorBrush)themes.Light["PrimaryBrush"]).Color);
+            Equal(Color.FromRgb(0xD0, 0xBC, 0xFF), ((SolidColorBrush)themes.Dark["PrimaryBrush"]).Color);
+            True(theme["TitleLarge"] is Style, "the text styles the application uses");
+            True(!text.Contains("TertiaryBrush", StringComparison.Ordinal), "only what is used");
+            True(File.ReadAllText(Path.Combine(output, "App.xaml")).Contains("PlatformTheme.xaml", StringComparison.Ordinal), "merged in App.xaml");
+        }
+        finally
+        {
+            Directory.Delete(root, true);
+            if (Directory.Exists(output))
+            {
+                Directory.Delete(output, true);
+            }
+        }
+
+        // Feeds, routes and charts of the platform: reported; the attributes of their generators go.
+        var ctx = new ImportContext(SourceKind.WinUI, new ImportReport()) { PlatformRoot = "Contoso" };
+        string code = new WpfNt.Import.CSharp.CSharpConverter(ctx).Convert("using LiveChartsCore;\nnamespace App;\n/// <summary>The model.</summary>\n[ReactiveBindable(false)]\npublic partial record Model\n{\n    public IListFeed<string> Items => null;\n    public ISeries[] Series { get; }\n"
+            + "    static void Routes(IRouteRegistry routes) => routes.Register(new RouteMap(\"\"));\n}\n");
+        True(code.Contains("/// <summary>The model.</summary>", StringComparison.Ordinal) && !code.Contains("ReactiveBindable", StringComparison.Ordinal), code);
+        Equal("CS-CHART CS-FEED CS-PLATFORM-NAVIGATION", string.Join(" ", ctx.Report.Of(ImportOutcome.Left).Select(e => e.Rule).OrderBy(r => r, StringComparer.Ordinal)));
+    }
+
+    [Test]
+    public void Projects_FolderWithoutAProjectHeadsAndSolution()
+    {
+        string root = WriteProject("heads",
+            ("App/App.csproj", "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><TargetFramework>net9.0</TargetFramework></PropertyGroup><ItemGroup><PackageReference Include=\"Acme\" Version=\"11.0.0\" /></ItemGroup></Project>"),
+            ("App/App.axaml", "<Application xmlns=\"https://acme.example/ui\" xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\" x:Class=\"App.App\"><Application.Styles><FluentTheme /></Application.Styles></Application>\n"),
+            ("App/App.axaml.cs", "using Acme;\nusing Acme.Controls;\nusing Acme.Styling;\nnamespace App;\npublic partial class App : Application { public void Dark() => RequestedThemeVariant = ThemeVariant.Dark; }\n"),
+            ("App.Desktop/Program.cs", "using Acme;\nclass Program { static void Main(string[] args) { Log(); BuildApp().StartWithClassicDesktopLifetime(args); } static AppBuilder BuildApp() => AppBuilder.Configure<App.App>(); static void Log() { } }\n"),
+            ("App.Desktop/App.Desktop.csproj", "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><OutputType>WinExe</OutputType><TargetFramework>net9.0</TargetFramework></PropertyGroup><ItemGroup><PackageReference Include=\"Acme.Desktop\" Version=\"11.0.0\" /><ProjectReference Include=\"..\\App\\App.csproj\" /></ItemGroup></Project>"));
+        string output = Path.Combine(root, "Out");
+        try
+        {
+            string message = null;
+            try
+            {
+                Importer.Run(root, new ImportOptions { Output = output });
+            }
+            catch (Exception e) when (e is IOException or InvalidOperationException or ArgumentException)
+            {
+                message = e.Message;
+            }
+
+            True(message is not null && message.Contains("App.csproj", StringComparison.Ordinal) && message.Contains("App.Desktop.csproj", StringComparison.Ordinal), message ?? "no error");
+            ImportReport report = Importer.Run(Path.Combine(root, "App"), new ImportOptions { Output = output });
+            True(report.Entries.Any(e => e.Message.Contains("App.Desktop", StringComparison.Ordinal)), "the head, whose Main does more, is reported");
+            True(File.ReadAllText(Path.Combine(output, "App.csproj")).Contains("WPF0001", StringComparison.Ordinal), "the theme set in code needs no pragma");
+        }
+        finally
+        {
+            Directory.Delete(root, true);
+        }
+
+        // Repeated lines of a file are one line of the report.
+        var repeated = new ImportReport();
+        repeated.Add(ImportOutcome.Approximated, "XAML-X", "A.xaml", 3, "same");
+        repeated.Add(ImportOutcome.Approximated, "XAML-X", "A.xaml", 9, "same");
+        True(repeated.ToMarkdown().Contains("- `A.xaml` lines 3, 9: same", StringComparison.Ordinal) && repeated.ToMarkdown().Contains("## Approximated (2)", StringComparison.Ordinal), repeated.ToMarkdown());
     }
 
     // ---- Pieces ---------------------------------------------------------------------------------------------------------
@@ -565,17 +808,20 @@ public sealed class ImportTests : ModernTest
             Equal("{x:Type vm:ItemViewModel}", (string)resources.Element(P + "DataTemplate")!.Attribute("DataType"));
             Equal("{StaticResource {x:Type TextBox}}", (string)resources.Element(P + "Style")!.Attribute("BasedOn"));
             XElement accent = doc.Descendants(P + "Border").Single();
-            True(accent.Attribute("Background") is null && (string)accent.Element(P + "Border.Background")!.Element(P + "SolidColorBrush")!.Attribute("Color") == "{StaticResource SystemAccentColor}", accent.ToString());
+            Equal("{DynamicResource SystemAccentColor.Brush}", (string)accent.Attribute("Background"));
+            XElement alias = app.Descendants(M + "ResourceAlias").Single(a => (string)a.Attribute(X + "Key") == "SystemAccentColor.Brush");
+            True((string)alias.Attribute("Target") == "SystemAccentColor" && (string)alias.Attribute("AsBrush") == "True", alias.ToString());
             True(accent.Attribute("BorderBrush") is not null, "a brush key stays as it is");
             XElement remove = doc.Descendants(P + "Button").First();
             Equal("{Binding DataContext.RemoveCommand, ElementName=Root}", (string)remove.Attribute("Command"));
             True(remove.Attribute("CornerRadius") is null, "CornerRadius on a control removed");
             True(doc.Descendants(P + "TextBox.InputBindings").Elements(P + "KeyBinding").Any() && !doc.Descendants(P + "TextBox.InnerRightContent").Any(), "key bindings kept, side content left");
-            True(Has(report, ImportOutcome.Left, "XAML-TEXTBOX-CONTENT") && Has(report, ImportOutcome.Approximated, "XAML-VIEWLOCATOR") && Has(report, ImportOutcome.Approximated, "XAML-COLOR-BRUSH"), "report");
+            True(Has(report, ImportOutcome.Left, "XAML-TEXTBOX-CONTENT") && Has(report, ImportOutcome.Approximated, "XAML-VIEWLOCATOR") && Has(report, ImportOutcome.Converted, "XAML-COLOR-BRUSH"), "report");
 
             // The converted brush loads and takes the color resource.
             XElement loose = new(P + "Grid", new XAttribute("xmlns", P.NamespaceName), new XAttribute(XNamespace.Xmlns + "x", X.NamespaceName),
-                new XElement(P + "Grid.Resources", new XElement(P + "Color", new XAttribute(X + "Key", "SystemAccentColor"), "OrangeRed")), new XElement(accent));
+                new XElement(P + "Grid.Resources", new XElement(P + "ResourceDictionary", new XElement(P + "ResourceDictionary.MergedDictionaries", new XElement(M + "ResourceAliases", new XElement(alias))),
+                    new XElement(P + "Color", new XAttribute(X + "Key", "SystemAccentColor"), "OrangeRed"))), new XElement(accent));
             var grid = (Grid)XamlReader.Parse(loose.ToString().Replace("BorderBrush=\"{DynamicResource SystemControlBackgroundBaseLowBrush}\"", string.Empty, StringComparison.Ordinal));
             var border = (Border)grid.Children[0];
             var window = new Window { Content = grid, Width = 200, Height = 100, WindowStyle = WindowStyle.None };

@@ -108,9 +108,13 @@ public sealed class XamlAnalyzer : DiagnosticAnalyzer
                 if (elementName >= 0 && value.IndexOf("Source=", StringComparison.Ordinal) < 0)
                 {
                     XElement? popup = el.AncestorsAndSelf().FirstOrDefault(a => s_popups.Any(p => a.Name.LocalName == p || a.Name.LocalName.EndsWith("." + p, StringComparison.Ordinal)));
-                    if (popup is not null)
+                    string target = new string(value.Substring(elementName + 12).TakeWhile(c => c != ',' && c != '}' && !char.IsWhiteSpace(c)).ToArray());
+
+                    // A template has its own names, which its popups see too.
+                    XElement? template = el.Ancestors().FirstOrDefault(a => a.Name.LocalName.EndsWith("Template", StringComparison.Ordinal) && a.Name.LocalName.IndexOf('.') < 0);
+                    bool inTemplate = template is not null && template.Descendants().Any(d => d.Attributes().Any(n => n.Name.LocalName == "Name" && n.Value == target));
+                    if (popup is not null && !inTemplate)
                     {
-                        string target = new string(value.Substring(elementName + 12).TakeWhile(c => c != ',' && c != '}' && !char.IsWhiteSpace(c)).ToArray());
                         report(Diagnostic.Create(Rules.PopupElementName, Where(attr), target, popup.Name.LocalName));
                     }
                 }

@@ -78,8 +78,18 @@ public sealed class ImportReport
                 md.AppendLine();
                 md.AppendLine($"### {rule.Key}");
                 md.AppendLine();
-                foreach (ImportEntry e in rule.OrderBy(e => e.File, StringComparer.Ordinal).ThenBy(e => e.Line))
+                // One line for what is said several times of a file; left items are kept apart, one marker each.
+                foreach (IGrouping<object, ImportEntry> same in rule.OrderBy(e => e.File, StringComparer.Ordinal).ThenBy(e => e.Line)
+                    .GroupBy(e => outcome == ImportOutcome.Left ? (object)e : (e.File, e.Message)))
                 {
+                    ImportEntry e = same.First();
+                    int[] more = same.Select(s => s.Line).Where(l => l > 0).Distinct().ToArray();
+                    if (more.Length > 1)
+                    {
+                        md.AppendLine($"- `{e.File}` lines {string.Join(", ", more)}: {e.Message}");
+                        continue;
+                    }
+
                     string where = e.Line > 0 ? $"{e.File}:{e.Line}" : e.File;
                     md.AppendLine($"- `{where}`: {e.Message}");
                 }

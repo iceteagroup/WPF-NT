@@ -765,11 +765,26 @@ changes for elements that do not use them).
   element loads and when the names change; `Classes.Refresh(element)` after the class styles changed.
 - `m:Visible.IsVisible`: a two-way boolean for `Visibility` (true Visible, false Collapsed; Hidden reads as false).
 - `ResourceAliases`: a resource dictionary whose entries (`ResourceAlias`, or `Alias(key, target)` in code) stand for
-  other keys. Resolved on every lookup against the application's resources (an alias of an alias too); dynamic
-  references to an alias follow theme changes (the application's merged dictionaries replaced, as `ThemeManager` does);
-  after replacing a target's value directly, call `Refresh()`. A window's own theme mode is not seen by the aliases.
+  other keys. Resolved on every lookup, from the element whose resources they are in or against the application's
+  resources (an alias of an alias too); dynamic references to an alias follow theme changes; after replacing a target's
+  value directly, call `Refresh()`. `AsBrush="True"` (and `Opacity`) gives a `Color` resource as a brush:
+  `<m:ResourceAlias x:Key="InkBrush" Target="InkColor" AsBrush="True" />`.
   Put it in the merged dictionaries as an element (`<m:ResourceAliases>...</m:ResourceAliases>`): a file merged with
   `<ResourceDictionary Source="...">` is copied into a plain dictionary, which returns the alias entries themselves.
+- `ThemeDictionaries`: resources that differ in the light and the dark theme. It holds the dictionary of the current
+  one and exchanges it when `Application.ThemeMode` or the system's theme changes: use them with `DynamicResource`. Merge
+  it as an element too:
+
+  ```xml
+  <m:ThemeDictionaries>
+    <m:ThemeDictionaries.Light>
+      <ResourceDictionary><SolidColorBrush x:Key="Page" Color="White" /></ResourceDictionary>
+    </m:ThemeDictionaries.Light>
+    <m:ThemeDictionaries.Dark>
+      <ResourceDictionary><SolidColorBrush x:Key="Page" Color="#1A1625" /></ResourceDictionary>
+    </m:ThemeDictionaries.Dark>
+  </m:ThemeDictionaries>
+  ```
 - Converters (each also as a static instance on `m:Converters`): `BoolToVisibilityConverter` (`Invert`,
   `CollapsedWhenNull`, `Hidden`), `IsNullConverter`, `IsNotNullConverter`, `NotConverter` (null, zero and the empty string count as false, as the
   selector-style dialects' `!`), `AndConverter` /
@@ -787,10 +802,12 @@ changes for elements that do not use them).
   (wpf-nt-import writes the call after `InitializeComponent()`): those bindings are read again when the root loads, so
   properties its constructor set after `InitializeComponent`, without change notifications, show. `XBind.Refresh(root)`
   reads them again at any time.
-- `WindowDialogs`: `await dialog.ShowDialog<T>(owner)` and `Close(result)` in the dialog (a modal dialog with a result);
-  `Bitmaps`: `DecodeToWidth`/`DecodeToHeight(stream, size)` (frozen, usable on any thread) and `bitmap.Save(stream)` (PNG);
+- `WindowDialogs`: `await dialog.ShowDialog<T>(owner)` and `Close(result)` in the dialog (a modal dialog with a result),
+  `Show(owner)` and `await ShowDialog(owner)`; `PanelSpacing`: `Spacing`, `RowSpacing` and `ColumnSpacing` as properties of
+  a `StackPanel` and a `Grid` in C# (over `m:Layout`); `Bitmaps`: `Load(stream or path)`, `DecodeToWidth`/`DecodeToHeight(stream, size)` (frozen, usable on any thread) and `bitmap.Save(stream)` (PNG);
   `m:WindowNotificationManager`: a window's notifications declared in XAML (`Position`, `MaxItems`) and shown from code
-  (`Show(content, NotificationType, expiration)`, `CloseAll()`) over `NotificationHost`.
+  (`Show(content, NotificationType, expiration)`, `CloseAll()`) over `NotificationHost`; also made in code
+  (`new WindowNotificationManager(window)`), with a notification of its own (`Show(new Notification { Title = "Saved" })`).
 - `WindowTitleBar`: WinUI's custom title bars over WPF's `WindowChrome`. `window.ExtendsContentIntoTitleBar = true`
   (C# 14 extension members; also the attached `WindowTitleBar.ExtendsContentIntoTitleBar`) removes the system title
   bar and draws minimize, maximize/restore and close (46 pixels wide each) over the top right corner of the window's

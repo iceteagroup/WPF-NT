@@ -372,7 +372,7 @@ Notes:
   WPF NT's Motion), with keyboard, pointer and UI Automation, in the Fluent (light, dark), Aero2, Material 3 and iOS
   looks. Verified by headless tests (`InputsTests`) on Windows.
 - Styling helpers, converters and services (docs/MODERN.md, "Styling helpers, converters and services"): style classes
-  (`m:Classes.Names`), `m:Visible.IsVisible`, `ResourceAliases` (dynamic, following theme changes), value converters,
+  (`m:Classes.Names`), `m:Visible.IsVisible`, `ResourceAliases` (dynamic, following theme changes; a color as a brush), `ThemeDictionaries` (light and dark), value converters,
   `BindingProxy`, `FuncDataTemplate`, `CodeDataTemplateSelector`, `ViewLocator`, `ThemeService`, `PackageFiles`,
   `JsonWritableOptions<T>` (kept in the application data folder; in memory only in a web page). Verified by headless
   tests (`HelpersTests`) on Windows.

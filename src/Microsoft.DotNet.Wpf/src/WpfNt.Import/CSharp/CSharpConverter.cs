@@ -110,6 +110,17 @@ public sealed class CSharpConverter
     {
         SyntaxTree tree = CSharpSyntaxTree.ParseText(text, s_parseOptions);
         var root = (CompilationUnitSyntax)tree.GetRoot();
+        var platform = root.DescendantNodes().OfType<AttributeListSyntax>().Where(IsPlatformAttribute).ToList();
+        foreach (AttributeListSyntax list in platform)
+        {
+            _ctx.Add(ImportOutcome.Approximated, "CS-FEED", Line(list), list.WithoutTrivia() + " removed: it configures the platform's feeds");
+        }
+
+        if (platform.Count > 0)
+        {
+            root = root.RemoveNodes(platform, SyntaxRemoveOptions.KeepLeadingTrivia | SyntaxRemoveOptions.KeepUnbalancedDirectives)!;
+        }
+
         var rewriter = new Rewriter(this, _ctx, root);
         var converted = (CompilationUnitSyntax)rewriter.Visit(root);
         converted = FixUsings(converted, rewriter);
@@ -117,6 +128,10 @@ public sealed class CSharpConverter
         string result = converted.ToFullString();
         return MarkLeft(result);
     }
+
+    // [assembly: X.Extensions.Reactive.…], [ReactiveBindable]: read by the platform's source generators only.
+    private bool IsPlatformAttribute(AttributeListSyntax list) => _ctx.PlatformRoot is { } platform && list.Attributes.All(a =>
+        a.Name.ToString() is "ReactiveBindable" or "ReactiveBindableAttribute" || a.Name.ToString().StartsWith(platform + ".Extensions.Reactive.", StringComparison.Ordinal));
 
     // ---- Usings ---------------------------------------------------------------------------------------------------------
 
@@ -232,6 +247,12 @@ public sealed class CSharpConverter
 
     // ---- Left items -----------------------------------------------------------------------------------------------------
 
+    private const string PlatformNavigation = "the platform's navigation extensions (routes, view maps, regions): show the pages in a Frame or an m:NavigationShell, and create the host with Host.CreateDefaultBuilder";
+    private const string Charts = "LiveCharts for the source framework: WPF NT has m:ChartView (its Series and axes are set in XAML or in code)";
+
+    // Rules marked once in a member, at the first use: their items go together.
+    private static readonly HashSet<string> s_oncePerMember = new(StringComparer.Ordinal) { "CS-TRAY", "CS-PLATFORM-NAVIGATION", "CS-CHART" };
+
     // Source APIs with no counterpart: a #warning line before the statement or member that uses them.
     private static readonly (string Pattern, string Rule, string Message)[] s_left =
     {
@@ -257,7 +278,30 @@ public sealed class CSharpConverter
         ("Color.TryParse", "CS-COLOR", "color parsing: (Color)ColorConverter.ConvertFromString(text) in a try block"),
         ("Matrix.Create", "CS-MATRIX", "matrix factories: new Matrix(m11, m12, m21, m22, offsetX, offsetY), or Matrix.Scale/Rotate on a Matrix"),
         ("BindingPlugins", "CS-VALIDATION", "binding validation plugins: remove the code; WPF's bindings validate with data annotations only through ValidationRules or INotifyDataErrorInfo"),
-        ("ShutdownRequested", "CS-LIFETIME", "the shutdown request of the application lifetime: handle Application.Exit or Window.Closing"),
+        ("TrayIcon", "CS-TRAY", "tray icons: WPF has none. On Windows use System.Windows.Forms.NotifyIcon (UseWindowsForms); remove it where the application can do without"),
+        ("NativeMenu", "CS-TRAY", "native menus: use WPF's Menu or ContextMenu; the menu of a tray icon goes with it"),
+        ("WindowCloseReason", "CS-CLOSING", "the reason a window closes: WPF's Closing does not tell. Set a field in Application.SessionEnding, and before calling Shutdown, and read it here"),
+        (".CloseReason", "CS-CLOSING", "the reason a window closes: WPF's Closing does not tell. Set a field in Application.SessionEnding, and before calling Shutdown, and read it here"),
+        ("IsProgrammatic", "CS-CLOSING", "whether code closed the window: WPF's Closing does not tell; set a field before calling Close"),
+        ("BeginResizeDrag", "CS-WINDOW", "resizing from an element: set WindowChrome.ResizeBorderThickness, or ResizeMode=\"CanResizeWithGrip\" for a corner grip"),
+        ("ActualThemeVariantChanged", "CS-THEME", "theme changes: handle WpfNt.Services.ThemeService.Default.ThemeChanged"),
+        ("Launcher:", "CS-LAUNCHER", "the launcher: Process.Start(new ProcessStartInfo(uri or path) { UseShellExecute = true })"),
+        ("IListFeed<", "CS-FEED", "the platform's reactive feeds: an ObservableCollection (or a property) in a view model, filled by an async load with IsLoading and error properties"),
+        ("IFeed<", "CS-FEED", "the platform's reactive feeds: a property with change notification in a view model, set by an async load with IsLoading and error properties"),
+        ("IListState<", "CS-FEED", "the platform's reactive states: an ObservableCollection in a view model"),
+        ("IState<", "CS-FEED", "the platform's reactive states: a property with change notification in a view model"),
+        ("RouteMap(", "CS-PLATFORM-NAVIGATION", PlatformNavigation), ("IRouteRegistry", "CS-PLATFORM-NAVIGATION", PlatformNavigation), ("INavigator", "CS-PLATFORM-NAVIGATION", PlatformNavigation),
+        ("UseNavigation(", "CS-PLATFORM-NAVIGATION", PlatformNavigation), ("UseToolkitNavigation(", "CS-PLATFORM-NAVIGATION", PlatformNavigation), ("InitializeNavigationAsync", "CS-PLATFORM-NAVIGATION", PlatformNavigation),
+        ("ISeries", "CS-CHART", Charts), ("Series<", "CS-CHART", Charts), ("SolidColorPaint", "CS-CHART", Charts), ("LiveCharts.", "CS-CHART", Charts),
+        (".Launcher", "CS-LAUNCHER", "the launcher: Process.Start(new ProcessStartInfo(uri or path) { UseShellExecute = true })"),
+        ("ContextFlyout", "CS-FLYOUT", "context flyouts in code: Flyouts.GetContextFlyout(element), Flyouts.SetContextFlyout(element, flyout) (System.Windows.Controls.Modern), or the element's ContextMenu"),
+        ("PlatformSettings", "CS-THEME", "the platform's settings: use SystemParameters, SystemFonts and WpfNt.Services.ThemeService"),
+        (".TextLayout", "CS-TEXT", "the text layout of a TextBlock: use TextBlock.GetPositionFromPoint(point, snap) for hit tests, FormattedText to measure"),
+        ("GetObservable(", "CS-OBSERVABLE", "observing a property: DependencyPropertyDescriptor.FromProperty(property, type).AddValueChanged(element, handler)"),
+        ("GetPropertyChangedObservable(", "CS-OBSERVABLE", "observing a property: DependencyPropertyDescriptor.FromProperty(property, type).AddValueChanged(element, handler)"),
+        (".Clipboard;", "CS-CLIPBOARD", "the window's clipboard: use System.Windows.Clipboard (GetText, SetText, GetDataObject, SetDataObject)"),
+        ("RendererDiagnostics", "CS-DIAGNOSTICS", "the source framework's diagnostics: remove them"),
+        ("AttachDevTools", "CS-DIAGNOSTICS", "the source framework's developer tools: remove the call"),
         ("ICustomDrawOperation", "CS-RENDER", "custom draw operations: draw in OnRender with WPF's DrawingContext (or a DrawingVisual)"),
         ("ImmediateDrawingContext", "CS-RENDER", "custom draw operations: draw in OnRender with WPF's DrawingContext (or a DrawingVisual)"),
         ("OnDataContextChanged(", "CS-DATACONTEXT", "data context changes: subscribe to DataContextChanged in the constructor"),
@@ -279,6 +323,8 @@ public sealed class CSharpConverter
         SyntaxTree tree = CSharpSyntaxTree.ParseText(text, s_parseOptions);
         SourceText source = tree.GetText();
         var lines = new SortedDictionary<int, List<(string Rule, string Message)>>();
+        var once = new HashSet<(SyntaxNode, string)>();
+        bool charts = text.Contains("LiveCharts", StringComparison.Ordinal);
         foreach (SyntaxNode node in tree.GetRoot().DescendantNodes().Where(n => n is StatementSyntax and not BlockSyntax || n is MemberDeclarationSyntax and not (NamespaceDeclarationSyntax or FileScopedNamespaceDeclarationSyntax or TypeDeclarationSyntax)))
         {
             // The innermost statement or member that uses it.
@@ -288,6 +334,17 @@ public sealed class CSharpConverter
                 // (Environment.SpecialFolder.ApplicationData is .NET's, not the source's ApplicationData.)
                 if (own.Replace("SpecialFolder.ApplicationData", string.Empty, StringComparison.Ordinal).Contains(pattern, StringComparison.Ordinal))
                 {
+                    if ((rule == "CS-CHART" && !charts) || (rule is "CS-FEED" or "CS-PLATFORM-NAVIGATION" && _ctx.PlatformRoot is null))
+                    {
+                        continue; // names of other libraries
+                    }
+
+                    SyntaxNode member = node.AncestorsAndSelf().OfType<MemberDeclarationSyntax>().FirstOrDefault() ?? node;
+                    if (s_oncePerMember.Contains(rule) && !once.Add((member, rule)))
+                    {
+                        continue;
+                    }
+
                     int line = source.Lines.GetLineFromPosition(node.SpanStart).LineNumber;
                     if (!lines.TryGetValue(line, out List<(string, string)>? list))
                     {

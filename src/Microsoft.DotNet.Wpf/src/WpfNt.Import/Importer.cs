@@ -75,12 +75,26 @@ public static class Importer
         }
 
         string? platformRoot = SourceDetector.PlatformRoot(projectXml);
+        int previewCount = 0;
 
         // The platform heads of a single-project multi-platform app (Platforms/Android, iOS, WebAssembly...): not needed.
         List<string> heads = sources.Keys.Where(r => IsPlatformHead(r)).ToList();
         foreach (string head in heads)
         {
             sources.Remove(head);
+        }
+
+        // The platform's design-time previews of controls (Hot Design): not part of the application.
+        if (platformRoot is not null)
+        {
+            List<string> previews = sources.Where(s => IsXaml(s.Value) && IsDesignPreview(s.Value, platformRoot)).Select(s => s.Key).ToList();
+            foreach (string preview in previews)
+            {
+                sources.Remove(preview);
+                sources.Remove(preview + ".cs");
+            }
+
+            previewCount = previews.Count;
         }
 
         List<string> files = sources.Values.ToList();
@@ -94,6 +108,10 @@ public static class Importer
         {
             ctx.PlatformRoot = platformRoot;
             ctx.PlatformSdk = platformRoot is not null;
+            if (platformRoot is not null)
+            {
+                ctx.Theme = PlatformTheme.Read(xamlFiles, platformRoot, relative => sources.GetValueOrDefault(relative.Replace('/', Path.DirectorySeparatorChar)));
+            }
         }
 
         if (kind == SourceKind.Unknown)
@@ -109,6 +127,11 @@ public static class Importer
         if (heads.Count > 0)
         {
             report.Add(ImportOutcome.Converted, "PROJECT-PLATFORMS", "Platforms", 0, $"{heads.Count} files of the other platforms' heads (Platforms/Android, iOS, WebAssembly, Desktop...) not copied: a WPF NT application has one entry point (App.xaml) for every platform");
+        }
+
+        if (previewCount > 0)
+        {
+            report.Add(ImportOutcome.Converted, "PROJECT-PREVIEWS", Path.GetFileName(project), 0, $"{previewCount} design-time previews of the platform's designer not copied");
         }
 
         // What the converters need to know of the whole project: its classes, and the code-behind of XAML with x:Bind.
@@ -183,6 +206,14 @@ public static class Importer
                     File.WriteAllText(target, csharp.Convert(File.ReadAllText(file)), new UTF8Encoding(true));
                     entryPoint |= csharp.HadEntryPoint;
                 }
+                else if (fileName.EndsWith(".sln", StringComparison.OrdinalIgnoreCase) || fileName.EndsWith(".slnx", StringComparison.OrdinalIgnoreCase))
+                {
+                    File.WriteAllText(target, Projects.KeepInSolution(File.ReadAllText(file), Path.GetFileName(project), out List<string> others), new UTF8Encoding(fileName.EndsWith(".sln", StringComparison.OrdinalIgnoreCase)));
+                    if (others.Count > 0)
+                    {
+                        report.Add(ImportOutcome.Converted, "PROJECT-SOLUTION", ctx.File, 0, $"the solution names the converted project only: {string.Join(", ", others)} removed (projects of the source)");
+                    }
+                }
                 else if (file.EndsWith(".resw", StringComparison.OrdinalIgnoreCase))
                 {
                     File.Copy(file, target, true);
@@ -206,12 +237,19 @@ public static class Importer
         }
 
         ctx.File = appXaml is null ? string.Empty : Path.GetRelativePath(output, appXaml).Replace('\\', '/');
-        if (ctx.ThemeAliases.Count > 0)
+        if (ctx.ThemeAliases.Count > 0 || ctx.BrushAliases.Count > 0)
         {
             WriteAliases(ctx, appXaml);
         }
 
+        if (ctx.Theme is not null)
+        {
+            ctx.File = PlatformTheme.FileName;
+            Projects.WriteTheme(output, ctx);
+        }
+
         ctx.File = Path.GetFileName(project);
+        Projects.ReportHeads(project, projectXml, ctx);
         string rootNamespace = RootNamespace(projectXml, name);
         WriteProject(project, projectXml, Path.Combine(output, name + ".csproj"), ctx, entryPoint ? rootNamespace + ".Program" : null, resources, options);
         File.WriteAllText(Path.Combine(output, "global.json"), "{\n  \"msbuild-sdks\": {\n    \"IceTeaGroup.WPF-NT\": \"" + (options.SdkVersion ?? Version) + "\"\n  }\n}\n");
@@ -241,7 +279,7 @@ public static class Importer
                 return Path.GetFullPath(projects[0]);
             }
 
-            throw new FileNotFoundException(projects.Length == 0 ? $"No .csproj in {source}." : $"More than one .csproj in {source}: name the one to import.");
+            throw new FileNotFoundException(projects.Length == 0 ? Projects.NoneIn(source) : $"More than one .csproj in {source}: name the one to import.");
         }
 
         throw new FileNotFoundException($"{source} is not a .csproj file or a folder.");
@@ -252,6 +290,11 @@ public static class Importer
         string ext = Path.GetExtension(file);
         return ext.EndsWith("xaml", StringComparison.OrdinalIgnoreCase);
     }
+
+    // A XAML file whose root is one of the platform designer's previews.
+    private static bool IsDesignPreview(string file, string platformRoot) =>
+        System.Text.RegularExpressions.Regex.Match(File.ReadAllText(file), @"^\s*(<\?.*?\?>\s*|<!--.*?-->\s*)*<(?<p>\w+):Preview(Group)?\b[^>]*?xmlns:\k<p>\s*=\s*""using:(?<ns>[\w.]+)""", System.Text.RegularExpressions.RegexOptions.Singleline) is { Success: true } m
+        && m.Groups["ns"].Value.StartsWith(platformRoot + ".", StringComparison.Ordinal);
 
     private static bool IsAsset(string file) => Path.GetExtension(file).ToLowerInvariant() is ".png" or ".jpg" or ".jpeg" or ".gif" or ".bmp" or ".ico" or ".svg" or ".ttf" or ".otf" or ".tif" or ".tiff";
 
@@ -319,15 +362,26 @@ public static class Importer
         XNamespace p = XamlNames.Presentation;
         XNamespace m = XamlNames.Modern;
         var dict = new XElement(m + "ResourceAliases",
-            new XComment(" WinUI theme resource keys used by this application, resolved to WPF NT's Fluent theme resources (written by wpf-nt-import). "),
-            ctx.ThemeAliases.Select(a => new XElement(m + "ResourceAlias", new XAttribute(XamlNames.X + "Key", a.Key), new XAttribute("Target", a.Value))));
+            ctx.ThemeAliases.Count == 0 ? null : new XComment(" WinUI theme resource keys used by this application, resolved to WPF NT's Fluent theme resources (written by wpf-nt-import). "),
+            ctx.ThemeAliases.Select(a => new XElement(m + "ResourceAlias", new XAttribute(XamlNames.X + "Key", a.Key), new XAttribute("Target", a.Value))),
+            ctx.BrushAliases.Count == 0 ? null : new XComment(" The colors used on brush properties, as brushes (written by wpf-nt-import). "),
+            ctx.BrushAliases.Select(a => new XElement(m + "ResourceAlias", new XAttribute(XamlNames.X + "Key", a.Key), new XAttribute("Target", a.Value), new XAttribute("AsBrush", "True"))));
         if (appXaml is null)
         {
             ctx.Add(ImportOutcome.Left, "XAML-THEME-ALIASES", 0, $"no App.xaml: add these aliases to the application's merged dictionaries: {dict}");
             return;
         }
 
-        ctx.Add(ImportOutcome.Converted, "XAML-THEME-ALIASES", 0, $"{ctx.ThemeAliases.Count} WinUI theme keys ({string.Join(", ", ctx.ThemeAliases.Keys)}) → aliases of WPF NT's Fluent theme resources (m:ResourceAliases, merged in App.xaml)");
+        if (ctx.BrushAliases.Count > 0)
+        {
+            ctx.Add(ImportOutcome.Converted, "XAML-COLOR-BRUSH", 0, $"{ctx.BrushAliases.Count} colors as brushes ({string.Join(", ", ctx.BrushAliases.Keys)}): aliases that follow the theme (m:ResourceAliases, merged in App.xaml)");
+        }
+
+        if (ctx.ThemeAliases.Count > 0)
+        {
+            ctx.Add(ImportOutcome.Converted, "XAML-THEME-ALIASES", 0, $"{ctx.ThemeAliases.Count} WinUI theme keys ({string.Join(", ", ctx.ThemeAliases.Keys)}) → aliases of WPF NT's Fluent theme resources (m:ResourceAliases, merged in App.xaml)");
+        }
+
         XDocument app = XDocument.Load(appXaml, LoadOptions.PreserveWhitespace);
         XElement root = app.Root!;
         if (!root.Attributes().Any(a => a.IsNamespaceDeclaration && a.Value == m.NamespaceName))
@@ -402,6 +456,13 @@ public static class Importer
             ctx.Add(ImportOutcome.Converted, "PROJECT-PACKAGE", 0, "central package versions → the project's own (ManagePackageVersionsCentrally=false, a Version on each PackageReference)");
         }
 
+        // Application.ThemeMode set in code is marked experimental by the framework (WPF0001, an error).
+        if (ctx.ThemeInCode)
+        {
+            props.Add(new XElement("NoWarn", "$(NoWarn);WPF0001"));
+            ctx.Add(ImportOutcome.Converted, "PROJECT-PROPERTIES", 0, "NoWarn WPF0001: the code sets ThemeMode, which the framework marks as experimental");
+        }
+
         if (startupObject is not null)
         {
             props.Add(new XElement("StartupObject", startupObject));
@@ -447,6 +508,18 @@ public static class Importer
                     }
 
                     ctx.Add(ImportOutcome.Approximated, "PROJECT-PACKAGE", 0, $"{id} (the source framework's adapter of {library}) → {library}, the latest version (Version=\"*\"): pin the version; the adapter's APIs (its namespace) are not converted");
+                    continue;
+                }
+
+                // The adapter of a library named after the framework (Framework.ReactiveUI): it brought the library.
+                if (ctx.Kind == SourceKind.SelectorXaml && parts.Length == 2 && first == 0 && parts[1] == "ReactiveUI")
+                {
+                    if (kept.Add(parts[1]))
+                    {
+                        packages.Add(new XElement("PackageReference", new XAttribute("Include", parts[1]), new XAttribute("Version", "20.*")));
+                    }
+
+                    ctx.Add(ImportOutcome.Approximated, "PROJECT-PACKAGE", 0, $"{id} (the source framework's adapter of {parts[1]}) → {parts[1]} 20, the version the adapter used: pin it; the adapter's window and control classes are not converted");
                     continue;
                 }
 

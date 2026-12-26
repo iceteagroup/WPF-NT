@@ -31,6 +31,9 @@ public static class WindowDialogs
         return completion.Task;
     }
 
+    /// <summary>Shows the dialog over its owner; the task completes when it closes.</summary>
+    public static Task ShowDialog(this Window dialog, Window owner) => dialog.ShowDialog<object>(owner);
+
     /// <summary>Shows the window over its owner (not modal): sets <see cref="Window.Owner"/>, then shows it.</summary>
     public static void Show(this Window window, Window owner)
     {
@@ -51,6 +54,16 @@ public static class WindowDialogs
 /// <summary>Bitmaps decoded at a size and saved as PNG, as the selector-style dialects' bitmaps do.</summary>
 public static class Bitmaps
 {
+    /// <summary>Loads an image at its own size; the bitmap is frozen (usable on any thread), the stream may be closed after it.</summary>
+    public static BitmapImage Load(Stream stream) => Decode(stream, 0, 0);
+
+    /// <summary>Loads an image file at its own size; the bitmap is frozen (usable on any thread), the file is not kept open.</summary>
+    public static BitmapImage Load(string path)
+    {
+        using FileStream file = File.OpenRead(path);
+        return Load(file);
+    }
+
     /// <summary>Decodes an image to a width (the height keeps the aspect ratio); the bitmap is frozen (usable on any thread).</summary>
     public static BitmapImage DecodeToWidth(Stream stream, int width, object interpolationMode = null) => Decode(stream, width, 0);
 

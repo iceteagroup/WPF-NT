@@ -288,6 +288,82 @@ public sealed class HelpersTests : ModernTest
     }
 
     [Test]
+    public void Notifications_MadeWithAnInitializer()
+    {
+        Window window = Show(new Border());
+        try
+        {
+            var failed = new Notification { Title = "Failed", Message = "No space left.", Type = NotificationType.Error, Expiration = TimeSpan.Zero };
+            new WindowNotificationManager(window).Show(failed);
+            Equal(InfoBarSeverity.Error, NotificationHost.For(window).Shown.Single().Severity);
+            Equal(NotificationType.Error, failed.Type);
+            failed.Close();
+        }
+        finally
+        {
+            Close(window);
+        }
+    }
+
+    [Test]
+    public void PanelSpacing_AndBitmapsInCode()
+    {
+        var stack = new StackPanel { Spacing = 10, Children = { new Border { Height = 20 }, new Border { Height = 20 } } };
+        var grid = new Grid { RowSpacing = 4, ColumnSpacing = 6 };
+        Window window = Show(new StackPanel { Children = { stack, grid } });
+        try
+        {
+            Equal(50.0, stack.ActualHeight);
+            Equal(10.0, stack.Spacing);
+            True(grid.RowSpacing == 4 && grid.ColumnSpacing == 6, "the grid's spacing");
+        }
+        finally
+        {
+            Close(window);
+        }
+
+        string file = Path.Combine(Path.GetTempPath(), "wpfnt-bitmap-" + Guid.NewGuid().ToString("N")[..8] + ".png");
+        try
+        {
+            System.Windows.Media.Imaging.BitmapSource.Create(3, 2, 96, 96, PixelFormats.Bgra32, null, new byte[24], 12).Save(file);
+            System.Windows.Media.Imaging.BitmapImage loaded = Bitmaps.Load(file);
+            True(loaded.PixelWidth == 3 && loaded.PixelHeight == 2 && loaded.IsFrozen, "loaded and frozen");
+        }
+        finally
+        {
+            File.Delete(file);
+        }
+    }
+
+    [Test]
+    public void ResourceAliases_TargetsInTheResourcesOfAnElement()
+    {
+        const string xaml = """
+            <StackPanel {0}>
+              <StackPanel.Resources>
+                <ResourceDictionary>
+                  <ResourceDictionary.MergedDictionaries>
+                    <m:ResourceAliases><m:ResourceAlias x:Key="Ink.Brush" Target="Ink" AsBrush="True" /></m:ResourceAliases>
+                  </ResourceDictionary.MergedDictionaries>
+                  <Color x:Key="Ink">#FF102030</Color>
+                </ResourceDictionary>
+              </StackPanel.Resources>
+              <Border Background="{{DynamicResource Ink.Brush}}" />
+            </StackPanel>
+            """;
+        var panel = (StackPanel)XamlReader.Parse(string.Format(xaml, Ns));
+        Window window = Show(panel);
+        try
+        {
+            Equal(Color.FromRgb(0x10, 0x20, 0x30), ((SolidColorBrush)((Border)panel.Children[0]).Background).Color);
+        }
+        finally
+        {
+            Close(window);
+        }
+    }
+
+    [Test]
     public void ResourceAliases_FollowTheirTargets()
     {
         const string xaml = """

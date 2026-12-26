@@ -69,11 +69,11 @@ With git, commit the untouched result when the user wants commits: your own chan
 The report does not know everything: the build finds C# that it does not list. Check these with the original yourself:
 
 - Startup (`Main`, `App`, a separate `.Desktop` project): services, command line, single instance, theme, first window.
-- Light and dark: when the app has both, put the colors in one dictionary per theme, with the same keys, and use them
-  with `DynamicResource`. A brush made of a `StaticResource` color does not change with the theme.
+- Light and dark: when the app has both, keep the colors in an `m:ThemeDictionaries` (`Light` and `Dark`, the same keys)
+  and use them with `DynamicResource`. A brush made of a `StaticResource` color does not change with the theme.
 - Fonts that came from a package of the source framework, and library packages that were removed with it.
 - An updater that points at the original's releases would replace the converted app: tell the user.
-- The solution file, the version file and the list of licenses.
+- The version file and the list of licenses.
 
 ## 4. Build
 
@@ -141,9 +141,10 @@ Read the part for the app's framework. The full conversion tables are at https:/
 
 ### All of them
 
-- `<StaticResource x:Key="A" ResourceKey="B" />` inside a dictionary can stop the build with MC1000. Put the value of `B`
-  under the key `A`.
-- To set `ThemeMode` from C#, add `<NoWarn>$(NoWarn);WPF0001</NoWarn>` to the project.
+- Another name for a resource: `<m:ResourceAlias x:Key="A" Target="B" />` in an `m:ResourceAliases` dictionary. With
+  `AsBrush="True"` it gives a color as a brush.
+- When you set `ThemeMode` from C# and the build stops with WPF0001, add `<NoWarn>$(NoWarn);WPF0001</NoWarn>` to the
+  project (the importer does when the original sets the theme in code).
 - WPF NT's `m:` controls take their colors from palette names (`ToggleSwitch.On`, `InfoBar.SuccessSoft`): define a brush
   with that key instead of a style (https://wpf-nt.org/docs/modern-controls.md).
 - WPF's `Border` does not clip its child to its corners: `m:Layout.ClipToCornerRadius="True"`.
@@ -152,18 +153,12 @@ Read the part for the app's framework. The full conversion tables are at https:/
 
 | Avalonia | WPF NT |
 |---|---|
-| `OnOpened` | `OnContentRendered` |
-| `OnPointerPressed`, `OnPointerMoved`, `OnPointerReleased` | `OnMouseDown`, `OnMouseMove`, `OnMouseUp` |
-| `WindowClosingEventArgs` | `CancelEventArgs` in `OnClosing` |
-| `ShutdownRequested` | `Application.Exit`, or `Window.Closing` |
-| `ThemeVariant`, `RequestedThemeVariant` in code | `Application.ThemeMode` |
-| `e.KeyModifiers` | `Keyboard.Modifiers` |
-| `AddHandler(..., RoutingStrategies.Tunnel)` | The `Preview` event (`PreviewKeyDown`) |
-| `window.Show(owner)` | `window.Owner = owner; window.Show();` |
-| `MenuItem Header="-"`, `InputGesture` | `Separator`, `InputGestureText` with an `InputBinding` |
-| `SelectableTextBlock` with inlines | A read-only `TextBox` with `Text`, or a `RichTextBox` |
-| `ColorPicker` that opens from a button | `m:ColorPickerButton` |
-| `StyleInclude` of a source framework's package | Not needed: delete it |
+| `CloseReason`, `IsProgrammatic` of a closing window | A field you set before `Close` or `Shutdown`, and in `Application.SessionEnding` |
+| `ShutdownRequested` | `Application.Exit`, or `Window.Closing` when it must be cancelled |
+| `Launcher` | `Process.Start` with `UseShellExecute = true` |
+| `GetObservable(property)` | `DependencyPropertyDescriptor.AddValueChanged` |
+| `MenuItem InputGesture` | `InputGestureText` shows it; an `InputBinding` makes it work |
+| `SelectableTextBlock` with formatted text | A read-only `RichTextBox` |
 | `Classes.name="{Binding}"` | A `DataTrigger` in the element's style |
 | `Transitions`, `Style.Animations` | WPF storyboards, or `m:Motion` |
 | `BoxShadow` | A `DropShadowEffect` |
@@ -183,7 +178,7 @@ end: ask the user, or let it end with its last window.
 | `TabView`, `RelativePanel`, `TeachingTip` | `TabControl`, `Grid`, `m:Flyout` |
 | `FileOpenPicker` and the other pickers | `Microsoft.Win32` dialogs with `ShowDialogAsync` |
 | `ApplicationData` | A file under `Environment.SpecialFolder.ApplicationData` |
-| `ThemeDictionaries` | One dictionary per theme, merged when the theme changes |
+| `ThemeDictionaries` | `m:ThemeDictionaries` |
 
 ### Uno Platform
 
@@ -196,5 +191,6 @@ The WinUI tips apply too.
 | `Uno.Extensions` hosting, logging, configuration | The `Microsoft.Extensions` packages |
 | Toolkit `TabBar`, `NavigationBar`, `ChipGroup`, `Chip` | `m:TabBar`, `m:NavigationBar`, `m:ChipGroup`, `m:ChipLabel` |
 | Toolkit `{utu:Responsive Narrow=, Wide=}` | The importer keeps the wide value: `m:Adaptive.StateTriggers` for the narrow layout |
-| Material, Simple or Cupertino theme keys | Your own light and dark dictionaries, with colors taken from the original |
-| Hot Design previews (`*Preview.xaml`) | Not needed: delete them |
+| LiveCharts | `m:ChartView` |
+| Simple theme keys | The importer writes the ones the app uses to `PlatformTheme.xaml`: compare them with the original |
+| Material or Cupertino theme keys | An `m:ThemeDictionaries` of your own, with colors taken from the original |
