@@ -7,11 +7,13 @@ namespace WpfNt.Import;
 internal static class Program
 {
     private const string Usage = """
-        wpf-nt-import: converts a WinUI 3 (Microsoft.UI.Xaml) or UWP project, or a project of a XAML dialect with selector
-        styles, to a WPF NT project in a new folder, with a report (IMPORT-REPORT.md) of what was converted, approximated
-        and left. The source project is not changed.
+        wpf-nt-import: converts a WinUI 3, UWP, Uno Platform or Avalonia project (or one of another XAML dialect with
+        selector styles) to a WPF NT project in a new folder, with a report (IMPORT-REPORT.md) of what was converted,
+        approximated and left. The source project is not changed.
 
         usage: wpf-nt-import <project.csproj | folder> [options]
+               wpf-nt-import install-skill [skills folder]     the skill that lets an AI agent import and finish an app
+               wpf-nt-import uninstall-skill [skills folder]   (default: the folders of the agents found)
 
           -o, --output <folder>   the converted project's folder (default: <name>.WpfNt next to the source folder)
           --force                 write to a folder that is not empty
@@ -35,6 +37,12 @@ internal static class Program
         {
             Console.WriteLine(Importer.Version);
             return 0;
+        }
+
+        if (args[0] is "install-skill" or "uninstall-skill")
+        {
+            return AgentSkill.Run(args, Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
+                OperatingSystem.IsWindows() ? Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData) : null, Console.Out, Console.Error);
         }
 
         var options = new ImportOptions();

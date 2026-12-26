@@ -218,6 +218,13 @@ Only the left items in C# are build warnings. Those in XAML are comments in the 
 Options: `-o/--output <folder>`, `--force`, `--sdk-version <v>` (the WPF-NT version written to `global.json`; default
 the tool's), `--no-analyzers`, `--version`. The source project is never changed.
 
+**With an AI agent**: `wpf-nt-import install-skill` installs the `wpf-nt-import` skill for the agents it finds (Claude
+Code; GitHub Copilot; Cursor, Codex, Gemini CLI and Junie, which share `~/.agents/skills`), or in the skills folder named
+after it; `uninstall-skill` removes it. Then "import MyApp to WPF NT" is enough (in Claude Code also `/wpf-nt-import MyApp`): the agent runs the tool, works through
+the report, fixes the build, runs the application and compares it with the original. The skill is
+[skills/wpf-nt-import/SKILL.md](../skills/wpf-nt-import/SKILL.md), embedded in the tool;
+`eng/WPF-NT/import/pack-skill.sh <folder>` writes it as the website serves it (the page and a zip).
+
 ## What it writes
 
 | File | What |

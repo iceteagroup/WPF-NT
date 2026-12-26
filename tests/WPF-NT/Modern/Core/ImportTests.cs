@@ -1292,6 +1292,67 @@ public sealed class ImportTests : ModernTest
         }
     }
 
+    [Test]
+    public void AgentSkill_InstallsForTheAgentsFoundAndKeepsOthersFiles()
+    {
+        string home = Path.Combine(Path.GetTempPath(), "wpfnt-import-skill-" + Guid.NewGuid().ToString("N")[..8]);
+        (int Code, string Out, string Error) Run(params string[] args)
+        {
+            var output = new StringWriter();
+            var error = new StringWriter();
+            int code = AgentSkill.Run(args, home, null, output, error);
+            return (code, output.ToString(), error.ToString());
+        }
+
+        string Skill(string agent) => Path.Combine(home, agent, "skills", "wpf-nt-import", "SKILL.md");
+        try
+        {
+            // The text: its name, a description an agent can choose it by, the marker of this tool.
+            string content = AgentSkill.Content();
+            string[] head = content.Replace("\r\n", "\n", StringComparison.Ordinal).Split('\n');
+            True(head[0] == "---" && head[1] == "name: wpf-nt-import" && head[2].StartsWith("description: ", StringComparison.Ordinal) && head[2].Length < 1024 && head[3] == "---", content[..200]);
+            True(content.Contains(AgentSkill.Marker, StringComparison.Ordinal), "marker");
+            // Claude Code's copy has the hint of its command's argument (/wpf-nt-import <path>), the others only the specification's fields.
+            string claude = content.Replace("name: wpf-nt-import\n", "name: wpf-nt-import\nargument-hint: \"[path to the project]\"\n", StringComparison.Ordinal);
+            True(claude != content && !content.Contains("argument-hint", StringComparison.Ordinal), "argument hint");
+
+            // No agent: said, nothing written.
+            Directory.CreateDirectory(home);
+            var none = Run("install-skill");
+            True(none.Code == 1 && none.Error.Contains("no agent found", StringComparison.Ordinal) && !Directory.EnumerateFileSystemEntries(home).Any(), none.Error);
+
+            // Claude Code and Codex: their folders, not Copilot's.
+            Directory.CreateDirectory(Path.Combine(home, ".claude"));
+            Directory.CreateDirectory(Path.Combine(home, ".codex"));
+            Equal(0, Run("install-skill").Code);
+            Equal(claude, File.ReadAllText(Skill(".claude")));
+            Equal(content, File.ReadAllText(Skill(".agents")));
+            True(!Directory.Exists(Path.Combine(home, ".copilot")), "Copilot is not there");
+            True(Run("install-skill").Out.Contains("up to date", StringComparison.Ordinal), "again");
+
+            // An older one is replaced; one of the user's own stays, by install and uninstall.
+            File.WriteAllText(Skill(".claude"), AgentSkill.Marker + "old -->");
+            File.WriteAllText(Skill(".agents"), "mine");
+            var update = Run("install-skill");
+            True(update.Code == 2 && update.Out.Contains("updated", StringComparison.Ordinal) && update.Error.Contains("stays as it is", StringComparison.Ordinal), update.Out + update.Error);
+            Equal(claude, File.ReadAllText(Skill(".claude")));
+            Run("uninstall-skill");
+            True(!Directory.Exists(Path.GetDirectoryName(Skill(".claude"))) && File.ReadAllText(Skill(".agents")) == "mine", "uninstalled");
+
+            // A folder named.
+            string project = Path.Combine(home, "app", ".claude", "skills");
+            Equal(0, Run("install-skill", project).Code);
+            Equal(content, File.ReadAllText(Path.Combine(project, "wpf-nt-import", "SKILL.md")));
+            Equal(0, Run("uninstall-skill", project).Code);
+            True(!Directory.Exists(Path.Combine(project, "wpf-nt-import")), "removed");
+            Equal(1, Run("install-skill", "--force").Code);
+        }
+        finally
+        {
+            Directory.Delete(home, true);
+        }
+    }
+
     private static IEnumerable<DependencyObject> Descendants(DependencyObject root)
     {
         for (int i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)

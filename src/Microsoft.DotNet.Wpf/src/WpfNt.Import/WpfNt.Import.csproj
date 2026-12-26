@@ -35,6 +35,11 @@
     <InternalsVisibleTo Include="WpfNt.Modern.Tests" />
   </ItemGroup>
 
+  <!-- The skill for AI agents (wpf-nt-import install-skill): the one text of the command, the website and its download. -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\..\..\skills\wpf-nt-import\SKILL.md" LogicalName="SKILL.md" WithCulture="false" />
+  </ItemGroup>
+
   <!-- The analyzers, next to the tool (copied into converted projects). -->
   <ItemGroup>
     <ProjectReference Include="..\WpfNt.Import.Analyzers\WpfNt.Import.Analyzers.csproj" ReferenceOutputAssembly="false" OutputItemType="WpfNtImportAnalyzer" />
