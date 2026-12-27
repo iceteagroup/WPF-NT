@@ -1,6 +1,8 @@
 # Your first app on macOS
 
-[All targets](README.md)
+[![Watch the video](images/macos-video.jpg)](videos/macos.mp4)
+
+[Watch the video](videos/macos.mp4) · [All targets](README.md)
 
 ## What you need
 
@@ -19,6 +21,8 @@ Now add [the two windows](README.md#the-code-of-the-two-windows). Then start the
 ```bash
 dotnet run
 ```
+
+![The app running](images/macos-order.png)
 
 ## Give it to others
 
