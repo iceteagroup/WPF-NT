@@ -26,6 +26,9 @@ Run the app in the iPhone simulator:
 dotnet build FirstApp.iOS -t:Run
 ```
 
+> **The build stops with "timestamps differ by 182 seconds - check your system clock"?** Your clock is fine. The message is
+> about a file of the .NET iOS tools (`libmono-component-hot_reload.dylib`). Run the same command again: the second build works.
+
 ![The app running](images/ios-order.png)
 
 ## Give it to others
