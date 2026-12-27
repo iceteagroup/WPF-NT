@@ -396,10 +396,13 @@ namespace MS.Internal.WpfNt.Composition.Resources
                         RenderSurface[] surfaces = _bandSurfaces;
                         VisualResource root = Root, windowVisual = WindowVisual;
                         BitmapCacheStore caches = _regions.Caches;
+
+                        // A band is drawn from further left when its rows need it: the area reaches the left side.
+                        using SharedDrawings shared = SharedDrawings.Create(System.Drawing.Rectangle.FromLTRB(0, dirty.Top, dirty.Right, dirty.Bottom));
                         System.Threading.Tasks.Parallel.For(0, count, new System.Threading.Tasks.ParallelOptions { MaxDegreeOfParallelism = count }, i =>
                         {
                             int top = dirty.Top + (int)((long)dirty.Height * i / count), bottom = dirty.Top + (int)((long)dirty.Height * (i + 1) / count);
-                            var bandWalker = new RenderWalker(surfaces[i], walker) { Multisample3D = true, TrackUses = true, IgnoreAlphaOf = windowVisual, Caches = caches };
+                            var bandWalker = new RenderWalker(surfaces[i], walker) { Multisample3D = true, TrackUses = true, IgnoreAlphaOf = windowVisual, Caches = caches, Shared = shared };
                             bands[i] = DrawRectangle(surfaces[i], bandWalker, root, System.Drawing.Rectangle.FromLTRB(dirty.Left, top, dirty.Right, bottom), clear);
                         });
 
@@ -739,6 +742,7 @@ namespace MS.Internal.WpfNt.Composition.Resources
             byte[] pixels = _pixels;
             int width = _width, height = _height;
             RenderSurface[] surfaces = _bandSurfaces;
+            using SharedDrawings shared = SharedDrawings.Create(new System.Drawing.Rectangle(0, 0, width, height));
             System.Threading.Tasks.Parallel.For(0, count, new System.Threading.Tasks.ParallelOptions { MaxDegreeOfParallelism = count }, i =>
             {
                 int top = (int)((long)height * i / count), bottom = (int)((long)height * (i + 1) / count);
@@ -746,7 +750,7 @@ namespace MS.Internal.WpfNt.Composition.Resources
                 RenderSurface surface = surfaces[i];
                 surface.Clip = null;
                 surface.Clip = surface.IntersectClip(DirtyRegions.Polygon(new System.Drawing.Rectangle(0, top, width, bottom - top)));
-                new RenderWalker(surface, walker) { Multisample3D = true, TrackUses = true, IgnoreAlphaOf = windowVisual, Caches = caches }.RenderVisual(root, Matrix.Identity, 1.0);
+                new RenderWalker(surface, walker) { Multisample3D = true, TrackUses = true, IgnoreAlphaOf = windowVisual, Caches = caches, Shared = shared }.RenderVisual(root, Matrix.Identity, 1.0);
                 surface.Clip = null;
             });
 

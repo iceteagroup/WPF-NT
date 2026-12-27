@@ -2,6 +2,7 @@
 // Licensed under the MIT license.
 
 using System;
+using System.Drawing.Engine.Pixels;
 using System.Runtime.InteropServices;
 using MS.Internal.WpfNt.Imaging;
 
@@ -16,6 +17,7 @@ namespace MS.Internal.WpfNt.Rendering
         private readonly byte[] _bytes;
         private readonly uint[] _texels;
         private ImageTexture _prefiltered;
+        private PixelBuffer _pixelBuffer;
 
         private ImageTexture(int width, int height, byte[] bytes, uint[] texels)
         {
@@ -52,6 +54,23 @@ namespace MS.Internal.WpfNt.Rendering
 
         /// <summary>Creates a texture over premultiplied texels.</summary>
         internal static ImageTexture FromTexels(uint[] texels, int width, int height) => new(width, height, null, texels);
+
+        /// <summary>
+        /// Returns the image as SDM's pixel buffer, a copy made once: SDM's sampler reads its own buffers in place, and would
+        /// copy any other memory for every draw (<see cref="Acceleration.Resample"/>).
+        /// </summary>
+        internal PixelBuffer GetPixelBuffer()
+        {
+            PixelBuffer buffer = System.Threading.Volatile.Read(ref _pixelBuffer);
+            if (buffer is null)
+            {
+                buffer = new PixelBuffer(Width, Height, PixelLayout.Format32bppPArgb);
+                Texels.CopyTo(MemoryMarshal.Cast<byte, uint>(buffer.Span));
+                System.Threading.Volatile.Write(ref _pixelBuffer, buffer);
+            }
+
+            return buffer;
+        }
 
         /// <summary>
         /// Returns the image reduced to <paramref name="width"/> x <paramref name="height"/> by area averaging (WIC's Fant

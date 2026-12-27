@@ -129,7 +129,8 @@ Notes:
   device-aligned bounds.
 - 3D is drawn by a software rasterizer that follows WPF's lighting and material rules; edges are multisampled in windows
   and aliased in `RenderTargetBitmap`, as in WPF. Textures have no mipmaps.
-- A GPU backend is optional and will be decided after performance measurements.
+- A GPU backend is optional and will be decided after performance measurements. Large blurs, shadows and rotated images can
+  run on the GPU with SDM's optional GPU package ([PERFORMANCE.md](PERFORMANCE.md), "GPU package").
 
 ### Text
 

@@ -173,8 +173,15 @@ namespace MS.Internal.WpfNt.Composition.Resources
 
         internal override void Apply(Layer layer, double scale)
         {
+            int radius = ScaledRadius(Radius, scale);
+            if (_data.KernelType == KernelType.Gaussian && Acceleration.Blurs(radius))
+            {
+                Acceleration.Blur(layer, radius);
+                return;
+            }
+
             uint[] texels = ReadTexels(layer);
-            Blur(texels, layer.Width, layer.Height, ScaledRadius(Radius, scale), _data.KernelType);
+            Blur(texels, layer.Width, layer.Height, radius, _data.KernelType);
             WriteTexels(layer, texels);
         }
     }
@@ -221,9 +228,16 @@ namespace MS.Internal.WpfNt.Composition.Resources
         internal override void Apply(Layer layer, double scale)
         {
             int w = layer.Width, h = layer.Height;
-            uint[] source = ReadTexels(layer);
             (int dx, int dy) = Offset(scale);
             uint color = ColorConversion.ToPremultipliedBgra(Color, Math.Clamp(Opacity, 0, 1));
+            int radius = ScaledRadius(BlurRadius, scale);
+            if (Acceleration.Blurs(radius))
+            {
+                ApplyBlurredAlpha(layer, radius, dx, dy, color);
+                return;
+            }
+
+            uint[] source = ReadTexels(layer);
 
             // The silhouette: the content's alpha, offset, in the shadow color.
             uint[] shadow = System.Buffers.ArrayPool<uint>.Shared.Rent(w * h);
@@ -247,7 +261,7 @@ namespace MS.Internal.WpfNt.Composition.Resources
                 }
             }
 
-            Blur(shadow, w, h, ScaledRadius(BlurRadius, scale), KernelType.Gaussian);
+            Blur(shadow, w, h, radius, KernelType.Gaussian);
 
             // The content over the shadow.
             for (int i = 0; i < w * h; i++)
@@ -259,6 +273,35 @@ namespace MS.Internal.WpfNt.Composition.Resources
 
             System.Buffers.ArrayPool<uint>.Shared.Return(shadow);
             WriteTexels(layer, source);
+        }
+
+        /// <summary>
+        /// The same shadow with SDM's blur (<see cref="Acceleration"/>), which blurs only the alpha: a quarter of the work.
+        /// The offset and the color come after it.
+        /// </summary>
+        private static void ApplyBlurredAlpha(Layer layer, int radius, int dx, int dy, uint color)
+        {
+            int w = layer.Width, h = layer.Height;
+            byte[] alpha = System.Buffers.ArrayPool<byte>.Shared.Rent(w * h);
+            Acceleration.BlurAlpha(layer, radius, alpha);
+            Span<uint> texels = layer.Texels;
+            int left = Math.Max(0, dx), right = Math.Min(w, w + dx);
+            for (int y = Math.Max(0, dy); y < Math.Min(h, h + dy); y++)
+            {
+                Span<uint> row = texels.Slice(y * w, w);
+                ReadOnlySpan<byte> shadow = alpha.AsSpan((y - dy) * w, w);
+                for (int x = left; x < right; x++)
+                {
+                    uint a = shadow[x - dx];
+                    if (a != 0)
+                    {
+                        uint c = row[x];
+                        row[x] = c + Layer.Scale(Layer.Scale(color, a + (a >> 7)), 256 - ((c >> 24) + (c >> 31)));
+                    }
+                }
+            }
+
+            System.Buffers.ArrayPool<byte>.Shared.Return(alpha);
         }
     }
 }
