@@ -18,6 +18,9 @@ on:
       ios:
         description: 'iPhone simulator: the steps (empty: not filmed)'
         default: ''
+      mac:
+        description: 'The runner of macOS and the iPhone: macos-latest (arm64) or macos-15-intel'
+        default: 'macos-latest'
 
 permissions:
   contents: read
@@ -56,7 +59,7 @@ jobs:
 
   macos:
     if: ${{ inputs.macos != '' }}
-    runs-on: macos-latest
+    runs-on: ${{ inputs.mac }}
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
@@ -68,7 +71,7 @@ jobs:
           python3 -m venv venv
           venv/bin/pip install -q pyobjc-framework-Quartz
           swift tools/tutorial/macos-display.swift 1280 720 || true
-      - run: dotnet publish tutorial/FirstApp/FirstApp -c Release -r osx-arm64 --self-contained -o app
+      - run: dotnet publish tutorial/FirstApp/FirstApp -c Release -r ${{ runner.arch == 'ARM64' && 'osx-arm64' || 'osx-x64' }} --self-contained -o app
       - name: Film
         env:
           STEPS: ${{ inputs.macos }}
@@ -117,7 +120,7 @@ jobs:
 
   ios:
     if: ${{ inputs.ios != '' }}
-    runs-on: macos-latest
+    runs-on: ${{ inputs.mac }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
@@ -137,7 +140,7 @@ jobs:
           read iphone ipad runtime < <(python3 tools/tutorial/simulators.py)
           echo "UDID=$iphone" >> "$GITHUB_ENV"
           xcrun simctl boot "$iphone" || true
-      - run: dotnet build tutorial/FirstApp/FirstApp.iOS -r iossimulator-arm64 -p:ValidateXcodeVersion=false
+      - run: dotnet build tutorial/FirstApp/FirstApp.iOS -r ${{ runner.arch == 'ARM64' && 'iossimulator-arm64' || 'iossimulator-x64' }} -p:ValidateXcodeVersion=false
       - name: Appium
         run: |
           npm install -g appium
