@@ -13,8 +13,8 @@ namespace MS.Internal.WpfNt.Rendering
     /// <summary>
     /// Large blurs, shadows and rotated images through SDM's operations that its optional GPU package
     /// (IceTeaGroup.SystemDrawing-NT.Gpu, <c>GpuAcceleration.Mode</c>) can take over: it runs each one on the GPU or on the
-    /// CPU, whichever it expects to be faster. Not used while the application has not turned the package on: then the
-    /// renderer draws as without it.
+    /// CPU, whichever it expects to be faster. While the application has not turned the package on, blurs and shadows still
+    /// use SDM's blur, on the CPU (much faster than the renderer's own); rotated images are drawn by the renderer.
     /// </summary>
     /// <remarks>
     /// The CPU form is SDM's too, not the renderer's own: both give the same pixels (to one level), so nothing shows which one
@@ -34,10 +34,10 @@ namespace MS.Internal.WpfNt.Rendering
         internal static bool IsOn => PixelAccelerator.Current is not null;
 
         /// <summary>
-        /// Whether a Gaussian blur of this radius goes to SDM. Its size does not count: a part of an element drawn again must
+        /// Whether a Gaussian blur of this radius goes to SDM, with the package or without it. Its size does not count: a part of an element drawn again must
         /// have the pixels of the whole.
         /// </summary>
-        internal static bool Blurs(int radius) => radius >= MinimumRadius && IsOn;
+        internal static bool Blurs(int radius) => radius >= MinimumRadius;
 
         /// <summary>Blurs a layer in place, with a standard deviation of a third of the radius as WPF.</summary>
         internal static void Blur(Layer layer, int radius) => Blur(layer, radius, null);

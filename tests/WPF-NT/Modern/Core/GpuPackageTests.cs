@@ -174,10 +174,10 @@ public sealed class GpuPackageTests : ModernTest
 
     /// <summary>
     /// Frames in bands on several threads, which share the layers and images, and partial frames equal one walk over the
-    /// whole frame (verification mode compares them).
+    /// whole frame (verification mode compares them), with the package and without it.
     /// </summary>
     [Test]
-    public void PackageOn_BandsAndPartialFramesEqualWholeRedraw()
+    public void PackageOnAndOff_BandsAndPartialFramesEqualWholeRedraw()
     {
         bool verify = Get<bool>("VerifyDirtyRegions");
         int threads = Get<int>("RenderThreads");
@@ -185,7 +185,10 @@ public sealed class GpuPackageTests : ModernTest
         Set("RenderThreads", 4);
         try
         {
-            WithPackage(gpu: false, () =>
+            Check();
+            WithPackage(gpu: false, Check);
+
+            void Check()
             {
                 int failures = Get<int>("VerifyFailures"), banded = Get<int>("BandedFrames");
                 var inner = new Rectangle { Width = 60, Height = 40, Fill = Brushes.Navy };
@@ -210,7 +213,7 @@ public sealed class GpuPackageTests : ModernTest
                 DoEvents(30);
                 Equal(failures, Get<int>("VerifyFailures"));
                 True(Get<int>("BandedFrames") > banded, "frames were drawn in bands");
-            });
+            }
         }
         finally
         {

@@ -252,6 +252,22 @@ back buffer per window, and presents it to the platform surface (`IPlatformSurfa
   layer. The frames are WPF's, paced by interlocked presentation; how they follow the display on Android and iOS is
   not measured yet.
 
+## Blurs and shadows
+
+Gaussian blurs of a radius of 6 device pixels or more (`BlurEffect`, `DropShadowEffect`) use SDM's blur (`Rendering/Acceleration.cs`),
+and the bands of a frame share the finished layer (`Rendering/SharedDrawings.cs`): the first band that needs it draws it. Before,
+each band blurred the whole layer again with a slower blur, which smaller radii and `KernelType.Box` still use. Against that
+blur the mean difference is about one level of 255 or less, the largest 8 levels.
+
+Median time of a frame, 1920x1080, headless, 4 cores, no GPU:
+
+| Element | Before | Now |
+|---|---|---|
+| 1600x900, `BlurEffect`, radius 30 | 692 to 705 ms | 13 to 22 ms |
+| 1600x900, `DropShadowEffect`, radius 30 | 727 ms | 12 to 21 ms |
+| 300x200, `DropShadowEffect`, radius 12 | 14 to 17 ms | 1.5 to 1.6 ms |
+| 80x30, `DropShadowEffect`, radius 8 | 1.3 to 1.4 ms | 0.8 to 1.0 ms |
+
 ## GPU package
 
 SDM's optional package `IceTeaGroup.SystemDrawing-NT.Gpu` (Windows with Direct3D 12, Linux with Vulkan) can do a few large
@@ -275,22 +291,14 @@ The package measures the computer and uses the GPU only where it expects it to b
 Everything else (text, shapes, gradients, layout of the frame) is drawn on the CPU as without it.
 
 - While the package is on, these operations use SDM's algorithms on the CPU too, so a frame looks the same wherever it was
-  drawn (`GpuPackageTests`). Against WPF NT's own blur the mean difference is below half a level of 255, the largest
-  6 levels on a hard edge. While it is off, nothing changes.
-- The bands of a frame share the finished layers and the sampled images (`Rendering/SharedDrawings.cs`): the GPU does one
-  operation at a time, and bands that each blurred the same layer would wait for the slowest one on the CPU.
-- A rotated image keeps a second copy of its pixels in memory while its texture lives.
+  drawn (`GpuPackageTests`). While it is off, blurs and shadows use SDM's blur as well, and rotated images are drawn by
+  WPF NT's renderer.
+- The bands of a frame share the sampled images as they share the layers of blurs and shadows
+  (`Rendering/SharedDrawings.cs`): the GPU does one operation at a time, and bands that each did the same one would wait for
+  the slowest one on the CPU.
+- While the package is on, a rotated image keeps a second copy of its pixels in memory while its texture lives.
 
-Median time of a frame, 1920x1080, headless, 4 cores, no GPU (with the package on, its CPU form did the work; a real GPU is
-not measured yet):
-
-| Scene | Package off | Package on |
-|---|---|---|
-| 1600x900 `BlurEffect`, radius 30 | 528 ms | 7 ms |
-| 1600x900 `DropShadowEffect`, radius 30 | 541 ms | 9 ms |
-| 1600x1000 image, rotated, drawn at 1500x900 | 11 ms | 8 ms |
-
-With the package off, each band blurs the whole layer again.
+The gain on a real GPU is not measured yet.
 
 ## Startup
 

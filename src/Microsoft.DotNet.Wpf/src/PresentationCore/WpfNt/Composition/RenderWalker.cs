@@ -588,7 +588,7 @@ namespace MS.Internal.WpfNt.Composition
 
             double scale = Scale(transform);
             EffectResource effect = visual.Effect;
-            if (Shared is not null && cache is null && _surface == _target)
+            if (Shared is not null && effect is (BlurEffectResource or DropShadowEffectResource) && cache is null && _surface == _target)
             {
                 // Bands that share: one draws the layer, every band composites its part of it.
                 Layer shared = Shared.GetLayer(visual, () =>

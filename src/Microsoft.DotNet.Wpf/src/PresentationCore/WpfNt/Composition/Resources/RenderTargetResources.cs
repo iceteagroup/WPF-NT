@@ -398,7 +398,7 @@ namespace MS.Internal.WpfNt.Composition.Resources
                         BitmapCacheStore caches = _regions.Caches;
 
                         // A band is drawn from further left when its rows need it: the area reaches the left side.
-                        using SharedDrawings shared = SharedDrawings.Create(System.Drawing.Rectangle.FromLTRB(0, dirty.Top, dirty.Right, dirty.Bottom));
+                        using var shared = new SharedDrawings(System.Drawing.Rectangle.FromLTRB(0, dirty.Top, dirty.Right, dirty.Bottom));
                         System.Threading.Tasks.Parallel.For(0, count, new System.Threading.Tasks.ParallelOptions { MaxDegreeOfParallelism = count }, i =>
                         {
                             int top = dirty.Top + (int)((long)dirty.Height * i / count), bottom = dirty.Top + (int)((long)dirty.Height * (i + 1) / count);
@@ -742,7 +742,7 @@ namespace MS.Internal.WpfNt.Composition.Resources
             byte[] pixels = _pixels;
             int width = _width, height = _height;
             RenderSurface[] surfaces = _bandSurfaces;
-            using SharedDrawings shared = SharedDrawings.Create(new System.Drawing.Rectangle(0, 0, width, height));
+            using var shared = new SharedDrawings(new System.Drawing.Rectangle(0, 0, width, height));
             System.Threading.Tasks.Parallel.For(0, count, new System.Threading.Tasks.ParallelOptions { MaxDegreeOfParallelism = count }, i =>
             {
                 int top = (int)((long)height * i / count), bottom = (int)((long)height * (i + 1) / count);

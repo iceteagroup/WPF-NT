@@ -9,9 +9,9 @@ using System.Threading;
 namespace MS.Internal.WpfNt.Rendering
 {
     /// <summary>
-    /// What the bands of a frame drawn on several threads draw once for all of them while the GPU package is on
-    /// (<see cref="Acceleration"/>): the layers of effects, and rotated images. The GPU does one operation at a time, so
-    /// bands that each blur the same layer would wait for the slowest CPU.
+    /// What the bands of a frame drawn on several threads draw once for all of them: the layers of blurs and shadows, which
+    /// each band would blur whole again, and, while the GPU package is on (<see cref="Acceleration"/>), rotated images. The
+    /// GPU does one operation at a time, so bands that each did the same one would wait for the slowest CPU.
     /// </summary>
     internal sealed class SharedDrawings : IDisposable
     {
@@ -19,16 +19,13 @@ namespace MS.Internal.WpfNt.Rendering
         private readonly ConcurrentDictionary<object, Lazy<uint[]>> _images = new();
 
         /// <param name="area">The device pixels the bands draw together.</param>
-        private SharedDrawings(Rectangle area)
+        internal SharedDrawings(Rectangle area)
         {
             Area = area;
         }
 
         /// <summary>Gets the device pixels the bands draw together.</summary>
         internal Rectangle Area { get; }
-
-        /// <summary>Returns the drawings to share between the bands of an area, or null while the GPU package is off.</summary>
-        internal static SharedDrawings Create(Rectangle area) => Acceleration.IsOn ? new SharedDrawings(area) : null;
 
         /// <summary>
         /// Returns the finished layer of a visual (null: nothing visible); the first band that asks draws it, the others wait. The layer is released
