@@ -14,6 +14,7 @@ began at.
 """
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -54,8 +55,10 @@ class Linux(Desktop):
 
     def window(self):
         window = run("xdotool", "search", "--name", TITLE, text=True).split()[-1]
-        shell = dict(line.split("=") for line in run("xdotool", "getwindowgeometry", "--shell", window, text=True).split())
-        return tuple(int(shell[k]) for k in ("X", "Y", "WIDTH", "HEIGHT"))
+        # xwininfo: with some window managers xdotool counts the title bar twice.
+        info = run("xwininfo", "-id", window, text=True)
+        return tuple(int(re.search(rf"{key}:\s+(-?\d+)", info)[1])
+                     for key in ("Absolute upper-left X", "Absolute upper-left Y", "Width", "Height"))
 
     def move(self, x, y):
         run("xdotool", "mousemove", str(round(x)), str(round(y)))
@@ -98,6 +101,11 @@ class Windows(Desktop):
         if not window:
             raise SystemExit("no window " + TITLE)
         self.user32.SetForegroundWindow(wintypes.HWND(window))
+        frame = wintypes.RECT()
+        self.user32.GetWindowRect(wintypes.HWND(window), ctypes.byref(frame))
+        screen = [self.user32.GetSystemMetrics(i) for i in (0, 1)]
+        self.user32.SetWindowPos(wintypes.HWND(window), None, (screen[0] - frame.right + frame.left) // 2,
+                                 (screen[1] - 48 - frame.bottom + frame.top) // 2, 0, 0, 0x5)  # centered, same size
         r = wintypes.RECT()
         self.user32.GetClientRect(wintypes.HWND(window), ctypes.byref(r))
         corner = wintypes.POINT(0, 0)

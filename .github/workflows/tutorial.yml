@@ -50,6 +50,8 @@ jobs:
           powershell -Command "(New-Object -ComObject Shell.Application).MinimizeAll()"
           app/FirstApp.exe &
           sleep 8
+          # The runner's own message about its paging file.
+          python -c "import ctypes; u = ctypes.windll.user32; w = u.FindWindowW('#32770', None); w and u.PostMessageW(w, 0x10, 0, 0)"
           python tools/tutorial/record.py windows out "$STEPS"
       - uses: actions/upload-artifact@v4
         if: always()
@@ -95,7 +97,7 @@ jobs:
         with:
           dotnet-version: 10.0.x
       - run: dotnet workload install android
-      - run: dotnet build tutorial/FirstApp/FirstApp.Android -c Release -p:RuntimeIdentifier=android-x64
+      - run: dotnet build tutorial/FirstApp/FirstApp.Android -c Debug -p:EmbedAssembliesIntoApk=true -p:RuntimeIdentifier=android-x64
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
