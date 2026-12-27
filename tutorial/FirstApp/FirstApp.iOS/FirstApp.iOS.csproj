@@ -1,0 +1,30 @@
+<Project Sdk="IceTeaGroup.WPF-NT/1.0.0-preview.16">
+
+  <!--
+    FirstApp on iOS and iPadOS: the sources of ../FirstApp on the WPF NT iOS backend, hosted by AppDelegate.
+      dotnet build -r iossimulator-arm64        (macOS with Xcode and the ios workload)
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-ios</TargetFramework>
+    <SupportedOSPlatformVersion>15.0</SupportedOSPlatformVersion>
+    <OutputType>Exe</OutputType>
+    <ApplicationId>com.companyname.firstapp</ApplicationId>
+    <ApplicationTitle>FirstApp</ApplicationTitle>
+    <ApplicationVersion>1</ApplicationVersion>
+    <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>FirstApp</RootNamespace>
+    <AssemblyName>FirstApp</AssemblyName>
+    <EnableDefaultPageItems>false</EnableDefaultPageItems>
+    <EnableDefaultApplicationDefinition>false</EnableDefaultApplicationDefinition>
+  </PropertyGroup>
+
+  <!-- The app: every source file and XAML page of ../FirstApp but its own project files. -->
+  <ItemGroup>
+    <Compile Include="../FirstApp/**/*.cs" Exclude="../FirstApp/obj/**;../FirstApp/bin/**" Link="App/%(RecursiveDir)%(Filename)%(Extension)" />
+    <ApplicationDefinition Include="../FirstApp/App.xaml" Link="App.xaml" Generator="MSBuild:Compile" />
+    <Page Include="../FirstApp/**/*.xaml" Exclude="../FirstApp/App.xaml;../FirstApp/obj/**;../FirstApp/bin/**" Link="App/%(RecursiveDir)%(Filename)%(Extension)" Generator="MSBuild:Compile" />
+  </ItemGroup>
+
+</Project>

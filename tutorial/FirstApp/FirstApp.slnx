@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="FirstApp/FirstApp.csproj" />
+  <Project Path="FirstApp.Browser/FirstApp.Browser.csproj" />
+  <Project Path="FirstApp.Android/FirstApp.Android.csproj" />
+  <Project Path="FirstApp.iOS/FirstApp.iOS.csproj" />
+</Solution>
