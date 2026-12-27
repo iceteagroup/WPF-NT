@@ -28,9 +28,9 @@
 
   <!-- The app: every source file and XAML page of ../FirstApp but its own project files. -->
   <ItemGroup>
-    <Compile Include="../FirstApp/**/*.cs" Exclude="../FirstApp/obj/**;../FirstApp/bin/**" Link="App/%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="../FirstApp/**/*.cs" Exclude="../FirstApp/obj/**;../FirstApp/bin/**" Link="%(RecursiveDir)%(Filename)%(Extension)" />
     <ApplicationDefinition Include="../FirstApp/App.xaml" Link="App.xaml" Generator="MSBuild:Compile" />
-    <Page Include="../FirstApp/**/*.xaml" Exclude="../FirstApp/App.xaml;../FirstApp/obj/**;../FirstApp/bin/**" Link="App/%(RecursiveDir)%(Filename)%(Extension)" Generator="MSBuild:Compile" />
+    <Page Include="../FirstApp/**/*.xaml" Exclude="../FirstApp/App.xaml;../FirstApp/obj/**;../FirstApp/bin/**" Link="%(RecursiveDir)%(Filename)%(Extension)" Generator="MSBuild:Compile" />
   </ItemGroup>
 
 </Project>
