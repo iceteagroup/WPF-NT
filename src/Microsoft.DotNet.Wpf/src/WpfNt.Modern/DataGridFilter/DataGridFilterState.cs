@@ -89,6 +89,9 @@ internal sealed class DataGridFilterState
 
     internal bool ShowsRow => DataGridFilter.GetShowFilterRow(_grid);
 
+    /// <summary>The fixed height that the theme or the application gives the headers, for the line of their texts; 0: none.</summary>
+    internal double HeaderHeight { get; private set; }
+
     internal static DataGridFilterState Of(DataGrid grid)
     {
         if (grid.GetValue(DataGridFilter.StateProperty) is DataGridFilterState state)
@@ -102,6 +105,8 @@ internal sealed class DataGridFilterState
         state.OnSourceChanged();
         grid.Columns.CollectionChanged += state.OnColumnsChanged;
         grid.PreviewKeyDown += state.OnPreviewKeyDown;
+        // The theme's styles come with the tree that the grid is put into.
+        grid.Loaded += (s, e) => state.OnLoaded();
         return state;
     }
 
@@ -243,6 +248,7 @@ internal sealed class DataGridFilterState
     /// <summary>Puts the filter parts into the headers, or takes them out again.</summary>
     internal void UpdateHeaders()
     {
+        UpdateHeaderHeight();
         bool shows = ShowsMenus || ShowsRow;
         foreach (DataGridColumn column in _templates.Keys.Where(c => !shows || !_grid.Columns.Contains(c)).ToList())
         {
@@ -278,6 +284,21 @@ internal sealed class DataGridFilterState
         }
 
         Updated?.Invoke();
+    }
+
+    // Some themes give the headers a fixed height, which has no room for the filter row.
+    private void UpdateHeaderHeight()
+    {
+        if (ShowsRow && double.IsFinite(_grid.ColumnHeaderHeight))
+        {
+            HeaderHeight = _grid.ColumnHeaderHeight;
+            _grid.SetCurrentValue(DataGrid.ColumnHeaderHeightProperty, double.NaN);
+        }
+        else if (!ShowsRow && HeaderHeight > 0)
+        {
+            HeaderHeight = 0;
+            _grid.InvalidateProperty(DataGrid.ColumnHeaderHeightProperty);
+        }
     }
 
     private static DataGridFilterHeader Header(DependencyObject parent, DataGridColumn column)
@@ -338,6 +359,14 @@ internal sealed class DataGridFilterState
         else
         {
             Updated?.Invoke();
+        }
+    }
+
+    private void OnLoaded()
+    {
+        if (ShowsRow && double.IsFinite(_grid.ColumnHeaderHeight))
+        {
+            UpdateHeaders();
         }
     }
 

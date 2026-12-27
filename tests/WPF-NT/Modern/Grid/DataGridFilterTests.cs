@@ -678,14 +678,79 @@ public sealed class DataGridFilterTests : GridTest
         }
     }
 
+    /// <summary>The filter row and the menu in every theme, light and dark, one of them at 150% and one right to left.</summary>
     [Test]
     public void Snapshots()
     {
-        SnapshotThemes("Grid", "DataGridFilter", 840, 480, () => Grid(Orders(), row: true), interact: (window, content) =>
+        foreach (string theme in new[] { "None", "Light", "Dark", "Bootstrap.Light", "Bootstrap.Dark", "Breeze.Light", "Breeze.Dark", "Neumorphic.Light", "Neumorphic.Dark", "Android.Light", "Android.Dark", "iOS.Light", "iOS.Dark" })
         {
-            DataGridFilter.GetFilters((DataGrid)content).Set("Total", ">0");
-            DoEvents(100);
-            Snapshot(window, "Grid", "DataGridFilter.row." + (ModernTheme.GetIsDark(content) ? "dark" : "light"));
-        });
+            double scale = Windowing.Scale;
+            try
+            {
+                Windowing.Scale = theme == "Dark" ? 1.5 : 1;
+                Snapshot(theme);
+            }
+            finally
+            {
+                Windowing.Scale = scale;
+            }
+        }
+    }
+
+    private void Snapshot(string theme)
+    {
+        string[] cities = ["Berlin", "Bern", "Genève", "Lima", "London", "Luleå", "Madrid", "Oslo", "Seattle", "Torino", "Warszawa"];
+        var orders = new ObservableCollection<Order>(Enumerable.Range(0, 200).Select(i => new Order
+        {
+            Id = 11000 + i, Customer = "Customer " + (i % 17), Place = i % 23 == 0 ? null : new() { City = cities[i * 7 % 11] }, Total = i * 13.37m % 900,
+            Date = new DateTime(2026, 1, 1).AddDays(i), Paid = i % 3 == 0, Status = (Status)(i % 3),
+        }));
+        DataGrid grid = Grid(orders, row: true);
+        grid.Margin = new Thickness(12);
+        grid.GridLinesVisibility = DataGridGridLinesVisibility.Horizontal;
+        foreach (DataGridColumn column in grid.Columns)
+        {
+            column.Width = new DataGridLength(column.Width.Value * 1.15);
+        }
+
+        var window = new Window { Width = 960, Height = 560, WindowStyle = WindowStyle.None, Content = grid, FlowDirection = theme == "Breeze.Light" ? FlowDirection.RightToLeft : FlowDirection.LeftToRight };
+        window.ThemeMode = (ThemeMode)new ThemeModeConverter().ConvertFromInvariantString(theme);
+        window.Show();
+        DataGridFilter.GetFilters(grid).Set("Total", ">=100");
+        HeadlessWindow main = Windowing.Windows.Last();
+        WaitForFrame(main, 0);
+        DoEvents(200);
+        True(DataGridFilter.OpenMenu(grid, grid.Columns[2]));
+        DoEvents(400);
+        Border menu = Menu(grid);
+        True(menu is not null, $"{theme}: the menu opened");
+        FindAll<ListBox>(menu)[0].Items.OfType<FilterValue>().ElementAt(1).IsChecked = false;
+        DoEvents(100);
+        HeadlessWindow popup = Windowing.Windows.Last();
+        (byte[] pixels, int width, int height) = main.GetFrame().Value;
+        (byte[] over, int w, int h) = popup.GetFrame().Value;
+        Compose((byte[])pixels.Clone(), width, height, over, w, h, popup.ScreenPosition.X - main.ScreenPosition.X, popup.ScreenPosition.Y - main.ScreenPosition.Y, theme);
+        window.Close();
+        DoEvents();
+    }
+
+    private static void Compose(byte[] pixels, int width, int height, byte[] over, int w, int h, int left, int top, string name)
+    {
+        for (int y = Math.Max(0, -top); y < Math.Min(h, height - top); y++)
+        {
+            for (int x = Math.Max(0, -left); x < Math.Min(w, width - left); x++)
+            {
+                int s = ((y * w) + x) * 4, d = (((y + top) * width) + x + left) * 4;
+                int rest = 255 - over[s + 3];
+                for (int c = 0; c < 4; c++)
+                {
+                    pixels[d + c] = (byte)Math.Min(255, over[s + c] + (pixels[d + c] * rest / 255));
+                }
+            }
+        }
+
+        string path = Path.Combine(SnapshotDirectory, "Grid", $"DataGridFilter.{name}.png");
+        Directory.CreateDirectory(Path.GetDirectoryName(path));
+        Png.Write(path, pixels, width, height);
     }
 }

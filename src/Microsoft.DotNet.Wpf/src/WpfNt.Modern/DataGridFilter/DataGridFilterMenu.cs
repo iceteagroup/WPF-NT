@@ -87,7 +87,7 @@ internal sealed class DataGridFilterMenu
             panel.Children.Add(_search);
         }
 
-        _all = new CheckBox { Content = state.Text("AllText"), Margin = new Thickness(5, 2, 4, 4) };
+        _all = new CheckBox { Content = state.Text("AllText"), VerticalContentAlignment = VerticalAlignment.Center, Margin = new Thickness(5, 2, 4, 4) };
         _all.Click += (s, e) => CheckAll(_all.IsChecked == true);
         panel.Children.Add(_all);
 
@@ -209,6 +209,7 @@ internal sealed class DataGridFilterMenu
         check.SetBinding(ToggleButton.IsCheckedProperty, new Binding(nameof(FilterValue.IsChecked)));
         check.SetValue(UIElement.FocusableProperty, false);
         check.SetValue(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Center);
+        check.SetValue(Control.VerticalContentAlignmentProperty, VerticalAlignment.Center);
         check.SetBinding(AutomationProperties.NameProperty, new Binding(nameof(FilterValue.Text)) { Mode = BindingMode.OneTime });
         check.SetValue(ContentControl.ContentTemplateProperty, LineTemplate());
         check.SetBinding(ContentControl.ContentProperty, new Binding(nameof(FilterValue.Text)) { Mode = BindingMode.OneTime });

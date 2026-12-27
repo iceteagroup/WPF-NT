@@ -30,6 +30,7 @@ internal sealed class DataGridFilterHeader : Grid
     private Control _box;
     private DataGridColumnHeader _header;
     private DataGridFilterMenu _menu;
+    private VerticalAlignment _verticalAlignment;
     private bool _updating;
 
     public DataGridFilterHeader()
@@ -181,6 +182,7 @@ internal sealed class DataGridFilterHeader : Grid
                     _header = header;
                     _content.HorizontalAlignment = header.HorizontalContentAlignment;
                     header.SetCurrentValue(Control.HorizontalContentAlignmentProperty, HorizontalAlignment.Stretch);
+                    _verticalAlignment = header.VerticalContentAlignment;
                 }
 
                 break;
@@ -207,6 +209,7 @@ internal sealed class DataGridFilterHeader : Grid
             if (header.ContentTemplate?.VisualTree?.Type != typeof(DataGridFilterHeader))
             {
                 header.InvalidateProperty(Control.HorizontalContentAlignmentProperty);
+                header.InvalidateProperty(Control.VerticalContentAlignmentProperty);
             }
         }
     }
@@ -238,6 +241,15 @@ internal sealed class DataGridFilterHeader : Grid
             _button.IsActive = filter is { IsEmpty: false };
             AutomationProperties.SetName(_button, name);
             AutomationProperties.SetItemStatus(_button, filter is null ? "" : Describe(state, filter));
+        }
+
+        // With a filter row the texts are in one line and the boxes below them in another, whatever each header has.
+        if (_header is { } header)
+        {
+            header.SetCurrentValue(Control.VerticalContentAlignmentProperty, state.ShowsRow ? VerticalAlignment.Stretch : _verticalAlignment);
+            RowDefinitions[0].Height = state.ShowsRow ? GridLength.Auto : new GridLength(1, GridUnitType.Star);
+            RowDefinitions[0].MinHeight = state.ShowsRow ? Math.Max(0, state.HeaderHeight - header.Padding.Top - header.Padding.Bottom - 2) : 0;
+            RowDefinitions[1].Height = state.ShowsRow ? new GridLength(1, GridUnitType.Star) : GridLength.Auto;
         }
 
         UpdateBox(state, reader, filter, name);
@@ -282,7 +294,9 @@ internal sealed class DataGridFilterHeader : Grid
         {
             if (check)
             {
-                var box = new FilterCheckBox { HorizontalAlignment = _content.HorizontalAlignment };
+                var box = new FilterCheckBox { HorizontalAlignment = _content.HorizontalAlignment, VerticalAlignment = VerticalAlignment.Center };
+                // The theme's check box: its style is not found for a class of our own.
+                box.SetResourceReference(StyleProperty, typeof(CheckBox));
                 box.Checked += OnBoxChanged;
                 box.Unchecked += OnBoxChanged;
                 box.Indeterminate += OnBoxChanged;
@@ -290,7 +304,7 @@ internal sealed class DataGridFilterHeader : Grid
             }
             else
             {
-                var box = new TextBox { MinWidth = 0, FontWeight = FontWeights.Normal, VerticalContentAlignment = VerticalAlignment.Center };
+                var box = new TextBox { MinWidth = 0, VerticalAlignment = VerticalAlignment.Center, FontWeight = FontWeights.Normal, VerticalContentAlignment = VerticalAlignment.Center };
                 box.TextChanged += OnBoxChanged;
                 box.LostKeyboardFocus += (s, e) => ApplyBox();
                 _box = box;
