@@ -20,14 +20,18 @@ cd FirstApp
 
 Now add [the two windows](README.md#the-code-of-the-two-windows) to the inner `FirstApp` folder.
 
-Run the app in the iPhone simulator:
+Build the app, then run it in the iPhone simulator. They are two commands, because the second one does not build:
 
 ```bash
+dotnet build FirstApp.iOS
 dotnet build FirstApp.iOS -t:Run
 ```
 
 > **The build stops with "timestamps differ by 182 seconds - check your system clock"?** Your clock is fine. The message is
-> about a file of the .NET iOS tools (`libmono-component-hot_reload.dylib`). Run the same command again: the second build works.
+> about a file of the .NET iOS tools (`libmono-component-hot_reload.dylib`). Run the build again: the second time it works.
+
+> **"The app must be built before the arguments to launch the app using mlaunch can be computed"?** The build did not
+> finish. Run the first command until it says `Build succeeded`, then the second.
 
 ![The app running](images/ios-order.png)
 
