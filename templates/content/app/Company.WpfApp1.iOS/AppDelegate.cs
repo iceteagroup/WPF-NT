@@ -12,10 +12,8 @@ public sealed class AppDelegate : WpfNtAppDelegate
 
     protected override void OnStartWpf()
     {
+        // The application then starts as on the desktop and shows its main window. Do not call Run: iOS runs it.
         var app = new App();
         app.InitializeComponent();
-        var window = new MainWindow();
-        app.MainWindow = window;
-        window.Show();
     }
 }
