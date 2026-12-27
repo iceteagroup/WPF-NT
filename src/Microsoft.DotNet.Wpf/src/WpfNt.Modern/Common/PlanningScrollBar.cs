@@ -231,6 +231,18 @@ internal sealed class PlanningScrollBar
     /// <summary>The thumb as drawn over the owner's content (empty when hidden).</summary>
     internal Rect ThumbArea => !IsNeeded || Bounds.IsEmpty ? Rect.Empty : PaintedThumb();
 
+    /// <summary>The bar, for the page of the remote backend to drag its thumb (<see cref="WpfNt.Windows.Controls.ScrollArea.Bars"/>).</summary>
+    internal (bool Vertical, Rect Track, Rect Thumb) DragParts
+    {
+        get
+        {
+            Rect thumb = ThumbArea;
+            return (Vertical, thumb.IsEmpty ? thumb
+                : Vertical ? new Rect(thumb.X, Bounds.Y + 2, thumb.Width, Math.Max(0, Bounds.Height - 4))
+                : new Rect(Bounds.X + 2, thumb.Y, Math.Max(0, Bounds.Width - 4), thumb.Height), thumb);
+        }
+    }
+
     private Rect PaintedThumb()
     {
         Rect thumb = ThumbBounds;

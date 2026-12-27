@@ -1305,6 +1305,7 @@ public partial class SchedulerView : WpfNt.Windows.Controls.IScrollAreaElement
             Position = new Point(_hScroll.Value, _vScroll.Value),
             Maximum = new Point(_hScroll.IsNeeded ? _hScroll.MaxValue : 0, _vScroll.IsNeeded ? _vScroll.MaxValue : 0),
             Wheel = _vScroll.IsNeeded ? _vScroll.SmallChange : 0,
+            Bars = [_hScroll.DragParts, _vScroll.DragParts],
         });
     }
 

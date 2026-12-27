@@ -31,7 +31,8 @@ public sealed class RemotePlatform : IPlatform, IWindowingPlatform
         EventResize = 7, EventClipboard = 8, EventPageFocus = 9, EventVisibility = 10, EventWindowMove = 11, EventWindowClose = 12,
         EventColorScheme = 13, EventTouch = 14, EventTouchUi = 15, EventFilesPicked = RemoteHost.EventFilesPicked,
         EventDrag = RemoteHost.EventDrag, EventDrop = RemoteHost.EventDrop, EventFling = 20, EventWebView = 21,
-        EventTextEdit = 22, EventTextSelect = 23, EventTextScroll = 24;
+        EventTextEdit = 22, EventTextSelect = 23, EventTextScroll = 24,
+        EventSequence = 25; // only numbers the input before it (AppliedInput)
 
     private readonly List<RemoteWindow> _windows = new(); // bottom to top
     private readonly ConcurrentQueue<Action> _posted = new();
@@ -328,7 +329,7 @@ public sealed class RemotePlatform : IPlatform, IWindowingPlatform
         }
 
         int type = (int)e[0];
-        if (type is EventTouch or EventWheel or EventFling or EventTextScroll && e[7] > AppliedInput)
+        if (type is EventTouch or EventWheel or EventFling or EventTextScroll or EventSequence && e[7] > AppliedInput)
         {
             AppliedInput = (long)e[7];
         }

@@ -380,6 +380,7 @@ public abstract class WorkflowControl : ModernControl, WpfNt.Windows.Controls.IS
                 Maximum = new Point(0, MaxScroll),
                 Wheel = LineStep * 2,
                 Thumbs = [ThumbRect()],
+                Bars = [DragParts()],
             });
         }
     }
@@ -433,6 +434,13 @@ public abstract class WorkflowControl : ModernControl, WpfNt.Windows.Controls.IS
         Rect view = ContentViewport(RenderSize);
         Thickness inset = ScrollInset;
         return new Rect(view.Right - ScrollBarWidth - inset.Right, view.Top + inset.Top, ScrollBarWidth, Math.Max(0, view.Height - inset.Top - inset.Bottom));
+    }
+
+    private (bool Vertical, Rect Track, Rect Thumb) DragParts()
+    {
+        Rect track = TrackRect();
+        Rect thumb = ThumbRect();
+        return (true, new Rect(thumb.X, track.Y, thumb.Width, track.Height), thumb);
     }
 
     private Rect ThumbRect()

@@ -18,6 +18,7 @@ const EV = {
   POINTER: 1, WHEEL: 2, LEAVE: 3, KEY: 4, TEXT: 5, COMPOSITION: 6, RESIZE: 7, CLIPBOARD: 8, PAGEFOCUS: 9, VISIBILITY: 10,
   WINDOWMOVE: 11, WINDOWCLOSE: 12, COLORSCHEME: 13, TOUCH: 14, TOUCHUI: 15, FILESPICKED: 16, DRAG: 17, DROP: 18,
   CLIPBOARDREAD: 19, FLING: 20, WEBVIEW: 21, TEXTEDIT: 22, TEXTSELECT: 23, TEXTSCROLL: 24,
+  SEQ: 25,
 };
 // A finger that moves less than this (CSS pixels) between down and up is a tap (the soft keyboard rule below).
 const TAP_SLOP = 10;
@@ -54,7 +55,11 @@ const state = {
   dropEffect: 'copy',  // the server's answer to the last drag event (setDropEffect)
   dragging: false,     // files or text from outside are being dragged over the page
   uploadLimit: 40 * 1024 * 1024, // the most the page uploads at once (setUploadLimit)
-  seq: 0,              // the last sequence number given to a touch, wheel or fling event
+  // The last sequence number given to a touch, wheel or fling event. It starts from the clock, so a reloaded page
+  // counts on from the old one: the server's session remembers the highest number it applied.
+  seq: Date.now() >>> 0,
+  keyListener: null,   // the page's local scrolling under the keys
+  barListener: null,   // and under a dragged scroll bar thumb
   wheelListener: null, // the page's local scrolling under the wheel (wpf-nt-remote.js)
   touchListener: null, // and under a finger
   audio: null,         // the AudioContext of the system sounds (playSystemSound), made at the first sound
@@ -103,6 +108,12 @@ export function windowPoint(x, y) {
   }
 
   return null;
+}
+
+/** The page's local scrolling under a key (keys, seq) and a dragged scroll bar thumb (kind, window, x, y, seq). */
+export function setScrollBarListeners(key, bar) {
+  state.keyListener = key;
+  state.barListener = bar;
 }
 
 /**
@@ -445,6 +456,9 @@ export function init() {
     if (e.pointerType === 'mouse' || e.isPrimary) {
       try { desktop.setPointerCapture(e.pointerId); } catch { /* the pointer is gone */ }
       push(EV.POINTER, 1, e.clientX, e.clientY, e.button, modifiers(e), e.timeStamp | 0, pointerType(e));
+      if (e.button === 0) {
+        state.barListener?.('down', e.clientX, e.clientY, 0);
+      }
     }
 
     e.preventDefault();
@@ -490,6 +504,10 @@ export function init() {
       } else {
         push(EV.POINTER, 0, e.clientX, e.clientY, -1, modifiers(e), e.timeStamp | 0, pointerType(e));
       }
+
+      if (e.buttons & 1) {
+        state.barListener?.('move', e.clientX, e.clientY, inputSeq());
+      }
     }
   });
   const up = (kind) => (e) => {
@@ -520,6 +538,7 @@ export function init() {
 
     if (e.pointerType === 'mouse' || e.isPrimary) {
       push(EV.POINTER, kind, e.clientX, e.clientY, e.button, modifiers(e), e.timeStamp | 0, pointerType(e));
+      state.barListener?.('up');
     }
   };
   desktop.addEventListener('pointerup', up(2));
@@ -1037,11 +1056,22 @@ function onKeyDown(e) {
   }
 
   push(EV.KEY, 1, vk, e.repeat ? 1 : 0, modifiers(e) | (e.metaKey ? 2 : 0));
+  if (vk >= 33 && vk <= 40 && state.keyListener) {
+    state.keyListener(vk | (e.shiftKey ? 0x10000 : 0) | (e.ctrlKey || e.metaKey ? 0x20000 : 0) | (e.altKey ? 0x40000 : 0), inputSeq());
+  }
+
   const printable = e.key && e.key.length === 1 && (!ctrl || altGr) && !(e.altKey && !altGr);
   if (!printable) {
     // Keys that would make the browser act (Tab, arrows, F keys, Ctrl+letter, Alt): WPF's alone.
     e.preventDefault();
   }
+}
+
+/** Numbers the input sent just before: the server says with its frames that it applied it (local scrolling). */
+function inputSeq() {
+  const seq = ++state.seq;
+  push(EV.SEQ, 0, 0, 0, 0, 0, 0, seq);
+  return seq;
 }
 
 function releasePaste() {

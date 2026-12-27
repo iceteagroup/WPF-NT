@@ -781,6 +781,7 @@ public partial class OrgChart : WpfNt.Windows.Controls.IScrollAreaElement
             WheelSideways = _hScroll.IsNeeded ? _hScroll.SmallChange : 0,
             WheelTurns = !_vScroll.IsNeeded,
             Thumbs = [_hScroll.ThumbArea, _vScroll.ThumbArea],
+            Bars = [_hScroll.DragParts, _vScroll.DragParts],
         });
     }
 

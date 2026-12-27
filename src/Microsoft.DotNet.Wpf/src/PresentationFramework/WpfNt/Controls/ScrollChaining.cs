@@ -70,6 +70,9 @@ namespace WpfNt.Windows.Controls
 
         /// <summary>Gets the scroll bar thumbs drawn over what moves.</summary>
         public IReadOnlyList<Rect> Thumbs { get; init; } = [];
+
+        /// <summary>Gets the scroll bars whose thumb the mouse drags: where the thumb runs and where it is, as drawn (empty: hidden).</summary>
+        public IReadOnlyList<(bool Vertical, Rect Track, Rect Thumb)> Bars { get; init; } = [];
     }
 
     /// <summary>

@@ -231,11 +231,14 @@ async function start() {
 function connect() {
   showStatus(opened ? 'Reconnecting…' : 'Connecting…');
   const ws = new WebSocket(address());
+  const started = performance.now();
   ws.binaryType = 'arraybuffer';
   socket = ws;
   ws.onopen = () => {
     retries = 0;
     opened = true;
+    // Connecting took two round trips: on a slow connection, local scrolls wait that long for their frames.
+    scrolling.roundTripMs = performance.now() - started;
     hideStatus();
     // The server sends its whole state again: the windows of the previous connection go (some may be gone since), or
     // they would be there twice.
@@ -528,6 +531,24 @@ const scrolling = createLocalScrolling({ images, surface: wf.surface, pushFling:
   },
 });
 
+let barDrag = null;   // the window point a scroll bar thumb may have been taken at
+wf.setScrollBarListeners(
+  (keys, seq) => scrolling.onKey(keys, seq),
+  (kind, x, y, seq) => {
+    // The page's coordinates: the window the thumb was taken in keeps them for the whole drag.
+    if (kind === 'down') {
+      const at = wf.windowPoint(x, y);
+      barDrag = at && { ...at, px: x, py: y };
+      if (barDrag) {
+        scrolling.onBarDown(at.id, at.x, at.y);
+      }
+    } else if (kind === 'up') {
+      barDrag = null;
+      scrolling.onBarUp();
+    } else if (barDrag) {
+      scrolling.onBarMove(barDrag.x + (x - barDrag.px) * barDrag.scale, barDrag.y + (y - barDrag.py) * barDrag.scale, seq);
+    }
+  });
 wf.setWheelListener((x, y, dx, dy, seq, time) => {
   const at = wf.windowPoint(x, y);
   if (at) {
