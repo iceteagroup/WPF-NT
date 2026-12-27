@@ -1,0 +1,11 @@
+<Project>
+  <!--
+    For the tutorial's Android job, with IceTeaGroup.WPF-NT up to 1.0.0-preview.16: its translations were packaged twice
+    (XAWAS7004). Later packages do this themselves (WpfNt.App.targets).
+  -->
+  <Target Name="TutorialPackageTranslationsOnce" BeforeTargets="_ResolveSatellitePaths">
+    <ItemGroup>
+      <ReferenceSatellitePaths Remove="@(ReferenceSatellitePaths)" />
+    </ItemGroup>
+  </Target>
+</Project>
