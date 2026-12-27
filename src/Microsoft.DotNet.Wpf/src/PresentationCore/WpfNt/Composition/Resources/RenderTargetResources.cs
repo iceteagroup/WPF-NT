@@ -170,8 +170,8 @@ namespace MS.Internal.WpfNt.Composition.Resources
                 case MILCMD.MilCmdHwndTargetCreate:
                 {
                     var cmd = (DUCE.MILCMD_HWNDTARGET_CREATE*)data;
+                    // With the reference that PlatformWindowTarget took for the command.
                     _surface = NativeObject.FromPointer<PlatformSurfaceReference>((IntPtr)(long)cmd->hwnd);
-                    _surface.AddRef();
                     s_bySurface.AddOrUpdate(_surface.Surface, this);
                     _width = (int)cmd->width;
                     _height = (int)cmd->height;

@@ -609,6 +609,12 @@ namespace MS.Internal.WpfNt.Composition
                                 Interlocked.Increment(ref ServerResource.s_contentEpoch);
                             }
                         }
+                        else if (type == MILCMD.MilCmdHwndTargetCreate)
+                        {
+                            // The window closed before this command was committed, and its target went with the out-of-band
+                            // channel. Nothing takes over the reference that the command carries (PlatformWindowTarget).
+                            Interop.NativeObject.FromPointer<PlatformSurfaceReference>((IntPtr)(long)((DUCE.MILCMD_HWNDTARGET_CREATE*)command)->hwnd).Release();
+                        }
 
                         break;
                     }
