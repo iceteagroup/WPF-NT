@@ -54,7 +54,9 @@ const state = {
   dropEffect: 'copy',  // the server's answer to the last drag event (setDropEffect)
   dragging: false,     // files or text from outside are being dragged over the page
   uploadLimit: 40 * 1024 * 1024, // the most the page uploads at once (setUploadLimit)
-  seq: 0,              // the last sequence number given to a touch, wheel or fling event
+  // The last sequence number given to a touch, wheel or fling event. It starts from the clock, so a reloaded page
+  // counts on from the old one: the server's session remembers the highest number it applied.
+  seq: Date.now() >>> 0,
   wheelListener: null, // the page's local scrolling under the wheel (wpf-nt-remote.js)
   touchListener: null, // and under a finger
   audio: null,         // the AudioContext of the system sounds (playSystemSound), made at the first sound
