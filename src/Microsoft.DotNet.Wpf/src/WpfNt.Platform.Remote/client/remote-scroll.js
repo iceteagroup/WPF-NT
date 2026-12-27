@@ -35,8 +35,9 @@ const NOTCH = 120;            // wheel units
 const TOUCH_SLOP = 8;         // CSS pixels (the sum of both axes) a finger moves before a press becomes a pan
 const WHEEL_TRANSACTION_MS = 400;
 // A local scroll the server's frames never acknowledged (it did not repaint) is forgotten after four times the time the
-// server takes to acknowledge one (measured), within these bounds.
-const STALE_MIN_MS = 500, STALE_MAX_MS = 4000;
+// server takes to acknowledge one (measured), within these bounds. On a slow connection the first one can be forgotten
+// too early: the frame that applies it later tells how slow the connection is.
+const STALE_MIN_MS = 500, STALE_MAX_MS = 30000;
 // The strip the server has not sent yet has the region's color, and shimmers when its rows are later than this: on a fast
 // connection it lasts a few frames, where a shimmer would flicker.
 const PAGE_SPEED = 0.3;       // CSS pixels per ms: a finger faster than this turns the page
@@ -129,7 +130,20 @@ export function createLocalScrolling(host, rules) {
       r.imageX = r.posX;
       r.imageY = old ? old.imageY + linesToPixels(old, r.posY - old.posY) : (r.flags & LINES ? r.posY * r.line : r.posY);
       r.pending = [];
+      r.forgotten = [];
       let acknowledged = false;
+      const scrolled = old && (old.posX !== r.posX || old.posY !== r.posY);
+      for (const step of old?.forgotten ?? []) {
+        if (step.seq > applied) {
+          if (now - step.time <= STALE_MAX_MS) {
+            r.forgotten.push(step);
+          }
+        } else if (scrolled) {
+          // Forgotten too early: the server is this slow.
+          ackMs = Math.max(ackMs, now - step.time);
+        }
+      }
+
       for (const step of old?.pending ?? []) {
         if (step.seq > applied) {
           r.pending.push(step);
@@ -583,7 +597,10 @@ export function createLocalScrolling(host, rules) {
         let shimmers = false;
         for (const r of map.values()) {
           if (r.pending.length && now - r.pending[0].time > staleMs()) {
-            r.pending = r.pending.filter((s) => now - s.time <= staleMs());
+            const limit = staleMs();
+            r.forgotten.push(...r.pending.filter((s) => now - s.time > limit));
+            r.forgotten.splice(0, r.forgotten.length - 64);
+            r.pending = r.pending.filter((s) => now - s.time <= limit);
             reconcile(r);
           }
 
@@ -770,6 +787,8 @@ export function createLocalScrolling(host, rules) {
     regions, readRegions, drawRegions, onWheel, onTextScroll, onTouch,
     forget: (id) => regions.delete(id),
     get ackMs() { return ackMs; },
+    /** The time a round trip to the server took (connecting): local scrolls wait at least as long for their frames. */
+    set roundTripMs(ms) { ackMs = clamp(ms, ackMs, STALE_MAX_MS); },
     get flinging() { return fling !== null; },
   };
 }

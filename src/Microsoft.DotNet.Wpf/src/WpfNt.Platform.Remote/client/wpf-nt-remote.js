@@ -231,11 +231,14 @@ async function start() {
 function connect() {
   showStatus(opened ? 'Reconnecting…' : 'Connecting…');
   const ws = new WebSocket(address());
+  const started = performance.now();
   ws.binaryType = 'arraybuffer';
   socket = ws;
   ws.onopen = () => {
     retries = 0;
     opened = true;
+    // Connecting took two round trips: on a slow connection, local scrolls wait that long for their frames.
+    scrolling.roundTripMs = performance.now() - started;
     hideStatus();
     // The server sends its whole state again: the windows of the previous connection go (some may be gone since), or
     // they would be there twice.
