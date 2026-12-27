@@ -90,6 +90,7 @@ export function createLocalScrolling(host, rules) {
   let fling = null;            // the fling after it
 
   const staleMs = () => clamp(4 * ackMs, STALE_MIN_MS, STALE_MAX_MS);
+  let drag = null;             // the scroll bar thumb under the pointer
 
   // --- The regions ---------------------------------------------------------------------------------------------------
 
@@ -117,6 +118,12 @@ export function createLocalScrolling(host, rules) {
       r.parts = rects(u16(), true);
       r.opaque = rects(u16(), false);
       r.fixed = rects(u16(), false);
+      r.bars = Array.from({ length: u16() }, () => {
+        const vertical = u8() !== 0;
+        const [track, thumb] = rects(2, false);
+        return { vertical, track, thumb };
+      });
+      r.keys = u16() ? { back: i32(), forward: i32(), line: i32(), page: i32(), ends: u8() } : null;
       if (r.parts.length === 0) {
         r.parts.push({ x: r.x, y: r.y, w: r.w, h: r.h, axes: AXIS_X | AXIS_Y });
       }
@@ -161,6 +168,12 @@ export function createLocalScrolling(host, rules) {
         r.showY += r.imageY - old.imageY;
       }
 
+      // The presses the frame does not show yet have moved the selection.
+      for (const step of r.pending) {
+        select(r, step.select);
+      }
+
+      r.barDrawn = old ? old.barDrawn : false;
       r.drawn = old ? old.drawn : false;
       r.color = old?.drawn ? old.color : null;
       r.lateSince = old?.drawn ? old.lateSince : 0;
@@ -224,6 +237,181 @@ export function createLocalScrolling(host, rules) {
     }
 
     return true;
+  }
+
+  // --- The keys ------------------------------------------------------------------------------------------------------
+
+  /** Moves the selection of region r's keys by rows (positive: forward) within the rows in view. */
+  function select(r, rows) {
+    if (rows && r.keys) {
+      const view = r.keys.back + r.keys.forward;
+      r.keys.back = clamp(r.keys.back + rows, 0, view);
+      r.keys.forward = view - r.keys.back;
+    }
+  }
+
+  /**
+   * A key pressed (its virtual key code with the Shift 0x10000, Control 0x20000 and Alt 0x40000 bits), as input event
+   * seq: the region with the keyboard scrolls when the selection leaves what is in view.
+   */
+  function onKey(keys, seq) {
+    const code = keys & 0xffff;
+    const control = (keys & 0x20000) !== 0;
+    const forward = code === 40 || code === 34 || code === 35;   // Down, PageDown, End
+    if (keys & 0x40000 || !(code >= 33 && code <= 36 || code === 38 || code === 40)) {
+      return;
+    }
+
+    for (const [id, map] of regions) {
+      for (const r of map.values()) {
+        const k = r.keys;
+        if (!k) {
+          continue;
+        }
+
+        const free = forward ? k.forward : k.back;
+        const way = forward ? 1 : -1;
+        let to = r.aheadY;
+        let rows = 0;
+        if (code === 38 || code === 40) {
+          if (control) {
+            return;
+          }
+
+          rows = free > 0 ? way : 0;
+          to += free > 0 ? 0 : way * k.line;
+        } else if (code === 33 || code === 34) {
+          if (control) {
+            return;
+          }
+
+          rows = way * free;
+          to += free > 0 ? 0 : way * k.page;
+        } else if (k.ends === (control ? 2 : 1)) {
+          to = forward ? r.maxY : 0;
+          rows = way * free;
+        } else {
+          return;
+        }
+
+        const y = clamp(to, 0, r.maxY) - r.aheadY;
+        if (y !== 0 || rows !== 0) {
+          select(r, rows);
+          r.pending.push({ seq, time: performance.now(), x: 0, y, select: rows, bar: true });
+          reconcile(r);
+          animate();
+        }
+
+        return;
+      }
+    }
+  }
+
+  // --- The scroll bars -----------------------------------------------------------------------------------------------
+
+  /** Whether bar b is drawn over the content of region r (an overlay bar), not beside it. */
+  const overContent = (r, b) => inside(b.track.x, b.track.y, r.x, r.y, r.w, r.h);
+
+  /** Where the thumb of bar b starts along its track (surface pixels) with region r where the page shows it. */
+  function thumbAt(r, b) {
+    const [start, length, thumb, position, max] = b.vertical
+      ? [b.track.y, b.track.h, b.thumb.h, r.aheadY, r.maxY]
+      : [b.track.x, b.track.w, b.thumb.w, r.aheadX, r.maxX];
+    return start + (max > 0 ? Math.round((length - thumb) * position / max) : 0);
+  }
+
+  /** The primary button went down at (x, y) of window id's surface: on a thumb, the page drags it too. */
+  function onBarDown(id, x, y) {
+    drag = null;
+    for (const r of [...(regions.get(id)?.values() ?? [])].reverse()) {
+      for (const b of r.bars) {
+        const from = thumbAt(r, b);
+        const [tx, ty] = b.vertical ? [b.thumb.x, from] : [from, b.thumb.y];
+        if (inside(x, y, tx, ty, b.thumb.w, b.thumb.h)) {
+          drag = { window: id, region: r.id, vertical: b.vertical, pointer: b.vertical ? y : x, from };
+          return;
+        }
+      }
+    }
+  }
+
+  /** The pointer moved, as input event seq: a dragged thumb scrolls its region. */
+  function onBarMove(x, y, seq) {
+    const r = drag && regions.get(drag.window)?.get(drag.region);
+    const b = r?.bars.find((bar) => bar.vertical === drag.vertical);
+    if (!b) {
+      return;
+    }
+
+    const [axis, start, span, max] = b.vertical
+      ? ['Y', b.track.y, b.track.h - b.thumb.h, r.maxY]
+      : ['X', b.track.x, b.track.w - b.thumb.w, r.maxX];
+    if (span <= 0) {
+      return;
+    }
+
+    const at = clamp(drag.from + (b.vertical ? y : x) - drag.pointer, start, start + span);
+    if (move(r, axis, Math.round((at - start) * max / span) - r['ahead' + axis], seq, true)) {
+      r.pending[r.pending.length - 1].bar = true;
+      drawRegions(drag.window);
+      animate();
+    }
+  }
+
+  function onBarUp() {
+    drag = null;
+  }
+
+  /** Draws the thumbs where the page's drag or key has them, ahead of the server's picture. */
+  function drawBars(context, image, r) {
+    if (r.bars.length === 0) {
+      return;
+    }
+
+    const ahead = r.hold.x !== 0 || r.hold.y !== 0 ? r.barDrawn : r.pending.some((s) => s.bar);
+    let drawn = false;
+    for (const b of r.bars) {
+      const at = thumbAt(r, b);
+      const now = b.vertical ? b.thumb.y : b.thumb.x;
+      if (overContent(r, b)) {
+        continue;
+      }
+
+      if (r.barDrawn || (ahead && at !== now)) {
+        context.putImageData(image.image, 0, 0, b.track.x, b.track.y, b.track.w, b.track.h);
+      }
+
+      if (!ahead || at === now) {
+        continue;
+      }
+
+      // The server's thumb goes under a line of its track beside it, then the thumb is drawn at its place.
+      const t = b.thumb;
+      if (b.vertical) {
+        const line = t.y > b.track.y ? t.y - 1 : t.y + t.h;
+        context.drawImage(context.canvas, t.x, line, t.w, 1, t.x, t.y, t.w, t.h);
+        context.putImageData(image.image, 0, at - t.y, t.x, t.y, t.w, t.h);
+      } else {
+        const line = t.x > b.track.x ? t.x - 1 : t.x + t.w;
+        context.drawImage(context.canvas, line, t.y, 1, t.h, t.x, t.y, t.w, t.h);
+        context.putImageData(image.image, at - t.x, 0, t.x, t.y, t.w, t.h);
+      }
+
+      drawn = true;
+    }
+
+    r.barDrawn = drawn;
+  }
+
+  /** Draws the thumbs of the bars over the content where the content shown has them. */
+  function drawOverlayBars(context, image, r) {
+    for (const b of r.bars) {
+      if (overContent(r, b)) {
+        const t = b.thumb;
+        const at = thumbAt(r, b);
+        context.putImageData(image.image, b.vertical ? 0 : at - t.x, b.vertical ? at - t.y : 0, t.x, t.y, t.w, t.h);
+      }
+    }
   }
 
   // --- The wheel -----------------------------------------------------------------------------------------------------
@@ -620,8 +808,8 @@ export function createLocalScrolling(host, rules) {
             }
           }
 
-          shimmers ||= r.drawn;
-          moving ||= r.drawn || r.pending.length > 0 || r.hold.x !== 0 || r.hold.y !== 0 || r.showX !== r.targetX || r.showY !== r.targetY;
+          shimmers ||= r.drawn || r.barDrawn;
+          moving ||= r.drawn || r.barDrawn || r.pending.length > 0 || r.hold.x !== 0 || r.hold.y !== 0 || r.showX !== r.targetX || r.showY !== r.targetY;
         }
 
         if (changed || shimmers) {
@@ -655,6 +843,7 @@ export function createLocalScrolling(host, rules) {
         continue;
       }
 
+      drawBars(context, image, r);
       const shiftX = Math.round(r.showX - r.imageX);
       const shiftY = Math.round(r.showY - r.imageY);
       if (shiftX === 0 && shiftY === 0) {
@@ -694,8 +883,12 @@ export function createLocalScrolling(host, rules) {
       }
 
       for (const f of r.fixed) {
-        keepInPlace(context, image, r, f, shiftX, shiftY);
+        // The thumb of a bar the page knows goes where the content shown has it (drawOverlayBars), not back here.
+        const moves = r.bars.some((b) => overContent(r, b) && inside(b.thumb.x + b.thumb.w / 2, b.thumb.y + b.thumb.h / 2, f.x, f.y, f.w, f.h));
+        keepInPlace(context, image, r, f, shiftX, shiftY, !moves);
       }
+
+      drawOverlayBars(context, image, r);
 
       r.drawn = true;
     }
@@ -705,7 +898,7 @@ export function createLocalScrolling(host, rules) {
    * A scroll indicator f stays where it is: its copy among the moved pixels is covered with the pixels beside it (one
    * that lies along the rows, whose text they would smear: with the region's color), and it is drawn again in its color.
    */
-  function keepInPlace(context, image, r, f, shiftX, shiftY) {
+  function keepInPlace(context, image, r, f, shiftX, shiftY, back = true) {
     const color = commonColor(image, f, r.color);
     if (!color) {
       return;   // faded out
@@ -725,6 +918,10 @@ export function createLocalScrolling(host, rules) {
         context.fillStyle = `rgb(${r.color.join(',')})`;
         context.fillRect(left, top, w, h);
       }
+    }
+
+    if (!back) {
+      return;
     }
 
     context.fillStyle = `rgb(${color.join(',')})`;
@@ -784,7 +981,7 @@ export function createLocalScrolling(host, rules) {
   }
 
   return {
-    regions, readRegions, drawRegions, onWheel, onTextScroll, onTouch,
+    regions, readRegions, drawRegions, onWheel, onTextScroll, onTouch, onKey, onBarDown, onBarMove, onBarUp,
     forget: (id) => regions.delete(id),
     get ackMs() { return ackMs; },
     /** The time a round trip to the server took (connecting): local scrolls wait at least as long for their frames. */

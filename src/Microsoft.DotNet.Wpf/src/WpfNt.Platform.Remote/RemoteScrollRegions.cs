@@ -53,6 +53,9 @@ internal static class RemoteScrollRegions
     private static readonly PropertyInfo? s_scrollInfo = typeof(ScrollViewer).GetProperty("ScrollInfo", BindingFlags.Instance | BindingFlags.NonPublic);
     private static readonly PropertyInfo? s_handlesWheel = typeof(ScrollViewer).GetProperty("HandlesMouseWheelScrolling", BindingFlags.Instance | BindingFlags.NonPublic);
 
+    // Control's HandlesScrolling (internal): whether it takes the scroll keys from the viewer in its template.
+    private static readonly PropertyInfo? s_handlesScrolling = typeof(Control).GetProperty("HandlesScrolling", BindingFlags.Instance | BindingFlags.NonPublic);
+
     // VirtualizingStackPanel's IsPixelBased (internal): whether it scrolls by pixels or by items.
     private static readonly PropertyInfo? s_pixelBased = typeof(VirtualizingStackPanel).GetProperty("IsPixelBased", BindingFlags.Instance | BindingFlags.NonPublic);
 
@@ -115,6 +118,9 @@ internal static class RemoteScrollRegions
         /// <summary>The thumbs of scroll bars over the content (overlay scroll bars).</summary>
         internal List<Rectangle> Fixed { get; } = [];
 
+        /// <summary>The scroll bars beside the content, whose thumb the page drags.</summary>
+        internal List<RemoteFrames.ScrollBarPart> Bars { get; } = [];
+
         internal abstract RemoteFrames.ScrollRegion ToScrollRegion(double scale);
     }
 
@@ -148,6 +154,8 @@ internal static class RemoteScrollRegions
     // viewport and the headers.
     private sealed class ViewerRegion(ScrollViewer viewer, VirtualizingStackPanel? rows, Rect bounds, RemoteFrames.ScrollPart[] parts) : Region(bounds)
     {
+        internal ScrollViewer Viewer => viewer;
+
         internal override RemoteFrames.ScrollRegion ToScrollRegion(double scale)
         {
             ScrollViewer v = viewer;
@@ -193,9 +201,87 @@ internal static class RemoteScrollRegions
                 Parts = parts,
                 Opaque = [.. Opaque],
                 Fixed = [.. Fixed],
+                Bars = [.. Bars],
             };
-            return byItems ? ByItems(region, v, rows!, scale) : region;
+            if (byItems)
+            {
+                region = ByItems(region, v, rows!, scale);
+            }
+
+            return region with { Keys = KeysOf(v, byItems, region.Position.Y, scale) };
         }
+    }
+
+    // How the arrow and page keys scroll a viewer that has the keyboard: a list or a grid moves its selection, and scrolls
+    // when it leaves the rows in view; a viewer scrolls by lines and pages (ScrollViewer.ScrollInDirection).
+    private static RemoteFrames.ScrollKeys? KeysOf(ScrollViewer viewer, bool byItems, int first, double scale)
+    {
+        if (Keyboard.FocusedElement is not Visual focused || focused is TextBoxBase || NearestViewer(focused) != viewer)
+        {
+            return null;
+        }
+
+        if (viewer.TemplatedParent is Control { } owner && (owner is ListBox or DataGrid))
+        {
+            var items = (ItemsControl)owner;
+            if (!byItems || items.IsGrouping || ItemsControl.ContainerFromElement(items, focused) is not { } container)
+            {
+                return null;
+            }
+
+            int index = items.ItemContainerGenerator.IndexFromContainer(container);
+            int visible = Math.Max(1, (int)Math.Floor(viewer.ViewportHeight + Epsilon));
+            if (index < first || index >= first + visible)
+            {
+                return null;
+            }
+
+            // A grid's Home and End alone go to the first and the last column.
+            return new RemoteFrames.ScrollKeys(index - first, first + visible - 1 - index, 1, Math.Max(1, visible - 1), (byte)(owner is DataGrid ? 2 : 1));
+        }
+
+        if (viewer.TemplatedParent is Control { } parent && s_handlesScrolling?.GetValue(parent) is true)
+        {
+            return null;
+        }
+
+        // With the focus on an element in it, the arrows move the focus first: the page predicts the other keys.
+        double line = focused != viewer ? 0 : byItems ? 1 : LineStep * scale;
+        double page = byItems ? Math.Floor(viewer.ViewportHeight + Epsilon) : viewer.ViewportHeight * scale;
+        return new RemoteFrames.ScrollKeys(0, 0, (int)Math.Round(line), (int)Math.Round(page), 2);
+    }
+
+    private static ScrollViewer? NearestViewer(DependencyObject d)
+    {
+        for (DependencyObject? at = d; at is not null; at = at is Visual ? VisualTreeHelper.GetParent(at) : null)
+        {
+            if (at is ScrollViewer viewer)
+            {
+                return viewer;
+            }
+        }
+
+        // A list that has the focus itself: the viewer in its template.
+        return d is ItemsControl list ? TemplateViewer(list) : null;
+    }
+
+    private static ScrollViewer? TemplateViewer(DependencyObject d)
+    {
+        for (int i = 0, count = VisualTreeHelper.GetChildrenCount(d); i < count; i++)
+        {
+            DependencyObject child = VisualTreeHelper.GetChild(d, i);
+            if (child is ScrollViewer viewer)
+            {
+                return viewer;
+            }
+
+            if (TemplateViewer(child) is { } found)
+            {
+                return found;
+            }
+        }
+
+        return null;
     }
 
     // The region of a list that scrolls by items: its position counts them (the first one shown is the one at the offset).
@@ -403,6 +489,10 @@ internal static class RemoteScrollRegions
                 {
                     region.Fixed.Add(Rectangle.Intersect(Outward(over), Round(region.Bounds)));
                 }
+                else
+                {
+                    AddBar((ScrollBar)d, thumb, root, scale, region);
+                }
 
                 AddOpaque(region, d, root, scale);
                 return;
@@ -458,6 +548,20 @@ internal static class RemoteScrollRegions
             for (int i = 0; i < count; i++)
             {
                 Walk(VisualTreeHelper.GetChild(d, i), root, scale, clip, region, regions);
+            }
+        }
+    }
+
+    // A viewer's own scroll bar beside its content: the page drags its thumb ahead of the server.
+    private static void AddBar(ScrollBar bar, Thumb thumb, Visual root, double scale, Region region)
+    {
+        if (region is ViewerRegion { Viewer: var viewer } && bar.TemplatedParent == viewer && bar.IsEnabled && bar.Track is { } track)
+        {
+            Rect along = Bounds(track, root, scale);
+            Rect at = Bounds(thumb, root, scale);
+            if (!along.IsEmpty && !at.IsEmpty)
+            {
+                region.Bars.Add(new(bar.Orientation == Orientation.Vertical, Round(along), Round(at)));
             }
         }
     }

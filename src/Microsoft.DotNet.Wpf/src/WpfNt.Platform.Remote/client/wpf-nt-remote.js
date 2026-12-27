@@ -531,6 +531,24 @@ const scrolling = createLocalScrolling({ images, surface: wf.surface, pushFling:
   },
 });
 
+let barDrag = null;   // the window point a scroll bar thumb may have been taken at
+wf.setScrollBarListeners(
+  (keys, seq) => scrolling.onKey(keys, seq),
+  (kind, x, y, seq) => {
+    // The page's coordinates: the window the thumb was taken in keeps them for the whole drag.
+    if (kind === 'down') {
+      const at = wf.windowPoint(x, y);
+      barDrag = at && { ...at, px: x, py: y };
+      if (barDrag) {
+        scrolling.onBarDown(at.id, at.x, at.y);
+      }
+    } else if (kind === 'up') {
+      barDrag = null;
+      scrolling.onBarUp();
+    } else if (barDrag) {
+      scrolling.onBarMove(barDrag.x + (x - barDrag.px) * barDrag.scale, barDrag.y + (y - barDrag.py) * barDrag.scale, seq);
+    }
+  });
 wf.setWheelListener((x, y, dx, dy, seq, time) => {
   const at = wf.windowPoint(x, y);
   if (at) {

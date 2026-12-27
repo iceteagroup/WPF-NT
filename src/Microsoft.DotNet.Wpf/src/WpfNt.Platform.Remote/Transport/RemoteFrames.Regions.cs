@@ -19,7 +19,8 @@ internal sealed partial class RemoteFrames
     internal const byte OpRegions = 5;
 
     // The size of a region without its lists.
-    private const int RegionSize = 4 + 8 + 16 + 2 + (5 * 4) + (5 * 2);
+    private const int RegionSize = 4 + 8 + 16 + 2 + (5 * 4) + (Lists * 2);
+    private const int Lists = 7;
 
     /// <summary>What a <see cref="ScrollRegion"/> does with a finger and the wheel.</summary>
     [Flags]
@@ -71,6 +72,16 @@ internal sealed partial class RemoteFrames
     /// <summary>A part of a region and the axes its pixels move on.</summary>
     internal readonly record struct ScrollPart(Rectangle Bounds, bool Horizontal, bool Vertical);
 
+    /// <summary>A scroll bar of a region that the page may drag ahead of the server: where its thumb runs and where it is.</summary>
+    internal readonly record struct ScrollBarPart(bool Vertical, Rectangle Track, Rectangle Thumb);
+
+    /// <summary>
+    ///  How the arrow and page keys scroll the region that has the keyboard: the presses of an arrow key that move only
+    ///  the selection before it scrolls (backwards and forwards), what a press then scrolls and what a page key scrolls
+    ///  (in the region's units), and which of Home and End go to its ends (0: none, 1: alone, 2: with Control).
+    /// </summary>
+    internal readonly record struct ScrollKeys(int Back, int Forward, int Line, int Page, byte Ends);
+
     /// <summary>
     ///  Something that scrolls and that the page may scroll ahead of the server (a panel, a page, a list, a grid), in
     ///  device pixels of the window's surface.
@@ -109,11 +120,18 @@ internal sealed partial class RemoteFrames
         /// <summary>What is drawn over the content and stays where it is (the scroll indicators).</summary>
         public Rectangle[] Fixed { get; init; } = [];
 
+        /// <summary>The scroll bars whose thumb the page drags.</summary>
+        public ScrollBarPart[] Bars { get; init; } = [];
+
+        /// <summary>How the keys scroll it, when it has the keyboard.</summary>
+        public ScrollKeys? Keys { get; init; }
+
         public bool Equals(ScrollRegion? other)
             => other is not null && Id == other.Id && Bounds == other.Bounds && Position == other.Position && Max == other.Max && Flags == other.Flags
                 && Wheel == other.Wheel && WheelX == other.WheelX && WheelRule == other.WheelRule && Deceleration == other.Deceleration
                 && Line == other.Line && FingerLine == other.FingerLine && Before.SequenceEqual(other.Before) && After.SequenceEqual(other.After)
-                && Parts.SequenceEqual(other.Parts) && Opaque.SequenceEqual(other.Opaque) && Fixed.SequenceEqual(other.Fixed);
+                && Parts.SequenceEqual(other.Parts) && Opaque.SequenceEqual(other.Opaque) && Fixed.SequenceEqual(other.Fixed)
+                && Bars.SequenceEqual(other.Bars) && Keys == other.Keys;
 
         public override int GetHashCode() => HashCode.Combine(Id, Bounds, Position, Max, Flags);
     }
@@ -132,8 +150,9 @@ internal sealed partial class RemoteFrames
     }
 
     // u32 id, u16 x4 bounds, i32 x2 position, i32 x2 largest position, u8 flags, u8 wheel rule, f32 x5 (wheel sideways,
-    // wheel, deceleration, row, finger's row), then five lists, each a u16 count and its items: the distances to the rows
-    // before and after (i32), the parts (u16 x4, u8 axes), the opaque and the fixed rectangles (u16 x4).
+    // wheel, deceleration, row, finger's row), then seven lists, each a u16 count and its items: the distances to the rows
+    // before and after (i32), the parts (u16 x4, u8 axes), the opaque and the fixed rectangles (u16 x4), the
+    // scroll bars (u8 vertical, u16 x4 track, u16 x4 thumb) and at most one of the keys (i32 x4, u8).
     private static void WriteRegion(BinaryWriter writer, ScrollRegion region)
     {
         writer.Write((uint)region.Id);
@@ -174,6 +193,24 @@ internal sealed partial class RemoteFrames
             }
         }
 
+        writer.Write((ushort)region.Bars.Length);
+        foreach (ScrollBarPart bar in region.Bars)
+        {
+            writer.Write((byte)(bar.Vertical ? 1 : 0));
+            WriteRect(bar.Track);
+            WriteRect(bar.Thumb);
+        }
+
+        writer.Write((ushort)(region.Keys is null ? 0 : 1));
+        if (region.Keys is { } keys)
+        {
+            writer.Write(keys.Back);
+            writer.Write(keys.Forward);
+            writer.Write(keys.Line);
+            writer.Write(keys.Page);
+            writer.Write(keys.Ends);
+        }
+
         void WriteRect(Rectangle r)
         {
             writer.Write((ushort)Math.Clamp(r.X, 0, ushort.MaxValue));
@@ -188,10 +225,10 @@ internal sealed partial class RemoteFrames
     {
         int count = BinaryPrimitives.ReadUInt16LittleEndian(ops[(p + 1)..]);
         int q = p + 7;
-        ReadOnlySpan<int> sizes = [4, 4, 9, 8, 8];
+        ReadOnlySpan<int> sizes = [4, 4, 9, 8, 8, 17, 17];
         for (int i = 0; i < count; i++)
         {
-            q += RegionSize - (5 * 2);
+            q += RegionSize - (Lists * 2);
             foreach (int size in sizes)
             {
                 q += 2 + (BinaryPrimitives.ReadUInt16LittleEndian(ops[q..]) * size);
@@ -255,6 +292,8 @@ internal sealed partial class RemoteFrames
             }),
             Opaque = List(Rect),
             Fixed = List(Rect),
+            Bars = List(() => new ScrollBarPart(reader.ReadByte() != 0, Rect(), Rect())),
+            Keys = List(() => new ScrollKeys(reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadInt32(), reader.ReadByte())) is [var keys] ? keys : null,
         };
 
         T[] List<T>(Func<T> read)

@@ -256,6 +256,15 @@ each remote client gives the script, so each stack flings as it does on the desk
   wheel's step, headers that move on one axis, the thumbs drawn over the content): the timelines and lists over
   `WorkflowControl`, `SchedulerView`, `GanttView`, `OrgChart`, `HeatmapCalendar`, and `KanbanBoard` with a region for the
   board and one for each lane. A `MapView` pans and zooms on the server.
+- **A dragged scroll bar.** A region says where the thumbs of its viewer's scroll bars are and where they run (bars beside
+  the content): the page moves the thumb with the mouse and the content with it, at the same share of the track. The
+  arrows and the track wait for the server, and so do the bars of the controls that scroll themselves.
+- **The keys.** The viewer with the keyboard says how many presses of an arrow key only move the selection of its `ListBox`,
+  `ListView` or `DataGrid` before it scrolls, and what an arrow and a page key then scroll (`RemoteFrames.ScrollKeys`): the
+  page counts the presses the server has not answered yet. The selection itself is drawn by the server. With the focus on
+  an element in a plain viewer the arrows may move the focus instead, so there the page predicts only PageUp, PageDown and
+  Home and End with Control. Sideways keys, trees, groups and text boxes wait for the server.
+- **Numbered mouse and key input.** A `SEQ` event (25) after a dragged mouse move or a scroll key numbers it.
 - **The focused text box on a phone or tablet** lies under the browser's own text field, which scrolls by itself, at
   once: the page moves the box's pixels to the field's position (`onTextScroll`) and sends it (`TEXTSCROLL`, numbered);
   the server's position goes to the field only after it rested for a second (`MIRROR_REST_MS`), so a late answer never
