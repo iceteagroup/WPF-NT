@@ -12,6 +12,10 @@ WPF "New Technology": the Windows Presentation Foundation running on Linux, macO
 browser, built from the MIT sources of [dotnet/wpf](https://github.com/dotnet/wpf) with its native Windows dependencies (milcore/D3D9,
 DirectWrite, WIC, LineServices/PTS, Win32) replaced by managed code and a thin platform layer.
 
+<p align="center">
+<a href="https://wpf-nt.org"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/infographic/infographic-dark.svg"><img src="docs/images/infographic/infographic-light.svg" alt="WPF-NT, New Technology for WPF. Built from Microsoft's sources without 540,000 lines of C and C++, with 3D and shaders in managed code, and compiled Windows apps running unmodified on Linux. New ways to build: fluent C#, Reactor components, an MCP server for AI agents and a visual designer for Visual Studio, VS Code and Rider. Modern controls: charts, Kanban, planning, dashboards, chat and maps. Seven themes. Its drawing engine draws a 4K window 5.2x as fast as WPF's software renderer. In any browser: as WebAssembly, or running on a server. Every platform: Windows, Linux, macOS, Android, iOS and the browser. Free and open source, MIT license." width="100%"></picture></a>
+</p>
+
 ![The Northwind dashboard on Windows](docs/images/windows-native/northwind-maximized.png)
 
 | macOS | Linux | Browser |
