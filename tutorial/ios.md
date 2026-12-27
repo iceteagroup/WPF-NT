@@ -1,0 +1,33 @@
+# Your first app on iPhone
+
+[All targets](README.md)
+
+## What you need
+
+- A Mac with [Xcode](https://developer.apple.com/xcode/)
+- The [.NET SDK](https://dotnet.microsoft.com/download), version 10 or later
+- The iOS tools of .NET: `dotnet workload install ios`
+
+## Build and run
+
+```bash
+dotnet new install IceTeaGroup.WPF-NT.Templates
+dotnet new wpf-nt -n FirstApp --ios
+cd FirstApp
+```
+
+Now add [the two windows](README.md#the-code-of-the-two-windows) to the inner `FirstApp` folder.
+
+Run the app in the iPhone simulator:
+
+```bash
+dotnet build FirstApp.iOS -t:Run
+```
+
+## Give it to others
+
+A real iPhone, TestFlight and the App Store need an [Apple developer account](https://developer.apple.com/programs/).
+Microsoft explains the signing and the publishing step by step:
+[Publish an iOS app](https://learn.microsoft.com/dotnet/maui/ios/deployment/).
+
+No account? The [browser version](browser.md) also works on an iPhone.
