@@ -277,6 +277,9 @@ namespace MS.Internal.WpfNt.Hosting
             outOfBandChannel.CloseBatch();
             outOfBandChannel.Commit();
 
+            // The command's own reference, which the composition thread takes over: this target may be disposed before it
+            // reads the command.
+            _surface.AddRef();
             DUCE.CompositionTarget.HwndInitialize(
                 _compositionTarget.GetHandle(channel),
                 _surface.Pointer,
@@ -332,6 +335,7 @@ namespace MS.Internal.WpfNt.Hosting
 
         public override void Dispose()
         {
+            bool disposing = !IsDisposed;
             try
             {
                 VerifyAccess();
@@ -343,6 +347,11 @@ namespace MS.Internal.WpfNt.Hosting
             finally
             {
                 base.Dispose();
+                if (disposing && IsDisposed)
+                {
+                    // The reference of the constructor: with it the surface's handle keeps the closed window in memory.
+                    _surface.Release();
+                }
             }
         }
 

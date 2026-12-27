@@ -3,6 +3,7 @@
 
 using System.Windows.Data;
 using System.Windows.Markup;
+using System.Windows.Media;
 
 namespace System.Windows.Controls.Modern;
 
@@ -240,6 +241,121 @@ public sealed class ResourceAlias
 
     /// <summary>Gets or sets the key of the existing resource it stands for.</summary>
     public object Target { get; set; }
+
+    /// <summary>
+    /// Gets or sets whether a <see cref="Color"/> target is given as a <see cref="SolidColorBrush"/> of that color, for
+    /// brush properties (WPF does not convert a color resource to a brush).
+    /// </summary>
+    public bool AsBrush { get; set; }
+
+    /// <summary>Gets or sets the opacity of the brush made with <see cref="AsBrush"/>.</summary>
+    public double Opacity { get; set; } = 1;
+}
+
+/// <summary>
+/// Resources of the application that differ in the light and the dark theme: the dictionary of the current one is in its
+/// merged dictionaries, and is exchanged when <see cref="Application.ThemeMode"/> or the system's theme changes.
+/// </summary>
+/// <remarks>
+/// <code language="xml"><![CDATA[
+/// <ResourceDictionary.MergedDictionaries>
+///   <m:ThemeDictionaries>
+///     <m:ThemeDictionaries.Light>
+///       <ResourceDictionary><SolidColorBrush x:Key="Page" Color="White" /></ResourceDictionary>
+///     </m:ThemeDictionaries.Light>
+///     <m:ThemeDictionaries.Dark>
+///       <ResourceDictionary><SolidColorBrush x:Key="Page" Color="#1A1625" /></ResourceDictionary>
+///     </m:ThemeDictionaries.Dark>
+///   </m:ThemeDictionaries>
+/// </ResourceDictionary.MergedDictionaries>
+/// ]]></code>
+/// Use <c>{DynamicResource Page}</c>: it follows the theme; <c>{StaticResource Page}</c> takes the value once. Without a
+/// <see cref="Application.ThemeMode"/> the light resources are used. A window's own theme mode is not followed.
+/// </remarks>
+public class ThemeDictionaries : ResourceDictionary
+{
+    private static readonly List<WeakReference<ThemeDictionaries>> s_all = new();
+    private ResourceDictionary _light;
+    private ResourceDictionary _dark;
+    private ResourceDictionary _current;
+
+    static ThemeDictionaries() => ThemeManager.ApplicationThemeApplied += UpdateAll;
+
+    /// <summary>Initializes a new instance of the <see cref="ThemeDictionaries"/> class.</summary>
+    public ThemeDictionaries()
+    {
+        lock (s_all)
+        {
+            s_all.RemoveAll(w => !w.TryGetTarget(out _));
+            s_all.Add(new WeakReference<ThemeDictionaries>(this));
+        }
+    }
+
+    /// <summary>Gets or sets the resources of the light theme (also the dark theme's when there are none).</summary>
+    public ResourceDictionary Light
+    {
+        get => _light;
+        set
+        {
+            _light = value;
+            Update();
+        }
+    }
+
+    /// <summary>Gets or sets the resources of the dark theme (also the light theme's when there are none).</summary>
+    public ResourceDictionary Dark
+    {
+        get => _dark;
+        set
+        {
+            _dark = value;
+            Update();
+        }
+    }
+
+    private static void UpdateAll()
+    {
+        List<ThemeDictionaries> all = new();
+        lock (s_all)
+        {
+            foreach (WeakReference<ThemeDictionaries> reference in s_all)
+            {
+                if (reference.TryGetTarget(out ThemeDictionaries dictionaries))
+                {
+                    all.Add(dictionaries);
+                }
+            }
+        }
+
+        foreach (ThemeDictionaries dictionaries in all)
+        {
+            dictionaries.Update();
+        }
+    }
+
+    private void Update()
+    {
+        ResourceDictionary next = ThemeManager.IsApplicationDark ? _dark ?? _light : _light ?? _dark;
+        if (next == _current)
+        {
+            return;
+        }
+
+        int index = _current is null ? -1 : MergedDictionaries.IndexOf(_current);
+        _current = next;
+        if (index < 0)
+        {
+            MergedDictionaries.Add(next);
+        }
+        else if (next is null)
+        {
+            MergedDictionaries.RemoveAt(index);
+        }
+        else
+        {
+            MergedDictionaries[index] = next;
+        }
+    }
 }
 
 /// <summary>
@@ -263,8 +379,8 @@ public sealed class ResourceAlias
 /// An alias is resolved each time it is looked up (it is not cached): <c>{DynamicResource CardBackgroundBrush}</c> follows
 /// the target when the application's theme changes, <c>{StaticResource CardBackgroundBrush}</c>
 /// takes its value once. Replacing only the target's own value (<c>Resources["Target"] = ...</c>) refreshes the references
-/// to that key, not to its aliases: call <see cref="Refresh"/> then. The targets are looked up in the application's resources (with its theme; a window's
-/// own theme mode is not seen); an alias of an alias is resolved too.
+/// to that key, not to its aliases: call <see cref="Refresh"/> then. The targets are looked up from the element whose resources
+/// the aliases are in, or in the application's resources; an alias of an alias is resolved too.
 /// </para>
 /// </remarks>
 public class ResourceAliases : ResourceDictionary
@@ -285,7 +401,7 @@ public class ResourceAliases : ResourceDictionary
         foreach (KeyValuePair<object, ResourceAlias> entry in _used.ToList())
         {
             // A new entry object (storing the same one is no change): WPF refreshes the references to the key.
-            var renewed = new ResourceAlias(entry.Value.Target);
+            var renewed = new ResourceAlias(entry.Value.Target) { AsBrush = entry.Value.AsBrush, Opacity = entry.Value.Opacity };
             _used[entry.Key] = renewed;
             this[entry.Key] = renewed;
         }
@@ -300,6 +416,21 @@ public class ResourceAliases : ResourceDictionary
         }
 
         _watching = true;
+        var weak = new WeakReference<ResourceAliases>(this);
+        Action themeApplied = null;
+        themeApplied = () =>
+        {
+            // The targets may be in a ThemeDictionaries, which exchanges its resources on the same event.
+            if (weak.TryGetTarget(out ResourceAliases aliases))
+            {
+                Application.Current?.Dispatcher.BeginInvoke(new Action(aliases.Refresh));
+            }
+            else
+            {
+                ThemeManager.ApplicationThemeApplied -= themeApplied;
+            }
+        };
+        ThemeManager.ApplicationThemeApplied += themeApplied;
         merged.CollectionChanged += (s, e) =>
         {
             if (e.NewItems?.Contains(this) == true || e.OldItems?.Contains(this) == true)
@@ -318,6 +449,23 @@ public class ResourceAliases : ResourceDictionary
         ArgumentNullException.ThrowIfNull(target);
         this[key] = new ResourceAlias(target);
         return this;
+    }
+
+    // From the element the aliases are resources of (its own resources, its ancestors', the application's), else the application.
+    private object FindTarget(object target)
+    {
+        if (ResourceOwners is { } owners)
+        {
+            foreach (object owner in owners)
+            {
+                if ((owner as FrameworkElement)?.TryFindResource(target) is { } found)
+                {
+                    return found;
+                }
+            }
+        }
+
+        return Application.Current?.TryFindResource(target);
     }
 
     /// <inheritdoc />
@@ -343,7 +491,13 @@ public class ResourceAliases : ResourceDictionary
 
         try
         {
-            value = Application.Current?.TryFindResource(alias.Target);
+            value = FindTarget(alias.Target);
+            if (alias.AsBrush && value is Color color)
+            {
+                var brush = new SolidColorBrush(color) { Opacity = alias.Opacity };
+                brush.Freeze();
+                value = brush;
+            }
         }
         finally
         {

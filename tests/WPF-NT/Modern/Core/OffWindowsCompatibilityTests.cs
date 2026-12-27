@@ -359,6 +359,34 @@ public sealed class OffWindowsCompatibilityTests : ModernTest
     }
 
     [Test]
+    public void Ribbon_KeyTipMode_EndsWithItsWindow()
+    {
+        // KeyTipService leaves key tip mode when the window is deactivated, closing included. It is shared by the
+        // thread's windows: left on, it takes the text typed into the next one.
+        if (OperatingSystem.IsWindows())
+        {
+            return;
+        }
+
+        const string xaml = "<Ribbon xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation'>" +
+            "<RibbonTab Header='Home' KeyTip='H' /><RibbonTab Header='View' KeyTip='W' /></Ribbon>";
+        _ = System.Reflection.Assembly.Load("System.Windows.Controls.Ribbon");
+        var window = Host((FrameworkElement)System.Windows.Markup.XamlReader.Parse(xaml), 800, 400);
+        window.KeyDown(0x12);
+        window.KeyUp(0x12);
+        DoEvents();
+        CloseWindows();
+
+        var box = new System.Windows.Controls.TextBox();
+        window = Host(box, 200, 100);
+        box.Focus();
+        DoEvents();
+        window.Type("a");
+        DoEvents();
+        Equal("a", box.Text);
+    }
+
+    [Test]
     public void MenuModeBeep_ReachesThePlatform()
     {
         // HwndSource's beep (an unhandled character in exclusive menu mode, Win32 only) calls WindowsBase's

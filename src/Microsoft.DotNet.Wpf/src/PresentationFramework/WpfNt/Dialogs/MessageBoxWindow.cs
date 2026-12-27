@@ -37,7 +37,7 @@ namespace MS.Internal.WpfNt.Dialogs
             MinWidth = 300;
             MinHeight = 120;
             FlowDirection = request.RightToLeft ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
-            SetResourceReference(BackgroundProperty, SystemColors.WindowBrushKey);
+            PlatformDialogHost.SetBrush(this, BackgroundProperty, "WindowBackground", SystemColors.WindowBrushKey);
             AutomationProperties_SetName(this, request.Title);
 
             var text = new TextBlock
@@ -49,7 +49,7 @@ namespace MS.Internal.WpfNt.Dialogs
                 TextAlignment = request.RightAlign ? TextAlignment.Right : TextAlignment.Left,
                 Name = "Message",
             };
-            text.SetResourceReference(TextBlock.ForegroundProperty, SystemColors.WindowTextBrushKey);
+            PlatformDialogHost.SetBrush(text, TextBlock.ForegroundProperty, "WindowForeground", SystemColors.WindowTextBrushKey);
 
             var body = new DockPanel { Margin = new Thickness(20, 24, 24, 24), LastChildFill = true };
             if (CreateIcon(request.Icon) is { } icon)
@@ -87,7 +87,7 @@ namespace MS.Internal.WpfNt.Dialogs
             }
 
             var band = new Border { Child = buttons };
-            band.SetResourceReference(Border.BackgroundProperty, SystemColors.ControlBrushKey);
+            PlatformDialogHost.SetBrush(band, Border.BackgroundProperty, "SolidBackgroundFillColorSecondaryBrush", SystemColors.ControlBrushKey);
             DockPanel.SetDock(band, Dock.Bottom);
 
             var root = new DockPanel();

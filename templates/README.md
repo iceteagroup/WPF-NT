@@ -48,7 +48,7 @@ dotnet new wpf-nt -n MyApp --android --ios --reference sdk
 
 | Option | Values | Default |
 |---|---|---|
-| `--theme` | `None` (classic WPF look), or a `ThemeMode` value such as `System`, `Light`, `Dark`, `Native`, `Bootstrap`, `Breeze` | `None` |
+| `--theme` | `None` (classic WPF look), or a `ThemeMode` value such as `System`, `Light`, `Dark`, `Native`, `Bootstrap`, `Breeze`, `Neumorphic` | `None` |
 | `--ui` | `designer` (MainWindow.xaml + code-behind) or `markup` (fluent C# markup, no XAML window) | `designer` |
 | `--mcp` | `debug` calls `Application.EnableMcp()` in Debug builds only, `always` in every build, `off` never | `debug` |
 | `--android`, `--ios`, `--browser` | add the platform head (Android and iOS are target frameworks of the app; browser is a separate WebAssembly project) | off |
@@ -58,7 +58,7 @@ dotnet new wpf-nt -n MyApp --android --ios --reference sdk
 
 Library and test templates take `--reference`, `--nt-version` and `--no-restore`. The test template also takes `--app <path to .csproj>` to reference the app under test.
 
-Every app includes `Properties/launchSettings.json` with profiles for the normal run, headless with MCP on, remote (browser) and MCP on, using `WPFNT_PLATFORM`, `WPF_NT_MCP`, `WPFNT_REMOTE`. It also includes `.mcp.json` so AI agents can drive the running app, and `global.json` pinning the .NET SDK.
+Every app includes `Properties/launchSettings.json` with profiles for the normal run, headless with MCP on, remote (browser) and MCP on, using `WPFNT_PLATFORM`, `WPF_NT_MCP`, `WPFNT_REMOTE`. It also includes `.mcp.json` so AI agents can drive the running app (`wpf-nt`) and look up the documentation (`wpf-nt-docs`, https://wpf-nt.org/mcp), and `global.json` pinning the .NET SDK.
 
 Every Visual Basic project also includes `.vscode/settings.json` with `"debug.allowBreakpointsEverywhere": true`: VS Code allows breakpoints only in the languages a debugger extension names, and the C# extension names C# only, so this lets breakpoints be set in the project's `.vb` files.
 

@@ -62,6 +62,17 @@ For each project it converts:
 references) are only in the report. Each marker links to its rule in the report. The conversion works on names: the
 source framework does not need to be installed.
 
+## Let an AI agent do it
+
+```sh
+wpf-nt-import install-skill
+```
+
+It installs the wpf-nt-import skill for the agents it finds (Claude Code, GitHub Copilot, Cursor, Codex, Gemini CLI,
+Junie). Start a new session and ask: "import MyApp to WPF NT", or in Claude Code: /wpf-nt-import MyApp. The agent runs this tool, works through the report, fixes
+the build, runs the app and compares it with the original. For another agent, name its skills folder:
+wpf-nt-import install-skill &lt;folder&gt;. To remove the skill: wpf-nt-import uninstall-skill.
+
 ## Options
 
 | Option | What |

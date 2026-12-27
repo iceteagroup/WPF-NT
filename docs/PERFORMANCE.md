@@ -252,6 +252,54 @@ back buffer per window, and presents it to the platform surface (`IPlatformSurfa
   layer. The frames are WPF's, paced by interlocked presentation; how they follow the display on Android and iOS is
   not measured yet.
 
+## Blurs and shadows
+
+Gaussian blurs of a radius of 6 device pixels or more (`BlurEffect`, `DropShadowEffect`) use SDM's blur (`Rendering/Acceleration.cs`),
+and the bands of a frame share the finished layer (`Rendering/SharedDrawings.cs`): the first band that needs it draws it. Before,
+each band blurred the whole layer again with a slower blur, which smaller radii and `KernelType.Box` still use. Against that
+blur the mean difference is about one level of 255 or less, the largest 8 levels.
+
+Median time of a frame, 1920x1080, headless, 4 cores, no GPU:
+
+| Element | Before | Now |
+|---|---|---|
+| 1600x900, `BlurEffect`, radius 30 | 692 to 705 ms | 13 to 22 ms |
+| 1600x900, `DropShadowEffect`, radius 30 | 727 ms | 12 to 21 ms |
+| 300x200, `DropShadowEffect`, radius 12 | 14 to 17 ms | 1.5 to 1.6 ms |
+| 80x30, `DropShadowEffect`, radius 8 | 1.3 to 1.4 ms | 0.8 to 1.0 ms |
+
+## GPU package
+
+SDM's optional package `IceTeaGroup.SystemDrawing-NT.Gpu` (Windows with Direct3D 12, Linux with Vulkan) can do a few large
+operations of a frame on the GPU. WPF NT does not reference it; an application adds the package and turns it on before its
+first window:
+
+```csharp
+System.Drawing.GpuAcceleration.Mode = System.Drawing.GpuMode.Auto;
+```
+
+The package measures the computer and uses the GPU only where it expects it to be faster
+([its README](https://github.com/iceteagroup/System.Drawing.Managed/tree/main/Gpu)). It takes these over
+(`Rendering/Acceleration.cs`), from 65,536 pixels on:
+
+| Operation | Goes to the package | Stays with WPF NT's renderer |
+|---|---|---|
+| `BlurEffect` | Gaussian, a radius of 6 device pixels or more | smaller radii, `KernelType.Box` |
+| `DropShadowEffect` | the blur, a `BlurRadius` of 6 device pixels or more | the color, the offset and the blending |
+| Images, image brushes, video | rotated or skewed | upright images, tiled brushes, `NearestNeighbor`, the area averaging of `HighQuality` reductions |
+
+Everything else (text, shapes, gradients, layout of the frame) is drawn on the CPU as without it.
+
+- While the package is on, these operations use SDM's algorithms on the CPU too, so a frame looks the same wherever it was
+  drawn (`GpuPackageTests`). While it is off, blurs and shadows use SDM's blur as well, and rotated images are drawn by
+  WPF NT's renderer.
+- The bands of a frame share the sampled images as they share the layers of blurs and shadows
+  (`Rendering/SharedDrawings.cs`): the GPU does one operation at a time, and bands that each did the same one would wait for
+  the slowest one on the CPU.
+- While the package is on, a rotated image keeps a second copy of its pixels in memory while its texture lives.
+
+The gain on a real GPU is not measured yet.
+
 ## Startup
 
 **Windows, run 44780631451 (ababbed, windows-latest, native backend, Release).** The "Startup, Release, Windows" block

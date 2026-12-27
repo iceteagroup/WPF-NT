@@ -462,6 +462,7 @@
   <Color x:Key="SplitView.Border">#CAC4D0</Color>
   <Color x:Key="SplitView.Pane">#F7F2FA</Color>
   <Color x:Key="Stepper.Error">#B3261E</Color>
+  <Color x:Key="Stepper.MarkerText">#FFFFFF</Color>
   <Color x:Key="Stepper.Muted">#49454F</Color>
   <Color x:Key="Stepper.Primary">#6750A4</Color>
   <Color x:Key="Stepper.Success">#386A20</Color>

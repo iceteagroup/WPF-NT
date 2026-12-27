@@ -42,7 +42,7 @@ themes, so it lists every token, metric and glyph).
 
 | Field | |
 | --- | --- |
-| `name` | The theme family: the theme modes `<name>`, `<name>.Light` and `<name>.Dark`, and the prefix of its resource keys (`Contoso.AccentBrush`). A letter followed by letters, digits or underscores; not a theme mode or family of WPF or WPF NT (`None`, `Light`, `Dark`, `System`, `Native`, `Fluent`, `Android`, `iOS`, `Bootstrap`, `Breeze`). |
+| `name` | The theme family: the theme modes `<name>`, `<name>.Light` and `<name>.Dark`, and the prefix of its resource keys (`Contoso.AccentBrush`). A letter followed by letters, digits or underscores; not a theme mode or family of WPF or WPF NT (`None`, `Light`, `Dark`, `System`, `Native`, `Fluent`, `Android`, `iOS`, `Bootstrap`, `Breeze`, `Neumorphic`). |
 | `extends` | `"Bootstrap"`, `"Breeze"` or the path of another definition (relative to this one): its palette, tokens, metrics and glyphs, which this definition's entries override. A definition without `extends` gives every token and metric. |
 | `palette` | Named colors for the tokens to use, `"#RRGGBB"` or `"#AARRGGBB"`, or `{"light": ..., "dark": ...}`. Each is also a resource: `<paletteKeyPrefix><Name>` (`Color`) and `...Brush`. |
 | `paletteKeyPrefix` | The key prefix of the palette's resources; default `<name>.Color.`. |

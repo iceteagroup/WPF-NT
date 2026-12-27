@@ -433,7 +433,7 @@ namespace System.Windows
 
                 if(!ThemeManager.IsValidThemeMode(value))
                 {
-                    throw new ArgumentException(string.Format("ThemeMode value {0} is invalid. Use None, System, Light, Dark, Native, or a WPF NT theme: Android, iOS, Bootstrap, Breeze or a theme family registered with WpfNt.Theming.ThemeFamilies, with .Light or .Dark to fix the variant", value));
+                    throw new ArgumentException(string.Format("ThemeMode value {0} is invalid. Use None, System, Light, Dark, Native, or a WPF NT theme: Android, iOS, Bootstrap, Breeze, Neumorphic or a theme family registered with WpfNt.Theming.ThemeFamilies, with .Light or .Dark to fix the variant", value));
                 }
 
                 ThemeMode oldTheme = _themeMode;
@@ -2153,7 +2153,18 @@ namespace System.Windows
                 DoDialogHide();
             }
 
-            InternalDispose();
+            try
+            {
+                // WPF NT: DestroyWindow deactivates an active window first (WM_ACTIVATE), so Deactivated comes before Closed.
+                if (_platformHost is not null)
+                {
+                    HandleActivate(false);
+                }
+            }
+            finally
+            {
+                InternalDispose();
+            }
 
             // raise Closed event
             OnClosed(EventArgs.Empty);

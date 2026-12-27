@@ -1,0 +1,165 @@
+name: Tutorial videos
+
+# Films the tutorial's application (tutorial/FirstApp) on the platforms the tutorial shows: each job builds it as the
+# tutorial says, plays the steps in it (tools/tutorial/record.py) and uploads the film and the pictures. Run on demand
+# only; nothing is tested. The steps are inputs, so a change of theirs needs no commit.
+on:
+  workflow_dispatch:
+    inputs:
+      windows:
+        description: 'Windows: the steps (empty: not filmed)'
+        default: ''
+      macos:
+        description: 'macOS: the steps (empty: not filmed)'
+        default: ''
+      android:
+        description: 'Android emulator: the steps (empty: not filmed)'
+        default: ''
+      ios:
+        description: 'iPhone simulator: the steps (empty: not filmed)'
+        default: ''
+      mac:
+        description: 'The runner of macOS and the iPhone: macos-latest (arm64) or macos-15-intel'
+        default: 'macos-latest'
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    if: ${{ inputs.windows != '' }}
+    runs-on: windows-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: ffmpeg and the desktop
+        run: |
+          choco install ffmpeg -y --no-progress | tail -2
+          powershell -Command "Set-DisplayResolution -Width 1280 -Height 720 -Force" || true
+      - run: dotnet publish tutorial/FirstApp/FirstApp -c Release -r win-x64 --self-contained -o app
+      - name: Film
+        env:
+          STEPS: ${{ inputs.windows }}
+        run: |
+          powershell -Command "(New-Object -ComObject Shell.Application).MinimizeAll()"
+          app/FirstApp.exe &
+          sleep 8
+          # The runner's own message about its paging file, and the settings that open when it is closed.
+          python tools/tutorial/close-dialogs.py
+          python tools/tutorial/record.py windows out "$STEPS"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tutorial-windows
+          path: out
+
+  macos:
+    if: ${{ inputs.macos != '' }}
+    runs-on: ${{ inputs.mac }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Tools and the display
+        run: |
+          python3 -m venv venv
+          venv/bin/pip install -q pyobjc-framework-Quartz
+          swift tools/tutorial/macos-display.swift 1280 720 || true
+      - run: dotnet publish tutorial/FirstApp/FirstApp -c Release -r ${{ runner.arch == 'ARM64' && 'osx-arm64' || 'osx-x64' }} --self-contained -o app
+      - name: Film
+        env:
+          STEPS: ${{ inputs.macos }}
+        run: |
+          app/FirstApp &
+          sleep 8
+          venv/bin/python tools/tutorial/record.py macos out "$STEPS"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tutorial-macos
+          path: out
+
+  android:
+    if: ${{ inputs.android != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet workload install android
+      - run: dotnet build tutorial/FirstApp/FirstApp.Android -c Debug -p:EmbedAssembliesIntoApk=true -p:CustomAfterMicrosoftCommonTargets="$PWD/tools/tutorial/android.targets" -p:RuntimeIdentifier=android-x64
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Film
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          STEPS: ${{ inputs.android }}
+        with:
+          api-level: 34
+          arch: x86_64
+          target: default
+          profile: pixel_6
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          script: bash tools/tutorial/android.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tutorial-android
+          path: out
+
+  ios:
+    if: ${{ inputs.ios != '' }}
+    runs-on: ${{ inputs.mac }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      # The workload set 10.0.401 is built for Xcode 26.5.
+      - name: Xcode and the iOS workload
+        run: |
+          xcode=/Applications/Xcode_26.5.app
+          [ -d "$xcode" ] || xcode=$(ls -d /Applications/Xcode_26*.app | grep -iv beta | sort -V | tail -1)
+          sudo xcode-select -s "$xcode/Contents/Developer"
+          sudo xcodebuild -runFirstLaunch || true
+          dotnet workload install ios --version 10.0.401
+      - name: Boot the iPhone
+        run: |
+          read iphone ipad runtime < <(python3 tools/tutorial/simulators.py)
+          echo "UDID=$iphone" >> "$GITHUB_ENV"
+          xcrun simctl boot "$iphone" || true
+      - run: dotnet build tutorial/FirstApp/FirstApp.iOS -r ${{ runner.arch == 'ARM64' && 'iossimulator-arm64' || 'iossimulator-x64' }} -p:ValidateXcodeVersion=false
+      - name: Appium
+        run: |
+          npm install -g appium
+          appium driver install xcuitest
+          appium > appium.log 2>&1 &
+      - name: Film
+        env:
+          STEPS: ${{ inputs.ios }}
+          BUNDLE: com.companyname.firstapp
+        run: |
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl status_bar "$UDID" override --time "9:41" --batteryState charged --batteryLevel 100 --wifiBars 3 || true
+          xcrun simctl install "$UDID" "$(find tutorial/FirstApp/FirstApp.iOS/bin -name '*.app' -type d | head -1)"
+          xcrun simctl launch "$UDID" "$BUNDLE"
+          python3 tools/tutorial/record.py ios out "$STEPS" || { tail -60 appium.log; exit 1; }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tutorial-ios
+          path: out

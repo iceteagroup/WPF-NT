@@ -8,7 +8,7 @@ using System.Windows;
 namespace WpfNt.Theming
 {
     /// <summary>
-    /// The theme families <see cref="ThemeMode"/> selects: WPF NT's (Android, iOS, Bootstrap, Breeze) and those an
+    /// The theme families <see cref="ThemeMode"/> selects: WPF NT's (Android, iOS, Bootstrap, Breeze, Neumorphic) and those an
     /// application registers, such as a custom theme generated from a theme definition (docs/themes/CUSTOM.md).
     /// </summary>
     /// <remarks>

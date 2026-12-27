@@ -1,0 +1,30 @@
+<Project Sdk="IceTeaGroup.WPF-NT/1.0.0-preview.17">
+
+  <!--
+    FirstApp in a web page (WebAssembly): the sources of ../FirstApp built with the WPF-NT project SDK for the
+    RuntimeIdentifier browser-wasm. The SDK supplies the page (index.html, main.js, wpf-nt.js), two fonts and the entry
+    point.
+      dotnet publish -c Release            then serve bin/Release/net10.0/browser-wasm/publish/wwwroot (any static server)
+    The wasm-tools workload is optional: with it, -p:RunAOTCompilation=true compiles ahead of time.
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <RuntimeIdentifier>browser-wasm</RuntimeIdentifier>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>FirstApp</RootNamespace>
+    <AssemblyName>FirstApp</AssemblyName>
+    <EnableDefaultPageItems>false</EnableDefaultPageItems>
+    <EnableDefaultApplicationDefinition>false</EnableDefaultApplicationDefinition>
+  </PropertyGroup>
+
+  <!-- The app: every source file and XAML page of ../FirstApp but its own project files, linked at the same paths:
+       a page's path is its resource name, which App.xaml's StartupUri and pack URIs look up. -->
+  <ItemGroup>
+    <Compile Include="../FirstApp/**/*.cs" Exclude="../FirstApp/obj/**;../FirstApp/bin/**" Link="%(RecursiveDir)%(Filename)%(Extension)" />
+    <ApplicationDefinition Include="../FirstApp/App.xaml" Link="App.xaml" Generator="MSBuild:Compile" />
+    <Page Include="../FirstApp/**/*.xaml" Exclude="../FirstApp/App.xaml;../FirstApp/obj/**;../FirstApp/bin/**" Link="%(RecursiveDir)%(Filename)%(Extension)" Generator="MSBuild:Compile" />
+  </ItemGroup>
+
+</Project>

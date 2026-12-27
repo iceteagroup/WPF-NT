@@ -125,11 +125,17 @@
                Condition="'$(_WpfNtIsAndroid)' == 'true' And '$(_WpfNtIsApp)' == 'true'" />
     <Reference Include="$(_WpfNtPackageDir)backends/ios/WpfNt.Platform.iOS.dll" Private="true"
                Condition="'$(_WpfNtIsIOS)' == 'true' And '$(_WpfNtIsApp)' == 'true'" />
+    <!--
+      The scene life cycle (apps built with the iOS 27 SDK must have it), merged into the application's Info.plist unless
+      it has a scene manifest itself. WpfNtSceneManifest=false leaves it out.
+    -->
+    <PartialAppManifest Include="$(MSBuildThisFileDirectory)WpfNt.iOS.plist" Overwrite="false"
+                        Condition="'$(_WpfNtIsIOS)' == 'true' And '$(_WpfNtIsApp)' == 'true' And '$(WpfNtSceneManifest)' != 'false'" />
   </ItemGroup>
   <!--
     The translations of WPF NT's built-in texts (lib/net10.0/<culture>/, the same files for every architecture): next to
     the assemblies, in the languages of SatelliteResourceLanguages (all when it is empty). MSBuild finds only those next
-    to the x64 assemblies, and all of them.
+    to the x64 assemblies, and all of them. (shrunk: copies the Android build leaves in the package's folder.)
   -->
   <Target Name="_WpfNtTranslations" AfterTargets="ResolveAssemblyReferences"
           Condition="'$(_WpfNtActive)' == 'true' And '$(_WpfNtCopyLocal)' == 'true' And '$(WpfNtImplicitReferences)' != 'false'">
@@ -138,13 +144,15 @@
     </PropertyGroup>
     <ItemGroup>
       <_WpfNtTranslation Remove="@(_WpfNtTranslation)" />
-      <_WpfNtTranslation Include="$(_WpfNtPackageDir)lib/net10.0/**/*.resources.dll" />
+      <_WpfNtTranslation Include="$(_WpfNtPackageDir)lib/net10.0/**/*.resources.dll" Exclude="$(_WpfNtPackageDir)lib/net10.0/**/shrunk/*.dll" />
       <_WpfNtTranslation Update="@(_WpfNtTranslation)" Culture="$([System.String]::Copy('%(RecursiveDir)').TrimEnd('/\'))" DestinationSubDirectory="%(RecursiveDir)" CopyLocal="true" Private="true" />
       <ReferenceCopyLocalPaths Remove="@(_WpfNtTranslation)" />
       <ReferenceSatellitePaths Remove="@(_WpfNtTranslation)" />
       <_WpfNtTranslation Remove="@(_WpfNtTranslation)" Condition="'$(_WpfNtLanguages)' != ';;' And !$(_WpfNtLanguages.Contains(';$([System.String]::Copy('%(_WpfNtTranslation.Culture)').ToLowerInvariant());'))" />
       <ReferenceCopyLocalPaths Include="@(_WpfNtTranslation)" />
       <ReferenceSatellitePaths Include="@(_WpfNtTranslation)" />
+      <!-- Android packages the copied files and the satellites: a translation in both fails (XACAF7004, XAWAS7004). -->
+      <ReferenceSatellitePaths Remove="@(ReferenceCopyLocalPaths);@(ResourceCopyLocalItems)" Condition="'$(_WpfNtIsAndroid)' == 'true'" />
     </ItemGroup>
   </Target>
 

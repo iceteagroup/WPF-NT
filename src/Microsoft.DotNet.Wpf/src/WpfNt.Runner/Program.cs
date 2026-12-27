@@ -33,7 +33,7 @@ internal static class Program
         Options of run (before the application):
           --backend <name>         the platform backend: X11, Wayland, Sdl, MacOS, Windows, Headless, Remote (WPFNT_PLATFORM)
           --theme <mode>           the application's ThemeMode: System, Light, Dark (Fluent), Android, iOS, Bootstrap,
-                                   Breeze (each also .Light and .Dark), Native, or a registered theme (WPFNT_THEME)
+                                   Breeze, Neumorphic (each also .Light and .Dark), Native, or a registered theme (WPFNT_THEME)
           --mcp[=<name>]           lets AI agents drive the application through wpf-nt mcp (WPF_NT_MCP; docs/MCP.md)
           --script <file>          run a script once the first window is shown, then end (exit code 3 when a step
                                    failed, 5 after --timeout); --do "<command>" one command (repeatable); --shot <png>

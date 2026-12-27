@@ -74,6 +74,15 @@ public sealed class ImportContext
     /// <summary>Gets the theme resource keys used that WPF NT's themes name differently (an alias dictionary is written).</summary>
     public SortedDictionary<string, string> ThemeAliases { get; } = new(StringComparer.Ordinal);
 
+    /// <summary>Gets the aliases that give a color of the application as a brush (<c>TextColor.Brush</c> → <c>TextColor</c>).</summary>
+    public SortedDictionary<string, string> BrushAliases { get; } = new(StringComparer.Ordinal);
+
+    /// <summary>Gets or sets the source platform's design theme of the application, written as a WPF dictionary; null when it has none.</summary>
+    internal Xaml.PlatformTheme? Theme { get; set; }
+
+    /// <summary>Gets or sets whether the converted C# sets the application's or a window's ThemeMode.</summary>
+    internal bool ThemeInCode { get; set; }
+
     /// <summary>Gets or sets the source file being converted (relative to the project).</summary>
     public string File { get; set; } = string.Empty;
 

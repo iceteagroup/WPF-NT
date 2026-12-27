@@ -208,6 +208,162 @@ public sealed class HelpersTests : ModernTest
     }
 
     [Test]
+    public void ThemeDictionaries_FollowTheApplicationTheme()
+    {
+        const string xaml = """
+            <ResourceDictionary {0}>
+              <ResourceDictionary.MergedDictionaries>
+                <m:ThemeDictionaries>
+                  <m:ThemeDictionaries.Light>
+                    <ResourceDictionary><Color x:Key="PageColor">White</Color><SolidColorBrush x:Key="PageBrush" Color="{{StaticResource PageColor}}" /></ResourceDictionary>
+                  </m:ThemeDictionaries.Light>
+                  <m:ThemeDictionaries.Dark>
+                    <ResourceDictionary><Color x:Key="PageColor">Black</Color><SolidColorBrush x:Key="PageBrush" Color="{{StaticResource PageColor}}" /></ResourceDictionary>
+                  </m:ThemeDictionaries.Dark>
+                </m:ThemeDictionaries>
+                <m:ResourceAliases>
+                  <m:ResourceAlias x:Key="PageColor.Brush" Target="PageColor" AsBrush="True" Opacity="0.5" />
+                </m:ResourceAliases>
+              </ResourceDictionary.MergedDictionaries>
+              <SolidColorBrush x:Key="Taken" Color="{{StaticResource PageColor}}" />
+            </ResourceDictionary>
+            """;
+        Application app = Application.Current;
+#pragma warning disable WPF0001
+        ThemeMode before = app.ThemeMode;
+        var resources = (ResourceDictionary)XamlReader.Parse(string.Format(xaml, Ns));
+        app.Resources.MergedDictionaries.Add(resources);
+        var page = new Border();
+        page.SetResourceReference(Border.BackgroundProperty, "PageBrush");
+        var alias = new Border();
+        alias.SetResourceReference(Border.BackgroundProperty, "PageColor.Brush");
+        Window window = Show(new StackPanel { Children = { page, alias } });
+        try
+        {
+            app.ThemeMode = ThemeMode.Light;
+            DoEvents();
+            Equal(Colors.White, ((SolidColorBrush)page.Background).Color);
+            Equal(Colors.White, ((SolidColorBrush)alias.Background).Color);
+            Equal(0.5, alias.Background.Opacity);
+            app.ThemeMode = ThemeMode.Dark;
+            DoEvents();
+            Equal(Colors.Black, ((SolidColorBrush)page.Background).Color);
+            Equal(Colors.Black, ((SolidColorBrush)alias.Background).Color);
+
+            // A dictionary read while the dark theme is on takes its values at once (StaticResource).
+            var read = (ResourceDictionary)XamlReader.Parse(string.Format(xaml, Ns));
+            Equal(Colors.Black, ((SolidColorBrush)read["Taken"]).Color);
+        }
+        finally
+        {
+            Close(window);
+            app.ThemeMode = before;
+            app.Resources.MergedDictionaries.Remove(resources);
+        }
+#pragma warning restore WPF0001
+    }
+
+    [Test]
+    public void Notifications_MadeWithTheirConstructor()
+    {
+        Window window = Show(new Border());
+        try
+        {
+            bool closed = false;
+            var manager = new WindowNotificationManager(window) { Position = NotificationPosition.BottomRight };
+            var saved = new Notification("Saved", "The file was saved.", NotificationType.Success, TimeSpan.Zero, onClose: () => closed = true);
+            manager.Show(saved);
+            NotificationHost host = NotificationHost.For(window);
+            Equal(1, host.Shown.Count);
+            Equal(InfoBarSeverity.Success, host.Shown[0].Severity);
+            Equal(NotificationPosition.BottomRight, host.Position);
+            saved.Close();
+            True(closed && saved.IsClosed);
+            Equal(0, host.Shown.Count);
+        }
+        finally
+        {
+            Close(window);
+        }
+    }
+
+    [Test]
+    public void Notifications_MadeWithAnInitializer()
+    {
+        Window window = Show(new Border());
+        try
+        {
+            var failed = new Notification { Title = "Failed", Message = "No space left.", Type = NotificationType.Error, Expiration = TimeSpan.Zero };
+            new WindowNotificationManager(window).Show(failed);
+            Equal(InfoBarSeverity.Error, NotificationHost.For(window).Shown.Single().Severity);
+            Equal(NotificationType.Error, failed.Type);
+            failed.Close();
+        }
+        finally
+        {
+            Close(window);
+        }
+    }
+
+    [Test]
+    public void PanelSpacing_AndBitmapsInCode()
+    {
+        var stack = new StackPanel { Spacing = 10, Children = { new Border { Height = 20 }, new Border { Height = 20 } } };
+        var grid = new Grid { RowSpacing = 4, ColumnSpacing = 6 };
+        Window window = Show(new StackPanel { Children = { stack, grid } });
+        try
+        {
+            Equal(50.0, stack.ActualHeight);
+            Equal(10.0, stack.Spacing);
+            True(grid.RowSpacing == 4 && grid.ColumnSpacing == 6, "the grid's spacing");
+        }
+        finally
+        {
+            Close(window);
+        }
+
+        string file = Path.Combine(Path.GetTempPath(), "wpfnt-bitmap-" + Guid.NewGuid().ToString("N")[..8] + ".png");
+        try
+        {
+            System.Windows.Media.Imaging.BitmapSource.Create(3, 2, 96, 96, PixelFormats.Bgra32, null, new byte[24], 12).Save(file);
+            System.Windows.Media.Imaging.BitmapImage loaded = Bitmaps.Load(file);
+            True(loaded.PixelWidth == 3 && loaded.PixelHeight == 2 && loaded.IsFrozen, "loaded and frozen");
+        }
+        finally
+        {
+            File.Delete(file);
+        }
+    }
+
+    [Test]
+    public void ResourceAliases_TargetsInTheResourcesOfAnElement()
+    {
+        const string xaml = """
+            <StackPanel {0}>
+              <StackPanel.Resources>
+                <ResourceDictionary>
+                  <ResourceDictionary.MergedDictionaries>
+                    <m:ResourceAliases><m:ResourceAlias x:Key="Ink.Brush" Target="Ink" AsBrush="True" /></m:ResourceAliases>
+                  </ResourceDictionary.MergedDictionaries>
+                  <Color x:Key="Ink">#FF102030</Color>
+                </ResourceDictionary>
+              </StackPanel.Resources>
+              <Border Background="{{DynamicResource Ink.Brush}}" />
+            </StackPanel>
+            """;
+        var panel = (StackPanel)XamlReader.Parse(string.Format(xaml, Ns));
+        Window window = Show(panel);
+        try
+        {
+            Equal(Color.FromRgb(0x10, 0x20, 0x30), ((SolidColorBrush)((Border)panel.Children[0]).Background).Color);
+        }
+        finally
+        {
+            Close(window);
+        }
+    }
+
+    [Test]
     public void ResourceAliases_FollowTheirTargets()
     {
         const string xaml = """

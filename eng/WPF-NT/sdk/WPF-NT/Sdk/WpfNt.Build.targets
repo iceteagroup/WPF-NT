@@ -116,7 +116,7 @@
       <Output TaskParameter="Filtered" ItemName="_WpfNtPlainPackage" />
     </RemoveDuplicates>
     <ItemGroup>
-      <_WpfNtWindowsLibFile Include="%(_WpfNtPlainPackage.PackageDir)lib/*-windows*/**/*.dll">
+      <_WpfNtWindowsLibFile Include="%(_WpfNtPlainPackage.PackageDir)lib/*-windows*/**/*.dll" Exclude="%(_WpfNtPlainPackage.PackageDir)lib/*-windows*/**/shrunk/*.dll">
         <NuGetPackageId>%(_WpfNtPlainPackage.Identity)</NuGetPackageId>
         <NuGetPackageVersion>%(_WpfNtPlainPackage.NuGetPackageVersion)</NuGetPackageVersion>
         <PackageDir>%(_WpfNtPlainPackage.PackageDir)</PackageDir>

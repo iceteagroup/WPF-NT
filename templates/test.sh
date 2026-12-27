@@ -87,7 +87,7 @@ app AppMarkup --ui markup --theme Bootstrap
 app AppMcpAlways --mcp always --theme Dark
 app AppMcpOff --mcp off --nt-version float
 if [ $QUICK = 0 ]; then
-  for theme in System Light Native Android iOS Breeze; do app "AppTheme_$theme" --theme "$theme"; done
+  for theme in System Light Native Android iOS Breeze Neumorphic; do app "AppTheme_$theme" --theme "$theme"; done
   check AppBrowser bash -c "cd '$WORK' && dotnet new wpf-nt -o AppBrowser -n AppBrowser --browser --no-restore --debug:custom-hive '$HIVE' && dotnet build AppBrowser/AppBrowser/AppBrowser.csproj -nologo -v q -warnaserror && dotnet publish AppBrowser/AppBrowser.Browser -c Release -nologo -v q && find AppBrowser/AppBrowser.Browser/bin -path '*publish/wwwroot/index.html' | grep -q ."
 fi
 check AppMobileGenerated bash -c "cd '$WORK' && dotnet new wpf-nt -o AppMobile -n AppMobile --android --ios --no-restore --debug:custom-hive '$HIVE' && test -f AppMobile/AppMobile.Android/MainActivity.cs && test -f AppMobile/AppMobile.iOS/AppDelegate.cs && grep -q AppMobile.Android AppMobile/AppMobile.slnx && grep -q AppMobile.iOS AppMobile/AppMobile.slnx"

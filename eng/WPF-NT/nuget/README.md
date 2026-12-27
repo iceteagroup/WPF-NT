@@ -28,7 +28,7 @@ The same application, one code base, on every platform: the Northwind dashboard 
 - **Native windows on each platform.** Win32 on Windows, AppKit on macOS, Wayland and X11 on Linux, Android and iOS/iPadOS apps,
   and a page in the browser; HiDPI, IME, accessibility, touch with fling scrolling and the soft keyboard on phones and
   tablets.
-- **Modern look.** WPF's own themes (Aero2, Fluent, Classic and the others) plus Material 3, iOS, Bootstrap and Breeze
+- **Modern look.** WPF's own themes (Aero2, Fluent, Classic and the others) plus Material 3, iOS, Bootstrap, Breeze and Neumorphic
   themes; ThemeMode="Native" picks the platform's own.
 - **Beyond the classic controls.** Charts, gauges, KPI panels, Kanban, Gantt, scheduler, org chart, maps, a modern data
   grid, a command palette, a media player, CSS-style animations (Motion.Enter="fade-in-up 400ms").

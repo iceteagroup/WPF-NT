@@ -2037,6 +2037,9 @@ namespace System.Windows
         /// dictionary into the collection twice, neither of which are legal.
         /// </summary>
         /// <param name="mergedDictionary"></param>
+        // WPF-NT: the elements whose resources this dictionary is in (WpfNt.Modern's resource aliases look their targets up from them).
+        internal IEnumerable ResourceOwners => _ownerFEs;
+
         private void PropagateParentOwners(ResourceDictionary mergedDictionary)
         {
             if (_ownerFEs != null)

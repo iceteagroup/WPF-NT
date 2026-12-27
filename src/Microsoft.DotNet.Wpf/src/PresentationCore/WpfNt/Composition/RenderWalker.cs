@@ -28,6 +28,9 @@ namespace MS.Internal.WpfNt.Composition
         private const int MaxDepth = 8;
 
         private RenderSurface _surface;
+
+        /// <summary>The surface the walker was made for (<see cref="_surface"/> is a layer's or a cache's while one is drawn).</summary>
+        private readonly RenderSurface _target;
         private readonly Stack<State> _stack = new();
 
         /// <summary>The active pixel-snapping frame (guidelines), or null when nothing snaps.</summary>
@@ -42,6 +45,7 @@ namespace MS.Internal.WpfNt.Composition
         private RenderWalker(RenderSurface surface, int depth)
         {
             _surface = surface;
+            _target = surface;
             _depth = depth;
             _stamp = Interlocked.Increment(ref s_stamp);
             _epoch = ServerResource.ContentEpoch;
@@ -62,6 +66,13 @@ namespace MS.Internal.WpfNt.Composition
 
         /// <summary>Whether this walker draws a band of a frame drawn on several threads (see the constructor).</summary>
         private readonly bool _band;
+
+        /// <summary>
+        /// Gets or sets what this band shares with the others of the frame, or null (<see cref="SharedDrawings"/>). Used only
+        /// for what is drawn straight onto the band's surface: a band that waits for another one then holds no lock of a
+        /// bitmap cache.
+        /// </summary>
+        internal SharedDrawings Shared { get; init; }
 
         /// <summary>
         /// Computes the culling bounds of every visual of the tree that drawing can reach (before bands are drawn on
@@ -577,6 +588,29 @@ namespace MS.Internal.WpfNt.Composition
 
             double scale = Scale(transform);
             EffectResource effect = visual.Effect;
+            if (Shared is not null && effect is (BlurEffectResource or DropShadowEffectResource) && cache is null && _surface == _target)
+            {
+                // Bands that share: one draws the layer, every band composites its part of it.
+                Layer shared = Shared.GetLayer(visual, () =>
+                {
+                    LayerFrame open = BeginLayer(bounds, effect?.Padding(scale) ?? 0, visual.AlphaMask, BoundsCalculator.VisualContent(visual, Matrix.Identity), transform, effect, scale, opacity);
+                    if (open is null)
+                    {
+                        return null;
+                    }
+
+                    RenderVisualBody(visual, transform * Shift(open), 1);
+                    return FinishLayer(open) ? open.Layer : null;
+                });
+
+                if (shared is not null)
+                {
+                    CompositeLayer(shared, effect, opacity);
+                }
+
+                return;
+            }
+
             LayerFrame frame = BeginLayer(bounds, effect?.Padding(scale) ?? 0, visual.AlphaMask, BoundsCalculator.VisualContent(visual, Matrix.Identity), transform, effect, scale, opacity);
             if (frame is null)
             {
@@ -643,6 +677,16 @@ namespace MS.Internal.WpfNt.Composition
         /// <summary>Masks and processes a layer, then composites it back (within the clip of the surface below).</summary>
         private void EndLayer(LayerFrame frame)
         {
+            if (FinishLayer(frame))
+            {
+                CompositeLayer(frame.Layer, frame.Effect, frame.Opacity);
+                frame.Layer.Release();
+            }
+        }
+
+        /// <summary>Masks and processes a layer and directs drawing to the surface below again; false (the layer is released) if nothing of it is visible.</summary>
+        private bool FinishLayer(LayerFrame frame)
+        {
             Layer layer = frame.Layer;
             if (frame.Mask is not null)
             {
@@ -650,7 +694,7 @@ namespace MS.Internal.WpfNt.Composition
                 {
                     _surface = frame.Previous;
                     layer.Release();
-                    return;
+                    return false;
                 }
 
                 // The mask brush painted over the content bounds; its alpha scales the layer.
@@ -664,6 +708,12 @@ namespace MS.Internal.WpfNt.Composition
 
             frame.Effect?.Apply(layer, frame.Scale, this);
             _surface = frame.Previous;
+            return true;
+        }
+
+        /// <summary>Draws a finished layer onto the current surface, within its clip.</summary>
+        private void CompositeLayer(Layer layer, EffectResource effect, double opacity)
+        {
             var polygon = new Engine.Polygon(Engine.FillRule.NonZero);
             polygon.Contours.Add(new[]
             {
@@ -672,8 +722,7 @@ namespace MS.Internal.WpfNt.Composition
                 new System.Drawing.PointF(layer.X + layer.Width, layer.Y + layer.Height),
                 new System.Drawing.PointF(layer.X, layer.Y + layer.Height),
             });
-            _surface.FillPolygon(polygon, frame.Effect is ShaderEffectResource ? new SaturatingLayerPaint(layer, frame.Opacity, _surface) : new LayerPaint(layer, frame.Opacity), antialias: false);
-            layer.Release();
+            _surface.FillPolygon(polygon, effect is ShaderEffectResource ? new SaturatingLayerPaint(layer, opacity, _surface) : new LayerPaint(layer, opacity), antialias: false);
         }
 
         private unsafe void RenderData(RenderDataResource renderData, Matrix transform, double opacity)
@@ -1036,7 +1085,7 @@ namespace MS.Internal.WpfNt.Composition
 
             Engine.Polygon polygon = ImageArea(rect, transform, out Matrix tileToDevice);
             var paint = new ImagePaint(texture, tileToDevice, new Rect(0, 0, texture.Width, texture.Height), TileMode.None, BitmapScalingMode, opacity);
-            _surface.FillPolygon(polygon, paint, antialias: true);
+            FillWithImage(polygon, paint);
         }
 
         /// <summary>
@@ -1086,7 +1135,7 @@ namespace MS.Internal.WpfNt.Composition
                     }
 
                     var paint = new ImagePaint(texture, tileToDevice, new Rect(0, 0, texture.Width, texture.Height), TileMode.None, BitmapScalingMode, opacity);
-                    _surface.FillPolygon(polygon, paint, antialias: true);
+                    FillWithImage(polygon, paint);
                     break;
                 }
 
@@ -1120,14 +1169,84 @@ namespace MS.Internal.WpfNt.Composition
 
             if (clip is null)
             {
-                _surface.FillPolygon(polygon, paint, antialias: true);
+                Fill(polygon, paint);
                 return;
             }
 
             RasterClip savedClip = _surface.Clip;
             _surface.Clip = _surface.IntersectClip(clip);
-            _surface.FillPolygon(polygon, paint, antialias: true);
+            Fill(polygon, paint);
             _surface.Clip = savedClip;
+
+            void Fill(Engine.Polygon area, System.Drawing.Engine.Paint.IPaintSource source)
+            {
+                if (source is ImagePaint image)
+                {
+                    FillWithImage(area, image);
+                }
+                else
+                {
+                    _surface.FillPolygon(area, source, antialias: true);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Fills a device-space polygon with an image. With the GPU package on, a large rotated image is sampled in advance
+        /// (<see cref="Acceleration"/>), once for all bands of the frame.
+        /// </summary>
+        private void FillWithImage(Engine.Polygon polygon, ImagePaint paint)
+        {
+            if (Acceleration.IsOn && paint.CanResample)
+            {
+                System.Drawing.Rectangle area = DeviceBounds(polygon);
+                if ((long)area.Width * area.Height >= Acceleration.MinimumPixels)
+                {
+                    bool share = Shared is not null && _surface == _target;
+                    area.Intersect(new System.Drawing.Rectangle(0, 0, _surface.Width, _surface.Height));
+                    RasterClip clip = _surface.Clip;
+                    System.Drawing.Rectangle visible = clip is null ? area : System.Drawing.Rectangle.Intersect(area, clip.Bounds);
+                    if (visible.Width <= 0 || visible.Height <= 0)
+                    {
+                        return;
+                    }
+
+                    if (share)
+                    {
+                        area.Intersect(Shared.Area);
+                        paint.SetResampled(Shared.GetImage((paint.ResampleKey, area), () => paint.Resample(area)), area);
+                    }
+                    else
+                    {
+                        paint.SetResampled(paint.Resample(visible), visible);
+                    }
+                }
+            }
+
+            _surface.FillPolygon(polygon, paint, antialias: true);
+        }
+
+        /// <summary>The whole pixels a polygon can touch.</summary>
+        private static System.Drawing.Rectangle DeviceBounds(Engine.Polygon polygon)
+        {
+            float left = float.MaxValue, top = float.MaxValue, right = float.MinValue, bottom = float.MinValue;
+            foreach (System.Drawing.PointF[] contour in polygon.Contours)
+            {
+                foreach (System.Drawing.PointF p in contour)
+                {
+                    left = Math.Min(left, p.X);
+                    top = Math.Min(top, p.Y);
+                    right = Math.Max(right, p.X);
+                    bottom = Math.Max(bottom, p.Y);
+                }
+            }
+
+            const float Limit = 1 << 24;
+            return left > right ? System.Drawing.Rectangle.Empty : System.Drawing.Rectangle.FromLTRB(
+                (int)Math.Clamp(left, -Limit, Limit) - 1,
+                (int)Math.Clamp(top, -Limit, Limit) - 1,
+                (int)Math.Clamp(right, -Limit, Limit) + 2,
+                (int)Math.Clamp(bottom, -Limit, Limit) + 2);
         }
 
         private void Push(Matrix transform, double opacity) => _stack.Push(new State(transform, opacity, _surface.Clip, _snap));

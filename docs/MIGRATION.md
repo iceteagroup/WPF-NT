@@ -218,6 +218,15 @@ Only the left items in C# are build warnings. Those in XAML are comments in the 
 Options: `-o/--output <folder>`, `--force`, `--sdk-version <v>` (the WPF-NT version written to `global.json`; default
 the tool's), `--no-analyzers`, `--version`. The source project is never changed.
 
+**With an AI agent**: `wpf-nt-import install-skill` installs the `wpf-nt-import` skill for the agents it finds (Claude
+Code; GitHub Copilot; Cursor, Codex, Gemini CLI and Junie, which share `~/.agents/skills`), or in the skills folder named
+after it; `uninstall-skill` removes it. Then "import MyApp to WPF NT" is enough (in Claude Code also `/wpf-nt-import MyApp`): the agent runs the tool, works through
+the report, fixes the build, runs the application and compares it with the original. The skill is
+[skills/wpf-nt-import/SKILL.md](../skills/wpf-nt-import/SKILL.md): the command installs the latest one from this
+repository's `main`, and the copy in the tool when GitHub cannot be reached (an installed skill then stays). Run it again
+to update the skill. `skills/wpf-nt-import.zip` is the download, for agents that take skill files: after a change to the
+skill, run `eng/WPF-NT/import/pack-skill.sh`.
+
 ## What it writes
 
 | File | What |
@@ -236,12 +245,18 @@ Package manifests, certificates and launch settings are not copied, nor the plat
 multi-platform app (`Platforms/Android`, `iOS`, `MacCatalyst`, `WebAssembly`, `Desktop`, `Windows`...: a WPF NT
 application has one entry point, `App.xaml`, for every platform). Everything else is copied as it is. The files of the
 shared projects a project imports (`<Import Project="..\Shared\Shared.projitems" />`, the older multi-head layout) are
-converted with the project's: import the head that builds for Windows.
+converted with the project's: import the head that builds for Windows. The projects next to it that only start the
+application on a platform (`App.Desktop`, `App.Browser`) are reported, with what else their `Main` does (`PROJECT-HEAD`). A
+solution in the project's folder keeps the converted project only. A folder without a project lists the projects below it.
 
 **Packages**: the source framework's are removed: for a selector-style dialect, every package with a part named after
 its root namespace (or starting with it: `Root`, `Root.Desktop`, `RootUI.Diagnostics`); a library's adapter to the
-framework (`Library.Root`) becomes the library itself, at the latest version (`Version="*"`, to pin). Versions kept
-centrally (`Directory.Packages.props`, `$(Property)` versions) are written to the project. A WinUI project built with a
+framework (`Library.Root`) becomes the library itself, at the latest version (`Version="*"`, to pin; ReactiveUI at 20,
+the version its adapter used). Versions kept
+centrally (`Directory.Packages.props`, `$(Property)` versions) are written to the project, with
+`ManagePackageVersionsCentrally` off. `Nullable`, `ImplicitUsings` and `LangVersion` of a `Directory.Build.props` are
+written to it too; with `ImplicitUsings`, `ImportedGlobalUsings.cs` has the two usings WPF projects do not get
+(`System.IO`, `System.Net.Http`). A WinUI project built with a
 project SDK of its own (`<Project Sdk="Name.Sdk">`) got usings of the XAML namespaces and packages implicitly: the
 converted project has `ImplicitUsings`, `Nullable`, global usings of `System.IO` and WPF's namespaces (`System.Windows`,
 `.Controls`, `.Data`, `.Input`, `.Media`, `.Navigation`, in `ImportedGlobalUsings.cs`) and the `Microsoft.Extensions` packages (logging, dependency injection,
@@ -262,7 +277,7 @@ headings are the rules, so each marker links to its explanation.
 | WinUI | WPF NT |
 |---|---|
 | `xmlns:x="using:App.Views"` | `xmlns:x="clr-namespace:App.Views"` |
-| `{ThemeResource Key}` | `{DynamicResource Key}` (legacy `SystemControl*` keys through `ImportedThemeAliases.xaml`) |
+| `{ThemeResource Key}` | `{DynamicResource Key}` (legacy `SystemControl*` keys through aliases in `App.xaml`) |
 | `{x:Bind Path}` (default OneTime) | `{Binding Path, Mode=OneTime, ElementName=<root>}`: x:Bind paths start at the page's code-behind, so the root gets an `x:Name` (in a `DataTemplate`: relative to the item, as `x:DataType`); the code-behind calls `XBind.Initialize(this)` after `InitializeComponent()`, which reads those bindings again when the page loads, as x:Bind does (properties set later in the constructor, without change notifications, show) |
 | `{x:Bind Element.Property}` (a path from a named element, e.g. `ContentFrame.CanGoBack`) | `{Binding Property, ElementName=Element}` (x:Bind reads the page's field; a WPF binding cannot read fields) |
 | `Visibility="{x:Bind IsOpen}"` (a boolean: `Is`/`Can`/`Has`/`Show`/`Should`/`Allow` names) | `m:Visible.IsVisible="{Binding IsOpen}"` (x:Bind converts a boolean to `Visibility` itself) |
@@ -272,7 +287,10 @@ headings are the rules, so each marker links to its explanation.
 | `x:Uid` | removed and reported (WPF does not apply resource strings by id: bind them) |
 | `x:String`, `x:Double`, `x:Int32`, `x:Boolean`... | `sys:String`... (`clr-namespace:System;assembly=mscorlib`) |
 | `XamlControlsResources` | removed; `ThemeMode="System"` on the `Application` (WPF NT's Fluent theme) |
-| `ResourceDictionary.ThemeDictionaries` | the `Light` (or `Default`) resources; the others reported (WPF has no per-theme dictionaries) |
+| `ResourceDictionary.ThemeDictionaries` | `m:ThemeDictionaries` with `Light` and `Dark`, merged: it exchanges them with the application's `ThemeMode` (docs/MODERN.md); `Default` is the theme without a dictionary of its own; `HighContrast` reported |
+| `<StaticResource x:Key="A" ResourceKey="B" />` in a dictionary | `m:ResourceAlias x:Key="A" Target="B"` |
+| `<SolidColorBrush x:Key="A" Color="{ThemeResource B}" />` | `m:ResourceAlias x:Key="A" Target="B" AsBrush="True"`: the brush follows the theme (a dynamic reference on a brush's `Color` fails in compiled XAML) |
+| resources beside an explicit `ResourceDictionary` | moved into it |
 | `VisualState.StateTriggers`, `AdaptiveTrigger`, `StateTrigger` | `m:Adaptive.StateTriggers`, `m:AdaptiveTrigger`, `m:StateTrigger` |
 | `VisualState.Setters` / `Setter Target=` | `m:Adaptive.Setters` / `m:StateSetter Target=` |
 | `StackPanel.Spacing`, `Grid.RowSpacing`/`ColumnSpacing`, panel `Padding` | `m:Layout.Spacing`, `m:Layout.RowSpacing`/`ColumnSpacing`, `m:Layout.Padding` |
@@ -284,7 +302,12 @@ headings are the rules, so each marker links to its explanation.
 | `InfoBar`, `ProgressRing`, `ContentDialog`, `ToggleSwitch`, `ColorPicker`, `RatingControl`, `PersonPicture`, `SplitView`, icons | the `m:` controls of the same names (docs/MODERN.md) |
 | `NumberBox` (`SmallChange`, `LargeChange`, `SpinButtonPlacementMode`) | `m:NumericUpDown` (`Increment`, `LargeIncrement`, `SpinButtonPlacement`) |
 | `AutoSuggestBox` (`Text`, `PlaceholderText`, `Header`, `ItemsSource`, `ItemTemplate`, `TextMemberPath`, `QueryIcon`, `IsSuggestionListOpen`; `TextChanged`, `SuggestionChosen`, `QuerySubmitted`) | `m:AutoSuggestBox` (the same members and events, with WinUI's typed senders; docs/MODERN.md) |
-| `AppBarButton`, `CommandBar`, `HyperlinkButton`, `CalendarDatePicker`, `ItemsRepeater`... | approximated: `Button` (icon as content, label as tooltip), `ToolBar`, `Button`, `DatePicker`, `ItemsControl`... |
+| `AppBarButton`, `CommandBar`, `HyperlinkButton`, `CalendarDatePicker`... | approximated: `Button` (icon as content, label as tooltip), `ToolBar`, `Button`, `DatePicker`... |
+| `ItemsRepeater` | `ItemsControl` (approximated), its `Layout` as the `ItemsPanel`, as an `ItemsView`'s below |
+| a `Text` binding on a `Run`, a `Value` binding on a `ProgressBar` | the same with `Mode=OneWay` (WPF's two-way default fails on a read-only property) |
+| `Flyout` `Placement="BottomEdgeAlignedRight"`... | the side, `"Bottom"`; `Full` is `"Auto"` (approximated) |
+| `{prefix:Responsive Narrow=8, Wide=24}` of the platform's toolkit | `24`, the wide layout's value (approximated: `m:Adaptive.StateTriggers` for the narrow one) |
+| the platform toolkit's `TabBar`, `NavigationBar`, `ChipGroup`, `Chip` | left: `m:TabBar`, `m:NavigationBar`, `m:ChipGroup`, `m:ChipLabel` |
 | `NavigationView` (`MenuItems`, `FooterMenuItems`, `PaneTitle`, `Header`, its content), `NavigationViewItem` (`Icon`, also `Icon="Home"`) | `m:NavigationShell` (`MenuItems`, `FooterItems`, `PaneHeader`, `Header`, `Content`), `m:NavigationShellItem`; `PaneDisplayMode` → `DisplayMode` (`Top` approximated as `Left`); separators, headers, nested items, `AutoSuggestBox` and the pane's other parts left |
 | `SelectorBar`, `SelectorBarItem` (`Text`, `IsSelected`) | `m:SegmentedButton` with `m:Segment`s (`Text`; the selected one as `SelectedIndex`) |
 | `ScrollView` | `ScrollViewer` (approximated: scroll modes, zoom and anchoring are not converted) |
@@ -340,6 +363,11 @@ The tables above apply. In addition:
 | `Platforms/*` (the startup code of each platform) | not copied: one entry point, `App.xaml` |
 | `UnoFeatures` | reported (`PROJECT-FEATURES`): the .NET packages the code uses are referenced, Uno's own are not available |
 | Uno's own namespaces (`Uno.*`) | removed or reported |
+| the Simple theme (`<SimpleTheme>`, `<SimpleToolkitTheme>`) | `PlatformTheme.xaml` (approximated: compare it with the original): the resources of the theme the application uses, with the colors its seeds and overrides give in light and dark, the spacing and corner scales, the text styles and the card styles. Keys no file has are listed |
+| `CardContentControl` | a `ContentControl` with the card style (approximated: no shadow, hover or press) |
+| `utu:SafeArea`, Hot Design previews (`*Preview.xaml`) | removed |
+| reactive feeds and states (`IListFeed`, `IState`), the navigation extensions (routes, `INavigator`), `FeedView` | left (`CS-FEED`, `CS-PLATFORM-NAVIGATION`): properties and an `ObservableCollection` in a view model; a `Frame` or `m:NavigationShell` |
+| LiveCharts | left (`CS-CHART`, `XAML-CHART`): `m:ChartView` |
 | the older layout with a head per platform and a shared project | import the head that builds for Windows: the shared project's files are converted with it |
 
 ## From Avalonia (and other XAML frameworks with selector styles)
@@ -354,15 +382,16 @@ The tables above apply. In addition:
 | `:pointerover`, `:pressed` (buttons), `:checked`, `:unchecked`, `:indeterminate`, `:selected`, `:focus`, `:focus-within`, `:disabled`, `:expanded`, `:dropdownopen`, `[Prop=value]` | a `Trigger` (several: a `MultiTrigger`) on `IsMouseOver`, `IsPressed`, `IsChecked`, `IsSelected`, `IsKeyboardFocused`, `IsKeyboardFocusWithin`, `IsEnabled`, `IsExpanded`, `IsDropDownOpen`, `Prop`; selectors of one state share their trigger |
 | `/template/ Part#Name` setters | set on the control itself (approximated: a WPF style cannot reach into a template; the template shows them where it binds them) |
 | nested `^` styles | triggers of the parent selector's style |
-| combinators (`A B`, `A > B`), functions (`:not()`, `:nth-child()`), several classes | left (the selector is kept in a comment) |
+| `Button.tool > TextBlock`, `Button.tool:pointerover TextBlock` (the elements of a type in a control) | an implicit style in the `Style.Resources` of the control's style, a state of the control as a trigger in it |
+| other combinators, functions (`:not()`, `:nth-child()`), several classes | left (the selector is kept in a comment) |
 | `ControlTheme` | a `Style` with `BasedOn="{StaticResource {x:Type T}}"` (the WPF NT theme's style) |
 | a theme element in `Application.Styles` | `ThemeMode="System"` |
-| `StyleInclude`, `ResourceInclude` | a merged `ResourceDictionary` (approximated: convert that file too); `.axaml`-style extensions in the source URI become `.xaml` |
+| `StyleInclude`, `ResourceInclude` | a merged `ResourceDictionary` (approximated: convert that file too); `.axaml`-style extensions in the source URI become `.xaml`; those of the source framework's own packages are removed |
 | `Design.DataContext`, `Design.PreviewWith`, `Design.Width`... | removed (design-time data) |
 | `Panel` (children over each other) | `Grid` (WPF's `Panel` is abstract) |
 | `ExperimentalAcrylicBorder` with a material | `Border` with the material's tint as its background (approximated: no blur) |
 | `Application.DataTemplates`, `Window.DataTemplates`, `ItemsControl.DataTemplates` | the owner's resources (`DataType="vm:T"` becomes `{x:Type vm:T}`, so WPF finds the template by type); a view locator (a code template) becomes data templates of the project's view models that have a view of the same name (`FooViewModel` → `FooView`, approximated) |
-| `{DynamicResource SomeColor}` on a brush property (`Background`, `Foreground`, `BorderBrush`, `Fill`...) | a `SolidColorBrush` of that color resource, by a static reference (the source frameworks convert a color to a brush; WPF does not; a dynamic reference on the brush's `Color` fails in compiled XAML, so the brush does not follow theme changes) |
+| `{DynamicResource SomeColor}` on a brush property (`Background`, `Foreground`, `BorderBrush`, `Fill`...) | `{DynamicResource SomeColor.Brush}`, an `m:ResourceAlias` with `AsBrush` in `App.xaml`: the color as a brush, which follows theme changes (the source frameworks convert a color to a brush; WPF does not) |
 | implicit styles (`<Style Selector="TextBox">`) | `BasedOn="{StaticResource {x:Type TextBox}}"`: the source's styles add to the theme's, a WPF implicit style replaces it |
 | `{Binding #root.((vm:T)DataContext).Command}` (casts in compiled paths) | `{Binding DataContext.Command, ElementName=root}` |
 | `TextBox.KeyBindings` | `TextBox.InputBindings` |
@@ -373,6 +402,10 @@ The tables above apply. In addition:
 | `{Binding #name.Prop}` | `{Binding Prop, ElementName=name}` |
 | `{Binding $parent[T].Prop}`, `$parent[T;1]`, `$self` | `RelativeSource AncestorType={x:Type T}` (`AncestorLevel`), `RelativeSource Self` |
 | `{Binding !Prop}` | `Converter={x:Static m:Converters.Not}` |
+| `StringConverters`, `ObjectConverters`, `BoolConverters` | `m:Converters` (`IsNotNullOrEmpty`: an `m:StringIsNullOrEmptyConverter` with `Invert` in the root's resources) |
+| `ThemeVariantScope RequestedThemeVariant="Dark"` | a `Decorator` with `m:ModernTheme.IsDark="True"` (approximated: WPF NT's own controls follow it, WPF's the window's `ThemeMode`) |
+| `Flyout` `Placement="BottomEdgeAlignedRight"`, `Pointer`... | the side, `"Bottom"`; `"Auto"` (approximated) |
+| `Text` binding on a `Run`, `Value` binding on a `ProgressBar` | the same with `Mode=OneWay` |
 | `Bounds.Width`/`Height` | `ActualWidth`/`ActualHeight` |
 | `{CompiledBinding}`, `x:DataType`, `x:CompileBindings` | `{Binding}`; removed |
 | `IsVisible="False"` / bound | `Visibility="Collapsed"` / `m:Visible.IsVisible` (`Mode=OneWay`) |
@@ -383,8 +416,11 @@ The tables above apply. In addition:
 | `ToggleSwitch IsChecked`, `Content` | `m:ToggleSwitch IsOn`, `Header` |
 | `NumericUpDown` (`ShowButtonSpinner="False"`) | `m:NumericUpDown` (`SpinButtonPlacement="Hidden"`) |
 | `RenderTransformOrigin="50%,50%"` | `"0.5,0.5"` |
-| `CanResize`, `SystemDecorations`, client-area hints | `ResizeMode`, `WindowStyle`; removed |
+| `CanResize`, `SystemDecorations`, `WindowDecorations`, client-area hints | `ResizeMode`, `WindowStyle`; removed |
 | `BoxShadow`, `Transitions`, `Style.Animations` | left (an `Effect`; WPF NT's Motion) |
+| `SelectableTextBlock` | a read-only `TextBox` without a border; with formatted text a `TextBlock` (approximated: not selectable) |
+| `ColorPicker` (a button that opens the picker) | `m:ColorPickerButton` |
+| `MenuItem Header="-"`, `InputGesture` | `Separator`, `InputGestureText` |
 | `<name>res://Assembly/path` resource URIs | `pack://application:,,,/Assembly;component/path` |
 
 The project's own namespaces are never mapped, even when they start with the dialect's root name (`Root.MyApp.Views`).
@@ -410,8 +446,9 @@ The project's own namespaces are never mapped, even when they start with the dia
 | `Dispatcher.UIThread.Post(...)`, `InvokeAsync`, `CheckAccess` | `Application.Current.Dispatcher.BeginInvoke(new Action(...))`, `InvokeAsync`, `CheckAccess` |
 | `this.FindControl<T>("n")`, `e.NameScope.Find<T>("PART")`, `OnApplyTemplate(TemplateAppliedEventArgs)` | `(T)FindName("n")`, `GetTemplateChild("PART") as T`, `public override void OnApplyTemplate()` |
 | `*XamlLoader.Load(this)`, `Application.Initialize` | `InitializeComponent()`; removed |
-| `OnFrameworkInitializationCompleted` with the desktop lifetime's `MainWindow` | `OnStartup`: `MainWindow = ...; MainWindow.Show();` (other lifetimes dropped) |
-| `Main` with the app builder (`AppBuilder.Configure<App>()...StartWith...`) | `var app = new App(); app.InitializeComponent(); app.Run();` (`[STAThread]`, the project's `StartupObject`) |
+| `OnFrameworkInitializationCompleted` with the desktop lifetime's `MainWindow` | `OnStartup` with the same statements, on the application (`desktop.ShutdownMode` → `ShutdownMode`, `desktop` → `this`), and `MainWindow.Show();` at the end (other lifetimes dropped) |
+| `IClassicDesktopStyleApplicationLifetime`, `Application.Current.ApplicationLifetime` elsewhere | `Application`, `Application.Current` |
+| `Main` with the app builder (`AppBuilder.Configure<App>()...StartWith...`) | `var app = new App(); app.InitializeComponent(); app.Run();` (`[STAThread]`, the project's `StartupObject`); the statements around it are kept, and an application made in `Configure(() => new App { ... })` |
 | `Render(DrawingContext)`, `[TemplatePart("P", typeof(T))]`, `BindingOperations.DoNothing` | `OnRender(DrawingContext)`, `[TemplatePart(Name = "P", Type = typeof(T))]`, `Binding.DoNothing` |
 | `IMultiValueConverter.Convert(IList<object?> values, ...)` | WPF's interface (`object[]`, `ConvertBack`) implemented over it |
 | the class of a XAML file without `partial` | `partial` |
@@ -420,12 +457,25 @@ The project's own namespaces are never mapped, even when they start with the dia
 | `Design.IsDesignMode` | `DesignerProperties.GetIsInDesignMode(...)` |
 | `WindowNotificationManager` (`Show(content, NotificationType, expiration)`, `CloseAll`) | `m:WindowNotificationManager` (WPF NT, over `NotificationHost`) |
 | `Color.Parse`, `Brush.Parse`, `AssetLoader.Open` | `ColorConverter.ConvertFromString`, `new BrushConverter().ConvertFromString`, `Application.GetResourceStream(uri).Stream` |
-| `Classes.Add/Remove/Set`, storage provider pickers, lifetimes | left: `Classes.SetNames`, `Microsoft.Win32` dialogs with `ShowDialogAsync`, `Application` |
+| `OnOpened`, `Opened`; `OnPointerPressed`, `OnPointerMoved`, `OnPointerReleased`..., `PointerPressed += ...` | `OnContentRendered`, `ContentRendered`; `OnMouseDown`, `OnMouseMove`, `OnMouseUp`..., `MouseDown += ...` |
+| `AddHandler(KeyDownEvent, OnKey, RoutingStrategies.Tunnel)` | `AddHandler(UIElement.PreviewKeyDownEvent, new KeyEventHandler(OnKey))` |
+| `e.KeyModifiers`, `KeyModifiers.Meta`, `FocusManager.GetFocusedElement()`, `ClearFocus()` | `Keyboard.Modifiers`, `ModifierKeys.Windows`, `Keyboard.FocusedElement`, `Keyboard.ClearFocus()` |
+| `e.GetCurrentPoint(this).Properties.IsLeftButtonPressed`, `BeginMoveDrag(e)` | `e.LeftButton == MouseButtonState.Pressed`, `DragMove()` |
+| `RequestedThemeVariant = ThemeVariant.Dark`, `ActualThemeVariant` | `ThemeMode = ThemeMode.Dark`, `ModernTheme.UsesDark(...)`; the project gets `NoWarn` `WPF0001` (setting `ThemeMode` in code is marked experimental) |
+| `await clipboard.SetTextAsync(text)`, `GetTextAsync()`, `ClearAsync()` | `Clipboard.SetText(text)`, `GetText()`, `Clear()` |
+| `Position = new PixelPoint(x, y)`, `Position.X`, `PositionChanged` | `Left`, `Top` (approximated: WPF's units, not pixels), `LocationChanged` |
+| `FontWeight.Bold`, `element.Bounds`, `box.SelectionEnd` | `FontWeights.Bold`, a `Rect` of the offset in its parent and `RenderSize`, `SelectionStart + SelectionLength` |
+| `new Bitmap(stream)`, `new WindowIcon(bitmap)` | `Bitmaps.Load(stream)` (WPF NT), an `ImageSource` |
+| `new StackPanel { Spacing = 10 }`, `Grid.RowSpacing`/`ColumnSpacing` | the same, WPF NT's `PanelSpacing` |
+| `window.Show(owner)`, `await window.ShowDialog(owner)`, `new Notification(...)` | the same, WPF NT's `WindowDialogs` and `Notification` |
+| `WindowClosingEventArgs`, `ShutdownRequested`, `CellEditEnded` | `CancelEventArgs`, `Exit`, `CellEditEnding` (the last two approximated) |
+| `Classes.Add/Remove/Set`, storage provider pickers, single-view lifetimes | left: `Classes.SetNames`, `Microsoft.Win32` dialogs with `ShowDialogAsync`, `Application` |
+| tray icons, native menus, `CloseReason`, `Launcher`, `GetObservable`, `BeginResizeDrag`, text layouts, custom draw operations | left, with what to use |
 
 **Defaults made explicit** (WPF NT changes nothing; the tool writes the source framework's default where WPF's differs):
 `UpdateSourceTrigger=PropertyChanged` on `TextBox.Text` bindings, `Maximum="100"` on sliders, `ContentStringFormat`
 instead of `StringFormat` on `Content` (and `Header`) bindings, `ScrollViewer.HorizontalScrollBarVisibility="Disabled"`
-on lists with a `WrapPanel`, a `BindingProxy` for `ElementName` bindings in menus, tooltips and popups,
+on lists with a `WrapPanel`, that and `HorizontalContentAlignment="Stretch"` on an Avalonia `ListBox`, a `BindingProxy` for `ElementName` bindings in menus, tooltips and popups,
 `Stretch="None"` on icon paths.
 
 ## Differences to know
@@ -462,7 +512,7 @@ files, so a build reports the silent differences in code and XAML the tool did n
 | WPFNT1001 | XAML | `TextBox.Text` binding without `UpdateSourceTrigger` (updates on focus loss) |
 | WPFNT1002 | XAML | `Slider` without `Maximum` (0 to 10) |
 | WPFNT1003 | XAML | `StringFormat` on a `Content` or `Header` binding (ignored) |
-| WPFNT1004 | XAML | `ElementName` binding inside a `ContextMenu`, `ToolTip`, `Popup` or flyout (does not resolve) |
+| WPFNT1004 | XAML | `ElementName` binding inside a `ContextMenu`, `ToolTip`, `Popup` or flyout (does not resolve; not for an element of the same template) |
 | WPFNT1005 | XAML | `ListBox`/`ListView` with a `WrapPanel` that scrolls horizontally (items do not wrap) |
 | WPFNT1006 | XAML | `PasswordBox.Password` bound (error: not bindable) |
 | WPFNT1007 | XAML | `Path` with a size and data but no `Stretch` (data not scaled) |
@@ -492,8 +542,7 @@ python3 eng/WPF-NT/import/generate-source-api.py selector.json winui.json wpf.js
 ## Limits
 
 The conversion is syntactic: the source framework's assemblies are not needed (nor read), so types are recognized by
-name. Custom controls' templates are kept as they are; complex selectors, keyframe animations, theme dictionaries per
-theme, file and storage APIs and platform features (windowing, notifications, background tasks) are reported for a
+name. Custom controls' templates are kept as they are; complex selectors, keyframe animations, file and storage APIs and platform features (windowing, notifications, background tasks) are reported for a
 person. The tool, its converters and analyzers are tested by `tests/WPF-NT/Modern/Core/ImportTests.cs` on a WinUI
 project and a selector-style project (`tests/WPF-NT/Modern/Assets/Import`): their converted XAML loads and shows in WPF NT,
 and their converted C# compiles except at the marked left items. The shapes of published open-source sample

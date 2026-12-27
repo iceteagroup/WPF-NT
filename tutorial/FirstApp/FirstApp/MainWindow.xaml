@@ -1,0 +1,30 @@
+<Window x:Class="FirstApp.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Coffee order" Width="396" Height="459" WindowStartupLocation="CenterScreen">
+    <StackPanel Margin="16">
+        <TextBlock Text="Coffee order" FontSize="24" FontWeight="Bold" />
+
+        <TextBlock Text="Your name" Margin="0,12,0,4" />
+        <TextBox x:Name="NameTextBox" Padding="4" />
+
+        <TextBlock Text="Drink" Margin="0,12,0,4" />
+        <ComboBox x:Name="DrinkComboBox" Padding="6,4" SelectedIndex="0">
+            <ComboBoxItem Content="Espresso" />
+            <ComboBoxItem Content="Cappuccino" />
+            <ComboBoxItem Content="Latte" />
+            <ComboBoxItem Content="Filter coffee" />
+        </ComboBox>
+
+        <TextBlock Text="Size" Margin="0,12,0,4" />
+        <StackPanel Orientation="Horizontal">
+            <RadioButton x:Name="SmallRadioButton" GroupName="Size" Content="Small" Margin="0,0,16,0" />
+            <RadioButton x:Name="MediumRadioButton" GroupName="Size" Content="Medium" Margin="0,0,16,0" IsChecked="True" />
+            <RadioButton x:Name="LargeRadioButton" GroupName="Size" Content="Large" />
+        </StackPanel>
+
+        <CheckBox x:Name="MilkCheckBox" Content="Add milk" Margin="0,16,0,0" />
+
+        <Button Content="Place order" Margin="0,20,0,0" MinHeight="36" IsDefault="True" Click="OnPlaceOrder" />
+    </StackPanel>
+</Window>

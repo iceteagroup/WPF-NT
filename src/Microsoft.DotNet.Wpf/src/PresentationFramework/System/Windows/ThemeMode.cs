@@ -57,7 +57,7 @@ namespace System.Windows
         /// </remarks>
         public static ThemeMode System => new ThemeMode("System");
 
-        // WPF NT: the Android (Material 3), iOS, Bootstrap and Breeze themes, and the platform's native theme.
+        // WPF NT: the Android (Material 3), iOS, Bootstrap, Breeze and Neumorphic themes, and the platform's native theme.
 
         /// <summary>
         /// Gets the Android theme mode: the Material 3 theme of WPF NT (PresentationFramework.Android), light or dark
@@ -83,6 +83,13 @@ namespace System.Windows
         /// <c>"Breeze.Dark"</c> select the Breeze Light and Breeze Dark colors.
         /// </summary>
         public static ThemeMode Breeze => new ThemeMode("Breeze");
+
+        /// <summary>
+        /// Gets the Neumorphic theme mode: the soft UI look of WPF NT (PresentationFramework.Neumorphic), raised and inset
+        /// parts of one matte surface, light or dark following the system setting. <c>"Neumorphic.Light"</c> and
+        /// <c>"Neumorphic.Dark"</c> select a variant.
+        /// </summary>
+        public static ThemeMode Neumorphic => new ThemeMode("Neumorphic");
 
         /// <summary>
         /// Gets the Native theme mode: <see cref="Android"/> on Android, <see cref="iOS"/> on iOS, iPadOS and Mac

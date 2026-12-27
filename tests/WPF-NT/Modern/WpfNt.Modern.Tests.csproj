@@ -94,6 +94,8 @@
       compile assets come back here, under the alias.
     -->
     <PackageReference Update="IceTeaGroup.SystemDrawing-NT" ExcludeAssets="none" Aliases="sdm" />
+    <!-- SDM's optional GPU package (GpuPackageTests, docs/PERFORMANCE.md), under an alias too. -->
+    <PackageReference Include="IceTeaGroup.SystemDrawing-NT.Gpu" Version="$(SystemDrawingNtVersion)" Aliases="sdmgpu" />
     <!-- WPF NT's WebView2 stand-in (WebView2Tests, docs/WEBVIEW.md). -->
     <ProjectReference Include="$(WpfNtSourceDir)WpfNt.WebView2/Wpf/Microsoft.Web.WebView2.Wpf.csproj" />
     <ProjectReference Include="$(WpfNtSourceDir)WpfNt.WebView2/Core/Microsoft.Web.WebView2.Core.csproj" />

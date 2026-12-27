@@ -104,10 +104,11 @@
     <!-- Theme assemblies are loaded by name at run time. -->
     <ProjectReference Include="$(WpfSourceDir)Themes/PresentationFramework.Aero2/PresentationFramework.Aero2.csproj" />
     <ProjectReference Include="$(WpfSourceDir)Themes/PresentationFramework.Fluent/PresentationFramework.Fluent.csproj" />
-    <!-- WPF NT themes (ThemeMode "Android", "iOS", "Bootstrap", "Breeze", "Native"): the iOS theme when its project is in the tree. -->
+    <!-- WPF NT themes (ThemeMode "Android", "iOS", "Bootstrap", "Breeze", "Neumorphic", "Native"): the iOS theme when its project is in the tree. -->
     <ProjectReference Include="$(WpfNtSourceDir)Themes/PresentationFramework.Android/PresentationFramework.Android.csproj" />
     <ProjectReference Include="$(WpfNtSourceDir)Themes/PresentationFramework.Bootstrap/PresentationFramework.Bootstrap.csproj" />
     <ProjectReference Include="$(WpfNtSourceDir)Themes/PresentationFramework.Breeze/PresentationFramework.Breeze.csproj" />
+    <ProjectReference Include="$(WpfNtSourceDir)Themes/PresentationFramework.Neumorphic/PresentationFramework.Neumorphic.csproj" />
     <ProjectReference Include="$(WpfNtSourceDir)Themes/PresentationFramework.iOS/PresentationFramework.iOS.csproj"
                       Condition="Exists('$(WpfNtSourceDir)Themes/PresentationFramework.iOS/PresentationFramework.iOS.csproj')" />
     <ProjectReference Include="$(WpfNtSourceDir)WpfNt.Platform.Sdl/WpfNt.Platform.Sdl.csproj" />

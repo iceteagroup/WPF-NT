@@ -31,6 +31,8 @@ namespace MS.Internal.WpfNt.Rendering
         private readonly double _levelScaleX = 1;
         private readonly double _levelScaleY = 1;
         private readonly bool _valid;
+        private uint[] _resampled;
+        private System.Drawing.Rectangle _region;
 
         /// <summary>milcore's prefilter threshold (√2, as a float): smaller reductions are left to the bilinear filter.</summary>
         private const float PrefilterThreshold = 1.41421356f;
@@ -82,6 +84,33 @@ namespace MS.Internal.WpfNt.Rendering
 
         public bool IsOpaque { get; }
 
+        /// <summary>
+        /// Gets whether SDM's bilinear filter samples this image like <see cref="GetSpan"/>, and may do it on the GPU: one tile,
+        /// rotated or skewed (an upright image takes less time than its copy to the GPU).
+        /// </summary>
+        internal bool CanResample => _valid && !_nearest && _tileMode == TileMode.None && (_deviceToTile.M12 != 0 || _deviceToTile.M21 != 0);
+
+        /// <summary>Gets what the pixels of <see cref="Resample"/> depend on, apart from the region.</summary>
+        internal object ResampleKey => (_level0, DeviceToTexel);
+
+        /// <summary>Maps device pixels to the texels of the level sampled.</summary>
+        private Matrix DeviceToTexel => _deviceToTile * new Matrix(_ax * _levelScaleX, 0, 0, _ay * _levelScaleY, _bx * _levelScaleX, _by * _levelScaleY);
+
+        /// <summary>Samples the pixels of a device rectangle in advance (<see cref="Acceleration.Resample"/>).</summary>
+        internal uint[] Resample(System.Drawing.Rectangle region)
+        {
+            uint[] pixels = GC.AllocateUninitializedArray<uint>(checked(region.Width * region.Height));
+            Acceleration.Resample(_level0.GetPixelBuffer(), DeviceToTexel, region, pixels);
+            return pixels;
+        }
+
+        /// <summary>Uses the pixels of <see cref="Resample"/> for the spans, which must lie in the region.</summary>
+        internal void SetResampled(uint[] pixels, System.Drawing.Rectangle region)
+        {
+            _resampled = pixels;
+            _region = region;
+        }
+
         public void GetSpan(int x, int y, Span<uint> destination)
         {
             if (!_valid)
@@ -94,12 +123,67 @@ namespace MS.Internal.WpfNt.Rendering
             double u0 = (_deviceToTile.M11 * (x + 0.5)) + (_deviceToTile.M21 * py) + _deviceToTile.OffsetX;
             double v0 = (_deviceToTile.M12 * (x + 0.5)) + (_deviceToTile.M22 * py) + _deviceToTile.OffsetY;
             double du = _deviceToTile.M11, dv = _deviceToTile.M12;
+            int resampled = 0, resampledEnd = 0;
+            if (_resampled is not null)
+            {
+                // The pixels whose four texels are in the image; the others clamp to its edge, which SDM reads as transparent.
+                double first = 0, last = destination.Length - 1;
+                Inside(u0 * _ax + _bx, du * _ax, _levelScaleX, _level0.Width, ref first, ref last);
+                Inside(v0 * _ay + _by, dv * _ay, _levelScaleY, _level0.Height, ref first, ref last);
+                if (first <= last)
+                {
+                    resampled = (int)Math.Ceiling(first);
+                    resampledEnd = Math.Max(resampled, (int)Math.Floor(last) + 1);
+                    _resampled.AsSpan(((y - _region.Y) * _region.Width) + x + resampled - _region.X, resampledEnd - resampled).CopyTo(destination.Slice(resampled));
+                }
+            }
+
             for (int i = 0; i < destination.Length; i++)
             {
+                if (i >= resampled && i < resampledEnd)
+                {
+                    if (_alpha >= 256)
+                    {
+                        i = resampledEnd - 1;
+                    }
+                    else
+                    {
+                        destination[i] = Scale(destination[i], _alpha);
+                    }
+
+                    continue;
+                }
+
                 double u = u0 + (du * i), v = v0 + (dv * i);
                 uint color = Sample(u, v);
                 destination[i] = _alpha >= 256 ? color : Scale(color, _alpha);
             }
+        }
+
+        /// <summary>
+        /// Narrows a range of pixels to those whose bilinear texels along one axis are in the image: the texel coordinate
+        /// (<paramref name="start"/> + i <paramref name="step"/>) <paramref name="scale"/> is half a texel or more from its sides.
+        /// </summary>
+        private static void Inside(double start, double step, double scale, int size, ref double first, ref double last)
+        {
+            // The margin is above the rounding of SDM's single-precision transform.
+            const double Margin = 0.01;
+            start *= scale;
+            step *= scale;
+            double low = 0.5 + Margin, high = size - 0.5 - Margin;
+            if (Math.Abs(step) < 1e-12)
+            {
+                if (start < low || start > high)
+                {
+                    last = first - 1;
+                }
+
+                return;
+            }
+
+            double a = (low - start) / step, b = (high - start) / step;
+            first = Math.Max(first, Math.Min(a, b));
+            last = Math.Min(last, Math.Max(a, b));
         }
 
         private uint Sample(double u, double v)

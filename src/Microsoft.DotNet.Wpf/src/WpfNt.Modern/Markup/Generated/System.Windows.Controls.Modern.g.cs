@@ -717,6 +717,27 @@ public static class NotEqualsConverterMarkup
     { target.Value = value; return target; }
 }
 
+/// <summary>Fluent markup methods of <see cref="global::System.Windows.Controls.Modern.Notification"/> (generated).</summary>
+[global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
+public static class NotificationMarkup
+{
+    /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.Notification.Expiration"/> and returns <paramref name="target"/>.</summary>
+    public static global::System.Windows.Controls.Modern.Notification Expiration(this global::System.Windows.Controls.Modern.Notification target, global::System.TimeSpan value)
+    { target.Expiration = value; return target; }
+
+    /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.Notification.Message"/> and returns <paramref name="target"/>.</summary>
+    public static global::System.Windows.Controls.Modern.Notification Message(this global::System.Windows.Controls.Modern.Notification target, string value)
+    { target.Message = value; return target; }
+
+    /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.Notification.Title"/> and returns <paramref name="target"/>.</summary>
+    public static global::System.Windows.Controls.Modern.Notification Title(this global::System.Windows.Controls.Modern.Notification target, string value)
+    { target.Title = value; return target; }
+
+    /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.Notification.Type"/> and returns <paramref name="target"/>.</summary>
+    public static global::System.Windows.Controls.Modern.Notification Type(this global::System.Windows.Controls.Modern.Notification target, global::System.Windows.Controls.Modern.NotificationType value)
+    { target.Type = value; return target; }
+}
+
 /// <summary>Fluent markup methods of <see cref="global::System.Windows.Controls.Modern.NotificationHost"/> (generated).</summary>
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static class NotificationHostMarkup
@@ -913,6 +934,14 @@ public static class RatingControlMarkup
 [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
 public static class ResourceAliasMarkup
 {
+    /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.ResourceAlias.AsBrush"/> and returns <paramref name="target"/>.</summary>
+    public static global::System.Windows.Controls.Modern.ResourceAlias AsBrush(this global::System.Windows.Controls.Modern.ResourceAlias target, bool value = true)
+    { target.AsBrush = value; return target; }
+
+    /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.ResourceAlias.Opacity"/> and returns <paramref name="target"/>.</summary>
+    public static global::System.Windows.Controls.Modern.ResourceAlias Opacity(this global::System.Windows.Controls.Modern.ResourceAlias target, double value)
+    { target.Opacity = value; return target; }
+
     /// <summary>Sets <see cref="global::System.Windows.Controls.Modern.ResourceAlias.Target"/> and returns <paramref name="target"/>.</summary>
     public static global::System.Windows.Controls.Modern.ResourceAlias Target(this global::System.Windows.Controls.Modern.ResourceAlias target, object value)
     { target.Target = value; return target; }

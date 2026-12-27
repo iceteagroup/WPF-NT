@@ -4,6 +4,10 @@
       "type": "stdio",
       "command": "wpf-nt",
       "args": [ "mcp" ]
+    },
+    "wpf-nt-docs": {
+      "type": "http",
+      "url": "https://wpf-nt.org/mcp"
     }
   }
 }

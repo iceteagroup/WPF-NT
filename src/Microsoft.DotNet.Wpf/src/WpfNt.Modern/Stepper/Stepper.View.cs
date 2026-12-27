@@ -58,6 +58,9 @@ public partial class Stepper
 
     internal Color ErrorColor => ThemeColor("Stepper.Error", "#EF3340", "#EF4444");
 
+    /// <summary>The number, check or icon on a filled marker.</summary>
+    internal Color MarkerTextColor => ThemeColor("Stepper.MarkerText", "#FFFFFF", "#FFFFFF");
+
     internal Color MutedColor => ThemeColor("Stepper.Muted", "#8996AE", "#94A3B8");
 
     internal Color TrackColor => ThemeColor("Stepper.Track", "#DFE4ED", "#3B4256");
@@ -260,7 +263,7 @@ public partial class Stepper
             StepState.Error => ErrorColor,
             _ => TrackColor,
         };
-        Color text = view.State is StepState.Pending or StepState.Skipped ? MutedColor : Colors.White;
+        Color text = view.State is StepState.Pending or StepState.Skipped ? MutedColor : MarkerTextColor;
         WorkflowDraw.Circle(dc, WorkflowDraw.Fade(fill, enabled), marker);
         WorkflowDraw.Ring(dc, WorkflowDraw.Fade(border, enabled), marker, 2);
         text = WorkflowDraw.Fade(text, enabled);

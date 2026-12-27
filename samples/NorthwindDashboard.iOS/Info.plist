@@ -23,6 +23,11 @@
 	<!-- Full screen on iPads (no Split View or windowed mode): the app can rotate itself (the landscape launch argument). -->
 	<key>UIRequiresFullScreen</key>
 	<true/>
+	<key>UIApplicationSceneManifest</key>
+	<dict>
+		<key>UIApplicationSupportsMultipleScenes</key>
+		<false/>
+	</dict>
 	<key>UILaunchScreen</key>
 	<dict>
 		<key>UIColorName</key>

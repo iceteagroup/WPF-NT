@@ -1640,6 +1640,10 @@
    "Danger"
   ],
   [
+   "Stepper.MarkerText",
+   "OnAccent"
+  ],
+  [
    "Stepper.Muted",
    "MutedForeground"
   ],
@@ -1830,6 +1834,7 @@
   "ios",
   "light",
   "native",
+  "neumorphic",
   "none",
   "system",
   "theme"

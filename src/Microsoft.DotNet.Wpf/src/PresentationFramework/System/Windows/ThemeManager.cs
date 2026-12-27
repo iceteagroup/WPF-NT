@@ -50,6 +50,7 @@ internal static class ThemeManager
             finally
             {
                 SkipAppThemeModeSyncing = false;
+                ApplicationThemeApplied?.Invoke(); // WPF NT
             }
 
         }
@@ -108,8 +109,18 @@ internal static class ThemeManager
         finally
         {
             SkipAppThemeModeSyncing = false;
+            ApplicationThemeApplied?.Invoke();
         }
     }
+
+    /// <summary>
+    /// WPF NT: raised when the application's theme changed (its ThemeMode, or the system's light and dark setting it
+    /// follows): WpfNt.Modern's ThemeDictionaries exchange their resources.
+    /// </summary>
+    internal static event Action ApplicationThemeApplied;
+
+    /// <summary>WPF NT: whether the application's theme is a dark one.</summary>
+    internal static bool IsApplicationDark => Application.Current is { } application && !GetUseLightColors(application.ThemeMode);
 
     internal static void OnWindowThemeChanged(Window window, ThemeMode oldThemeMode, ThemeMode newThemeMode)
     {
@@ -184,7 +195,7 @@ internal static class ThemeManager
         if (themeMode == ThemeMode.None)
             return null;
 
-        // WPF NT: the Android, iOS, Bootstrap and Breeze themes are one dictionary per variant. Breeze following the
+        // WPF NT: the Android, iOS, Bootstrap, Breeze and Neumorphic themes are one dictionary per variant. Breeze following the
         // system on KDE Plasma takes the colors of the user's color scheme (kdeglobals).
         (string family, string variant) = ResolveThemeMode(themeMode);
         if (family != "Fluent")
@@ -332,7 +343,7 @@ internal static class ThemeManager
 
         window.SetImmersiveDarkMode(!useLightColors);
 
-        // WPF NT: the Android, iOS, Bootstrap and Breeze themes paint an opaque window background (no Mica backdrop).
+        // WPF NT: the Android, iOS, Bootstrap, Breeze and Neumorphic themes paint an opaque window background (no Mica backdrop).
         ThemeMode windowThemeMode = window.ThemeMode != ThemeMode.None ? window.ThemeMode : Application.Current?.ThemeMode ?? ThemeMode.None;
         if (ResolveThemeMode(windowThemeMode).Family != "Fluent")
         {
@@ -476,7 +487,7 @@ internal static class ThemeManager
         {
             if (rd.MergedDictionaries[i].Source != null)
             {
-                // WPF NT: or a WPF NT theme dictionary (Android, iOS, Bootstrap, Breeze).
+                // WPF NT: or a WPF NT theme dictionary (Android, iOS, Bootstrap, Breeze, Neumorphic).
                 if (IsThemeDictionarySource(rd.MergedDictionaries[i].Source))
                 {
                     return i;
@@ -496,7 +507,7 @@ internal static class ThemeManager
         {
             if (rd.MergedDictionaries[i].Source != null)
             {
-                // WPF NT: or a WPF NT theme dictionary (Android, iOS, Bootstrap, Breeze).
+                // WPF NT: or a WPF NT theme dictionary (Android, iOS, Bootstrap, Breeze, Neumorphic).
                 if (IsThemeDictionarySource(rd.MergedDictionaries[i].Source))
                 {
                     indices.Add(i);
@@ -517,7 +528,7 @@ internal static class ThemeManager
     // WPF NT: the theme families ThemeMode selects.
 
     /// <summary>
-    /// The theme family ("Fluent", or a WPF NT theme: "Android", "iOS", "Bootstrap", "Breeze") and variant ("System",
+    /// The theme family ("Fluent", or a WPF NT theme: "Android", "iOS", "Bootstrap", "Breeze", "Neumorphic") and variant ("System",
     /// "Light" or "Dark") of a theme mode. "Native" is Android on Android, iOS on iOS, iPadOS and Mac Catalyst, Breeze
     /// on KDE Plasma (Linux and the BSDs), and Fluent following the system elsewhere.
     /// </summary>
@@ -679,6 +690,7 @@ internal static class ThemeManager
         ("iOS", "PresentationFramework.iOS"),
         ("Bootstrap", "PresentationFramework.Bootstrap"),
         ("Breeze", "PresentationFramework.Breeze"),
+        ("Neumorphic", "PresentationFramework.Neumorphic"),
     };
 
     // WPF NT: names a registered theme family cannot have (WPF's theme modes, Native, and the key prefix of the shared
