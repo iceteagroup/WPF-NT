@@ -387,6 +387,7 @@ export function createLocalScrolling(host, rules) {
 
       // The server's thumb goes under a line of its track beside it, then the thumb is drawn at its place.
       const t = b.thumb;
+      context.imageSmoothingEnabled = false;   // that line alone, not the edge of the thumb next to it
       if (b.vertical) {
         const line = t.y > b.track.y ? t.y - 1 : t.y + t.h;
         context.drawImage(context.canvas, t.x, line, t.w, 1, t.x, t.y, t.w, t.h);
@@ -912,6 +913,7 @@ export function createLocalScrolling(host, rules) {
     const w = Math.min(r.x + r.w, f.x - shiftX + f.w + margin) - left;
     const h = Math.min(r.y + r.h, f.y - shiftY + f.h + margin) - top;
     if (w > 0 && h > 0) {
+      context.imageSmoothingEnabled = false;
       if (upright) {
         context.drawImage(context.canvas, left > r.x ? left - 1 : left + w, top, 1, h, left, top, w, h);
       } else {

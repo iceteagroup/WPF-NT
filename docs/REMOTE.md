@@ -253,12 +253,12 @@ each remote client gives the script, so each stack flings as it does on the desk
   list the page cannot follow, a control that scrolls itself without saying how (`IScrollChainElement` alone) or handles
   the wheel itself, scroll bars, thumbs and sliders. The page predicts nothing there.
 - **Controls that scroll themselves** say what moves (`IScrollAreaElement.GetScrollAreas`: the viewport, the offsets, the
-  wheel's step, headers that move on one axis, the thumbs drawn over the content): the timelines and lists over
+  wheel's step, headers that move on one axis, the thumbs drawn over the content, the bars the mouse drags): the timelines and lists over
   `WorkflowControl`, `SchedulerView`, `GanttView`, `OrgChart`, `HeatmapCalendar`, and `KanbanBoard` with a region for the
   board and one for each lane. A `MapView` pans and zooms on the server.
-- **A dragged scroll bar.** A region says where the thumbs of its viewer's scroll bars are and where they run (bars beside
-  the content): the page moves the thumb with the mouse and the content with it, at the same share of the track. The
-  arrows and the track wait for the server, and so do the bars of the controls that scroll themselves.
+- **A dragged scroll bar.** A region says where the thumbs of its scroll bars are and where they run (a viewer's bars beside
+  the content, and the bars of the controls that scroll themselves): the page moves the thumb with the mouse and the
+  content with it, at the same share of the track. The arrows and the track wait for the server.
 - **The keys.** The viewer with the keyboard says how many presses of an arrow key only move the selection of its `ListBox`,
   `ListView` or `DataGrid` before it scrolls, and what an arrow and a page key then scroll (`RemoteFrames.ScrollKeys`): the
   page counts the presses the server has not answered yet. The selection itself is drawn by the server. With the focus on

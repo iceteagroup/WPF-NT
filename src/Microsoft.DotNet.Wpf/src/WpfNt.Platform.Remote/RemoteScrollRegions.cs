@@ -118,7 +118,7 @@ internal static class RemoteScrollRegions
         /// <summary>The thumbs of scroll bars over the content (overlay scroll bars).</summary>
         internal List<Rectangle> Fixed { get; } = [];
 
-        /// <summary>The scroll bars beside the content, whose thumb the page drags.</summary>
+        /// <summary>The scroll bars whose thumb the page drags.</summary>
         internal List<RemoteFrames.ScrollBarPart> Bars { get; } = [];
 
         internal abstract RemoteFrames.ScrollRegion ToScrollRegion(double scale);
@@ -146,6 +146,7 @@ internal static class RemoteScrollRegions
                 Parts = parts,
                 Opaque = [.. Opaque],
                 Fixed = [.. Fixed],
+                Bars = [.. Bars],
             };
         }
     }
@@ -604,6 +605,15 @@ internal static class RemoteScrollRegions
                 if (!shown.IsEmpty && shown.Width >= 1 && shown.Height >= 1)
                 {
                     region.Fixed.Add(Rectangle.Intersect(Outward(shown), Round(bounds)));
+                }
+            }
+
+            foreach ((bool vertical, Rect track, Rect thumb) in area.Bars)
+            {
+                // The bars whose whole track shows, with the soft edges of the thumb.
+                if (!thumb.IsEmpty && whole.Contains(OnRoot(track)))
+                {
+                    region.Bars.Add(new(vertical, Outward(OnRoot(track)), Outward(OnRoot(thumb))));
                 }
             }
 

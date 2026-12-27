@@ -1017,6 +1017,7 @@ public partial class KanbanBoard : WpfNt.Windows.Controls.IScrollAreaElement
                 WheelSideways = _hScroll.SmallChange,
                 WheelTurns = !_lanes.Any(l => l.Scroll.IsNeeded),
                 Thumbs = [_hScroll.ThumbArea],
+                Bars = [_hScroll.DragParts],
             });
         }
 
@@ -1032,6 +1033,7 @@ public partial class KanbanBoard : WpfNt.Windows.Controls.IScrollAreaElement
                     Maximum = new Point(0, lane.Scroll.MaxValue),
                     Wheel = lane.Scroll.SmallChange,
                     Thumbs = [lane.Scroll.ThumbArea],
+                    Bars = [lane.Scroll.DragParts],
                 });
             }
         }
