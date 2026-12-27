@@ -71,7 +71,7 @@ namespace MS.Internal.Text.TextInterface
             string instance = coordinates is null ? string.Empty : string.Join(",", coordinates);
             var fontFile = source.IsFile ? new FileInfo(source.LocalPath) : null;
             string key = fontFile is { Exists: true }
-                ? string.Create(CultureInfo.InvariantCulture, $"{source.AbsoluteUri}|{fontFile.LastWriteTimeUtc.Ticks}|{fontFile.Length}")
+                ? string.Create(CultureInfo.InvariantCulture, $"{source.AbsoluteUri}|{fontFile.LastWriteTimeUtc.Ticks}|{(global::MS.Internal.WpfNt.Text.FontIndexCache.LengthOf(fontFile.FullName))}")
                 : source.AbsoluteUri;
             return s_cache.GetOrAdd((key, faceIndex, instance), _ =>
             {

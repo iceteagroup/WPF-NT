@@ -380,13 +380,21 @@ namespace MS.Internal.WpfNt.Text
                 try
                 {
                     var info = new FileInfo(file);
-                    stamps.Add(info.Exists ? new FileStamp(file, info.Length, info.LastWriteTimeUtc.Ticks) : new FileStamp(file, -1, -1));
+                    stamps.Add(info.Exists ? new FileStamp(file, LengthOf(file), info.LastWriteTimeUtc.Ticks) : new FileStamp(file, -1, -1));
                 }
                 catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
                 {
                     stamps.Add(new FileStamp(file, -1, -1));
                 }
             }
+        }
+
+        // The size of a file. FileInfo.Length also asks for the user's groups (the read-only attribute), which fails with an
+        // OutOfMemoryException in the iOS 27 simulator.
+        internal static long LengthOf(string path)
+        {
+            using Microsoft.Win32.SafeHandles.SafeFileHandle file = File.OpenHandle(path);
+            return RandomAccess.GetLength(file);
         }
 
         // A symbolic link: the size and time of the file it leads to.
@@ -396,7 +404,7 @@ namespace MS.Internal.WpfNt.Text
             {
                 var info = new FileInfo(path);
                 FileSystemInfo target = info.ResolveLinkTarget(returnFinalTarget: true) ?? info;
-                return target is FileInfo { Exists: true } file ? new FileStamp(path, file.Length, file.LastWriteTimeUtc.Ticks) : new FileStamp(path, -1, -1);
+                return target is FileInfo { Exists: true } file ? new FileStamp(path, LengthOf(file.FullName), file.LastWriteTimeUtc.Ticks) : new FileStamp(path, -1, -1);
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException)
             {

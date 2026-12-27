@@ -100,7 +100,7 @@ else
   fi
 
   mkdir -p "$stage/Sdk" "$stage/buildTransitive" "$stage/targets" "$stage/tools/net10.0" "$stage/lib/net10.0" "$stage/.pack"
-  cp "$here"/sdk/WPF-NT/Sdk/*.props "$here"/sdk/WPF-NT/Sdk/*.targets "$here/WpfNt.Trimming.targets" "$stage/Sdk/"
+  cp "$here"/sdk/WPF-NT/Sdk/*.props "$here"/sdk/WPF-NT/Sdk/*.targets "$here"/sdk/WPF-NT/Sdk/*.plist "$here/WpfNt.Trimming.targets" "$stage/Sdk/"
   cp "$here/sdk/WPF-NT/buildTransitive/IceTeaGroup.WPF-NT.props" "$here/sdk/WPF-NT/buildTransitive/IceTeaGroup.WPF-NT.targets" "$stage/buildTransitive/"
   cp "$root/src/Microsoft.DotNet.Wpf/src/PresentationBuildTasks/Microsoft.WinFX.targets" "$stage/targets/"
   cp -r "$x64/pbt/." "$stage/tools/net10.0/"

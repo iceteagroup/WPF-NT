@@ -8,6 +8,8 @@
     <TargetFramework>net10.0-ios</TargetFramework>
     <SupportedOSPlatformVersion>15.0</SupportedOSPlatformVersion>
     <OutputType>Exe</OutputType>
+    <!-- App.xaml has a Main too, the desktop's. -->
+    <StartupObject>Company.WpfApp1.AppDelegate</StartupObject>
     <ApplicationId>COMPANY_APP_ID</ApplicationId>
     <ApplicationTitle>Company.WpfApp1</ApplicationTitle>
     <ApplicationVersion>1</ApplicationVersion>

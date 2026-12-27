@@ -1469,7 +1469,8 @@ the sample's own code) against the iOS reference assembly from nuget.org there.
   queue). A compositor thread composes the visible windows (owned windows over a 45 % dimmed backdrop, popups on top)
   into a BGRA premultiplied buffer that is the layer's contents (`CGImage` over pooled native memory,
   `kCGImageAlphaPremultipliedFirst | ByteOrder32Little`, WPF's own pixel format: no conversion), set on the main thread.
-- `WpfNtAppDelegate` hosts the application (application-delegate lifecycle, no scene manifest): it creates the
+- `WpfNtAppDelegate` hosts the application, with one window scene (`WpfNtSceneDelegate`; the SDK adds the scene manifest
+  that the iOS 27 SDK requires, `WpfNtSceneManifest=false` leaves it out): it creates the
   `UIWindow`, `WpfNtViewController` and `IosHostView`, selects the platform, starts the UI thread once the view has its
   size and calls `OnStartWpf` there (no `Application.Run`). Launch arguments: `Arguments`.
 - Screens: one screen, the view in device pixels; `Scale` is `UIScreen.Scale` (2 or 3), so WPF's logical units are iOS

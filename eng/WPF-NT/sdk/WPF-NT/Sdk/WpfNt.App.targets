@@ -125,6 +125,12 @@
                Condition="'$(_WpfNtIsAndroid)' == 'true' And '$(_WpfNtIsApp)' == 'true'" />
     <Reference Include="$(_WpfNtPackageDir)backends/ios/WpfNt.Platform.iOS.dll" Private="true"
                Condition="'$(_WpfNtIsIOS)' == 'true' And '$(_WpfNtIsApp)' == 'true'" />
+    <!--
+      The scene life cycle (apps built with the iOS 27 SDK must have it), merged into the application's Info.plist unless
+      it has a scene manifest itself. WpfNtSceneManifest=false leaves it out.
+    -->
+    <PartialAppManifest Include="$(MSBuildThisFileDirectory)WpfNt.iOS.plist" Overwrite="false"
+                        Condition="'$(_WpfNtIsIOS)' == 'true' And '$(_WpfNtIsApp)' == 'true' And '$(WpfNtSceneManifest)' != 'false'" />
   </ItemGroup>
   <!--
     The translations of WPF NT's built-in texts (lib/net10.0/<culture>/, the same files for every architecture): next to
