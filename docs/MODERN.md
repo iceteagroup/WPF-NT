@@ -617,7 +617,7 @@ templates and the rows stay as they are.
 Not covered: a source whose view can't be filtered (`BindingList<T>`) shows no filter buttons; changed rows are filtered
 again only with live shaping or at the next change of a filter; one condition per column (a range counts as one).
 
-![Light, dark at 150 %, Material 3 and right to left](images/modern/datagrid-filter.png)
+![Fluent light and dark, Material 3, Bootstrap dark](images/modern/datagrid-filter.png)
 
 ### Feedback, dialogs and flyouts
 
