@@ -39,6 +39,25 @@ namespace MS.Internal.WpfNt.Automation
     using System.Windows;
     using System.Windows.Controls;
 
+    /// <summary>
+    /// What a feature attached to a grid adds to the grid's actions and data (WpfNt.Modern's DataGridFilter, which this
+    /// assembly does not know).
+    /// </summary>
+    internal abstract class DataGridAutomationAddition
+    {
+        internal static readonly DependencyProperty AdditionProperty = DependencyProperty.RegisterAttached(
+            "Addition", typeof(DataGridAutomationAddition), typeof(DataGridAutomationAddition), new FrameworkPropertyMetadata(null));
+
+        /// <summary>The actions it adds.</summary>
+        internal abstract AutomationActionTable.Entry[] Actions { get; }
+
+        /// <summary>Adds its state to the details of the grid's data.</summary>
+        internal abstract void AddDetails(Dictionary<string, object?> details);
+
+        /// <summary>The part of a column header to click for sorting (null: the header itself).</summary>
+        internal abstract FrameworkElement? SortTarget(DataGridColumn column);
+    }
+
     /// <summary>The actions and data of the items controls (ItemsControl.Automation.cs), by kind.</summary>
     internal static class ItemsAutomation
     {
@@ -267,7 +286,7 @@ namespace MS.Internal.WpfNt.Automation
                 {
                     FrameworkElement header = PlatformAutomation.Descendants(g).OfType<DataGridColumnHeader>().FirstOrDefault(h => h.Column == column)
                         ?? throw new AutomationException($"the column '{Header(column)}' has no header shown");
-                    PlatformAutomation.Click(header, twice: false);
+                    PlatformAutomation.Click(Addition(g)?.SortTarget(column) ?? header, twice: false);
                     g.UpdateLayout();
                 }
 
@@ -330,12 +349,14 @@ namespace MS.Internal.WpfNt.Automation
                 return null;
             }));
 
+        private static DataGridAutomationAddition? Addition(DataGrid grid) => (DataGridAutomationAddition?)grid.GetValue(DataGridAutomationAddition.AdditionProperty);
+
         /// <summary>The table of a control's kind.</summary>
         internal static AutomationActionTable Table(ItemsControl control) => control switch
         {
             TreeViewItem => s_treeViewItem,
             MenuItem => s_menuItem,
-            DataGrid => s_dataGrid,
+            DataGrid grid => Addition(grid) is { } addition ? s_dataGrid.With(addition.Actions) : s_dataGrid,
             TreeView => s_treeView,
             ComboBox => s_comboBox,
             TabControl => s_tabControl,
@@ -536,26 +557,28 @@ namespace MS.Internal.WpfNt.Automation
             }
 
             DataGridCellInfo current = grid.CurrentCell;
+            var details = new Dictionary<string, object?>
+            {
+                ["kind"] = "grid",
+                ["columns"] = columns.Select(c => (object)new Dictionary<string, object?>
+                {
+                    ["index"] = c.Index,
+                    ["header"] = Header(c.Column),
+                    ["property"] = PropertyOf(c.Column),
+                    ["type"] = c.Column.GetType().Name,
+                    ["sort"] = c.Column.SortDirection?.ToString(),
+                    ["read_only"] = grid.IsReadOnly || c.Column.IsReadOnly,
+                }).ToArray(),
+                ["current"] = current.IsValid && current.Item is not null
+                    ? new Dictionary<string, object?> { ["row"] = items.IndexOf(current.Item), ["column"] = Header(current.Column) }
+                    : null,
+                ["selected_rows"] = grid.SelectedItems.Cast<object>().Select(i => items.IndexOf(i)).Where(i => i >= 0).ToArray(),
+            };
+            Addition(grid)?.AddDetails(details);
             return new AutomationDataPage([.. columns.Select(c => Header(c.Column) ?? PropertyOf(c.Column) ?? c.Index.ToString(CultureInfo.InvariantCulture))], rows, items.Count)
             {
                 Values = values,
-                Details = new Dictionary<string, object?>
-                {
-                    ["kind"] = "grid",
-                    ["columns"] = columns.Select(c => (object)new Dictionary<string, object?>
-                    {
-                        ["index"] = c.Index,
-                        ["header"] = Header(c.Column),
-                        ["property"] = PropertyOf(c.Column),
-                        ["type"] = c.Column.GetType().Name,
-                        ["sort"] = c.Column.SortDirection?.ToString(),
-                        ["read_only"] = grid.IsReadOnly || c.Column.IsReadOnly,
-                    }).ToArray(),
-                    ["current"] = current.IsValid && current.Item is not null
-                        ? new Dictionary<string, object?> { ["row"] = items.IndexOf(current.Item), ["column"] = Header(current.Column) }
-                        : null,
-                    ["selected_rows"] = grid.SelectedItems.Cast<object>().Select(i => items.IndexOf(i)).Where(i => i >= 0).ToArray(),
-                },
+                Details = details,
             };
         }
 
@@ -578,7 +601,7 @@ namespace MS.Internal.WpfNt.Automation
             => (column as DataGridBoundColumn)?.Binding is Binding { Path.Path: { Length: > 0 } path } ? path
                 : string.IsNullOrEmpty(column.SortMemberPath) ? null : column.SortMemberPath;
 
-        private static DataGridColumn Column(DataGrid grid, string name)
+        internal static DataGridColumn Column(DataGrid grid, string name)
         {
             List<DataGridColumn> visible = VisibleColumns(grid);
             return visible.FirstOrDefault(c => string.Equals(PlatformAutomation.Plain(Header(c)), PlatformAutomation.Plain(name), StringComparison.OrdinalIgnoreCase))
