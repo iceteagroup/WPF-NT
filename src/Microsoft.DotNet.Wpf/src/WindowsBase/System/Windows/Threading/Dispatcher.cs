@@ -2131,6 +2131,9 @@ namespace System.Windows.Threading
             SynchronizationContext newSyncContext = null;
             MSG msg = new MSG();
 
+            // WPF NT: this frame gets input of its own, also when an event of a simulated drag opened it (a dialog).
+            WpfNt.Platform.Input.SimulatedInput simulatedInput = WpfNt.Platform.Input.SimulatedInput.Suspend();
+
             _frameDepth++;
             try
             {
@@ -2178,6 +2181,7 @@ namespace System.Windows.Threading
             finally
             {
                 _frameDepth--;
+                WpfNt.Platform.Input.SimulatedInput.Resume(simulatedInput);
                 if(_frameDepth == 0)
                 {
                     // We have exited all frames.
