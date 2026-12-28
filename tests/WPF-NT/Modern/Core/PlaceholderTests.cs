@@ -294,7 +294,14 @@ public sealed class PlaceholderTests : ModernTest
         {
             Point o = PointIn(control, new Point(control.FlowDirection == FlowDirection.RightToLeft ? control.ActualWidth : 0, 0));
             var points = new List<(int X, int Y)>();
-            for (int x = 6; x < Width - 40; x++)
+            (int first, int last) = (6, Width - 6);
+            if (control is ComboBox)
+            {
+                // Without its button.
+                (first, last) = control.FlowDirection == FlowDirection.RightToLeft ? (40, Width - 6) : (6, Width - 40);
+            }
+
+            for (int x = first; x < last; x++)
             {
                 for (int y = 6; y < (int)control.ActualHeight - 6; y++)
                 {
