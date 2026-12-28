@@ -10,6 +10,7 @@ using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
+using MS.Internal.WpfNt.Automation;
 
 namespace System.Windows.Controls.Modern;
 
@@ -102,6 +103,7 @@ internal sealed class DataGridFilterState
         state = new DataGridFilterState(grid);
         grid.SetValue(DataGridFilter.StateProperty, state);
         BindingOperations.SetBinding(grid, s_sourceProperty, new Binding(nameof(DataGrid.ItemsSource)) { Source = grid });
+        grid.SetValue(DataGridAutomationAddition.AdditionProperty, new DataGridFilterAutomation(state));
         state.OnSourceChanged();
         grid.Columns.CollectionChanged += state.OnColumnsChanged;
         grid.PreviewKeyDown += state.OnPreviewKeyDown;
@@ -244,6 +246,9 @@ internal sealed class DataGridFilterState
 
         return Header(_grid, column)?.OpenMenu() ?? false;
     }
+
+    /// <summary>The filter parts in the header of a column, when it is shown.</summary>
+    internal DataGridFilterHeader HeaderOf(DataGridColumn column) => Header(_grid, column);
 
     /// <summary>Puts the filter parts into the headers, or takes them out again.</summary>
     internal void UpdateHeaders()

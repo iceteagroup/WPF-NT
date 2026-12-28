@@ -68,6 +68,12 @@ internal sealed class DataGridFilterHeader : Grid
         return null;
     }
 
+    /// <summary>The button of the filter menu, when it is shown.</summary>
+    internal FrameworkElement MenuButton => _button is { Visibility: Visibility.Visible } ? _button : null;
+
+    /// <summary>The header's own content, or null when it is too small to be clicked.</summary>
+    internal FrameworkElement TitlePart => _content is { ActualWidth: > 0, ActualHeight: > 0 } ? _content : null;
+
     internal bool OpenMenu()
     {
         if (_button is not { Visibility: Visibility.Visible })

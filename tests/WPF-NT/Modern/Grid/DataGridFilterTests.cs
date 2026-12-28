@@ -15,6 +15,7 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
+using MS.Internal.WpfNt.Automation;
 using WpfNt.Platform.Headless;
 using WpfNt.Platform.Windowing;
 
@@ -679,6 +680,70 @@ public sealed class DataGridFilterTests : GridTest
     }
 
     /// <summary>The filter row and the menu in every theme, light and dark, one of them at 150% and one right to left.</summary>
+    [Test]
+    public void Automation_FiltersAndReads()
+    {
+        True(!((IAutomationActions)new DataGrid()).GetActions().Any(a => a.Name == "filter"), "a grid without filters has no filter actions");
+
+        DataGrid grid = Grid(Orders(), row: true);
+        Host(grid, 800, 400);
+        var actions = (IAutomationActions)grid;
+        int all = grid.Items.Count;
+        object Act(string action, params (string Name, object Value)[] arguments) => actions.Invoke(action, arguments.ToDictionary(a => a.Name, a => a.Value));
+
+        // A click on the middle of the header would be one into the filter box.
+        Act("sort", ("column", "Total"), ("direction", "descending"));
+        Equal(ListSortDirection.Descending, grid.Columns.First(c => (string)c.Header == "Total").SortDirection);
+
+        var values = (object[])Act("filter_values", ("column", "City"));
+        string first = (string)((Dictionary<string, object>)values[0])["value"];
+        int count = (int)((Dictionary<string, object>)values[0])["count"];
+        var result = (Dictionary<string, object>)Act("filter", ("column", "City"), ("values", new object[] { first }));
+        Equal(count, result["rows"]);
+        Equal(count, grid.Items.Count);
+
+        Act("filter", ("column", "Id"), ("condition", ">0"));
+        IDictionary<string, object> details = (IDictionary<string, object>)((IAutomationData)grid).GetData(0, 10).Details;
+        Equal(2, ((object[])details["filters"]).Length);
+        Act("clear_filter", ("column", "City"));
+        Equal(1, DataGridFilter.GetFilters(grid).Count);
+        Act("search", ("text", "no such text"));
+        Equal(0, grid.Items.Count);
+        Act("clear_filter");
+        Equal(all, grid.Items.Count);
+        string error = null;
+        try
+        {
+            Act("filter", ("column", "City"), ("values", new object[] { "Nowhere" }));
+        }
+        catch (AutomationException ex)
+        {
+            error = ex.Message;
+        }
+
+        True(error?.Contains("Nowhere") == true, "a value the column does not have is an error");
+
+        Act("open_filter", ("column", "City"));
+        DoEvents();
+        True(Menu(grid) is not null, "a real click opened the menu");
+    }
+
+    [Test]
+    public void HeaderHeight_MakesRoomAndComesBack()
+    {
+        DataGrid grid = Grid(Orders());
+        grid.ColumnHeaderHeight = 30;
+        Host(grid, 800, 400);
+        Equal(30.0, FindAll<DataGridColumnHeader>(grid).First(h => h.Column is not null).ActualHeight);
+        DataGridFilter.SetShowFilterRow(grid, true);
+        DoEvents();
+        DataGridColumnHeader header = FindAll<DataGridColumnHeader>(grid).First(h => h.Column is not null);
+        True(header.ActualHeight >= 45, $"room for the filter boxes: {header.ActualHeight}");
+        DataGridFilter.SetShowFilterRow(grid, false);
+        DoEvents();
+        Equal(30.0, FindAll<DataGridColumnHeader>(grid).First(h => h.Column is not null).ActualHeight);
+    }
+
     [Test]
     public void Snapshots()
     {
