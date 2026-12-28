@@ -918,6 +918,15 @@ namespace MS.Internal.WpfNt.Composition.Resources
 
             _surface?.Release();
             _surface = null;
+
+            // Resources that outlive the window name this one for a while (ServerResource.AddDependent and AddUser drop deleted
+            // entries only as their sets grow): the frame, megabytes for a large window, goes now.
+            lock (_frameLock)
+            {
+                _pixels = null;
+                _renderSurface = null;
+                _bandSurfaces = null;
+            }
         }
     }
 }
