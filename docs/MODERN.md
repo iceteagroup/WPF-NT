@@ -681,7 +681,7 @@ changes; the text boxes, combo box and button inside them are the theme's own.
   or Enter toggles it; the thumb can be dragged; it slides (at once with reduced motion). The Fluent switch, Material 3's
   switch (outlined off, a larger thumb on), the iOS switch (green on). UI Automation: a button with the toggle pattern.
 - `NumericUpDown`: `Value` (NaN: empty), `Minimum`, `Maximum`, `Increment`, `LargeIncrement`, `FormatString` (a numeric
-  format, `N2`, `C`, `P0`, or a composite one, `{0:N1} kg`), `Header`, `PlaceholderText`, `IsReadOnly`, `ValueChanged`,
+  format, `N2`, `C`, `P0`, or a composite one, `{0:N1} kg`; one that a double doesn't have, `D2`, shows the plain number), `Header`, `PlaceholderText`, `IsReadOnly`, `ValueChanged`,
   `SpinButtonPlacement` (`Inline`: side by side, a minus and plus stepper in the iOS look; `Compact`: stacked; `Hidden`).
   Up and Down, Page Up and Page Down, the wheel while focused; typed text is taken on Enter or when the focus leaves
   (parsed in the current culture, the number inside a formatted text too), clamped, restored when it is not a number or
