@@ -186,6 +186,9 @@ internal sealed class DataGridFilterHeader : Grid
                 if (_header != header)
                 {
                     _header = header;
+                    // What the header has by itself, and not from the filter header that a new template replaced.
+                    header.InvalidateProperty(Control.HorizontalContentAlignmentProperty);
+                    header.InvalidateProperty(Control.VerticalContentAlignmentProperty);
                     _content.HorizontalAlignment = header.HorizontalContentAlignment;
                     header.SetCurrentValue(Control.HorizontalContentAlignmentProperty, HorizontalAlignment.Stretch);
                     _verticalAlignment = header.VerticalContentAlignment;
@@ -497,7 +500,9 @@ internal sealed class FilterButton : Button
         drawingContext.PushTransform(new MatrixTransform(scale, 0, 0, scale, box.X, box.Y));
         drawingContext.PushOpacity(IsActive || IsMouseOver || IsKeyboardFocused ? 1 : 0.65);
         Brush brush = IsActive ? ModernTheme.Brush(accent) : text;
-        drawingContext.DrawGeometry(IsActive ? brush : null, ModernDraw.Pen(brush, 1.8, PenLineCap.Round), Symbols.Geometry(Symbol.Filter));
+        // Not a frozen pen: some themes' brushes are bound or animated.
+        var pen = new Pen(brush, 1.8) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round, LineJoin = PenLineJoin.Round };
+        drawingContext.DrawGeometry(IsActive ? brush : null, pen, Symbols.Geometry(Symbol.Filter));
         drawingContext.Pop();
         drawingContext.Pop();
         if (unmirrored)

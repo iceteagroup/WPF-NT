@@ -65,6 +65,10 @@ internal sealed class DataGridFilterState
     private static readonly DependencyProperty s_sourceProperty = DependencyProperty.RegisterAttached(
         "Source", typeof(IEnumerable), typeof(DataGridFilterState), new PropertyMetadata(null, (d, e) => ((d as DataGrid)?.GetValue(DataGridFilter.StateProperty) as DataGridFilterState)?.OnSourceChanged()));
 
+    // The theme's styles set the height of the headers, when the grid gets into a window and when the theme changes.
+    private static readonly DependencyProperty s_headerHeightProperty = DependencyProperty.RegisterAttached(
+        "HeaderHeight", typeof(double), typeof(DataGridFilterState), new PropertyMetadata(double.NaN, (d, e) => ((d as DataGrid)?.GetValue(DataGridFilter.StateProperty) as DataGridFilterState)?.OnHeaderHeightChanged()));
+
     private readonly DataGrid _grid;
     private readonly Dictionary<DataGridColumn, (object Before, DataTemplate Ours)> _templates = [];
     private ICollectionView _view;
@@ -107,8 +111,7 @@ internal sealed class DataGridFilterState
         state.OnSourceChanged();
         grid.Columns.CollectionChanged += state.OnColumnsChanged;
         grid.PreviewKeyDown += state.OnPreviewKeyDown;
-        // The theme's styles come with the tree that the grid is put into.
-        grid.Loaded += (s, e) => state.OnLoaded();
+        BindingOperations.SetBinding(grid, s_headerHeightProperty, new Binding(nameof(DataGrid.ColumnHeaderHeight)) { Source = grid });
         return state;
     }
 
@@ -367,7 +370,7 @@ internal sealed class DataGridFilterState
         }
     }
 
-    private void OnLoaded()
+    private void OnHeaderHeightChanged()
     {
         if (ShowsRow && double.IsFinite(_grid.ColumnHeaderHeight))
         {

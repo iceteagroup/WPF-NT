@@ -745,6 +745,34 @@ public sealed class DataGridFilterTests : GridTest
     }
 
     [Test]
+    public void ThemeChange_KeepsTheHeaders()
+    {
+        DataGrid grid = Grid(Orders(), row: true);
+        var right = new Style(typeof(DataGridColumnHeader));
+        right.Setters.Add(new Setter(Control.HorizontalContentAlignmentProperty, HorizontalAlignment.Right));
+        grid.Columns[3].HeaderStyle = right;
+        var window = new Window { Width = 800, Height = 400, Content = grid, ThemeMode = ThemeMode.Light };
+        window.Show();
+        DoEvents();
+        foreach (string theme in new[] { "Light", "Bootstrap.Light", "None", "Breeze.Dark", "Light" })
+        {
+            window.ThemeMode = (ThemeMode)new ThemeModeConverter().ConvertFromInvariantString(theme);
+            DoEvents(100);
+            DataGridColumnHeader header = FindAll<DataGridColumnHeader>(grid).First(h => h.Column == grid.Columns[3]);
+            var title = Find<TextBlock>(header, t => t.Text == "Total");
+            var box = Find<TextBox>(header, t => t.IsVisible);
+            Equal(HorizontalAlignment.Right, ((FrameworkElement)VisualTreeHelper.GetParent(title)).HorizontalAlignment, theme);
+            double bottom = box.TransformToAncestor(header).Transform(new Point(0, box.ActualHeight)).Y;
+            True(bottom <= header.ActualHeight, $"{theme}: the box ends at {bottom} in a header of {header.ActualHeight}");
+            double text = title.TransformToAncestor(header).Transform(new Point(0, title.ActualHeight)).Y;
+            True(text <= bottom - box.ActualHeight + 1 && text > 5, $"{theme}: the text ends at {text}, above the box");
+        }
+
+        window.Close();
+        DoEvents();
+    }
+
+    [Test]
     public void Snapshots()
     {
         foreach (string theme in new[] { "None", "Light", "Dark", "Bootstrap.Light", "Bootstrap.Dark", "Breeze.Light", "Breeze.Dark", "Neumorphic.Light", "Neumorphic.Dark", "Android.Light", "Android.Dark", "iOS.Light", "iOS.Dark" })
