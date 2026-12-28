@@ -6,6 +6,7 @@
 -->
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:nt="clr-namespace:WpfNt.Windows.Controls;assembly=PresentationFramework"
                     xmlns:sys="clr-namespace:System;assembly=System.Runtime">
 
   <!-- ===== Resources/Light.xaml ===== -->
@@ -1367,6 +1368,10 @@
         </MultiTrigger.Conditions>
         <Setter TargetName="Placeholder" Property="Visibility" Value="Visible" />
       </MultiTrigger>
+      <!-- TextInput draws its placeholder, which is the help text too: not twice. -->
+      <Trigger Property="nt:TextInput.IsPlaceholderVisible" Value="True">
+        <Setter TargetName="Placeholder" Property="Visibility" Value="Collapsed" />
+      </Trigger>
       <Trigger Property="IsMouseOver" Value="True">
         <Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource Breeze.InputHoverBorderBrush}" />
       </Trigger>
