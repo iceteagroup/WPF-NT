@@ -92,6 +92,7 @@ Build against a prebuilt WPF NT (what the parallel port used): `eng/WPF-NT/make-
 | Helpers | Style classes (`m:Classes.Names`), `m:Visible.IsVisible`, `ResourceAliases`, value converters, `BindingProxy`, `FuncDataTemplate`, `CodeDataTemplateSelector`, `ViewLocator`, `XBind`, `WindowTitleBar`, and application services (`ThemeService`, `PackageFiles`, `JsonWritableOptions<T>`); see [below](#styling-helpers-converters-and-services) | done |
 | Motion | CSS-style animations for any element and window (a WPF NT addition: attached properties, 44 presets, keyframes, transitions, reduced motion; see [below](#motion)) | done |
 | Grid columns | DataGridViewSubtitleColumn, DataGridViewChipColumn, DataGridViewAvatarColumn, DataGridViewMeterColumn, DataGridViewSparklineColumn, DataGridViewActionsColumn on the WPF `DataGrid` (5000 rows with row virtualization) | done |
+| Grid filters | `DataGridFilter` for any WPF `DataGrid` (a WPF NT addition, not in Wisej: filter menus in the headers, a filter row, a search over all columns; see [below](#datagrid-filters)) | done |
 
 Snapshots of every control in light and dark next to the Wisej gallery: `artifacts/snapshots/modern/<Group>/` after a
 test run; references from `https://wisej.com/assets/new-controls/gallery.html?control=<Name>&embed=1`.
@@ -181,6 +182,7 @@ control renders while a client holds the control's peer.
 | ChatBox | Group named by its title: a List of ListItem messages (sender, time, status and text; links, attachments and tools below them), the header, suggestions and input as real controls | Invoke, Toggle, Scroll; a message of someone else that arrives is announced |
 | MarkdownView, HtmlView | Document of Text blocks, Hyperlinks and "Copy code" Buttons | Invoke, Scroll |
 | Grid columns | the cell content below the DataGrid's own Grid/Table peers (`DataGridCellItemAutomationPeer`) | Text (subtitle: help text), Image (avatar, sparkline), ProgressBar + RangeValue (meter), Group of Buttons (actions: Invoke), chip close Button |
+| Grid filters | in the DataGrid's headers: Button (its status: the filter), Edit or CheckBox (filter row); the menu: ComboBox, Edits, CheckBoxes and Buttons in a popup | Invoke, Value, Toggle, Selection |
 
 `tests/WPF-NT/Modern/Core/AutomationTests.cs` walks the peer trees. Providers of peers (`ProviderFromPeer`: grid items,
 selections) need a connected root, which the platform accessibility bridge sets up (on Win32, `WM_GETOBJECT`); the
@@ -569,6 +571,53 @@ theme), iOS. All four follow the theme live, light and dark.
 ![Material 3](images/modern/navigation-material-wide.png)
 ![iOS](images/modern/navigation-ios-wide.png)
 ![Material 3, narrow](images/modern/navigation-material-narrow.png) ![iOS, narrow](images/modern/navigation-ios-narrow.png) ![Aero2, narrow](images/modern/navigation-aero2-narrow.png)
+
+### DataGrid filters
+
+`DataGridFilter` filters and searches the rows of any `DataGrid`. It is a set of attached properties: the columns, their
+templates and the rows stay as they are.
+
+```xml
+<TextBox x:Name="search" />
+<DataGrid ItemsSource="{Binding Orders}"
+          DataGridFilter.IsEnabled="True"
+          DataGridFilter.ShowFilterRow="True"
+          DataGridFilter.SearchText="{Binding Text, ElementName=search}">
+  <DataGrid.Columns>
+    <DataGridTextColumn Header="Customer" Binding="{Binding Customer}" />
+    <DataGridTextColumn Header="Total" Binding="{Binding Total, StringFormat=N2}" />
+    <DataGridTemplateColumn Header="City" DataGridFilter.FilterMember="Address.City" ... />
+    <DataGridTextColumn Header="Notes" Binding="{Binding Notes}" DataGridFilter.CanUserFilter="False" />
+  </DataGrid.Columns>
+</DataGrid>
+```
+
+- `IsEnabled`: a filter button in each header. Its menu has a condition (contains, equals, begins with, greater than,
+  between, is blank...; those that fit the column's type) and the list of the column's values with their number of rows,
+  a search box above it. The list has the values of the rows that the other columns' filters leave. OK applies, Cancel,
+  Escape and a click outside don't. Ctrl+Shift+L opens the menu of the current cell's column.
+- `ShowFilterRow`: a box below each header's text, filtering while the user types (Enter: at once; Escape: clears it; Down:
+  into the rows). It takes `berlin` (contains; for a number or a date: equals), `=x`, `<>x`, `!x` (does not contain),
+  `a*`, `*z`, `a*b?`, `>10`, `>=10`, `<10`, `<=10`, `10..20`, `=` (blank), `<>` (not blank); dates also by year or month
+  (`2026`, `2026-03`). A check box column has a check box: checked, cleared, or all.
+- `SearchText`: only rows with each of the words in any column; `"quoted words"` belong together.
+- Texts are compared as displayed (converter and `StringFormat` included), without case and accents. Numbers and dates are
+  read in the grid's `Language`.
+- `CanUserFilter` (a column: not filtered, not searched) and `FilterMember` (the property to filter when it is not the one
+  the column is bound to: template columns, or a column bound to a text made of a number).
+- In code: `DataGridFilter.GetFilters(grid)`, a collection of `DataGridColumnFilter` (`Member`, `Condition`, `Values`) to
+  read, save, restore or change (`Set("Total", ">=100")`; `Update` for several at once), with a `Changed` event;
+  `DataGridFilter.Clear(grid)`; `DataGridFilter.OpenMenu(grid, column)`.
+- The rows are filtered through the grid's collection view, and through `DataView.RowFilter` for ADO.NET data. A filter
+  that the application set there keeps working. Two grids over the same collection share its view, and so the filter.
+- The texts are resources: `<sys:String x:Key="DataGridFilter.ClearText">Reset</sys:String>` replaces one.
+- MCP: `filter`, `clear_filter`, `search`, `filter_values`, `open_filter`; the grid's data gives its filters
+  ([MCP.md](MCP.md)).
+
+Not covered: a source whose view can't be filtered (`BindingList<T>`) shows no filter buttons; changed rows are filtered
+again only with live shaping or at the next change of a filter; one condition per column (a range counts as one).
+
+![Fluent light and dark, Material 3, Bootstrap dark](images/modern/datagrid-filter.png)
 
 ### Feedback, dialogs and flyouts
 

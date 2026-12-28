@@ -104,6 +104,7 @@ public sealed class CustomerRow
     {
         Sales = sales;
         var last = sales.Customer.Orders.LastOrDefault();
+        LastOrder = last?.OrderDate;
         LastOrderText = last == null ? "No orders" : DashboardStyle.Date(last.OrderDate);
         ChangeText = DashboardStyle.Change(sales.Change);
         ChangeTone = DashboardStyle.ChangeTone(sales.Change);
@@ -119,6 +120,7 @@ public sealed class CustomerRow
     public decimal Revenue => Sales.Revenue;
     public string RevenueText => DashboardStyle.Money(Revenue);
     public double[] Trend => Sales.Trend;
+    public DateTime? LastOrder { get; }
     public string LastOrderText { get; }
     public string ChangeText { get; }
     public ChipTone ChangeTone { get; }

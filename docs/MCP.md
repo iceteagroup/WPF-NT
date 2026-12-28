@@ -278,7 +278,7 @@ Application.EnableMcp(new McpOptions
    | `ComboBox` | `click_item` (opens the drop-down, clicks the item), `expand`, `collapse`, `type` (editable) |
    | `TabControl` | `click_tab` (a real click on the header) |
    | `TreeView` | `select`, `expand`, `collapse`, `click_node` (a real click on the header), `ensure_visible`; nodes by path `0/1` or texts `Documents/Reports` |
-   | `DataGrid` | `select` (a row), `select_cell`, `select_rows`, `sort` (real clicks on the column header until the direction asked for), `edit_cell` (begins the edit, types into the cell's editor, Enter commits), `click_cell`, `scroll_to` |
+   | `DataGrid` | `select` (a row), `select_cell`, `select_rows`, `sort` (real clicks on the column header until the direction asked for), `edit_cell` (begins the edit, types into the cell's editor, Enter commits), `click_cell`, `scroll_to`; with `DataGridFilter`: `filter` (a condition, or values as displayed), `clear_filter`, `search`, `filter_values` (a column's values and their number of rows), `open_filter` (a real click) |
    | `TextBox` | `type` (real typing), `select_text` |
    | `PasswordBox` | `type`, `clear` |
    | `ListBox`, `TreeView` (and their items) | `check` (the item's check box, by real clicks) |
@@ -325,7 +325,7 @@ When there are several, the answer lists them in `sources` and `source` picks on
 | `count`, `offset`, `returned`, `more` | paging (`offset`, `limit`: default 100, at most 1000) |
 | details | `kind` (`grid`, `list_view`, `tree`, `tabs`, the class of another items control, `published`, `items_source`, or the application's), the current cell, the selected rows or path, the period of a dashboard... |
 
-What each control gives: `DataGrid` (the visible columns, displayed texts, current cell, selected rows), `ListView`
+What each control gives: `DataGrid` (the visible columns, displayed texts, current cell, selected rows, the filters and the search of `DataGridFilter`), `ListView`
 with a `GridView` (its columns), `ListBox`/`ComboBox`/any `ItemsControl` (`Text`, `Selected`), `TabControl` (`Text`,
 `Name`, `Selected`, `Enabled`), `TreeView` (flat rows: `Path`, `Text`, `Level`, `Children`, `Expanded`, `Checked`,
 `Selected`), `Slider`/`ScrollBar`/`ProgressBar` (`Value`, `Minimum`, `Maximum`, `SmallChange`, `LargeChange`),
@@ -415,7 +415,7 @@ that cannot be done (an unknown item, a disabled part) is an `AutomationExceptio
 | `NotificationHost`, `Snackbar`, `ProgressRing` | `click_item`, `close`; `click_action`, `close`; — | the notifications; message; value |
 | painted `DataGrid` cells (DataGridView*Column) | `click_part`; actions cells `click_action` (also from the overflow menu) | Part, Name, Enabled (`cell`) |
 
-Not real input: `move_task`, `resize_task`, `move_appointment`, `resize_appointment`, `move_card`, `move_node`,
+Not real input: a grid's `filter`, `clear_filter` and `search` set the filters; `move_task`, `resize_task`, `move_appointment`, `resize_appointment`, `move_card`, `move_node`,
 `add_files` and `attach_files` go through the controls' own commit paths (what their drag or drop ends with), so their events
 (`TaskMoving`, `CardMoved`, `FilesAdded`...) fire, but no pointer drag runs; QueryBuilder's drop-downs step with real
 Down/Up keys. Components outside the visual tree (`CommandPalette` while closed, a `Flyout` not shown) answer through
