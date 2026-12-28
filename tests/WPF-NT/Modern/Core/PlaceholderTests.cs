@@ -289,11 +289,11 @@ public sealed class PlaceholderTests : ModernTest
         const string Text = "Fly";
         var alignments = new[] { TextAlignment.Left, TextAlignment.Center, TextAlignment.Right };
 
-        // The ink of the placeholder, cut to its bounds.
-        static bool[,] Ink(HeadlessWindow window, Control control, out int left)
+        // How dark the placeholder's pixels are, cut to its bounds.
+        static int[,] Ink(HeadlessWindow window, Control control, out int left)
         {
             Point o = PointIn(control, new Point(control.FlowDirection == FlowDirection.RightToLeft ? control.ActualWidth : 0, 0));
-            var points = new List<(int X, int Y)>();
+            var points = new List<(int X, int Y, int Dark)>();
             (int first, int last) = (6, Width - 6);
             if (control is ComboBox)
             {
@@ -306,9 +306,9 @@ public sealed class PlaceholderTests : ModernTest
                 for (int y = 6; y < (int)control.ActualHeight - 6; y++)
                 {
                     Color c = PixelAt(window, (int)o.X + x, (int)o.Y + y);
-                    if (c.R < 160)
+                    if (c.G < 160)
                     {
-                        points.Add((x, y));
+                        points.Add((x, y, 255 - c.G));
                     }
                 }
             }
@@ -316,16 +316,16 @@ public sealed class PlaceholderTests : ModernTest
             True(points.Count > 10, "the placeholder is drawn");
             left = points.Min(p => p.X);
             int top = points.Min(p => p.Y);
-            var ink = new bool[points.Max(p => p.X) - left + 1, points.Max(p => p.Y) - top + 1];
-            foreach ((int x, int y) in points)
+            var ink = new int[points.Max(p => p.X) - left + 1, points.Max(p => p.Y) - top + 1];
+            foreach ((int x, int y, int dark) in points)
             {
-                ink[x - left, y - top] = true;
+                ink[x - left, y - top] = dark;
             }
 
             return ink;
         }
 
-        (bool[,] Ink, int Left) Draw(Func<Control> create, FlowDirection direction)
+        (int[,] Ink, int Left) Draw(Func<Control> create, FlowDirection direction)
         {
             Control control = create();
             control.Width = Width;
@@ -339,31 +339,33 @@ public sealed class PlaceholderTests : ModernTest
             TextInput.SetPlaceholder(control, Text);
             TextInput.SetPlaceholderForeground(control, Brushes.Black);
             HeadlessWindow window = Host(new Grid { Children = { control } }, 300, 60);
-            bool[,] ink = Ink(window, control, out int left);
+            int[,] ink = Ink(window, control, out int left);
             CloseWindows();
             return (ink, left);
         }
 
-        static double Match(bool[,] a, bool[,] b, bool mirrored)
+        // The best match within a pixel of shift (the texts are at different subpixel positions).
+        static long Difference(int[,] a, int[,] b, bool mirrored) => Enumerable.Range(-1, 3).Min(shift =>
         {
-            int width = Math.Min(a.GetLength(0), b.GetLength(0)), height = Math.Min(a.GetLength(1), b.GetLength(1)), same = 0;
-            for (int x = 0; x < width; x++)
+            long sum = 0;
+            for (int x = 0; x < a.GetLength(0); x++)
             {
-                for (int y = 0; y < height; y++)
+                for (int y = 0; y < Math.Min(a.GetLength(1), b.GetLength(1)); y++)
                 {
-                    same += a[x, y] == b[mirrored ? b.GetLength(0) - 1 - x : x, y] ? 1 : 0;
+                    int other = (mirrored ? b.GetLength(0) - 1 - x : x) + shift;
+                    sum += Math.Abs(a[x, y] - (other >= 0 && other < b.GetLength(0) ? b[other, y] : 0));
                 }
             }
 
-            return (double)same / (width * height);
-        }
+            return sum;
+        });
 
         void Check(string name, Func<Control> create, TextAlignment alignment = TextAlignment.Left)
         {
-            (bool[,] ltr, int ltrLeft) = Draw(create, FlowDirection.LeftToRight);
-            (bool[,] rtl, int rtlLeft) = Draw(create, FlowDirection.RightToLeft);
-            double same = Match(ltr, rtl, mirrored: false), flipped = Match(ltr, rtl, mirrored: true);
-            True(same > 0.85 && same > flipped + 0.1, $"{name}: reads as in a left-to-right one ({same:P0}, mirrored {flipped:P0})");
+            (int[,] ltr, int ltrLeft) = Draw(create, FlowDirection.LeftToRight);
+            (int[,] rtl, int rtlLeft) = Draw(create, FlowDirection.RightToLeft);
+            long same = Difference(ltr, rtl, mirrored: false), flipped = Difference(ltr, rtl, mirrored: true);
+            True(same * 2 < flipped, $"{name}: reads as in a left-to-right one (difference {same}, mirrored {flipped})");
             int ltrCenter = ltrLeft + (ltr.GetLength(0) / 2), rtlCenter = rtlLeft + (rtl.GetLength(0) / 2);
             if (alignment == TextAlignment.Left)
             {
