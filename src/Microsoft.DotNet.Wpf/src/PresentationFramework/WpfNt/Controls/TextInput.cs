@@ -414,7 +414,20 @@ namespace WpfNt.Windows.Controls
                     drawingContext.PushOpacity(opacity);
                 }
 
+                // A right-to-left input is mirrored as a whole: the text is mirrored back around the point where it starts,
+                // from which right-to-left text runs to the left.
+                bool mirrored = _input.FlowDirection == FlowDirection.RightToLeft;
+                if (mirrored)
+                {
+                    drawingContext.PushTransform(new ScaleTransform(-1, 1, x, 0));
+                }
+
                 drawingContext.DrawText(formatted, new Point(x, y));
+                if (mirrored)
+                {
+                    drawingContext.Pop();
+                }
+
                 if (opacity < 1)
                 {
                     drawingContext.Pop();

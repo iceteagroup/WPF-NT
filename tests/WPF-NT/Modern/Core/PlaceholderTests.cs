@@ -277,4 +277,145 @@ public sealed class PlaceholderTests : ModernTest
             CloseWindows();
         }
     }
+
+    /// <summary>
+    /// In a right-to-left window the placeholder starts at the right edge and reads like the same text of a TextBlock,
+    /// not mirrored: for a text box, a password box and an editable combo box, and for every text alignment.
+    /// </summary>
+    [Test]
+    public void RightToLeft_IsNotMirrored()
+    {
+        const int Width = 260, Height = 40;
+        const string Text = "Fly";
+        var alignments = new[] { TextAlignment.Left, TextAlignment.Center, TextAlignment.Right };
+
+        // The ink of the placeholder, cut to its bounds.
+        static bool[,] Ink(HeadlessWindow window, Control control, out int left)
+        {
+            Point o = PointIn(control, new Point(control.FlowDirection == FlowDirection.RightToLeft ? control.ActualWidth : 0, 0));
+            var points = new List<(int X, int Y)>();
+            for (int x = 6; x < Width - 40; x++)
+            {
+                for (int y = 6; y < (int)control.ActualHeight - 6; y++)
+                {
+                    Color c = PixelAt(window, (int)o.X + x, (int)o.Y + y);
+                    if (c.R < 160)
+                    {
+                        points.Add((x, y));
+                    }
+                }
+            }
+
+            True(points.Count > 10, "the placeholder is drawn");
+            left = points.Min(p => p.X);
+            int top = points.Min(p => p.Y);
+            var ink = new bool[points.Max(p => p.X) - left + 1, points.Max(p => p.Y) - top + 1];
+            foreach ((int x, int y) in points)
+            {
+                ink[x - left, y - top] = true;
+            }
+
+            return ink;
+        }
+
+        (bool[,] Ink, int Left) Draw(Func<Control> create, FlowDirection direction)
+        {
+            Control control = create();
+            control.Width = Width;
+            control.Height = Height;
+            control.FontSize = 20;
+            control.Foreground = Brushes.Black;
+            control.Background = Brushes.White;
+            control.FlowDirection = direction;
+            control.HorizontalAlignment = HorizontalAlignment.Left;
+            control.VerticalAlignment = VerticalAlignment.Top;
+            TextInput.SetPlaceholder(control, Text);
+            TextInput.SetPlaceholderForeground(control, Brushes.Black);
+            HeadlessWindow window = Host(new Grid { Children = { control } }, 300, 60);
+            bool[,] ink = Ink(window, control, out int left);
+            CloseWindows();
+            return (ink, left);
+        }
+
+        static double Match(bool[,] a, bool[,] b, bool mirrored)
+        {
+            int width = Math.Min(a.GetLength(0), b.GetLength(0)), height = Math.Min(a.GetLength(1), b.GetLength(1)), same = 0;
+            for (int x = 0; x < width; x++)
+            {
+                for (int y = 0; y < height; y++)
+                {
+                    same += a[x, y] == b[mirrored ? b.GetLength(0) - 1 - x : x, y] ? 1 : 0;
+                }
+            }
+
+            return (double)same / (width * height);
+        }
+
+        void Check(string name, Func<Control> create, TextAlignment alignment = TextAlignment.Left)
+        {
+            (bool[,] ltr, int ltrLeft) = Draw(create, FlowDirection.LeftToRight);
+            (bool[,] rtl, int rtlLeft) = Draw(create, FlowDirection.RightToLeft);
+            double same = Match(ltr, rtl, mirrored: false), flipped = Match(ltr, rtl, mirrored: true);
+            True(same > 0.85 && same > flipped + 0.1, $"{name}: reads as in a left-to-right one ({same:P0}, mirrored {flipped:P0})");
+            int ltrCenter = ltrLeft + (ltr.GetLength(0) / 2), rtlCenter = rtlLeft + (rtl.GetLength(0) / 2);
+            if (alignment == TextAlignment.Left)
+            {
+                True(rtlCenter > ltrCenter + 60, $"{name}: starts at the right ({ltrCenter}, right to left {rtlCenter})");
+            }
+            else if (alignment == TextAlignment.Right)
+            {
+                True(rtlCenter < ltrCenter - 60, $"{name}: ends at the left ({ltrCenter}, right to left {rtlCenter})");
+            }
+            else
+            {
+                Near(ltrCenter, rtlCenter, 3);
+            }
+        }
+
+        foreach (TextAlignment alignment in alignments)
+        {
+            Check($"TextBox {alignment}", () => new TextBox { TextAlignment = alignment }, alignment);
+        }
+
+        Check("PasswordBox", () => new PasswordBox());
+        Check("ComboBox", () => new ComboBox { IsEditable = true });
+    }
+
+    /// <summary>
+    /// The themes whose template shows the help text of an empty text box: a placeholder is the help text too and drawn
+    /// once, focused or not; a help text alone is still shown.
+    /// </summary>
+    [Test]
+    public void DrawnOnce_WhereTheTemplateShowsTheHelpText()
+    {
+        foreach (string theme in new[] { "Bootstrap.Light", "Bootstrap.Dark", "Breeze.Light", "Neumorphic.Light" })
+        {
+            Scene s = ShowScene(theme);
+            try
+            {
+                Snapshot(s.Headless, "Placeholder", theme);
+                AutomationProperties.SetHelpText(s.Plain, "Only a help text");
+                DoEvents();
+                Visibility OfTemplate(TextBox box) => ((UIElement)box.Template.FindName("Placeholder", box)).Visibility;
+                Equal(1, Adorners(s.Box), $"{theme}: drawn by TextInput");
+                Equal(Visibility.Collapsed, OfTemplate(s.Box), $"{theme}: not by the template too");
+                Equal(Visibility.Collapsed, OfTemplate(s.Labelled), $"{theme}: nor another help text over it");
+                Equal(Visibility.Visible, OfTemplate(s.Plain), $"{theme}: a help text alone");
+
+                s.Box.Text = "a";
+                DoEvents();
+                Equal(Visibility.Collapsed, OfTemplate(s.Box), $"{theme}: with text");
+                TextInput.SetPlaceholder(s.Box, null);
+                AutomationProperties.SetHelpText(s.Box, "Help");
+                s.Box.Clear();
+                DoEvents();
+                Equal(Visibility.Visible, OfTemplate(s.Box), $"{theme}: the help text again without a placeholder");
+            }
+            finally
+            {
+                s.Window.Close();
+                CloseWindows();
+            }
+        }
+    }
 }
