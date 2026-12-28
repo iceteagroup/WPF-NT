@@ -94,6 +94,8 @@ internal static unsafe class WebKitApi
     internal static delegate* unmanaged<nint, void> gtk_widget_hide;
     internal static delegate* unmanaged<nint, int, int, void> gtk_widget_set_size_request;
     internal static delegate* unmanaged<nint, int, int, void> gtk_window_resize;
+    internal static delegate* unmanaged<nint> gtk_settings_get_default;
+    internal static delegate* unmanaged<nint, byte*, nint, byte*, void> gtk_settings_set_long_property;
     internal static delegate* unmanaged<nint, nint> gtk_widget_get_window;
     internal static delegate* unmanaged<nint, void> gtk_widget_grab_focus;
     internal static delegate* unmanaged<nint, void> gtk_widget_destroy;
@@ -367,6 +369,8 @@ internal static unsafe class WebKitApi
             gtk_widget_hide = (delegate* unmanaged<nint, void>)Get(gtk, "gtk_widget_hide");
             gtk_widget_set_size_request = (delegate* unmanaged<nint, int, int, void>)Get(gtk, "gtk_widget_set_size_request");
             gtk_window_resize = (delegate* unmanaged<nint, int, int, void>)Get(gtk, "gtk_window_resize");
+            gtk_settings_get_default = (delegate* unmanaged<nint>)Get(gtk, "gtk_settings_get_default");
+            gtk_settings_set_long_property = (delegate* unmanaged<nint, byte*, nint, byte*, void>)Get(gtk, "gtk_settings_set_long_property");
             gtk_widget_get_window = (delegate* unmanaged<nint, nint>)Get(gtk, "gtk_widget_get_window");
             gtk_widget_grab_focus = (delegate* unmanaged<nint, void>)Get(gtk, "gtk_widget_grab_focus");
             gtk_widget_destroy = (delegate* unmanaged<nint, void>)Get(gtk, "gtk_widget_destroy");
