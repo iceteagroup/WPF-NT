@@ -26,6 +26,7 @@ internal sealed unsafe class WebKitGtkView : IPlatformWebView
     private readonly IPlatformWebViewClient _client;
     private readonly GCHandle _self;
     private readonly Dictionary<string, nint> _userScripts = new();
+    private readonly HashSet<nint> _requests = new();     // of the custom schemes, not answered yet (GTK thread)
     private readonly object _frameLock = new();
     private nint _window;
     private nint _view;
@@ -442,8 +443,15 @@ internal sealed unsafe class WebKitGtkView : IPlatformWebView
         };
 
         g_object_ref(request);
+        _requests.Add(request);
         _client.OnResourceRequested(platformRequest, response => GtkThread.Post(() =>
         {
+            // Answered already, or the view is gone (Dispose).
+            if (!_requests.Remove(request))
+            {
+                return;
+            }
+
             try
             {
                 Finish(request, uri, response);
@@ -1413,6 +1421,15 @@ internal sealed unsafe class WebKitGtkView : IPlatformWebView
             }
 
             _userScripts.Clear();
+
+            // Nobody answers these any more, and each would keep the page, and its processes, alive.
+            foreach (nint request in _requests)
+            {
+                WebKitGtkContext.FinishError(request, "WPF NT: the web view is closed.");
+                g_object_unref(request);
+            }
+
+            _requests.Clear();
             gtk_widget_destroy(_window);
             g_object_unref(_contentManager);
             lock (_frameLock)
@@ -1424,8 +1441,10 @@ internal sealed unsafe class WebKitGtkView : IPlatformWebView
                 }
             }
 
-
-            // _self stays allocated: WebKit may still emit a signal of the destroyed view, which then finds it disposed.
+            // The handle stays allocated: WebKit may still emit a signal of the destroyed view, which then finds nothing. It
+            // lets go of this view, and so of its client: the control, its window and all they hold.
+            GCHandle self = _self;
+            self.Target = null;
         });
     }
 }
