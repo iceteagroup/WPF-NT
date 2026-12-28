@@ -168,7 +168,7 @@ WinForms-NT's (`PresentationFramework/WpfNt/Mcp/Protocol/McpCatalog.cs`); where 
 | `actions` | What `invoke` can do with an element: the application's published actions, the control's own, the input every element takes; each with its arguments (a JSON schema) and where it comes from ([Actions](#actions)) |
 | `invoke` | An action by name, with `arguments` (an object) or `value`: the application's ([`[AutomationAction]`](#the-automation-api), its `IAutomationActions`), the control's (`select`, `select_cell`, `sort`, `edit_cell`, `click_item`...), the input (`click`, `double_click`, `right_click`, `focus`, `scroll_into_view`, `menu` (`File > Open`), `close`, `command`; the automation patterns `invoke`, `toggle`, `select_item`, `set_value`, `default_action`), else a public method of the element (not with `PublishedActionsOnly`) |
 | `data` | The content of a data control or what the application published, a page at a time: columns, rows as shown, optionally the underlying values, details (current cell, selection, sort), `count`, `offset`, `returned`, `more`, `sources` ([Reading data](#reading-data)) |
-| `mouse` | `move`, `down`, `up`, `click`, `double_click`, `wheel`, `drag` (with points on the way); target, coordinates, button, modifiers |
+| `mouse` | `move`, `down`, `up`, `click`, `double_click`, `wheel`, `drag` (with points on the way; a drag-and-drop that it starts, `DragDrop.DoDragDrop`, gets them and the release, and is over when the call answers); target, coordinates, button, modifiers |
 | `keyboard` | Strokes with modifiers (`Control+S`, by the names of `System.Windows.Input.Key`), key down and up, text |
 | `screenshot` | All windows, one window or one element (cropped). Source `surface` (default, every backend) or `screen` (where the backend reads the screen back: X11). Optional maximum size |
 | `display` | Headless: virtual screens (bounds, scale, primary), the windows' scale (a DPI change) and the screen size, at run time. Every backend: `theme` and `color_mode` (`Application.ThemeMode`) |
@@ -490,7 +490,7 @@ WPF shows a modal dialog in two ways, and both answer the agent:
   ```
 
   The next calls run inside that frame and address the dialog. A dialog opened from a dialog answers again. A nested
-  frame without a window (a `PushFrame`, a drag, a system dialog that remains) answers `{"type": "modal-loop"}`.
+  frame without a window (a `PushFrame`, a drag started without the `drag` action, a system dialog that remains) answers `{"type": "modal-loop"}`.
 - **Asynchronous** (`ShowDialogAsync`, `MessageBox.ShowAsync`; the only way in a browser without JavaScript Promise
   Integration): no nested frame runs and the action returns at once. Its result lists the dialog under `opened`, with
   `"modal": true` and the same description. The calls that follow address it as any window.

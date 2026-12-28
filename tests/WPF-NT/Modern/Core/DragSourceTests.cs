@@ -342,6 +342,128 @@ public sealed class DragSourceTests : ModernTest
 
     // Starts a drag from the source at 'from' (pressed, then moved: the source's MouseMove calls DoDragDrop), moves over
     // 'over', runs 'script' inside the drag, and returns DoDragDrop's result.
+    // A list of texts to drag and a list that takes them, as many applications have it.
+    private (HeadlessWindow Window, Border Source, ListBox Target, List<DragDropEffects> Results) DragAndDrop(bool async = false)
+    {
+        var source = new Border { Name = "dragSource", Width = 120, Height = 80, Background = Fill };
+        var target = new ListBox { Name = "dropTarget", Width = 120, Height = 80, AllowDrop = true, Margin = new Thickness(40, 0, 0, 0) };
+        var results = new List<DragDropEffects>();
+        source.MouseMove += async (_, e) =>
+        {
+            if (e.LeftButton == MouseButtonState.Pressed)
+            {
+                results.Add(async ? await DragDrop.DoDragDropAsync(source, "dragged", DragDropEffects.Move) : DragDrop.DoDragDrop(source, "dragged", DragDropEffects.Move));
+            }
+        };
+        target.Drop += (_, e) => target.Items.Add(e.Data.GetData(DataFormats.UnicodeText));
+        HeadlessWindow window = Host(new StackPanel { Orientation = Orientation.Horizontal, Children = { source, target } }, 400, 120);
+        return (window, source, target, results);
+    }
+
+    /// <summary>A whole simulated drag (HeadlessWindow.Drag) that starts a drag-and-drop: it gets the moves and the release, and drops.</summary>
+    [Test]
+    public void SimulatedDrag_DropsWhatItDrags()
+    {
+        foreach (bool async in new[] { false, true })
+        {
+            (HeadlessWindow window, Border source, ListBox target, List<DragDropEffects> results) = DragAndDrop(async);
+            Point from = CenterOf(source), to = CenterOf(target);
+            window.Drag(from.X, from.Y, to.X, to.Y);
+            DoEvents();
+            Equal(1, target.Items.Count, $"async {async}");
+            Equal("dragged", target.Items[0]);
+            Equal(1, results.Count, $"one drag, async {async}");
+            Equal(DragDropEffects.Move, results[0]);
+            True(Mouse.LeftButton == MouseButtonState.Released && Mouse.Captured is null, "the button is up and the mouse free");
+
+            // Where nothing takes it: no drop, and the next drag works.
+            window.Drag(from.X, from.Y, from.X, from.Y + 20);
+            window.Drag(from.X, from.Y, to.X, to.Y);
+            DoEvents();
+            Equal(2, target.Items.Count);
+            Equal("None,Move", string.Join(",", results.Skip(1)));
+            CloseWindows();
+        }
+    }
+
+    /// <summary>A drag-and-drop that starts with the press, and one whose source goes on after the release: both end.</summary>
+    [Test]
+    public void SimulatedDrag_EndsWhateverTheSourceDoes()
+    {
+        var source = new Border { Width = 120, Height = 80, Background = Fill };
+        var target = new Border { Width = 120, Height = 80, Background = Brushes.LightGray, AllowDrop = true, Margin = new Thickness(40, 0, 0, 0) };
+        HeadlessWindow window = Host(new StackPanel { Orientation = Orientation.Horizontal, Children = { source, target } }, 400, 120);
+        int drops = 0;
+        var results = new List<DragDropEffects>();
+        target.Drop += (_, _) => drops++;
+        source.MouseLeftButtonDown += (_, _) => results.Add(DragDrop.DoDragDrop(source, "x", DragDropEffects.Copy));
+        Point from = CenterOf(source), to = CenterOf(target);
+        window.Drag(from.X, from.Y, to.X, to.Y);
+        Equal(1, drops);
+
+        source.QueryContinueDrag += (_, e) =>
+        {
+            e.Action = DragAction.Continue;
+            e.Handled = true;
+        };
+        window.Drag(from.X, from.Y, to.X, to.Y);
+        Equal(1, drops);
+        Equal("Copy,None", string.Join(",", results));
+    }
+
+    /// <summary>Dragging selected text in a text box moves it: TextEditor starts the drag-and-drop.</summary>
+    [Test]
+    public void SimulatedDrag_MovesSelectedText()
+    {
+        var box = new TextBox { Text = "one two three", FontSize = 20, Width = 300, Height = 40, VerticalContentAlignment = VerticalAlignment.Center };
+        HeadlessWindow window = Host(new Grid { Children = { box } }, 400, 100);
+        box.Focus();
+        box.Select(0, 4);
+        DoEvents();
+        Rect first = box.GetRectFromCharacterIndex(1), end = box.GetRectFromCharacterIndex(box.Text.Length);
+        Point from = PointIn(box, new Point(first.X, first.Y + (first.Height / 2))), to = PointIn(box, new Point(end.X + 20, end.Y + (end.Height / 2)));
+        window.Drag(from.X, from.Y, to.X, to.Y);
+        DoEvents();
+        Equal("two threeone ", box.Text);
+    }
+
+    /// <summary>A drop that opens a dialog: input in the dialog is its own, a second simulated drag there too.</summary>
+    [Test]
+    public void SimulatedDrag_DropThatOpensADialog()
+    {
+        (HeadlessWindow window, Border source, ListBox target, List<DragDropEffects> results) = DragAndDrop();
+        string inside = null;
+        target.Drop += (_, _) =>
+        {
+            var dialog = new Window { Width = 300, Height = 200 };
+            var inner = new Border { Width = 100, Height = 60, Background = Fill };
+            dialog.Content = inner;
+            dialog.Loaded += (_, _) => Queue(() =>
+            {
+                inside = $"simulated {WpfNt.Platform.Input.SimulatedInput.IsActive}";
+                dialog.Close();
+            });
+            dialog.ShowDialog();
+        };
+        Point from = CenterOf(source), to = CenterOf(target);
+        window.Drag(from.X, from.Y, to.X, to.Y);
+        Equal("simulated False", inside);
+        Equal(1, target.Items.Count);
+        Equal(DragDropEffects.Move, results.Single());
+        True(!WpfNt.Platform.Input.SimulatedInput.IsActive, "over");
+    }
+
+    /// <summary>An agent's drag (the MCP mouse tool) drops, and the call answers with the drag over.</summary>
+    [Test]
+    public void SimulatedDrag_OfTheMcpMouseTool()
+    {
+        (_, Border source, ListBox target, List<DragDropEffects> results) = DragAndDrop();
+        System.Text.Json.Nodes.JsonObject answer = McpTests.Call("mouse", new System.Text.Json.Nodes.JsonObject { ["action"] = "drag", ["target"] = "dragSource", ["to_target"] = "dropTarget" });
+        Equal(1, target.Items.Count, answer.ToJsonString());
+        Equal("drag", (string)answer["done"], answer.ToJsonString());
+        Equal(DragDropEffects.Move, results.Single());
+    }
+
     private static DragDropEffects Drag(HeadlessWindow window, UIElement source, DataObject data, DragDropEffects allowed, Point from, Point over, Action<HeadlessWindow> script)
     {
         DragDropEffects result = DragDropEffects.Scroll;

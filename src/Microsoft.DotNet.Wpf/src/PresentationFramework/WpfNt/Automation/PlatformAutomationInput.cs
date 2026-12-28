@@ -17,6 +17,7 @@ using KeyModifiers = global::WpfNt.Platform.Windowing.KeyModifiers;
 using PointerButton = global::WpfNt.Platform.Windowing.PointerButton;
 using PointerEvent = global::WpfNt.Platform.Windowing.PointerEvent;
 using PointerEventKind = global::WpfNt.Platform.Windowing.PointerEventKind;
+using SimulatedInput = global::WpfNt.Platform.Input.SimulatedInput;
 
 namespace MS.Internal.WpfNt.Automation
 {
@@ -190,20 +191,28 @@ namespace MS.Internal.WpfNt.Automation
             Pointer(point, PointerEventKind.Wheel, PointerButton.None, 0, deltaX / 120.0, deltaY / 120.0);
         }
 
-        /// <summary>A drag: a press, moves on the way, a release (in the window where it started, as with a capture).</summary>
+        /// <summary>
+        /// A drag: a press, moves on the way, a release (in the window where it started, as with a capture). A
+        /// <c>DragDrop.DoDragDrop</c> that it starts gets the rest of it and has ended when this returns.
+        /// </summary>
         internal static void Drag(WindowPoint from, Point toScreen, PointerButton button, int steps)
         {
-            Down(from, button);
-            Point start = from.Screen;
             steps = Math.Clamp(steps, 1, 200);
-            double scale = PlatformAutomation.ScaleOf(from.Source);
-            for (int i = 1; i <= steps; i++)
-            {
-                var screen = new Point(start.X + ((toScreen.X - start.X) * i / steps), start.Y + ((toScreen.Y - start.Y) * i / steps));
-                Move(new WindowPoint(from.Source, new Point(screen.X - (from.Source.ScreenOrigin.X / scale), screen.Y - (from.Source.ScreenOrigin.Y / scale))));
-            }
+            SimulatedInput.Send(Events());
 
-            Up(new WindowPoint(from.Source, new Point(toScreen.X - (from.Source.ScreenOrigin.X / scale), toScreen.Y - (from.Source.ScreenOrigin.Y / scale))), button);
+            IEnumerable<Action> Events()
+            {
+                yield return () => Down(from, button);
+                Point start = from.Screen;
+                double scale = PlatformAutomation.ScaleOf(from.Source);
+                for (int i = 1; i <= steps; i++)
+                {
+                    var screen = new Point(start.X + ((toScreen.X - start.X) * i / steps), start.Y + ((toScreen.Y - start.Y) * i / steps));
+                    yield return () => Move(new WindowPoint(from.Source, new Point(screen.X - (from.Source.ScreenOrigin.X / scale), screen.Y - (from.Source.ScreenOrigin.Y / scale))));
+                }
+
+                yield return () => Up(new WindowPoint(from.Source, new Point(toScreen.X - (from.Source.ScreenOrigin.X / scale), toScreen.Y - (from.Source.ScreenOrigin.Y / scale))), button);
+            }
         }
 
         internal static PointerButton Button(string? name) => (name ?? "left").ToLowerInvariant() switch
