@@ -18,7 +18,7 @@ dotnet artifacts/bin/WpfNt.Monkey/x64/Release/net10.0/WpfNt.Monkey.dll --replay 
 | an exception and a method | An exception that input or painting raised. A property that refuses a value is not counted |
 | `Hang` | A step took longer than 20 seconds |
 | `Crash` | The process died: a stack overflow, a fail-fast, an exception on another thread |
-| `Leak` | All but one of the closed controls (three seeds or more) are still in memory |
+| `Leak` | All but one of the closed controls (three seeds or more) are still in memory. When a seed fails, the seeds that pass are repeated for this until there are three windows; a control without such seeds is listed as not checked |
 
 Failures with the same exception and method count as one. Each control runs in a process of its own, four at a time, which
 stops at its first failure and goes on with the next seed in a new one. New public controls are found by reflection.

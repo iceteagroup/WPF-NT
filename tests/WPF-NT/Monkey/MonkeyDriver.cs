@@ -39,7 +39,7 @@ internal interface IMonkeyStack
     void Idle();
 }
 
-internal sealed record Failure(string Signature, string Kind, string Target, int Seed, int Step, string Message, string[] Actions, string Stack);
+internal sealed record Failure(string Signature, string Kind, string Target, int Seed, int Step, string Message, string[] Actions, string Stack, string? Seeds = null);
 
 /// <summary>
 ///  Random but repeatable input on every control: a seed always gives the same actions. One process per control, so a
@@ -48,21 +48,23 @@ internal sealed record Failure(string Signature, string Kind, string Target, int
 ///    Monkey [--seeds 1-3] [--steps 120] [--jobs 4] [--out failures.json] [--list] [filter...]
 ///    Monkey --replay FullTypeName --seeds 7-7 [--steps 120]     (in this process: for a debugger, prints every action)
 ///    Monkey --replay FullTypeName --seeds 1-3 --hold            (stays at a leak, for dotnet-dump and its gcroot command)
+///    Monkey --replay FullTypeName --seeds 1,3,1 --hold          (the seeds of a leak found after another seed failed)
 ///
 ///  Exit code: 0 without failures, 1 with failures, 2 for a wrong command line.
 /// </summary>
 internal static class MonkeyDriver
 {
     private const string Marker = "@@monkey ";
+    private const int LeakWindows = 3;
     private static readonly TimeSpan s_stepLimit = TimeSpan.FromSeconds(20);
 
     public static int Run(string[] args, IMonkeyStack stack)
     {
-        (int first, int last) = Seeds(Option(args, "--seeds") ?? "1-3");
+        int[] seeds = Seeds(Option(args, "--seeds") ?? "1-3");
         int steps = int.Parse(Option(args, "--steps") ?? "120", CultureInfo.InvariantCulture);
         if (Option(args, "--replay") is { } target)
         {
-            return Child(stack, target, first, last, steps, verbose: !args.Contains("--quiet"), hold: args.Contains("--hold"));
+            return Child(stack, target, seeds, steps, verbose: !args.Contains("--quiet"), hold: args.Contains("--hold"));
         }
 
         string[] filters = Positional(args);
@@ -80,21 +82,49 @@ internal static class MonkeyDriver
         }
 
         Stopwatch watch = Stopwatch.StartNew();
+        (int first, int last) = (seeds[0], seeds[^1]);
         ConcurrentBag<Failure> found = [];
+        ConcurrentBag<string> leaksNotChecked = [];
         int completed = 0;
         Parallel.ForEach(targets, new ParallelOptions { MaxDegreeOfParallelism = int.Parse(Option(args, "--jobs") ?? "4", CultureInfo.InvariantCulture) }, t =>
         {
             // A child stops at its first failure (its state can't be trusted afterwards): the next one goes on after it.
+            List<int> clean = [];
+            bool leaked = false;
             for (int seed = first; seed <= last;)
             {
-                (Failure? failure, int done) = Spawn(t, seed, last, steps);
+                (Failure? failure, int done) = Spawn(t, $"{seed}-{last}", last, steps);
                 Interlocked.Add(ref completed, done - seed + 1);
                 if (failure is not null)
                 {
                     found.Add(failure);
                 }
 
+                leaked |= failure is { Kind: "leak" };
+                clean.AddRange(Enumerable.Range(seed, done - seed + (failure is null or { Kind: "leak" } ? 1 : 0)));
                 seed = done + 1;
+            }
+
+            // The failure ended the process before it looked for a leak, or left it too few closed windows to tell.
+            // The seeds that pass, repeated up to three, tell it without the failure.
+            if (!leaked && clean.Count <= last - first)
+            {
+                Failure? failure = null;
+                if (clean.Count > 0)
+                {
+                    int[] again = [.. Enumerable.Range(0, Math.Max(LeakWindows, clean.Count)).Select(i => clean[i % clean.Count])];
+                    (failure, _) = Spawn(t, string.Join(',', again), last, steps);
+                }
+
+                if (failure is not null)
+                {
+                    found.Add(failure);
+                }
+
+                if (clean.Count == 0 || failure is { Kind: not "leak" })
+                {
+                    leaksNotChecked.Add(t);
+                }
             }
         });
 
@@ -104,7 +134,12 @@ internal static class MonkeyDriver
             Failure f = group.OrderBy(f => f.Step).ThenBy(f => f.Target, StringComparer.Ordinal).First();
             Console.WriteLine($"{group.Count(),4}  {group.Key}");
             Console.WriteLine($"      {Short(f.Message)}");
-            Console.WriteLine($"      --replay {f.Target} --seeds {f.Seed}-{f.Seed} --steps {steps}   (step {f.Step}: {f.Actions.LastOrDefault()})");
+            Console.WriteLine($"      --replay {f.Target} --seeds {f.Seeds ?? $"{f.Seed}-{f.Seed}"} --steps {steps}   (step {f.Step}: {f.Actions.LastOrDefault()})");
+        }
+
+        if (!leaksNotChecked.IsEmpty)
+        {
+            Console.WriteLine($"Not checked for leaks, because too many runs failed: {string.Join(", ", leaksNotChecked.Order(StringComparer.Ordinal))}");
         }
 
         Console.WriteLine($"{targets.Length} controls, {completed} runs of {steps} steps, {found.Count} failed runs, {groups.Length} distinct failures, {watch.Elapsed.TotalSeconds:0} s");
@@ -118,6 +153,7 @@ internal static class MonkeyDriver
                 seeds = $"{first}-{last}",
                 failedRuns = found.Count,
                 distinct = groups.Length,
+                leaksNotChecked = leaksNotChecked.Order(StringComparer.Ordinal),
                 failures = groups.Select(g => new { signature = g.Key, runs = g.Count(), targets = g.Select(f => f.Target).Distinct().Order(StringComparer.Ordinal), example = g.OrderBy(f => f.Step).ThenBy(f => f.Target, StringComparer.Ordinal).First() }),
             };
             Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path))!);
@@ -127,10 +163,10 @@ internal static class MonkeyDriver
         return groups.Length == 0 ? 0 : 1;
     }
 
-    private static int Child(IMonkeyStack stack, string target, int first, int last, int steps, bool verbose, bool hold)
+    private static int Child(IMonkeyStack stack, string target, int[] seeds, int steps, bool verbose, bool hold)
     {
         List<string> actions = [];
-        int seed = first, step = 0;
+        int seed = seeds[0], step = 0;
         long stepStarted = Stopwatch.GetTimestamp();
 
         // Reports a step that never returns; the main thread can't.
@@ -163,8 +199,9 @@ internal static class MonkeyDriver
         stack.Start();
         watchdog.Start();
         List<WeakReference> closed = [];
-        for (; seed <= last; seed++)
+        foreach (int next in seeds)
         {
+            seed = next;
             // Written first: when the process dies, the parent knows which seed it was.
             Console.WriteLine($"{Marker}{{\"seed\":{seed}}}");
             actions.Clear();
@@ -189,7 +226,7 @@ internal static class MonkeyDriver
         // One closed control may stay behind (the last focused one, a cache of one); all but one staying is a leak.
         int alive = closed.Count;
         Interlocked.Exchange(ref stepStarted, Stopwatch.GetTimestamp());
-        for (int i = 0; i < 8 && closed.Count >= 3 && alive >= closed.Count - 1; i++)
+        for (int i = 0; i < 8 && closed.Count >= LeakWindows && alive >= closed.Count - 1; i++)
         {
             stack.Idle();
             GC.Collect();
@@ -198,7 +235,7 @@ internal static class MonkeyDriver
             alive = closed.Count(r => r.IsAlive);
         }
 
-        if (closed.Count >= 3 && alive >= closed.Count - 1)
+        if (closed.Count >= LeakWindows && alive >= closed.Count - 1)
         {
             if (hold)
             {
@@ -207,7 +244,7 @@ internal static class MonkeyDriver
                 Thread.Sleep(Timeout.Infinite);
             }
 
-            Emit(new Failure($"Leak | {target}", "leak", target, last, steps, $"{alive} of {closed.Count} closed controls are still in memory", [], ""));
+            Emit(new Failure($"Leak | {target}", "leak", target, seed, steps, $"{alive} of {closed.Count} closed controls are still in memory", [], "", string.Join(',', seeds)));
             return 1;
         }
 
@@ -231,7 +268,7 @@ internal static class MonkeyDriver
         }
     }
 
-    private static (Failure? Failure, int Done) Spawn(string target, int first, int last, int steps)
+    private static (Failure? Failure, int Done) Spawn(string target, string seeds, int last, int steps)
     {
         ProcessStartInfo info = new(Environment.ProcessPath!) { RedirectStandardOutput = true, RedirectStandardError = true };
         if (Path.GetFileNameWithoutExtension(info.FileName).Equals("dotnet", StringComparison.OrdinalIgnoreCase))
@@ -239,7 +276,7 @@ internal static class MonkeyDriver
             info.ArgumentList.Add(typeof(MonkeyDriver).Assembly.Location);
         }
 
-        foreach (string a in (string[])["--replay", target, "--seeds", $"{first}-{last}", "--steps", steps.ToString(CultureInfo.InvariantCulture), "--quiet"])
+        foreach (string a in (string[])["--replay", target, "--seeds", seeds, "--steps", steps.ToString(CultureInfo.InvariantCulture), "--quiet"])
         {
             info.ArgumentList.Add(a);
         }
@@ -249,7 +286,7 @@ internal static class MonkeyDriver
         using Process process = Process.Start(info)!;
         Task<string> error = process.StandardError.ReadToEndAsync();
         Failure? failure = null;
-        int seed = first;
+        int seed = Seeds(seeds)[0];
         while (process.StandardOutput.ReadLine() is { } line)
         {
             if (!line.StartsWith(Marker, StringComparison.Ordinal))
@@ -310,11 +347,18 @@ internal static class MonkeyDriver
         return text.Length > 160 ? text[..160] + "..." : text;
     }
 
-    private static (int First, int Last) Seeds(string text)
+    // "1-3", or a list for a replay: "1,3,1".
+    private static int[] Seeds(string text)
     {
+        if (text.Contains(','))
+        {
+            return [.. text.Split(',').Select(s => int.Parse(s, CultureInfo.InvariantCulture))];
+        }
+
         string[] parts = text.Split('-');
         int first = int.Parse(parts[0], CultureInfo.InvariantCulture);
-        return (first, parts.Length > 1 ? int.Parse(parts[1], CultureInfo.InvariantCulture) : first);
+        int last = parts.Length > 1 ? int.Parse(parts[1], CultureInfo.InvariantCulture) : first;
+        return [.. Enumerable.Range(first, last - first + 1)];
     }
 
     private static string? Option(string[] args, string name)
