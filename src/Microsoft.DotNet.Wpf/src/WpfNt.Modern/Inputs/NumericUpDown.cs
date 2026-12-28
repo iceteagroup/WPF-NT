@@ -205,7 +205,7 @@ public partial class NumericUpDown : Control, IThemed
         set => SetValue(LargeIncrementProperty, value);
     }
 
-    /// <summary>Gets or sets the format of the value.</summary>
+    /// <summary>Gets or sets the format of the value. A format that a double doesn't have shows the plain number.</summary>
     public string FormatString
     {
         get => (string)GetValue(FormatStringProperty);
@@ -266,7 +266,15 @@ public partial class NumericUpDown : Control, IThemed
             return value.ToString(culture);
         }
 
-        return format.Contains('{', StringComparison.Ordinal) ? string.Format(culture, format, value) : value.ToString(format, culture);
+        try
+        {
+            return format.Contains('{', StringComparison.Ordinal) ? string.Format(culture, format, value) : value.ToString(format, culture);
+        }
+        catch (FormatException)
+        {
+            // Not a format of a double ("D2", a half-typed "{0:"): the plain number, so that the next step or key doesn't throw.
+            return value.ToString(culture);
+        }
     }
 
     /// <summary>The value of a text (NaN when empty), or null when it is not a number.</summary>
