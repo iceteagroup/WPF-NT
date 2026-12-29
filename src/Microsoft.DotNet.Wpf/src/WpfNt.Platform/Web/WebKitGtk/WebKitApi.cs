@@ -78,6 +78,11 @@ internal static unsafe class WebKitApi
     internal static delegate* unmanaged<GValue*, nint, void> g_value_set_object;
     internal static delegate* unmanaged<GValue*, void> g_value_unset;
     internal static delegate* unmanaged<nint, nuint, int> g_type_check_instance_is_a;
+    internal static delegate* unmanaged<nuint, byte*, uint, nint, uint, nint, int, nuint> g_type_register_static_simple;
+    internal static delegate* unmanaged<nuint, GTypeQuery*, void> g_type_query;
+    internal static delegate* unmanaged<nuint, nint> g_type_class_ref;
+    internal static delegate* unmanaged<byte*, int, delegate* unmanaged<byte*, int, byte*, nint, void>, nint, uint> g_log_set_handler;
+    internal static delegate* unmanaged<byte*, uint, void> g_log_remove_handler;
     internal static delegate* unmanaged<nint, nint, nint, nint> g_memory_input_stream_new_from_data;
     internal static delegate* unmanaged<nint, byte*, nuint, nuint*, nint, nint*, int> g_input_stream_read_all;
 
@@ -85,15 +90,18 @@ internal static unsafe class WebKitApi
     internal static delegate* unmanaged<nint, nint, int> gtk_init_check;
     internal static delegate* unmanaged<void> gdk_error_trap_push;
     internal static delegate* unmanaged<void> gtk_main;
-    internal static delegate* unmanaged<nint> gtk_offscreen_window_new;
+    internal static delegate* unmanaged<nuint> gtk_offscreen_window_get_type;
+    internal static delegate* unmanaged<nuint> gtk_window_get_type;
     internal static delegate* unmanaged<nint, nint> gtk_widget_get_toplevel;
     internal static delegate* unmanaged<nint, int> gtk_widget_get_mapped;
-    internal static delegate* unmanaged<nint, nint> gtk_offscreen_window_get_surface;
+    internal static delegate* unmanaged<nint, nint> gdk_offscreen_window_get_surface;
     internal static delegate* unmanaged<nint, nint, void> gtk_container_add;
     internal static delegate* unmanaged<nint, void> gtk_widget_show_all;
     internal static delegate* unmanaged<nint, void> gtk_widget_hide;
     internal static delegate* unmanaged<nint, int, int, void> gtk_widget_set_size_request;
     internal static delegate* unmanaged<nint, int, int, void> gtk_window_resize;
+    internal static delegate* unmanaged<nint> gtk_settings_get_default;
+    internal static delegate* unmanaged<nint, byte*, nint, byte*, void> gtk_settings_set_long_property;
     internal static delegate* unmanaged<nint, nint> gtk_widget_get_window;
     internal static delegate* unmanaged<nint, void> gtk_widget_grab_focus;
     internal static delegate* unmanaged<nint, void> gtk_widget_destroy;
@@ -352,21 +360,29 @@ internal static unsafe class WebKitApi
             g_value_set_object = (delegate* unmanaged<GValue*, nint, void>)Get(gobject, "g_value_set_object");
             g_value_unset = (delegate* unmanaged<GValue*, void>)Get(gobject, "g_value_unset");
             g_type_check_instance_is_a = (delegate* unmanaged<nint, nuint, int>)Get(gobject, "g_type_check_instance_is_a");
+            g_type_register_static_simple = (delegate* unmanaged<nuint, byte*, uint, nint, uint, nint, int, nuint>)Get(gobject, "g_type_register_static_simple");
+            g_type_query = (delegate* unmanaged<nuint, GTypeQuery*, void>)Get(gobject, "g_type_query");
+            g_type_class_ref = (delegate* unmanaged<nuint, nint>)Get(gobject, "g_type_class_ref");
+            g_log_set_handler = (delegate* unmanaged<byte*, int, delegate* unmanaged<byte*, int, byte*, nint, void>, nint, uint>)Get(glib, "g_log_set_handler");
+            g_log_remove_handler = (delegate* unmanaged<byte*, uint, void>)Get(glib, "g_log_remove_handler");
             g_memory_input_stream_new_from_data = (delegate* unmanaged<nint, nint, nint, nint>)Get(gio, "g_memory_input_stream_new_from_data");
             g_input_stream_read_all = (delegate* unmanaged<nint, byte*, nuint, nuint*, nint, nint*, int>)Get(gio, "g_input_stream_read_all");
 
             gtk_init_check = (delegate* unmanaged<nint, nint, int>)Get(gtk, "gtk_init_check");
             gdk_error_trap_push = (delegate* unmanaged<void>)Get(gdk, "gdk_error_trap_push");
             gtk_main = (delegate* unmanaged<void>)Get(gtk, "gtk_main");
-            gtk_offscreen_window_new = (delegate* unmanaged<nint>)Get(gtk, "gtk_offscreen_window_new");
+            gtk_offscreen_window_get_type = (delegate* unmanaged<nuint>)Get(gtk, "gtk_offscreen_window_get_type");
+            gtk_window_get_type = (delegate* unmanaged<nuint>)Get(gtk, "gtk_window_get_type");
             gtk_widget_get_toplevel = (delegate* unmanaged<nint, nint>)Get(gtk, "gtk_widget_get_toplevel");
             gtk_widget_get_mapped = (delegate* unmanaged<nint, int>)Get(gtk, "gtk_widget_get_mapped");
-            gtk_offscreen_window_get_surface = (delegate* unmanaged<nint, nint>)Get(gtk, "gtk_offscreen_window_get_surface");
+            gdk_offscreen_window_get_surface = (delegate* unmanaged<nint, nint>)Get(gdk, "gdk_offscreen_window_get_surface");
             gtk_container_add = (delegate* unmanaged<nint, nint, void>)Get(gtk, "gtk_container_add");
             gtk_widget_show_all = (delegate* unmanaged<nint, void>)Get(gtk, "gtk_widget_show_all");
             gtk_widget_hide = (delegate* unmanaged<nint, void>)Get(gtk, "gtk_widget_hide");
             gtk_widget_set_size_request = (delegate* unmanaged<nint, int, int, void>)Get(gtk, "gtk_widget_set_size_request");
             gtk_window_resize = (delegate* unmanaged<nint, int, int, void>)Get(gtk, "gtk_window_resize");
+            gtk_settings_get_default = (delegate* unmanaged<nint>)Get(gtk, "gtk_settings_get_default");
+            gtk_settings_set_long_property = (delegate* unmanaged<nint, byte*, nint, byte*, void>)Get(gtk, "gtk_settings_set_long_property");
             gtk_widget_get_window = (delegate* unmanaged<nint, nint>)Get(gtk, "gtk_widget_get_window");
             gtk_widget_grab_focus = (delegate* unmanaged<nint, void>)Get(gtk, "gtk_widget_grab_focus");
             gtk_widget_destroy = (delegate* unmanaged<nint, void>)Get(gtk, "gtk_widget_destroy");
@@ -614,6 +630,16 @@ internal struct GValue
     public nuint Type;
     public ulong Data0;
     public ulong Data1;
+}
+
+/// <summary>GObject's <c>GTypeQuery</c>: the sizes of a type's class and instance structures.</summary>
+[StructLayout(LayoutKind.Sequential)]
+internal unsafe struct GTypeQuery
+{
+    public nuint Type;
+    public byte* TypeName;
+    public uint ClassSize;
+    public uint InstanceSize;
 }
 
 /// <summary>GDK's <c>GdkRGBA</c>.</summary>

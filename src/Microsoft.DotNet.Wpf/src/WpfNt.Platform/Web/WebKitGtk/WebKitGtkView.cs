@@ -121,11 +121,9 @@ internal sealed unsafe class WebKitGtkView : IPlatformWebView
         Connect(_view, "close", (nint)(delegate* unmanaged<nint, nint, void>)&OnClose, self);
         Connect(webkit_web_view_get_back_forward_list(_view), "changed", (nint)(delegate* unmanaged<nint, nint, nint, nint, void>)&OnHistoryChanged, self);
 
-        _window = gtk_offscreen_window_new();
-        Connect(_window, "damage-event", (nint)(delegate* unmanaged<nint, nint, nint, int>)&OnDamage, self);
         gtk_widget_set_size_request(_view, _width, _height);
-        gtk_container_add(_window, _view);
-        gtk_widget_show_all(_window);
+        _window = WebKitGtkFrameWindow.Create(_view);
+        Connect(_window, "damage-event", (nint)(delegate* unmanaged<nint, nint, nint, int>)&OnDamage, self);
     }
 
     /// <summary>Gets the <c>WebKitWebView</c>.</summary>
@@ -1015,7 +1013,7 @@ internal sealed unsafe class WebKitGtkView : IPlatformWebView
             return;
         }
 
-        nint surface = gtk_offscreen_window_get_surface(_window);
+        nint surface = WebKitGtkFrameWindow.GetSurface(_window);
         if (surface == 0)
         {
             return;

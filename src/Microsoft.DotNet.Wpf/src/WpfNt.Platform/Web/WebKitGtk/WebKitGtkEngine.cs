@@ -94,6 +94,18 @@ internal static unsafe class GtkThread
             // can make GTK query the pointer over windows it does not have (BadWindow): a trap that is never popped
             // makes the X errors of GTK's connection non-fatal.
             gdk_error_trap_push();
+
+            // WebKit zooms pages by the desktop's font resolution (Xft.dpi: 192 at 200 %), which is the window's scale
+            // that the views zoom them by already (WebKitGtkView.SetBounds): twice too large. GTK draws nothing else here.
+            nint settings = gtk_settings_get_default();
+            if (settings != 0)
+            {
+                fixed (byte* name = "gtk-xft-dpi"u8, origin = "WebKitGtkEngine"u8)
+                {
+                    gtk_settings_set_long_property(settings, name, 96 * 1024, origin);
+                }
+            }
+
             s_ready = true;
         }
         catch (Exception e)
