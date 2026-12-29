@@ -4,6 +4,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Media;
 using WpfNt.Platform.Mobile;
 
 namespace WpfNt.Modern.Tests;
@@ -48,9 +49,7 @@ public sealed class MobileScrollBarsTests : ModernTest
             Near(MobileScrollBars.Thickness, bar.ActualWidth, 0.5);
             True(!MobileScrollBars.IsShown(bar) && !bar.IsHitTestVisible, "hidden at rest, and a finger goes through it");
 
-            viewer.ScrollToVerticalOffset(100);
-            DoEvents();
-            True(MobileScrollBars.IsShown(bar), "shown while the content scrolls");
+            True(ShowsWhileScrolling(viewer, bar, 100), "shown while the content scrolls");
             Wait(MobileScrollBars.HoldMs + 700);
             True(!MobileScrollBars.IsShown(bar) && bar.Opacity < 0.01, $"faded out after it stopped (opacity {bar.Opacity})");
 
@@ -58,9 +57,7 @@ public sealed class MobileScrollBarsTests : ModernTest
             ScrollViewer inner = FindViewer(list);
             var innerBar = (ScrollBar)inner.Template.FindName("PART_VerticalScrollBar", inner);
             True(!MobileScrollBars.IsShown(innerBar), "a list box's bar is hidden at rest");
-            inner.ScrollToVerticalOffset(5);
-            DoEvents();
-            True(MobileScrollBars.IsShown(innerBar), "a list box's bar shows while it scrolls");
+            True(ShowsWhileScrolling(inner, innerBar, 5), "a list box's bar shows while it scrolls");
         }
         finally
         {
@@ -71,6 +68,39 @@ public sealed class MobileScrollBarsTests : ModernTest
         Near(themeWidth, bar.ActualWidth, 0.5);
         Near(contentWidth, presenter.ActualWidth, 0.5);
         True(bar.Opacity == 1 && bar.IsHitTestVisible, "the theme's bar is back");
+    }
+
+    // Scrolls with every frame, as a pan does, until the bar was seen. One scroll and one look after it depend on the
+    // machine's speed: the bar fades in from 0, which is what the first frame still shows, and it hides HoldMs after the
+    // last scroll, on the machine's time, which a busy machine may need for the next frames.
+    private static bool ShowsWhileScrolling(ScrollViewer viewer, ScrollBar bar, double offset)
+    {
+        bool shown = false;
+        int frames = 0;
+        EventHandler scroll = (_, _) =>
+        {
+            shown |= MobileScrollBars.IsShown(bar);
+            if (!shown)
+            {
+                viewer.ScrollToVerticalOffset(offset + frames++ % 2);
+            }
+        };
+        CompositionTarget.Rendering += scroll;
+        try
+        {
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            do
+            {
+                DoEvents();
+            }
+            while (!shown && watch.ElapsedMilliseconds < Budget(2000));
+        }
+        finally
+        {
+            CompositionTarget.Rendering -= scroll;
+        }
+
+        return shown;
     }
 
     private static ScrollViewer FindViewer(DependencyObject parent)
