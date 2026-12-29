@@ -70,9 +70,9 @@ public sealed class MobileScrollBarsTests : ModernTest
         True(bar.Opacity == 1 && bar.IsHitTestVisible, "the theme's bar is back");
     }
 
-    // Whether the bar was shown at any time from the scroll on. Looking once afterwards depends on the machine's speed: the
-    // bar hides HoldMs after the scroll, on a timer that runs on the machine's time, and a busy machine may take longer
-    // than that to render the frames DoEvents waits for.
+    // Whether the bar was shown at any time from the scroll on. Looking once after DoEvents depends on the machine's speed:
+    // the bar fades in from 0, which is what the first frame still shows when DoEvents ends with it. And it hides HoldMs
+    // after the scroll, on the machine's time, which a busy machine may take to render the frames DoEvents waits for.
     private static bool ShowsDuring(ScrollBar bar, Action scroll)
     {
         bool shown = false;
@@ -82,7 +82,12 @@ public sealed class MobileScrollBarsTests : ModernTest
         try
         {
             scroll();
-            DoEvents();
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            do
+            {
+                DoEvents();
+            }
+            while (!shown && watch.ElapsedMilliseconds < Budget(2000));
         }
         finally
         {
