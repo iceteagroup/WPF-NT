@@ -266,7 +266,8 @@ namespace System.Windows.Controls.Primitives
             this._isDayPressed = false;
 
             // In Month mode, we may need to end a drag selection even if  the mouse up isn't on the calendar.
-            if (!e.Handled && 
+            // WPF NT: without a Calendar there is no selection, as in the other handlers.
+            if (!e.Handled && this.Owner != null &&
                 this.Owner.DisplayMode == CalendarMode.Month && 
                 this.Owner.HoverEnd.HasValue)
             {
