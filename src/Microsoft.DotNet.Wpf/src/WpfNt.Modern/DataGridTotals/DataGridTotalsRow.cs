@@ -51,6 +51,15 @@ internal sealed class DataGridTotalsRow : Panel
         }
     }
 
+    /// <summary>Looks at the cells again: another theme has other distances.</summary>
+    internal void ForgetCells()
+    {
+        foreach (DataGridTotalCell cell in _order)
+        {
+            cell.IsFollowing = false;
+        }
+    }
+
     /// <summary>Goes where the columns are now.</summary>
     internal void Follow()
     {
@@ -233,7 +242,6 @@ internal sealed class DataGridTotalCell : Panel
     private ContextMenu _menu;
     private Thickness _padding = new(8, 6, 8, 6);
     private HorizontalAlignment _alignment = HorizontalAlignment.Left;
-    private bool _followed;
 
     public DataGridTotalCell(DataGridTotalsRow row, DataGridColumn column)
     {
@@ -249,6 +257,9 @@ internal sealed class DataGridTotalCell : Panel
     internal DataGridColumn Column { get; }
 
     internal DataGridTotal Total { get; private set; }
+
+    /// <summary>Whether the alignment and the distances are those of the column's cells.</summary>
+    internal bool IsFollowing { get; set; }
 
     internal bool CanChange => DataGridTotals.GetCanUserChange(_row.State.Grid);
 
@@ -271,7 +282,7 @@ internal sealed class DataGridTotalCell : Panel
     /// <summary>Takes the alignment and the distance to the borders from a cell of the column, once one is there.</summary>
     internal void FollowCells()
     {
-        if (_followed)
+        if (IsFollowing)
         {
             return;
         }
@@ -294,7 +305,7 @@ internal sealed class DataGridTotalCell : Panel
                 continue;
             }
 
-            _followed = true;
+            IsFollowing = true;
             _alignment = Has(HorizontalAlignment.Right, TextAlignment.Right) ? HorizontalAlignment.Right
                 : Has(HorizontalAlignment.Center, TextAlignment.Center) ? HorizontalAlignment.Center : HorizontalAlignment.Left;
             Rect bounds = content.TransformToAncestor(cell).TransformBounds(new Rect(content.RenderSize));

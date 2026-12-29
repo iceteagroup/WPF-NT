@@ -296,6 +296,43 @@ public sealed class DataGridTotalsTests : GridTest
     }
 
     [Test]
+    public void GroupsAndNewRows()
+    {
+        ObservableCollection<DataGridFilterTests.Order> orders = DataGridFilterTests.Orders();
+        CollectionViewSource.GetDefaultView(orders).GroupDescriptions.Add(new PropertyGroupDescription("Status"));
+        DataGrid grid = Grid(orders);
+        grid.GroupStyle.Add(new GroupStyle());
+        grid.CanUserAddRows = true;
+        HostGrid(grid, 800, 400);
+        Soon("Rows 5", grid, 0, "without the line for a new row");
+        Soon("Sum 1,457.85", grid, 3);
+        ((IEditableCollectionView)grid.Items).AddNew();
+        Soon("Rows 6", grid, 0);
+        ((IEditableCollectionView)grid.Items).CancelNew();
+        Soon("Rows 5", grid, 0);
+    }
+
+    [Test]
+    public void HiddenTab_LetsTheRowsGoAndComesBack()
+    {
+        List<Live> rows = [.. Enumerable.Range(1, 100).Select(i => new Live { Amount = i })];
+        DataGrid grid = Plain(rows, "Amount");
+        DataGridTotals.SetFunction(grid.Columns[0], DataGridTotalFunction.Sum);
+        var tabs = new TabControl { Items = { new TabItem { Header = "1", Content = grid }, new TabItem { Header = "2" } } };
+        HostGrid(tabs, 400, 300);
+        Soon("Sum 5050", grid, 0);
+        tabs.SelectedIndex = 1;
+        WaitFor(() => rows.All(r => r.Listeners == 0), "no one looks");
+        rows[99].Amount = 1100;
+        tabs.SelectedIndex = 0;
+        DoEvents(50);
+        Soon("Sum 6050", grid, 0);
+        rows[99].Amount = 100;
+        Soon("Sum 5050", grid, 0);
+        Equal(1, FindAll<DataGridTotalsRow>(grid).Count);
+    }
+
+    [Test]
     public void DataTables()
     {
         var table = new DataTable();
@@ -397,6 +434,7 @@ public sealed class DataGridTotalsTests : GridTest
         DataGridTotals.SetCanUserChange(grid, false);
         Click(window, Cell(grid, 3));
         True(Item("Average") is null, "not allowed");
+        True(!Cell(grid, 3).Focusable, "nor a stop for the keyboard");
     }
 
     [Test]
@@ -469,6 +507,10 @@ public sealed class DataGridTotalsTests : GridTest
             DataGridTotalsRow row = Find<DataGridTotalsRow>(grid);
             Near(row.ActualHeight, Find<ScrollContentPresenter>(grid).Margin.Bottom, 0.6, theme);
             True(row.ActualHeight is > 20 and < 60, $"{theme}: {row.ActualHeight}");
+            TextBlock value = Find<TextBlock>(Cell(grid, 0), t => t.Text is "5"), above = (TextBlock)grid.Columns[0].GetCellContent(grid.Items[0]);
+            Near(PointIn(above, new Point(above.Padding.Left, 0)).X, PointIn(value, default).X - (Shown(grid, 0) == "5" ? 0 : LabelWidth()), 1, $"{theme}: starts below the texts of the cells");
+
+            double LabelWidth() => Find<TextBlock>(Cell(grid, 0), t => t.Text == "Rows").ActualWidth + 5;
         }
 
         window.Close();

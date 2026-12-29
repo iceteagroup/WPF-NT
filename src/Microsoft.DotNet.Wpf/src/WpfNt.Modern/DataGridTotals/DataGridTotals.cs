@@ -70,7 +70,7 @@ public static class DataGridTotals
 
     /// <summary>Whether the user can choose what a column shows in the row of totals.</summary>
     public static readonly DependencyProperty CanUserChangeProperty = DependencyProperty.RegisterAttached(
-        "CanUserChange", typeof(bool), typeof(DataGridTotals), new FrameworkPropertyMetadata(true));
+        "CanUserChange", typeof(bool), typeof(DataGridTotals), new FrameworkPropertyMetadata(true, (d, e) => State(d)?.OnCanUserChangeChanged()));
 
     /// <summary>What a column shows in the row of totals.</summary>
     public static readonly DependencyProperty FunctionProperty = DependencyProperty.RegisterAttached(

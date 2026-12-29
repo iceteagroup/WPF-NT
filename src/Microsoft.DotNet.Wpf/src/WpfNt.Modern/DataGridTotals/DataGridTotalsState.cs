@@ -200,6 +200,12 @@ internal sealed class DataGridTotalsState
 
     internal void OnColumnsChanged() => Request();
 
+    internal void OnCanUserChangeChanged()
+    {
+        _row?.CloseMenu();
+        _row?.Update();
+    }
+
     private void OnLoaded(object sender, RoutedEventArgs e) => Start();
 
     private void OnUnloaded(object sender, RoutedEventArgs e) => Stop();
@@ -277,7 +283,7 @@ internal sealed class DataGridTotalsState
     // On any thread.
     private void OnRowChanged(string member)
     {
-        if (Volatile.Read(ref _requested) != 0 || (!string.IsNullOrEmpty(member) && _members is { } members && !members.Contains(member)))
+        if (Volatile.Read(ref _requested) != 0 || (!string.IsNullOrEmpty(member) && member != Binding.IndexerName && _members is { } members && !members.Contains(member)))
         {
             return;
         }
@@ -587,6 +593,7 @@ internal sealed class DataGridTotalsState
             Controls.Grid.SetColumn(_row, Controls.Grid.GetColumn(presenter));
             Controls.Grid.SetColumnSpan(_row, Controls.Grid.GetColumnSpan(presenter));
             panel.Children.Add(_row);
+            _row.ForgetCells();
             _row.Update();
         }
     }
