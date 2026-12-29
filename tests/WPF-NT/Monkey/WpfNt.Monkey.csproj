@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Copyright (c) Ice Tea Group LLC.
+    Licensed under the MIT license.
+
+    Random, repeatable input on every control, headless (docs/MONKEY.md). MonkeyDriver.cs is the same file in WinForms-NT,
+    WPF-NT and MAUI-NT.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>WpfNt.Monkey</AssemblyName>
+    <RootNamespace>Monkey</RootNamespace>
+    <IsShipping>false</IsShipping>
+    <Platforms>x64;x86;arm64</Platforms>
+    <Nullable>enable</Nullable>
+    <NoWarn>$(NoWarn);CS1591;CA1416;IDE1006;WPF0001</NoWarn>
+    <RunAnalyzersDuringBuild>false</RunAnalyzersDuringBuild>
+    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
+  </PropertyGroup>
+  <Import Project="$(WpfNtRoot)eng/WPF-NT/WpfNtApp.targets" />
+</Project>
