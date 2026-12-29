@@ -96,19 +96,21 @@ internal sealed class DataGridTotalsRow : Panel
             _places.Clear();
         }
 
-        foreach (DataGridTotalCell cell in _order)
-        {
-            cell.FollowCells();
-        }
-
         double[] places = [grid.CellsPanelHorizontalOffset, grid.HorizontalScrollOffset, .. columns.Select(c => c.ActualWidth)];
         if (_frozen != grid.FrozenColumnCount || !_places.SequenceEqual(places))
         {
             _frozen = grid.FrozenColumnCount;
             _places.Clear();
             _places.AddRange(places);
+            // In a column that was too narrow for its texts, these were not at their place.
+            ForgetCells();
             InvalidateMeasure();
             InvalidateArrange();
+        }
+
+        foreach (DataGridTotalCell cell in _order)
+        {
+            cell.FollowCells();
         }
     }
 
@@ -305,12 +307,19 @@ internal sealed class DataGridTotalCell : Panel
                 continue;
             }
 
-            IsFollowing = true;
-            _alignment = Has(HorizontalAlignment.Right, TextAlignment.Right) ? HorizontalAlignment.Right
+            HorizontalAlignment alignment = Has(HorizontalAlignment.Right, TextAlignment.Right) ? HorizontalAlignment.Right
                 : Has(HorizontalAlignment.Center, TextAlignment.Center) ? HorizontalAlignment.Center : HorizontalAlignment.Left;
             Rect bounds = content.TransformToAncestor(cell).TransformBounds(new Rect(content.RenderSize));
             Thickness inner = content is TextBlock text ? text.Padding : default;
             double left = bounds.Left + inner.Left, right = cell.ActualWidth - bounds.Right + inner.Right;
+            if ((alignment == HorizontalAlignment.Right ? right : left) < 0)
+            {
+                // A column that is still narrow, as at the first layout: the text goes over the border.
+                continue;
+            }
+
+            IsFollowing = true;
+            _alignment = alignment;
             // The other side has the same distance; a narrower content tells nothing about it.
             double side = _alignment == HorizontalAlignment.Center ? 4 : Math.Clamp(_alignment == HorizontalAlignment.Right ? right : left, 2, 24);
             _padding = new Thickness(side, 6, side, 6);
