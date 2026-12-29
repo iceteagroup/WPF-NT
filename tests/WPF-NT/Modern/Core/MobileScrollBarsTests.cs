@@ -1,10 +1,10 @@
 // Copyright (c) Ice Tea Group LLC.
 // Licensed under the MIT license.
 
-using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Media;
 using WpfNt.Platform.Mobile;
 
 namespace WpfNt.Modern.Tests;
@@ -49,7 +49,7 @@ public sealed class MobileScrollBarsTests : ModernTest
             Near(MobileScrollBars.Thickness, bar.ActualWidth, 0.5);
             True(!MobileScrollBars.IsShown(bar) && !bar.IsHitTestVisible, "hidden at rest, and a finger goes through it");
 
-            True(ShowsDuring(bar, () => viewer.ScrollToVerticalOffset(100)), "shown while the content scrolls");
+            True(ShowsWhileScrolling(viewer, bar, 100), "shown while the content scrolls");
             Wait(MobileScrollBars.HoldMs + 700);
             True(!MobileScrollBars.IsShown(bar) && bar.Opacity < 0.01, $"faded out after it stopped (opacity {bar.Opacity})");
 
@@ -57,7 +57,7 @@ public sealed class MobileScrollBarsTests : ModernTest
             ScrollViewer inner = FindViewer(list);
             var innerBar = (ScrollBar)inner.Template.FindName("PART_VerticalScrollBar", inner);
             True(!MobileScrollBars.IsShown(innerBar), "a list box's bar is hidden at rest");
-            True(ShowsDuring(innerBar, () => inner.ScrollToVerticalOffset(5)), "a list box's bar shows while it scrolls");
+            True(ShowsWhileScrolling(inner, innerBar, 5), "a list box's bar shows while it scrolls");
         }
         finally
         {
@@ -70,18 +70,24 @@ public sealed class MobileScrollBarsTests : ModernTest
         True(bar.Opacity == 1 && bar.IsHitTestVisible, "the theme's bar is back");
     }
 
-    // Whether the bar was shown at any time from the scroll on. Looking once after DoEvents depends on the machine's speed:
-    // the bar fades in from 0, which is what the first frame still shows when DoEvents ends with it. And it hides HoldMs
-    // after the scroll, on the machine's time, which a busy machine may take to render the frames DoEvents waits for.
-    private static bool ShowsDuring(ScrollBar bar, Action scroll)
+    // Scrolls with every frame, as a pan does, until the bar was seen. One scroll and one look after it depend on the
+    // machine's speed: the bar fades in from 0, which is what the first frame still shows, and it hides HoldMs after the
+    // last scroll, on the machine's time, which a busy machine may need for the next frames.
+    private static bool ShowsWhileScrolling(ScrollViewer viewer, ScrollBar bar, double offset)
     {
         bool shown = false;
-        EventHandler look = (_, _) => shown |= MobileScrollBars.IsShown(bar);
-        var opacity = DependencyPropertyDescriptor.FromProperty(UIElement.OpacityProperty, typeof(ScrollBar));
-        opacity.AddValueChanged(bar, look);
+        int frames = 0;
+        EventHandler scroll = (_, _) =>
+        {
+            shown |= MobileScrollBars.IsShown(bar);
+            if (!shown)
+            {
+                viewer.ScrollToVerticalOffset(offset + frames++ % 2);
+            }
+        };
+        CompositionTarget.Rendering += scroll;
         try
         {
-            scroll();
             var watch = System.Diagnostics.Stopwatch.StartNew();
             do
             {
@@ -91,7 +97,7 @@ public sealed class MobileScrollBarsTests : ModernTest
         }
         finally
         {
-            opacity.RemoveValueChanged(bar, look);
+            CompositionTarget.Rendering -= scroll;
         }
 
         return shown;
