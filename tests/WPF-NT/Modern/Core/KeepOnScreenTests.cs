@@ -20,6 +20,13 @@ public sealed class KeepOnScreenTests : ModernTest
 {
     private static readonly Screen Desktop = Platform.Screens.All[0];
 
+    // With a static constructor, the field above is read before the first test changes the screens. Without one the runtime
+    // may read it at its first use, which is when the first test puts the screen back: then the phone's stayed for the
+    // tests that follow.
+    static KeepOnScreenTests()
+    {
+    }
+
     private static Screen Phone(int width = 390, int height = 844) => new(new PixelRect(0, 0, width, height), new PixelRect(0, 0, width, height), 1, true);
 
     private static void OnScreen(Screen screen, Action<List<Window>> test, bool keeps = true)
