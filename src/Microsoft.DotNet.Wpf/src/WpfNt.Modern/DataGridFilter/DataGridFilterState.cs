@@ -107,7 +107,7 @@ internal sealed class DataGridFilterState
         state = new DataGridFilterState(grid);
         grid.SetValue(DataGridFilter.StateProperty, state);
         BindingOperations.SetBinding(grid, s_sourceProperty, new Binding(nameof(DataGrid.ItemsSource)) { Source = grid });
-        grid.SetValue(DataGridAutomationAddition.AdditionProperty, new DataGridFilterAutomation(state));
+        DataGridAdditions.Add(grid, new DataGridFilterAutomation(state));
         state.OnSourceChanged();
         grid.Columns.CollectionChanged += state.OnColumnsChanged;
         grid.PreviewKeyDown += state.OnPreviewKeyDown;

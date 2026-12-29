@@ -69,14 +69,16 @@
         <c:CardPanel.Tools>
           <c:CardTool Key="clear" Icon="close" ToolTip="Show customers in every country" Command="{Binding ClearCountryCommand}" IsVisible="{Binding HasCountry}" />
         </c:CardPanel.Tools>
-        <DataGrid x:Name="customersGrid" ItemsSource="{Binding Rows}" RowHeight="52" ColumnHeaderHeight="40" DataGridFilter.IsEnabled="True"
+        <DataGrid x:Name="customersGrid" ItemsSource="{Binding Rows}" RowHeight="52" ColumnHeaderHeight="40" DataGridFilter.IsEnabled="True" DataGridTotals.IsEnabled="True"
                   SelectionChanged="customersGrid_SelectionChanged">
           <DataGrid.Columns>
-            <DataGridViewAvatarColumn x:Name="colCompany" Header="CUSTOMER" DataPropertyName="Company" SubTextMember="ContactText" Shape="Rounded" Width="*" MinWidth="160" />
+            <DataGridViewAvatarColumn x:Name="colCompany" Header="CUSTOMER" DataPropertyName="Company" SubTextMember="ContactText" Shape="Rounded" Width="*" MinWidth="160"
+                                      DataGridTotals.Function="Count" DataGridTotals.Format="{}{0:N0} customers" />
             <DataGridTextColumn x:Name="colPlace" Header="LOCATION" Width="200" Binding="{Binding Place}" />
-            <DataGridTextColumn x:Name="colOrders" Header="ORDERS" Width="90" Binding="{Binding Orders}"
+            <DataGridTextColumn x:Name="colOrders" Header="ORDERS" Width="90" Binding="{Binding Orders}" DataGridTotals.Function="Sum" DataGridTotals.Format="N0"
                                 HeaderStyle="{StaticResource Nw.GridHeaderRight}" CellStyle="{StaticResource Nw.GridCellRight}" />
             <DataGridTextColumn x:Name="colRevenue" Header="REVENUE" Width="120" Binding="{Binding RevenueText}" DataGridFilter.FilterMember="Revenue"
+                                DataGridTotals.Function="Sum" DataGridTotals.Format="C0"
                                 HeaderStyle="{StaticResource Nw.GridHeaderRight}" CellStyle="{StaticResource Nw.GridCellRight}" />
             <DataGridViewSparklineColumn x:Name="colTrend" Header="TREND" DataPropertyName="Trend" ChartType="Area" Width="150" />
             <DataGridTextColumn x:Name="colLastOrder" Header="LAST ORDER" Width="130" Binding="{Binding LastOrderText}" DataGridFilter.FilterMember="LastOrder" />

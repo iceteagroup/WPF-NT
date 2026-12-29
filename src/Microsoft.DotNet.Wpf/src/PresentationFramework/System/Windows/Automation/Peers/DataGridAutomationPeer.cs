@@ -60,6 +60,13 @@ namespace System.Windows.Automation.Peers
                 }
             }
 
+            // WPF NT: a part that a feature of WpfNt.Modern puts beside the rows (the row of totals)
+            if (this.OwningDataGrid.GetValue(MS.Internal.WpfNt.Automation.DataGridAutomationAddition.AdditionProperty) is MS.Internal.WpfNt.Automation.DataGridAutomationAddition { Part: { IsVisible: true } part }
+                && CreatePeerForElement(part) is { } partPeer)
+            {
+                (children ??= new List<AutomationPeer>(1)).Add(partPeer);
+            }
+
             return children;
         }
 

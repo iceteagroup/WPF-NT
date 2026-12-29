@@ -47,6 +47,9 @@ internal sealed class FilterReader
     /// <summary>The type of the member, as far as it is known.</summary>
     internal Type Type { get; private set; }
 
+    /// <summary>The binding's string format, or null.</summary>
+    internal string Format => _format;
+
     /// <summary>Whether the text shown is the value's own, so an expression of the data source can find it.</summary>
     internal bool IsPlain => _converter is null && _lookup is null;
 
