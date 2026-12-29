@@ -94,6 +94,37 @@ namespace MS.Internal.WpfNt.Hosting
             current.ScheduleTextInputArea(editor);
         }
 
+        /// <summary>
+        /// Called by <c>TextEditor</c> when an editor loses the keyboard focus (outside Win32): its composition ends, and
+        /// nothing here keeps the editor, whose window may have closed.
+        /// </summary>
+        internal static void OnLostFocus(TextEditor editor)
+        {
+            // A listener of the composition's own events may move the focus: the composition still needs its editor.
+            if (s_current is not { _handlingComposition: false } current)
+            {
+                return;
+            }
+
+            if (current._followed == editor)
+            {
+                if (editor.Selection is { } selection)
+                {
+                    selection.Changed -= current.OnFollowedSelectionChanged;
+                }
+
+                current._followed = null;
+            }
+
+            if (current._editor == editor)
+            {
+                current.CompleteComposition();
+                current._editor = null;
+                current._source = null;
+                current._compositionUndoUnit = null;
+            }
+        }
+
         private void Follow(TextEditor editor)
         {
             if (_followed == editor)

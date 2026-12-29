@@ -40,6 +40,13 @@ namespace MS.Internal.WpfNt.Hosting
 
         public void Dispose()
         {
+            // The closed window isn't the mouse's any more: MouseDevice would keep it until another window has the pointer.
+            if (_site is not null && Mouse.PrimaryDevice.ActiveSource == _source)
+            {
+                _active = false;
+                _site.ReportInput(new RawMouseInputReport(InputMode.Foreground, Environment.TickCount, _source, RawMouseActions.Deactivate, 0, 0, 0, IntPtr.Zero));
+            }
+
             _site?.Dispose();
             _site = null;
 
@@ -331,6 +338,15 @@ namespace MS.Internal.WpfNt.Hosting
 
         public void Dispose()
         {
+            // As WM_KILLFOCUS when the window with the focus is destroyed: KeyboardDevice would keep the closed window until
+            // another one is activated.
+            if (_site is not null && Keyboard.PrimaryDevice.ActiveSource == _source)
+            {
+                _active = false;
+                InputState.FocusWindow = IntPtr.Zero;
+                _site.ReportInput(new RawKeyboardInputReport(_source, InputMode.Foreground, Environment.TickCount, RawKeyboardActions.Deactivate, 0, false, false, 0, IntPtr.Zero));
+            }
+
             _site?.Dispose();
             _site = null;
         }

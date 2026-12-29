@@ -1752,6 +1752,11 @@ namespace System.Windows.Documents
                 // Set _immComposition as null not to access it until get new from the getting focus.
                 This._immComposition = null;
             }
+            else
+            {
+                // WPF NT: as above, for the platform windows.
+                MS.Internal.WpfNt.Hosting.PlatformImeComposition.OnLostFocus(This);
+            }
         }
 
         // LostFocusedElementEvent handler.
