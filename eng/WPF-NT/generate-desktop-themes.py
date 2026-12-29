@@ -379,7 +379,8 @@ ROOT_OPEN = ('<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006
              '                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">\n')
 ALLOWED_NS = {"": "http://schemas.microsoft.com/winfx/2006/xaml/presentation",
               "x": "http://schemas.microsoft.com/winfx/2006/xaml",
-              "sys": "clr-namespace:System;assembly=System.Runtime"}
+              "sys": "clr-namespace:System;assembly=System.Runtime",
+              "nt": "clr-namespace:WpfNt.Windows.Controls;assembly=PresentationFramework"}
 
 # The namespaces of a theme's own types, by theme.
 OWN_NS = {"Neumorphic": {"soft": "clr-namespace:WpfNt.Themes.Neumorphic"}}
@@ -387,7 +388,9 @@ OWN_NS = {"Neumorphic": {"soft": "clr-namespace:WpfNt.Themes.Neumorphic"}}
 
 def root_open(name):
     own = "".join('\n                    xmlns:%s="%s"' % ns for ns in OWN_NS.get(name, {}).items())
-    return ROOT_OPEN[:-2] + own + ">\n"
+    nt = '                    xmlns:nt="%s"\n' % ALLOWED_NS["nt"]
+    first, last = ROOT_OPEN[:-2].rsplit("\n", 1)
+    return first + "\n" + nt + last + own + ">\n"
 
 
 def modern_tokens():

@@ -155,10 +155,12 @@ placeholder, a hint shown while they are empty:
   | Theme | Text box, password box | Editable combo box | Date picker |
   | --- | --- | --- | --- |
   | Fluent, Aero2, Classic family | drawn over the text host where the text starts (an adorner: the window needs an adorner layer, as every `Window` has), in the input's font | its text box's, the same | its watermark (the theme's, instead of the date format hint) |
+  | Bootstrap, Breeze, Neumorphic | the same adorner; their text box shows a help text without a placeholder by itself, while empty and not focused | its text box's, the same | its watermark |
   | iOS | the text box's template (`iOS.PlaceholderText`; a `Tag` placeholder still works); the password box: drawn as above in the same color | drawn as above, `iOS.PlaceholderText` | its watermark |
   | Android | the field's floating label (the help text) | the label | the label; the watermark keeps the date format |
 
   Color: `TextInput.PlaceholderForeground`, else the theme's (iOS), else the input's foreground at 60 % opacity.
+  In a right-to-left input it starts at the right.
 - A custom template that draws its own placeholder sets `TextInput.TemplateDrawsPlaceholder="True"` in its style and
   binds a text element to `TextInput.Placeholder`, shown by a trigger on `TextInput.IsPlaceholderVisible`.
 - Inputs without a placeholder are unchanged.
