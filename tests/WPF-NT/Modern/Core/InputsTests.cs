@@ -274,6 +274,44 @@ public sealed class InputsTests : ModernTest
         }
     });
 
+    /// <summary>A format that a double doesn't have ("D2", half-typed braces) shows the plain number, also while stepping and typing.</summary>
+    [Test]
+    public void NumericUpDown_FormatThatIsNone_ShowsThePlainNumber() => WithCulture("en-US", () =>
+    {
+        var box = new NumericUpDown { Value = 5, Maximum = 100, Width = 200, Margin = new Thickness(20) };
+        (Window window, HeadlessWindow headless) = Show(new StackPanel { Children = { box } });
+        try
+        {
+            foreach (string format in new[] { "D2", "{0:", "{1}", "{0:D2} pcs" })
+            {
+                box.FormatString = "N1";
+                box.Value = 5;
+                Equal("5.0", box.TextBox.Text);
+                box.FormatString = format;
+                Equal("5", box.TextBox.Text);
+
+                box.TextBox.Focus();
+                DoEvents();
+                Press(headless, Key.Up);
+                Equal(6.0, box.Value);
+                Equal("6", box.TextBox.Text);
+                box.TextBox.SelectAll();
+                headless.Type("7.5");
+                Press(headless, Key.Enter);
+                Equal(7.5, box.Value);
+                Equal("7.5", box.TextBox.Text);
+            }
+
+            box.FormatString = "{0:N1} pcs";
+            Equal("7.5 pcs", box.TextBox.Text);
+            return 0;
+        }
+        finally
+        {
+            Close(window);
+        }
+    });
+
     [Test]
     public void NumericUpDown_Placements()
     {
