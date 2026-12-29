@@ -415,6 +415,20 @@ public sealed class DataGridTotalsTests : GridTest
     }
 
     [Test]
+    public void AlignsAsTheCells_OfAColumnThatWasNarrow()
+    {
+        DataGrid grid = Grid(DataGridFilterTests.Orders());
+        ((DataGridTextColumn)grid.Columns[3]).ElementStyle = new Style(typeof(TextBlock)) { Setters = { new Setter(FrameworkElement.HorizontalAlignmentProperty, HorizontalAlignment.Right), new Setter(FrameworkElement.MarginProperty, new Thickness(12, 0, 12, 0)) } };
+        grid.Columns[3].Width = 22;
+        HostGrid(grid, 800, 300);
+        grid.Columns[3].Width = 140;
+        DoEvents(50);
+        TextBlock value = Find<TextBlock>(Cell(grid, 3), t => t.Text == "1,457.85");
+        var above = (TextBlock)grid.Columns[3].GetCellContent(grid.Items[2]);
+        Near(PointIn(above, new Point(above.ActualWidth, 0)).X, PointIn(value, new Point(value.ActualWidth, 0)).X, 1, "the ends of the numbers");
+    }
+
+    [Test]
     public void Menu_WithTheMouse()
     {
         DataGrid grid = Grid(DataGridFilterTests.Orders());
