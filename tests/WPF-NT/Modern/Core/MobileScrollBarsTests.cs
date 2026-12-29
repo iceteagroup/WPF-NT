@@ -1,6 +1,7 @@
 // Copyright (c) Ice Tea Group LLC.
 // Licensed under the MIT license.
 
+using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -48,9 +49,7 @@ public sealed class MobileScrollBarsTests : ModernTest
             Near(MobileScrollBars.Thickness, bar.ActualWidth, 0.5);
             True(!MobileScrollBars.IsShown(bar) && !bar.IsHitTestVisible, "hidden at rest, and a finger goes through it");
 
-            viewer.ScrollToVerticalOffset(100);
-            DoEvents();
-            True(MobileScrollBars.IsShown(bar), "shown while the content scrolls");
+            True(ShowsDuring(bar, () => viewer.ScrollToVerticalOffset(100)), "shown while the content scrolls");
             Wait(MobileScrollBars.HoldMs + 700);
             True(!MobileScrollBars.IsShown(bar) && bar.Opacity < 0.01, $"faded out after it stopped (opacity {bar.Opacity})");
 
@@ -58,9 +57,7 @@ public sealed class MobileScrollBarsTests : ModernTest
             ScrollViewer inner = FindViewer(list);
             var innerBar = (ScrollBar)inner.Template.FindName("PART_VerticalScrollBar", inner);
             True(!MobileScrollBars.IsShown(innerBar), "a list box's bar is hidden at rest");
-            inner.ScrollToVerticalOffset(5);
-            DoEvents();
-            True(MobileScrollBars.IsShown(innerBar), "a list box's bar shows while it scrolls");
+            True(ShowsDuring(innerBar, () => inner.ScrollToVerticalOffset(5)), "a list box's bar shows while it scrolls");
         }
         finally
         {
@@ -71,6 +68,28 @@ public sealed class MobileScrollBarsTests : ModernTest
         Near(themeWidth, bar.ActualWidth, 0.5);
         Near(contentWidth, presenter.ActualWidth, 0.5);
         True(bar.Opacity == 1 && bar.IsHitTestVisible, "the theme's bar is back");
+    }
+
+    // Whether the bar was shown at any time from the scroll on. Looking once afterwards depends on the machine's speed: the
+    // bar hides HoldMs after the scroll, on a timer that runs on the machine's time, and a busy machine may take longer
+    // than that to render the frames DoEvents waits for.
+    private static bool ShowsDuring(ScrollBar bar, Action scroll)
+    {
+        bool shown = false;
+        EventHandler look = (_, _) => shown |= MobileScrollBars.IsShown(bar);
+        var opacity = DependencyPropertyDescriptor.FromProperty(UIElement.OpacityProperty, typeof(ScrollBar));
+        opacity.AddValueChanged(bar, look);
+        try
+        {
+            scroll();
+            DoEvents();
+        }
+        finally
+        {
+            opacity.RemoveValueChanged(bar, look);
+        }
+
+        return shown;
     }
 
     private static ScrollViewer FindViewer(DependencyObject parent)
