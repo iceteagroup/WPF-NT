@@ -40,7 +40,7 @@ namespace MS.Internal.WpfNt.Automation
     using System.Windows.Controls;
 
     /// <summary>
-    /// What a feature attached to a grid adds to the grid's actions and data (WpfNt.Modern's DataGridFilter, which this
+    /// What a feature attached to a grid adds to the grid's actions and data (WpfNt.Modern's DataGridFilter and DataGridTotals, which this
     /// assembly does not know).
     /// </summary>
     internal abstract class DataGridAutomationAddition
@@ -56,6 +56,9 @@ namespace MS.Internal.WpfNt.Automation
 
         /// <summary>The part of a column header to click for sorting (null: the header itself).</summary>
         internal abstract FrameworkElement? SortTarget(DataGridColumn column);
+
+        /// <summary>A part beside the rows that automation finds after them, or null.</summary>
+        internal virtual UIElement? Part => null;
     }
 
     /// <summary>The actions and data of the items controls (ItemsControl.Automation.cs), by kind.</summary>

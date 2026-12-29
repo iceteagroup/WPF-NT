@@ -93,6 +93,7 @@ Build against a prebuilt WPF NT (what the parallel port used): `eng/WPF-NT/make-
 | Motion | CSS-style animations for any element and window (a WPF NT addition: attached properties, 44 presets, keyframes, transitions, reduced motion; see [below](#motion)) | done |
 | Grid columns | DataGridViewSubtitleColumn, DataGridViewChipColumn, DataGridViewAvatarColumn, DataGridViewMeterColumn, DataGridViewSparklineColumn, DataGridViewActionsColumn on the WPF `DataGrid` (5000 rows with row virtualization) | done |
 | Grid filters | `DataGridFilter` for any WPF `DataGrid` (a WPF NT addition, not in Wisej: filter menus in the headers, a filter row, a search over all columns; see [below](#datagrid-filters)) | done |
+| Grid totals | `DataGridTotals` for any WPF `DataGrid` (a WPF NT addition, not in Wisej: a row of totals below the rows; see [below](#datagrid-totals)) | done |
 
 Snapshots of every control in light and dark next to the Wisej gallery: `artifacts/snapshots/modern/<Group>/` after a
 test run; references from `https://wisej.com/assets/new-controls/gallery.html?control=<Name>&embed=1`.
@@ -618,6 +619,42 @@ Not covered: a source whose view can't be filtered (`BindingList<T>`) shows no f
 again only with live shaping or at the next change of a filter; one condition per column (a range counts as one).
 
 ![Fluent light and dark, Material 3, Bootstrap dark](images/modern/datagrid-filter.png)
+
+### DataGrid totals
+
+`DataGridTotals` puts a row of totals below the rows of any `DataGrid`. It is a set of attached properties, like the filters:
+
+```xml
+<DataGrid ItemsSource="{Binding Orders}" DataGridTotals.IsEnabled="True">
+  <DataGrid.Columns>
+    <DataGridTextColumn Header="Customer" Binding="{Binding Customer}"
+                        DataGridTotals.Function="Count" DataGridTotals.Format="{}{0} orders" />
+    <DataGridTextColumn Header="Total" Binding="{Binding Total, StringFormat=N2}" DataGridTotals.Function="Sum" />
+    <DataGridTemplateColumn Header="Weight" DataGridTotals.Member="Weight" DataGridTotals.Function="Average" ... />
+  </DataGrid.Columns>
+</DataGrid>
+```
+
+- `Function` (a column): `Sum`, `Average`, `Min`, `Max`, `Count` (rows), `CountFilled` (rows with a value, or checked ones),
+  `CountDistinct` (different values), `Custom`, `None`. Blank values don't count. Numbers and `TimeSpan`s are added up; a sum of
+  whole numbers can be larger than their type, and one of `double`s doesn't lose the small values next to large ones.
+- `Calculation` (a column, with `Custom`): the application's own `Func<IReadOnlyList<object>, object>`. It gets the rows shown.
+- `Format` (a column): `N0`, or a text such as `{0:N0} open`. Without one the name of the function stands before the value, which
+  has the column's format. Where there is no room for both, only the value is shown, and both in the tooltip.
+- `Member` (a column): the property to total when it is not the one the column is bound to; else `DataGridFilter.FilterMember` is used.
+- The totals are those of the rows shown: they follow filters, new and removed rows, edits, and rows that raise
+  `PropertyChanged`, on any thread. Rows that don't raise it are read again after an edit in the grid or a change of the list.
+- The row stays below the rows while they scroll, and each total below its column when columns are resized, moved, hidden or frozen.
+- A click on a total, its context menu, or Space lets the user choose the function; `CanUserChange="False"` turns that off.
+  Ctrl+Shift+T opens the menu of the current cell's column. In the row, Left, Right, Home and End go from total to total, Up to the rows.
+- Many rows are added up in steps of 8 ms between the user's input, so the window stays responsive.
+- In code: `DataGridTotals.GetValue(grid, column)` and `GetText`, which also work without the row.
+- The texts are resources: `<sys:String x:Key="DataGridTotals.Average">Mean</sys:String>` replaces one.
+- MCP: `set_total`; the grid's data gives its totals ([MCP.md](MCP.md)).
+
+Not covered: totals of groups, and several totals in one column. In a grid whose template has no `Grid` around the rows, only the code works.
+
+![Fluent light and dark, Material 3, Bootstrap dark](images/modern/datagrid-totals.png)
 
 ### Feedback, dialogs and flyouts
 
