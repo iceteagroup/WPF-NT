@@ -20,6 +20,7 @@ using PlatformDragEffects = global::WpfNt.Platform.Windowing.PlatformDragEffects
 using PointerButton = global::WpfNt.Platform.Windowing.PointerButton;
 using PointerEvent = global::WpfNt.Platform.Windowing.PointerEvent;
 using PointerEventKind = global::WpfNt.Platform.Windowing.PointerEventKind;
+using SimulatedInput = global::WpfNt.Platform.Input.SimulatedInput;
 
 namespace MS.Internal.WpfNt.Hosting
 {
@@ -85,7 +86,9 @@ namespace MS.Internal.WpfNt.Hosting
             try
             {
                 global::WpfNt.Platform.PlatformClipboardContent content = PlatformClipboard.ToContent(data) ?? new global::WpfNt.Platform.PlatformClipboardContent();
-                PlatformDragEffects? effect = window.DoDragDrop(content, (PlatformDragEffects)((int)allowedEffects & 7), drag);
+
+                // Simulated input never reaches the system's drag loop, which reads the real pointer.
+                PlatformDragEffects? effect = SimulatedInput.IsActive ? null : window.DoDragDrop(content, (PlatformDragEffects)((int)allowedEffects & 7), drag);
                 if (effect is { } result)
                 {
                     return (DragDropEffects)(int)result;
@@ -123,7 +126,7 @@ namespace MS.Internal.WpfNt.Hosting
             bool pending = false;
             try
             {
-                if (global::WpfNt.Platform.PlatformServices.BlockingCallsSupported)
+                if (global::WpfNt.Platform.PlatformServices.BlockingCallsSupported && !SimulatedInput.IsActive)
                 {
                     global::WpfNt.Platform.PlatformClipboardContent content = PlatformClipboard.ToContent(data) ?? new global::WpfNt.Platform.PlatformClipboardContent();
                     PlatformDragEffects? effect = window.DoDragDrop(content, (PlatformDragEffects)((int)allowedEffects & 7), drag);
@@ -212,7 +215,13 @@ namespace MS.Internal.WpfNt.Hosting
             try
             {
                 BeginInProcess(origin);
-                if (_active && _frame.Continue)
+                if (SimulatedInput.IsActive)
+                {
+                    // A drag of a test or an automation client: the rest of it, not input that nobody sends. A source
+                    // that goes on after the release is canceled below, as nothing else would end it.
+                    SimulatedInput.SendRest();
+                }
+                else if (_active && _frame.Continue)
                 {
                     Dispatcher.PushFrame(_frame);
                 }

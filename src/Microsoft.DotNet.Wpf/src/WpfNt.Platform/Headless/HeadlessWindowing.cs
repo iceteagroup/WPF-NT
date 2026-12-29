@@ -469,17 +469,27 @@ public sealed class HeadlessWindow : IPlatformWindow, IPlatformSurface
         MouseUp(x, y);
     }
 
-    /// <summary>Drags with the left button from one client point to another in <paramref name="steps"/> moves.</summary>
+    /// <summary>
+    /// Drags with the left button from one client point to another in <paramref name="steps"/> moves. When a handler starts
+    /// <c>DragDrop.DoDragDrop</c> on the way, the rest of the moves and the release go to that drag, which has ended when
+    /// this returns.
+    /// </summary>
     public void Drag(double x0, double y0, double x1, double y1, int steps = 8)
     {
-        MouseMove(x0, y0);
-        MouseDown(x0, y0);
-        for (int i = 1; i <= steps; i++)
-        {
-            MouseMove(x0 + ((x1 - x0) * i / steps), y0 + ((y1 - y0) * i / steps));
-        }
+        SimulatedInput.Send(Events());
 
-        MouseUp(x1, y1);
+        IEnumerable<Action> Events()
+        {
+            yield return () => MouseMove(x0, y0);
+            yield return () => MouseDown(x0, y0);
+            for (int i = 1; i <= steps; i++)
+            {
+                double x = x0 + ((x1 - x0) * i / steps), y = y0 + ((y1 - y0) * i / steps);
+                yield return () => MouseMove(x, y);
+            }
+
+            yield return () => MouseUp(x1, y1);
+        }
     }
 
     /// <summary>Turns the wheel by <paramref name="notches"/> (positive: away from the user) at a client point.</summary>

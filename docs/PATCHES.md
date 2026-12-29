@@ -28,6 +28,7 @@ Win32 modal loop, `Popup`'s Win32 window, the Win32 clipboard, cursors, caret, c
 | `src/PresentationCore/MS/internal/FontCache/FontCacheUtil.cs` | outside Windows: the platform's system font directory instead of `%WINDIR%\Fonts`; system DPI from the platform's primary screen | platform layer |
 | `src/PresentationCore/System/Windows/Input/InputManager.cs`, `Media/Effects/BitmapEffect.cs` | STA check only on Windows | apartments are COM-only |
 | `src/WindowsBase/System/Windows/Threading/Dispatcher.cs` | outside Win32, the message-only window, `PostMessage`, `SetTimer`, the input-pending check and the `GetMessage` pump go through the platform loop (`IDispatcherLoop`); Win32 code unchanged | platform layer (plan 7.3) |
+| `src/WindowsBase/System/Windows/Threading/Dispatcher.cs` (`PushFrameImpl`) | a nested frame suspends the simulated drag (`WpfNt.Platform.Input.SimulatedInput`) whose event opened it; without one, unchanged | automation and tests |
 | `src/PresentationCore/System/Windows/UIElement.cs` (`EnsureDpiScale`) | DPI from the platform's screen outside Win32 | platform layer |
 | `src/PresentationFramework/System/Windows/SystemResources.cs` (`EnsureResourceChangeListener`) | no hidden Win32 window for setting changes outside Win32 | platform layer |
 | `src/PresentationFramework/MS/Win32/UxThemeWrapper.cs` | theme "Aero2" / "NormalColor" outside Win32 | uxtheme |
