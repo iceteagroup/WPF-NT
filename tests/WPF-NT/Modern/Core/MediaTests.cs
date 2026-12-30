@@ -543,8 +543,7 @@ public sealed class MediaTests : ModernTest
         if (OperatingSystem.IsWindows())
         {
             // Windows plays it with System.Media.SoundPlayer (winmm), not the media backend.
-            Console.WriteLine("  (skipped: Windows uses SoundPlayer)");
-            return;
+            throw new TestSkippedException("Windows uses SoundPlayer");
         }
 
         var opened = new System.Collections.Concurrent.ConcurrentQueue<Uri>();
@@ -571,12 +570,11 @@ public sealed class MediaTests : ModernTest
     // GStreamer (real decoding of the committed clips; skipped where GStreamer is not installed)
     // -----------------------------------------------------------------------------------------------------------------
 
-    private static bool UseGStreamer(Action test)
+    private static void UseGStreamer(Action test)
     {
         if (!OperatingSystem.IsLinux() || GStreamerMedia.UnavailableReason is { } reason)
         {
-            Console.WriteLine("  (skipped: " + (OperatingSystem.IsLinux() ? GStreamerMedia.UnavailableReason : "not Linux") + ")");
-            return false;
+            throw new TestSkippedException(OperatingSystem.IsLinux() ? GStreamerMedia.UnavailableReason : "not Linux");
         }
 
         WpfNt.Platform.Media.PlatformMedia.Use(new GStreamerMedia());
@@ -588,8 +586,6 @@ public sealed class MediaTests : ModernTest
         {
             WpfNt.Platform.Media.PlatformMedia.Use(null);
         }
-
-        return true;
     }
 
     [Test]
@@ -693,8 +689,7 @@ public sealed class MediaTests : ModernTest
     {
         if (!OperatingSystem.IsWindows())
         {
-            Console.WriteLine("  (skipped: not Windows)");
-            return;
+            throw new TestSkippedException("Not Windows");
         }
 
         using var server = new SignInServer();
@@ -802,8 +797,7 @@ public sealed class MediaTests : ModernTest
     {
         if (!OperatingSystem.IsWindows())
         {
-            Console.WriteLine("  (skipped: not Windows)");
-            return;
+            throw new TestSkippedException("Not Windows");
         }
 
         WpfNt.Platform.Media.PlatformMedia.Use(new WpfNt.Platform.Media.MediaFoundation.MediaFoundationMedia());
@@ -859,8 +853,7 @@ public sealed class MediaTests : ModernTest
     {
         if (!OperatingSystem.IsMacOS())
         {
-            Console.WriteLine("  (skipped: not macOS)");
-            return;
+            throw new TestSkippedException("Not macOS");
         }
 
         WpfNt.Platform.Media.PlatformMedia.Use(new WpfNt.Platform.Media.AVFoundation.AVFoundationMedia());

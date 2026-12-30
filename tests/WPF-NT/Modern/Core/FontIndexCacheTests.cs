@@ -278,8 +278,7 @@ public sealed class FontIndexCacheTests : ModernTest
     {
         if (CacheType.GetMethod("CacheFilePath", Static).Invoke(null, null) is null)
         {
-            Console.WriteLine("  (skipped: the font cache is off)");
-            return;
+            throw new TestSkippedException("The font cache is off");
         }
 
         // SDM's SystemFonts.SetIndexFactory: System.Drawing's installed fonts are WPF NT's cached index, built once.

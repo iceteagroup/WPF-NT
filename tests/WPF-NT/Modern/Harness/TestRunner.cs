@@ -13,6 +13,14 @@ public sealed class TestAttribute : Attribute
 }
 
 /// <summary>
+/// Thrown by a test that cannot run here, with what is missing (a font, a library, a display): the test is reported as
+/// skipped, not as passed.
+/// </summary>
+public sealed class TestSkippedException(string reason) : Exception(reason)
+{
+}
+
+/// <summary>
 /// Runs a test class only on the named operating systems (<see cref="OperatingSystem.IsOSPlatform(string)"/> names,
 /// e.g. "Linux"); elsewhere its tests are reported as skipped.
 /// </summary>
@@ -112,6 +120,11 @@ public static class TestRunner
                 method.Invoke(instance, null);
                 Console.WriteLine($"PASS {name}");
             }
+            catch (Exception e) when (SkipReason(e) is { } reason)
+            {
+                skipped++;
+                Console.WriteLine($"SKIP {name}: {reason}");
+            }
             catch (Exception e)
             {
                 failed++;
@@ -128,7 +141,21 @@ public static class TestRunner
             }
         }
 
-        Console.WriteLine($"{tests.Count - failed - skipped}/{tests.Count - skipped} passed in {watch.Elapsed.TotalSeconds:0.0}s" + (skipped > 0 ? $" ({skipped} skipped on this platform)" : ""));
+        Console.WriteLine($"{tests.Count - failed - skipped}/{tests.Count - skipped} passed in {watch.Elapsed.TotalSeconds:0.0}s" + (skipped > 0 ? $" ({skipped} skipped)" : ""));
         return failed;
+    }
+
+    /// <summary>The reason of a <see cref="TestSkippedException"/>, also one thrown on a thread of the test (wrapped).</summary>
+    private static string SkipReason(Exception e)
+    {
+        for (; e is not null; e = e.InnerException)
+        {
+            if (e is TestSkippedException)
+            {
+                return e.Message;
+            }
+        }
+
+        return null;
     }
 }
