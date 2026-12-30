@@ -288,7 +288,8 @@ The package measures the computer and uses the GPU only where it expects it to b
 | `DropShadowEffect` | the blur, a `BlurRadius` of 6 device pixels or more | the color, the offset and the blending |
 | Images, image brushes, video | rotated or skewed | upright images, tiled brushes, `NearestNeighbor`, the area averaging of `HighQuality` reductions |
 
-Everything else (text, shapes, gradients, layout of the frame) is drawn on the CPU as without it.
+Everything else (text, shapes, gradients, layout of the frame) is drawn on the CPU as without it, unless the window is
+[shown from the GPU](#windows-shown-from-the-gpu).
 
 - While the package is on, these operations use SDM's algorithms on the CPU too, so a frame looks the same wherever it was
   drawn (`GpuPackageTests`). While it is off, blurs and shadows use SDM's blur as well, and rotated images are drawn by
@@ -298,7 +299,20 @@ Everything else (text, shapes, gradients, layout of the frame) is drawn on the C
   the slowest one on the CPU.
 - While the package is on, a rotated image keeps a second copy of its pixels in memory while its texture lives.
 
-The gain on a real GPU is not measured yet.
+### Windows shown from the GPU
+
+While SDM keeps a window's picture on the GPU (`GpuMode.Full`, or `Auto` where it finds the GPU faster), the frame is drawn
+there and shown from there, without a copy to memory: text, shapes, gradients, images, tiled brushes, layers, opacity masks,
+effects and bitmap caches.
+
+- `RenderSurface.Open` asks SDM for each frame whether the redrawn area goes to the GPU; a small one (a caret) stays where
+  the picture is. Such a frame is one walk (no bands) and has no scroll layer: a scroll moves the pixels on the GPU.
+- The composition thread shows the frame: `IPlatformGpuSurface.Present(Bitmap)`, which the Windows, macOS, X11 and Wayland
+  backends implement with SDM's `WindowPresenter`. Popups on Windows and macOS, windows with an opacity or a glass frame on
+  Windows, and transparent windows on macOS get their pixels in memory.
+- Anything that reads the pixels (a screenshot, `WPFNT_DUMP_FRAMES`) brings them back to memory first. If the driver fails,
+  the frame is drawn again in memory and the CPU goes on.
+- With the package off, everything is as without it.
 
 ## Startup
 

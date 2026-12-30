@@ -17,7 +17,7 @@ namespace MS.Internal.WpfNt.Rendering
     /// WPF gradients as SDM paint sources: a 1024-entry premultiplied color ramp, sampled per pixel at the pixel
     /// center mapped back into gradient space. Supports Pad, Reflect and Repeat, and sRGB or scRGB interpolation.
     /// </summary>
-    internal abstract class GradientPaint : IPaintSource
+    internal abstract class GradientPaint : ICanvasPaintSource
     {
         private const int RampSize = 1024;
         private readonly uint[] _ramp;
@@ -37,6 +37,27 @@ namespace MS.Internal.WpfNt.Rendering
         }
 
         public bool IsOpaque { get; }
+
+        /// <summary>Describes the gradient for the GPU.</summary>
+        public abstract bool TryDescribe(out CanvasPaint paint);
+
+        /// <summary>The description of a gradient whose parameter is that of <paramref name="toUnit"/> of a point in gradient space.</summary>
+        protected CanvasPaint Describe(CanvasPaintKind kind, Matrix toUnit)
+        {
+            Matrix m = _deviceToGradient * toUnit;
+            return new CanvasPaint
+            {
+                Kind = kind,
+                XX = m.M11,
+                XY = m.M12,
+                YX = m.M21,
+                YY = m.M22,
+                X0 = m.OffsetX,
+                Y0 = m.OffsetY,
+                Colors = _ramp,
+                SpreadX = _spread switch { GradientSpreadMethod.Repeat => CanvasSpread.Repeat, GradientSpreadMethod.Reflect => CanvasSpread.Reflect, _ => CanvasSpread.Pad },
+            };
+        }
 
         public void GetSpan(int x, int y, Span<uint> destination)
         {
@@ -164,6 +185,13 @@ namespace MS.Internal.WpfNt.Rendering
             _lengthSquared = _axis.LengthSquared;
         }
 
+        public override bool TryDescribe(out CanvasPaint paint)
+        {
+            double x = _lengthSquared == 0 ? 0 : _axis.X / _lengthSquared, y = _lengthSquared == 0 ? 0 : _axis.Y / _lengthSquared;
+            paint = Describe(CanvasPaintKind.Line, new Matrix(x, 0, y, 0, _lengthSquared == 0 ? 1 : -((_start.X * x) + (_start.Y * y)), 0));
+            return true;
+        }
+
         protected override double Parameter(Point p) => _lengthSquared == 0 ? 1 : Vector.Multiply(p - _start, _axis) / _lengthSquared;
     }
 
@@ -182,6 +210,19 @@ namespace MS.Internal.WpfNt.Rendering
             _radiusX = radiusX;
             _radiusY = radiusY;
             _origin = origin;
+        }
+
+        public override bool TryDescribe(out CanvasPaint paint)
+        {
+            if (_radiusX <= 0 || _radiusY <= 0)
+            {
+                paint = default;
+                return false;
+            }
+
+            paint = Describe(CanvasPaintKind.Circle, new Matrix(1 / _radiusX, 0, 0, 1 / _radiusY, -_center.X / _radiusX, -_center.Y / _radiusY));
+            paint.Focus = new System.Numerics.Vector2((float)((_origin.X - _center.X) / _radiusX), (float)((_origin.Y - _center.Y) / _radiusY));
+            return true;
         }
 
         protected override double Parameter(Point p)

@@ -2,6 +2,8 @@
 // Licensed under the MIT license.
 
 using System;
+using System.Drawing;
+using System.Drawing.Imaging;
 using System.Text;
 using System.Threading;
 using WpfNt.Platform.Windowing;
@@ -21,7 +23,7 @@ namespace WpfNt.Platform.Windows;
 /// <c>UpdateLayeredWindow</c>, which keeps the frame's per-pixel alpha. The renderer presents from its own thread: the frame is copied under a lock and the window's thread is woken
 /// with a posted message to show it.
 /// </remarks>
-internal sealed unsafe class WindowsWindow : NativeWindow, IPlatformWindow, IPlatformSurface, IPlatformWindowMessages
+internal sealed unsafe class WindowsWindow : NativeWindow, IPlatformWindow, IPlatformGpuSurface, IPlatformWindowMessages
 {
     private const uint WM_PRESENT = Win32.WM_APP + 2;
 
@@ -382,6 +384,12 @@ internal sealed unsafe class WindowsWindow : NativeWindow, IPlatformWindow, IPla
         long style = (long)Win32.GetWindowLongPtr(Hwnd, Win32.GWL_EXSTYLE);
         if (alpha < 255)
         {
+            if (_onGpu)
+            {
+                // The next frame comes from memory (Present(Bitmap)).
+                _client.OnExposed();
+            }
+
             bool wasLayered = (style & Win32.WS_EX_LAYERED) != 0;
             if (!wasLayered)
             {
@@ -412,6 +420,12 @@ internal sealed unsafe class WindowsWindow : NativeWindow, IPlatformWindow, IPla
     private void Repaint() => Win32.RedrawWindow(Hwnd, null, IntPtr.Zero, Win32.RDW_INVALIDATE | Win32.RDW_FRAME | Win32.RDW_ALLCHILDREN);
 
     private byte _alpha = 255;
+
+    // Shows the frames that the GPU holds, over the bitmap (Present(Bitmap)). The renderer's thread uses it, the window's
+    // thread ends it, under a lock that a message of the window never waits for.
+    private readonly Lock _gpuLock = new();
+    private WindowPresenter? _presenter;
+    private volatile bool _onGpu;
 
     /// <summary>
     /// Sets the window's icon from <c>Window.Icon</c>: big and small icons (<c>WM_SETICON</c>) at the sizes of the
@@ -626,6 +640,7 @@ internal sealed unsafe class WindowsWindow : NativeWindow, IPlatformWindow, IPla
             return;
         }
 
+        StopGpu();
         lock (_frameLock)
         {
             if (_closed)
@@ -692,6 +707,38 @@ internal sealed unsafe class WindowsWindow : NativeWindow, IPlatformWindow, IPla
         }
     }
 
+    /// <inheritdoc/>
+    /// <remarks>
+    /// The picture is a DirectComposition visual over what GDI draws in the window. Layered windows (popups, and windows
+    /// with an opacity) and a glass frame need the pixels in memory.
+    /// </remarks>
+    public PresentResult Present(Bitmap frame)
+    {
+        lock (_gpuLock)
+        {
+            if (_closed || Hwnd == IntPtr.Zero || _isPopup || _alpha < 255 || _chrome is { HasGlass: true })
+            {
+                return PresentResult.InMemory;
+            }
+
+            _presenter ??= WindowPresenter.ForWin32Window(Hwnd, opaque: true);
+            PresentResult result = _presenter.TryPresent(frame);
+            _onGpu |= result is PresentResult.Shown or PresentResult.NotVisible;
+            return result;
+        }
+    }
+
+    // The window shows its bitmap again, which the next frame fills completely.
+    private void StopGpu()
+    {
+        lock (_gpuLock)
+        {
+            _onGpu = false;
+            _presenter?.Dispose();
+            _presenter = null;
+        }
+    }
+
     public void Dispose()
     {
         if (Hwnd != IntPtr.Zero)
@@ -705,6 +752,13 @@ internal sealed unsafe class WindowsWindow : NativeWindow, IPlatformWindow, IPla
         if (Win32.GetCapture() == Hwnd)
         {
             Win32.ReleaseCapture();
+        }
+
+        lock (_gpuLock)
+        {
+            _closed = true;
+            _presenter?.Dispose();
+            _presenter = null;
         }
 
         _platform.DropTargets.Revoke(this);
@@ -1379,7 +1433,7 @@ internal sealed unsafe class WindowsWindow : NativeWindow, IPlatformWindow, IPla
                 hasFrame = _bitmap != IntPtr.Zero;
                 int covered = 0;
                 int coveredHeight = 0;
-                if (hasFrame)
+                if (hasFrame && !_onGpu)
                 {
                     Blit(hdc);
                     covered = _frameWidth;
@@ -1413,7 +1467,7 @@ internal sealed unsafe class WindowsWindow : NativeWindow, IPlatformWindow, IPla
             Win32.EndPaint(Hwnd, &paint);
         }
 
-        if (!hasFrame)
+        if (!hasFrame && !_onGpu)
         {
             _client.OnExposed();
         }
@@ -1436,7 +1490,7 @@ internal sealed unsafe class WindowsWindow : NativeWindow, IPlatformWindow, IPla
         lock (_frameLock)
         {
             // The window is destroyed on its thread after OnDestroyed (under this lock) marked it closed.
-            if (_bitmap == IntPtr.Zero || _closed || Hwnd == IntPtr.Zero)
+            if (_bitmap == IntPtr.Zero || _closed || Hwnd == IntPtr.Zero || _onGpu)
             {
                 return;
             }

@@ -19,6 +19,13 @@ namespace MS.Internal.WpfNt.Rendering
         private ImageTexture _prefiltered;
         private PixelBuffer _pixelBuffer;
 
+        private ImageTexture(PixelBuffer pixels)
+        {
+            Width = pixels.Width;
+            Height = pixels.Height;
+            _pixelBuffer = pixels;
+        }
+
         private ImageTexture(int width, int height, byte[] bytes, uint[] texels)
         {
             Width = width;
@@ -34,7 +41,7 @@ namespace MS.Internal.WpfNt.Rendering
         internal bool IsOpaque { get; private init; }
 
         /// <summary>Gets the texels (a view of the bitmap's own pixels when it is premultiplied BGRA).</summary>
-        internal ReadOnlySpan<uint> Texels => _texels ?? MemoryMarshal.Cast<byte, uint>(_bytes.AsSpan(0, Width * Height * 4));
+        internal ReadOnlySpan<uint> Texels => _texels ?? MemoryMarshal.Cast<byte, uint>(_bytes is null ? _pixelBuffer.Span : _bytes.AsSpan(0, Width * Height * 4));
 
         /// <summary>Creates the texture of a bitmap; premultiplied 32-bit bitmaps are used without a copy.</summary>
         internal static ImageTexture FromBitmap(WicBitmap bitmap)
@@ -51,6 +58,9 @@ namespace MS.Internal.WpfNt.Rendering
 
         /// <summary>Creates a texture over premultiplied BGRA bytes (rows of <paramref name="width"/> texels, no padding).</summary>
         internal static ImageTexture FromPremultipliedBytes(byte[] bytes, int width, int height) => new(width, height, bytes, null);
+
+        /// <summary>Creates a texture over the pixels of a surface, which may be on the GPU.</summary>
+        internal static ImageTexture FromSurface(RenderSurface surface) => new(surface.Buffer);
 
         /// <summary>Creates a texture over premultiplied texels.</summary>
         internal static ImageTexture FromTexels(uint[] texels, int width, int height) => new(width, height, null, texels);

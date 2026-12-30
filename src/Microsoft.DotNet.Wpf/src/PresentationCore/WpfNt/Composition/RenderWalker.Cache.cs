@@ -203,7 +203,7 @@ namespace MS.Internal.WpfNt.Composition
                 return null;
             }
 
-            BitmapCacheStore.Entry entry = Caches.Prepare(visual, (int)(x1 - x0), (int)(y1 - y0));
+            BitmapCacheStore.Entry entry = Caches.Prepare(visual, (int)(x1 - x0), (int)(y1 - y0), _surface.OnGpu);
             if (entry is null)
             {
                 return null;

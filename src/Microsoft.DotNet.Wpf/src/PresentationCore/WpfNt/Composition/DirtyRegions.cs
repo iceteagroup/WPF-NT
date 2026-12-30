@@ -107,7 +107,7 @@ namespace MS.Internal.WpfNt.Composition
             _layerBehindChanged = false;
             _layerMoved = false;
             _layerViewportNow = Rectangle.Empty;
-            if (changed is null || !ScrollLayer.Enabled)
+            if (changed is null || !ScrollLayer.Enabled || NoLayer)
             {
                 // Changes not tracked: what the layer holds is not known to be current.
                 ReleaseLayer(global::WpfNt.Platform.Diagnostics.ScrollLayerRelease.ChangesNotTracked, "changes not tracked");
@@ -309,6 +309,9 @@ namespace MS.Internal.WpfNt.Composition
 
         /// <summary>The scroll layer's content is drawn through a bitmap cache: the layer is released after the damage pass.</summary>
         internal void BlockLayer() => _layerBlocked = true;
+
+        /// <summary>Gets or sets whether the window has no scroll layer: its frame is on the GPU.</summary>
+        internal bool NoLayer { get; set; }
 
         /// <summary>A visual's bitmap cache changed (damage pass): the scroll layer forgets where it is, as for a change of it.</summary>
         internal void LayerCacheChanged(VisualResource visual, bool content, Rect unclipped)
@@ -1009,6 +1012,11 @@ namespace MS.Internal.WpfNt.Composition
             }
 
             if (parent is null)
+            {
+                return;
+            }
+
+            if (NoLayer)
             {
                 return;
             }
