@@ -668,7 +668,9 @@ internal sealed unsafe class WebKitGtkView : IPlatformWebView
             }
             else if (kind == "message" && _settings.WebMessageEnabled)
             {
-                _client.OnWebMessage(root.GetProperty("d").GetString() ?? "null", root.TryGetProperty("u", out JsonElement u) ? u.GetString() ?? "" : "");
+                // The page the view shows, as WebKit knows it, not the page's own claim (u): a page can post the bridge's
+                // message with any u. WebKitGTK does not say which frame posted, so a frame inside the page counts as the page.
+                _client.OnWebMessage(root.GetProperty("d").GetString() ?? "null", FromUtf8(webkit_web_view_get_uri(_view)) ?? "");
             }
         }
         catch (JsonException)

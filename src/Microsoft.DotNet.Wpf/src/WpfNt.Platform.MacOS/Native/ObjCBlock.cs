@@ -9,8 +9,8 @@ namespace WpfNt.Platform.MacOS.Native;
 /// <summary>
 /// Objective-C blocks without bindings (the WKWebView engine's completion handlers): calls blocks the system hands
 /// over, and makes one-shot blocks whose <c>invoke</c> is an <c>UnmanagedCallersOnly</c> function. A made block is a
-/// "global" block (copying it returns it unchanged), so its memory is the caller's: it is freed when the block runs
-/// (<see cref="TakeState"/>).
+/// "global" block (copying it returns it unchanged). Its state is freed when it runs (<see cref="TakeState"/>), its
+/// memory never: the system may still hold and release it after the call (WKWebView's completion handlers do).
 /// </summary>
 internal static unsafe class ObjCBlock
 {
@@ -70,14 +70,16 @@ internal static unsafe class ObjCBlock
         return (nint)block;
     }
 
-    /// <summary>In a made block's <c>invoke</c>: takes its state and frees the block.</summary>
+    /// <summary>In a made block's <c>invoke</c>: takes its state. The block itself stays allocated.</summary>
     internal static object? TakeState(nint block)
     {
         var literal = (BlockLiteral*)block;
         GCHandle handle = GCHandle.FromIntPtr(literal->State);
         object? state = handle.Target;
         handle.Free();
-        NativeMemory.Free(literal);
+        literal->State = 0;
+        // shortcut: 40 bytes stay allocated per completion (freeing here crashed WebKit's release of the block after it ran);
+        // a block with copy/dispose helpers would free it if scripts ever run in a hot loop.
         return state;
     }
 

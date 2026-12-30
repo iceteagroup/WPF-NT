@@ -19,8 +19,8 @@ namespace WpfNt.Platform.Windows;
 /// </summary>
 /// <remarks>
 /// Frames are copied into a 32-bit top-down DIB section (WPF's premultiplied BGRA is its memory layout) and shown with
-/// <c>BitBlt</c>; popups are layered windows shown with <c>UpdateLayeredWindow</c>, which keeps the frame's per-pixel
-/// alpha. The renderer presents from its own thread: the frame is copied under a lock and the window's thread is woken
+/// <c>BitBlt</c>; popups and transparent windows (<c>AllowsTransparency</c>) are layered windows shown with
+/// <c>UpdateLayeredWindow</c>, which keeps the frame's per-pixel alpha. The renderer presents from its own thread: the frame is copied under a lock and the window's thread is woken
 /// with a posted message to show it.
 /// </remarks>
 internal sealed unsafe class WindowsWindow : NativeWindow, IPlatformWindow, IPlatformGpuSurface, IPlatformWindowMessages
@@ -33,6 +33,9 @@ internal sealed unsafe class WindowsWindow : NativeWindow, IPlatformWindow, IPla
     private readonly WindowsPlatform _platform;
     private readonly IPlatformWindowClient _client;
     private readonly bool _isPopup;
+
+    /// <summary>Whether frames are shown with their per-pixel alpha (<c>UpdateLayeredWindow</c>): popups and transparent windows.</summary>
+    private readonly bool _perPixelAlpha;
     private readonly int _threadId;
     private readonly IntPtr _handle;
     private readonly System.Threading.Lock _frameLock = new();
@@ -51,7 +54,7 @@ internal sealed unsafe class WindowsWindow : NativeWindow, IPlatformWindow, IPla
     private int _frameHeight;
 
     // The DIB section's own size (top-level windows: at least the frame's, kept while a resize drag changes the frame
-    // size with every step; popups: the frame's, as UpdateLayeredWindow takes it whole).
+    // size with every step; popups and transparent windows: the frame's, as UpdateLayeredWindow takes it whole).
     private int _bitmapWidth;
     private int _bitmapHeight;
     private int _presentPosted;
@@ -88,6 +91,7 @@ internal sealed unsafe class WindowsWindow : NativeWindow, IPlatformWindow, IPla
         _client = client;
         _title = options.Title ?? string.Empty;
         _isPopup = options.Kind == PlatformWindowKind.Popup;
+        _perPixelAlpha = _isPopup || options.Transparent;
         _threadId = Environment.CurrentManagedThreadId;
         WindowsPlatform.EnsureThreadDpiAwareness();
 
@@ -100,7 +104,7 @@ internal sealed unsafe class WindowsWindow : NativeWindow, IPlatformWindow, IPla
         else
         {
             _style = Styles(options.Decorated, options.Resizable, options.Minimizable);
-            _exStyle = options.Topmost ? Win32.WS_EX_TOPMOST : 0;
+            _exStyle = (options.Topmost ? Win32.WS_EX_TOPMOST : 0) | (_perPixelAlpha ? Win32.WS_EX_LAYERED : 0);
         }
 
         // The scale the window is created at: its owner's (popups are placed in their owner's device pixels), else
@@ -348,8 +352,8 @@ internal sealed unsafe class WindowsWindow : NativeWindow, IPlatformWindow, IPla
     }
 
     /// <summary>
-    /// Whole-window opacity: a popup (already a layered window) blends its frames with the constant alpha; a top-level
-    /// window becomes a layered window (<c>WS_EX_LAYERED</c>) with <c>SetLayeredWindowAttributes(LWA_ALPHA)</c>, and stops
+    /// Whole-window opacity: a popup or transparent window (already a layered window) blends its frames with the
+    /// constant alpha; another top-level window becomes a layered window (<c>WS_EX_LAYERED</c>) with <c>SetLayeredWindowAttributes(LWA_ALPHA)</c>, and stops
     /// being one at full opacity again (DWM composes layered windows through a redirection surface).
     /// </summary>
     public bool SetOpacity(double opacity)
@@ -366,7 +370,7 @@ internal sealed unsafe class WindowsWindow : NativeWindow, IPlatformWindow, IPla
         }
 
         _alpha = alpha;
-        if (_isPopup)
+        if (_perPixelAlpha)
         {
             lock (_frameLock)
             {
@@ -648,12 +652,12 @@ internal sealed unsafe class WindowsWindow : NativeWindow, IPlatformWindow, IPla
             {
                 // A top-level window keeps a DIB section that holds the frame and is not more than twice its area (a
                 // resize drag: a new 8 MB section per step at 1920x1080 otherwise), with an eighth more room when a
-                // new one is made for a larger frame; a popup's is the frame's size.
+                // new one is made for a larger frame; a layered window's (per-pixel alpha) is the frame's size.
                 bool fits = _bitmap != IntPtr.Zero && width <= _bitmapWidth && height <= _bitmapHeight
                     && (long)_bitmapWidth * _bitmapHeight <= 2L * width * height;
-                if (_isPopup || !fits)
+                if (_perPixelAlpha || !fits)
                 {
-                    bool grow = !_isPopup && _bitmap != IntPtr.Zero;
+                    bool grow = !_perPixelAlpha && _bitmap != IntPtr.Zero;
                     FreeBitmap();
                     int bitmapWidth = grow ? width + (width / 8) : width;
                     int bitmapHeight = grow ? height + (height / 8) : height;
@@ -686,9 +690,9 @@ internal sealed unsafe class WindowsWindow : NativeWindow, IPlatformWindow, IPla
             _damage.Add(dirty, width, height);
         }
 
-        if (Environment.CurrentManagedThreadId == _threadId || (!_isPopup && !s_presentOnWindowThread))
+        if (Environment.CurrentManagedThreadId == _threadId || (!_perPixelAlpha && !s_presentOnWindowThread))
         {
-            // Top-level windows are presented on the rendering thread itself (GDI draws into another thread's window):
+            // Opaque top-level windows are presented on the rendering thread itself (GDI draws into another thread's window):
             // the frame reaches the screen without waiting for the window's thread, which may be busy with the next
             // input's layout, or blocked in a live resize until the frame of the new size is shown (OnSize).
             PresentFrame();
@@ -855,7 +859,7 @@ internal sealed unsafe class WindowsWindow : NativeWindow, IPlatformWindow, IPla
                 if (!_isPopup && !s_asyncResize)
                 {
                     // The last size of the drag, if its step was left to the asynchronous render: its frame now.
-                    _resizePacer.End(_client.RenderNow);
+                    _resizePacer.End(RenderNow);
                 }
 
                 break;
@@ -1158,7 +1162,7 @@ internal sealed unsafe class WindowsWindow : NativeWindow, IPlatformWindow, IPla
                 // loop, and the border lagged far behind the pointer) leaves the step to the render OnResized posted,
                 // which the sizing loop runs before the next move; strips the last frame does not cover are painted
                 // with its background (Paint).
-                _resizePacer.Step((long)_size.Width * _size.Height, _client.RenderNow);
+                _resizePacer.Step((long)_size.Width * _size.Height, RenderNow);
             }
         }
 
@@ -1169,6 +1173,17 @@ internal sealed unsafe class WindowsWindow : NativeWindow, IPlatformWindow, IPla
         {
             _state = state;
             _client.OnStateChanged(state);
+        }
+    }
+
+    // A live resize's frame, rendered and on the screen when this returns. A layered window's frames are presented by a
+    // posted message (Present): here at once.
+    private void RenderNow()
+    {
+        _client.RenderNow();
+        if (_perPixelAlpha)
+        {
+            PresentFrame();
         }
     }
 
@@ -1464,7 +1479,7 @@ internal sealed unsafe class WindowsWindow : NativeWindow, IPlatformWindow, IPla
     /// </summary>
     private static readonly bool s_presentOnWindowThread = Environment.GetEnvironmentVariable("WPFNT_WINDOWS_PRESENT_ON_UI") == "1";
 
-    /// <summary>Shows the latest frame (the window's thread, or the rendering thread for top-level windows).</summary>
+    /// <summary>Shows the latest frame (the window's thread, or the rendering thread for opaque top-level windows).</summary>
     private void PresentFrame()
     {
         if (Hwnd == IntPtr.Zero)
@@ -1480,7 +1495,7 @@ internal sealed unsafe class WindowsWindow : NativeWindow, IPlatformWindow, IPla
                 return;
             }
 
-            if (_isPopup)
+            if (_perPixelAlpha)
             {
                 // UpdateLayeredWindow also sizes the window: a frame of another size than the window (rendered
                 // before a resize) is skipped, the one for the new size follows.

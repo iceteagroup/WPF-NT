@@ -46,8 +46,12 @@ public static class NativeWebScripts
         };
     }
 
-    /// <summary>Handles a bridge message (see <see cref="PlatformWeb.BridgeScript"/>) for a client.</summary>
-    public static void HandleBridgeMessage(string text, IPlatformWebViewClient client, ulong navigationId, bool messagesEnabled)
+    /// <summary>
+    /// Handles a bridge message (see <see cref="PlatformWeb.BridgeScript"/>) for a client. <paramref name="sourceUri"/> is
+    /// the sending page as the engine knows it; the page's own claim (<c>u</c>) is used only where the engine has none
+    /// (the browser's page frame), since a page can post the bridge's message with any <c>u</c> it likes.
+    /// </summary>
+    public static void HandleBridgeMessage(string text, IPlatformWebViewClient client, ulong navigationId, bool messagesEnabled, string? sourceUri = null)
     {
         try
         {
@@ -60,7 +64,7 @@ public static class NativeWebScripts
             }
             else if (kind == "message" && messagesEnabled)
             {
-                client.OnWebMessage(root.GetProperty("d").GetString() ?? "null", root.TryGetProperty("u", out JsonElement u) ? u.GetString() ?? "" : "");
+                client.OnWebMessage(root.GetProperty("d").GetString() ?? "null", sourceUri ?? (root.TryGetProperty("u", out JsonElement u) ? u.GetString() ?? "" : ""));
             }
         }
         catch (JsonException)
