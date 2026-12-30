@@ -446,8 +446,7 @@ public sealed class WpfNtCoreTests : ModernTest
         FontFamily bitmap = Fonts.SystemFontFamilies.FirstOrDefault(f => GlyphsOf(f) is { } g && !HasOutlines(g));
         if (bitmap is null)
         {
-            Console.WriteLine("  (skipped: no bitmap-only font installed)");
-            return;
+            throw new TestSkippedException("No bitmap-only font installed");
         }
 
         GlyphTypeface bitmapGlyphs = GlyphsOf(bitmap);

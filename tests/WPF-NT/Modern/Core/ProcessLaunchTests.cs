@@ -277,7 +277,7 @@ public sealed unsafe class ProcessLaunchTests : ModernTest
 
         if (Environment.GetEnvironmentVariable("WPFNT_WIN32COMPAT_DAC_FAULTS") == "0")
         {
-            return;
+            throw new TestSkippedException("WPFNT_WIN32COMPAT_DAC_FAULTS=0 turns the handler off");
         }
 
         True(NativeLayer.TryLoad(), $"{NativeLayer.FileName} next to WpfNt.Win32Compat.dll");

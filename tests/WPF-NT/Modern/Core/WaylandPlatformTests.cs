@@ -223,8 +223,7 @@ public sealed class WaylandPlatformTests : ModernTest
     {
         if (!LibraryLoads("libxkbcommon.so.0") || !Directory.Exists("/usr/share/X11/xkb"))
         {
-            Console.WriteLine("  (skipped: no libxkbcommon or keyboard data)");
-            return;
+            throw new TestSkippedException("No libxkbcommon or keyboard data");
         }
 
         using WaylandKeymap us = WaylandKeymap.FromNames("us");
@@ -302,10 +301,7 @@ public sealed class WaylandPlatformTests : ModernTest
     [Test]
     public void Compositor_WindowShowsPresentsResizesAndCloses()
     {
-        if (CreatePlatform() is not { } platform)
-        {
-            return;
-        }
+        WaylandPlatform platform = CreatePlatform();
 
         var client = new RecordingClient();
         RunOnOwnThread(() =>
@@ -361,15 +357,11 @@ public sealed class WaylandPlatformTests : ModernTest
     [Test]
     public void Compositor_WindowActivation_FocusesTheWindowAsked_AndTheOwnerAfterItsDialog()
     {
-        if (CreatePlatform() is not { } platform)
-        {
-            return;
-        }
+        WaylandPlatform platform = CreatePlatform();
 
         if (!WaylandTestHooks.HasActivation(platform))
         {
-            Console.WriteLine("  (skipped: the compositor has no xdg-activation-v1, as Weston)");
-            return;
+            throw new TestSkippedException("The compositor has no xdg-activation-v1, as Weston");
         }
 
         RunOnOwnThread(() =>
@@ -423,10 +415,7 @@ public sealed class WaylandPlatformTests : ModernTest
     [Test]
     public void Compositor_PopupsArePlacedOnTheirOwner()
     {
-        if (CreatePlatform() is not { } platform)
-        {
-            return;
-        }
+        WaylandPlatform platform = CreatePlatform();
 
         RunOnOwnThread(() =>
         {
@@ -470,9 +459,10 @@ public sealed class WaylandPlatformTests : ModernTest
     [Test]
     public void Compositor_KeysReachTheFocusedWindowAsKeysAndText()
     {
-        if (CreatePlatform() is not { } platform || !LibraryLoads("libxkbcommon.so.0") || !Directory.Exists("/usr/share/X11/xkb"))
+        WaylandPlatform platform = CreatePlatform();
+        if (!LibraryLoads("libxkbcommon.so.0") || !Directory.Exists("/usr/share/X11/xkb"))
         {
-            return;
+            throw new TestSkippedException("No libxkbcommon or keyboard data");
         }
 
         RunOnOwnThread(() =>
@@ -516,10 +506,7 @@ public sealed class WaylandPlatformTests : ModernTest
     [Test]
     public void Compositor_ScaleFollowsTheOutput()
     {
-        if (CreatePlatform() is not { } platform)
-        {
-            return;
-        }
+        WaylandPlatform platform = CreatePlatform();
 
         double outputScale = platform.Screens.All[0].Scale;
         RunOnOwnThread(() =>
@@ -547,15 +534,11 @@ public sealed class WaylandPlatformTests : ModernTest
     [Test]
     public void Compositor_ClipboardRoundTripsThroughTheCompositor()
     {
-        if (CreatePlatform() is not { } platform)
-        {
-            return;
-        }
+        WaylandPlatform platform = CreatePlatform();
 
         if (platform.Clipboard is null)
         {
-            Console.WriteLine("  (skipped: the compositor has no seat, so no clipboard: Weston's headless backend)");
-            return;
+            throw new TestSkippedException("The compositor has no seat, so no clipboard: Weston's headless backend");
         }
 
         // The first compositor test by name: its thread adopts the platform's desktop connection (the first dispatcher
@@ -575,10 +558,9 @@ public sealed class WaylandPlatformTests : ModernTest
             Pump(loop, () => client.Activations.LastOrDefault(), 3000);
             if (!client.Activations.LastOrDefault())
             {
-                Console.WriteLine("  (skipped: the window did not get the keyboard focus, which selections need)");
                 window.Dispose();
                 loop.Dispose();
-                return;
+                throw new TestSkippedException("The window did not get the keyboard focus, which selections need");
             }
 
             IPlatformClipboard clipboard = platform.Clipboard;
@@ -723,10 +705,7 @@ public sealed class WaylandPlatformTests : ModernTest
     [Test]
     public void Compositor_WindowCursorFiles_ShowOnTheirOwnSurface_AndAnimate()
     {
-        if (CreatePlatform() is not { } platform)
-        {
-            return;
-        }
+        WaylandPlatform platform = CreatePlatform();
 
         RunOnOwnThread(() =>
         {
@@ -792,10 +771,7 @@ public sealed class WaylandPlatformTests : ModernTest
     [Test]
     public void Compositor_WindowDragOut_ShowsADragIcon()
     {
-        if (CreatePlatform() is not { } platform)
-        {
-            return;
-        }
+        WaylandPlatform platform = CreatePlatform();
 
         RunOnOwnThread(() =>
         {
@@ -806,10 +782,9 @@ public sealed class WaylandPlatformTests : ModernTest
             WaylandTestHooks.VirtualPointer pointer = platform.Clipboard is null ? null : WaylandTestHooks.CreateVirtualPointer(window);
             if (pointer is null)
             {
-                Console.WriteLine("  (skipped: no seat with a virtual pointer to press, as Weston's headless backend)");
                 window.Dispose();
                 loop.Dispose();
-                return;
+                throw new TestSkippedException("No seat with a virtual pointer to press, as Weston's headless backend");
             }
 
             Pump(loop, () => WaylandTestHooks.HasPointer(window), 2000);
@@ -849,10 +824,7 @@ public sealed class WaylandPlatformTests : ModernTest
     [Test]
     public void Compositor_WindowIcon_AndOpacity_WhereTheCompositorHasThem()
     {
-        if (CreatePlatform() is not { } platform)
-        {
-            return;
-        }
+        WaylandPlatform platform = CreatePlatform();
 
         bool icons = WaylandTestHooks.HasGlobal(platform, "xdg_toplevel_icon_manager_v1");
         bool alpha = WaylandTestHooks.HasGlobal(platform, "wp_alpha_modifier_v1");
@@ -897,10 +869,7 @@ public sealed class WaylandPlatformTests : ModernTest
     [Test]
     public void Compositor_WindowPenTools_DeliverPenEvents()
     {
-        if (CreatePlatform() is not { } platform)
-        {
-            return;
-        }
+        WaylandPlatform platform = CreatePlatform();
 
         RunOnOwnThread(() =>
         {
@@ -958,10 +927,7 @@ public sealed class WaylandPlatformTests : ModernTest
     [Test]
     public void Compositor_WindowVideoPlayback_KeepsTheDisplayAwake()
     {
-        if (CreatePlatform() is not { } platform)
-        {
-            return;
-        }
+        WaylandPlatform platform = CreatePlatform();
 
         bool offered = WaylandTestHooks.HasGlobal(platform, "zwp_idle_inhibit_manager_v1");
         RunOnOwnThread(() =>
@@ -1163,8 +1129,7 @@ public sealed class WaylandPlatformTests : ModernTest
     {
         if (!OperatingSystem.IsLinux() || string.IsNullOrEmpty(Environment.GetEnvironmentVariable("WAYLAND_DISPLAY")))
         {
-            Console.WriteLine("  (skipped: no Wayland compositor: WAYLAND_DISPLAY is not set)");
-            return null;
+            throw new TestSkippedException("No Wayland compositor: WAYLAND_DISPLAY is not set");
         }
 
         try
@@ -1173,8 +1138,7 @@ public sealed class WaylandPlatformTests : ModernTest
         }
         catch (PlatformNotSupportedException e)
         {
-            Console.WriteLine("  (skipped: " + e.Message + ")");
-            return null;
+            throw new TestSkippedException(e.Message);
         }
     }
 

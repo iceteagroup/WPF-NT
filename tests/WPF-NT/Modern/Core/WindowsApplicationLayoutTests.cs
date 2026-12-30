@@ -75,7 +75,7 @@ public sealed class WindowsApplicationLayoutTests : ModernTest
         bool Installed(string family) => Fonts.SystemFontFamilies.Any(f => f.FamilyNames.Values.Any(n => n.Equals(family, StringComparison.OrdinalIgnoreCase)));
         if (Installed("Verdana") || !Installed("DejaVu Sans"))
         {
-            return;
+            throw new TestSkippedException("Verdana is installed, or DejaVu Sans is not");
         }
 
         True(new Typeface("Verdana").TryGetGlyphTypeface(out GlyphTypeface verdana), "Verdana resolves");

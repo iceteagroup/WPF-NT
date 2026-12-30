@@ -174,8 +174,7 @@ public sealed class WindowsCustomDictionaryTests : ModernTest
         Host(probe, 200, 40);
         if (!WaitFor(() => probe.GetSpellingError(0) is not null))
         {
-            Console.WriteLine("  not tested: no spell checker for English");
-            return;
+            throw new TestSkippedException("No spell checker for English");
         }
 
         string[] before = Copies();
