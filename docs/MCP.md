@@ -278,7 +278,7 @@ Application.EnableMcp(new McpOptions
    | `ComboBox` | `click_item` (opens the drop-down, clicks the item), `expand`, `collapse`, `type` (editable) |
    | `TabControl` | `click_tab` (a real click on the header) |
    | `TreeView` | `select`, `expand`, `collapse`, `click_node` (a real click on the header), `ensure_visible`; nodes by path `0/1` or texts `Documents/Reports` |
-   | `DataGrid` | `select` (a row), `select_cell`, `select_rows`, `sort` (real clicks on the column header until the direction asked for), `edit_cell` (begins the edit, types into the cell's editor, Enter commits), `click_cell`, `scroll_to`; with `DataGridFilter`: `filter` (a condition, or values as displayed), `clear_filter`, `search`, `filter_values` (a column's values and their number of rows), `open_filter` (a real click) |
+   | `DataGrid` | `select` (a row), `select_cell`, `select_rows`, `sort` (real clicks on the column header until the direction asked for), `edit_cell` (begins the edit, types into the cell's editor, Enter commits), `click_cell`, `scroll_to`; with `DataGridFilter`: `filter` (a condition, or values as displayed), `clear_filter`, `search`, `filter_values` (a column's values and their number of rows), `open_filter` (a real click); with `DataGridTotals`: `set_total` (what a column shows in the row of totals) |
    | `TextBox` | `type` (real typing), `select_text` |
    | `PasswordBox` | `type`, `clear` |
    | `ListBox`, `TreeView` (and their items) | `check` (the item's check box, by real clicks) |
@@ -325,7 +325,7 @@ When there are several, the answer lists them in `sources` and `source` picks on
 | `count`, `offset`, `returned`, `more` | paging (`offset`, `limit`: default 100, at most 1000) |
 | details | `kind` (`grid`, `list_view`, `tree`, `tabs`, the class of another items control, `published`, `items_source`, or the application's), the current cell, the selected rows or path, the period of a dashboard... |
 
-What each control gives: `DataGrid` (the visible columns, displayed texts, current cell, selected rows, the filters and the search of `DataGridFilter`), `ListView`
+What each control gives: `DataGrid` (the visible columns, displayed texts, current cell, selected rows, the filters and the search of `DataGridFilter`, the totals of `DataGridTotals`), `ListView`
 with a `GridView` (its columns), `ListBox`/`ComboBox`/any `ItemsControl` (`Text`, `Selected`), `TabControl` (`Text`,
 `Name`, `Selected`, `Enabled`), `TreeView` (flat rows: `Path`, `Text`, `Level`, `Children`, `Expanded`, `Checked`,
 `Selected`), `Slider`/`ScrollBar`/`ProgressBar` (`Value`, `Minimum`, `Maximum`, `SmallChange`, `LargeChange`),
