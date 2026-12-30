@@ -107,7 +107,7 @@ namespace MS.Internal.WpfNt.Composition
             _layerBehindChanged = false;
             _layerMoved = false;
             _layerViewportNow = Rectangle.Empty;
-            if (changed is null || !ScrollLayer.Enabled)
+            if (changed is null || !ScrollLayer.Enabled || NoLayer)
             {
                 // Changes not tracked: what the layer holds is not known to be current.
                 ReleaseLayer(global::WpfNt.Platform.Diagnostics.ScrollLayerRelease.ChangesNotTracked, "changes not tracked");
@@ -309,6 +309,9 @@ namespace MS.Internal.WpfNt.Composition
 
         /// <summary>The scroll layer's content is drawn through a bitmap cache: the layer is released after the damage pass.</summary>
         internal void BlockLayer() => _layerBlocked = true;
+
+        /// <summary>Gets or sets whether the window has no scroll layer: its frame is on the GPU.</summary>
+        internal bool NoLayer { get; set; }
 
         /// <summary>A visual's bitmap cache changed (damage pass): the scroll layer forgets where it is, as for a change of it.</summary>
         internal void LayerCacheChanged(VisualResource visual, bool content, Rect unclipped)
@@ -1013,6 +1016,11 @@ namespace MS.Internal.WpfNt.Composition
                 return;
             }
 
+            if (NoLayer)
+            {
+                return;
+            }
+
             ScrollLayer layer = ScrollLayer.Create(_owner, parent, Inner(_inner), _dx, _dy);
             if (layer is null)
             {
@@ -1130,35 +1138,116 @@ namespace MS.Internal.WpfNt.Composition
                 }
             }
 
-            while (rectangles.Count > 1)
+            int count = rectangles.Count, left = count;
+            if (count < 2)
             {
-                int bi = 0, bj = 1;
+                return;
+            }
+
+            // For every rectangle, the later one that is cheapest to merge it with: a merge changes few of them, so only
+            // those are searched again. Merged rectangles keep their places (partner -1: gone) until the end.
+            int[] partners = System.Buffers.ArrayPool<int>.Shared.Rent(count);
+            long[] costs = System.Buffers.ArrayPool<long>.Shared.Rent(count);
+            Span<Rectangle> all = System.Runtime.InteropServices.CollectionsMarshal.AsSpan(rectangles);
+            for (int i = 0; i < count; i++)
+            {
+                partners[i] = 0;
+            }
+
+            for (int i = 0; i < count; i++)
+            {
+                FindPartner(all, partners, costs, i);
+            }
+
+            while (left > 1)
+            {
+                int bi = -1;
                 long best = long.MaxValue;
-                for (int i = 0; i < rectangles.Count; i++)
+                for (int i = 0; i < count; i++)
                 {
-                    for (int j = i + 1; j < rectangles.Count; j++)
+                    if (partners[i] >= 0 && costs[i] < best)
                     {
-                        Rectangle a = rectangles[i], b = rectangles[j];
-                        Rectangle u = Rectangle.Union(a, b);
-                        Rectangle overlap = Rectangle.Intersect(a, b);
-                        long cost = ((long)u.Width * u.Height) - ((long)a.Width * a.Height) - ((long)b.Width * b.Height) + ((long)overlap.Width * overlap.Height);
-                        if (cost < best)
-                        {
-                            best = cost;
-                            bi = i;
-                            bj = j;
-                        }
+                        best = costs[i];
+                        bi = i;
                     }
                 }
 
-                if (best > 0 && rectangles.Count <= MaxRectangles)
+                if (best > 0 && left <= MaxRectangles)
                 {
-                    return;
+                    break;
                 }
 
-                rectangles[bi] = Rectangle.Union(rectangles[bi], rectangles[bj]);
-                rectangles.RemoveAt(bj);
+                int bj = partners[bi];
+                all[bi] = Rectangle.Union(all[bi], all[bj]);
+                partners[bj] = -1;
+                left--;
+                for (int i = 0; i < bj; i++)
+                {
+                    int partner = partners[i];
+                    if (partner < 0)
+                    {
+                        continue;
+                    }
+
+                    if (i == bi || partner == bi || partner == bj)
+                    {
+                        FindPartner(all, partners, costs, i);
+                    }
+                    else if (i < bi)
+                    {
+                        long cost = MergeCost(all[i], all[bi]);
+                        if (cost < costs[i] || (cost == costs[i] && bi < partner))
+                        {
+                            costs[i] = cost;
+                            partners[i] = bi;
+                        }
+                    }
+                }
             }
+
+            int kept = 0;
+            for (int i = 0; i < count; i++)
+            {
+                if (partners[i] >= 0)
+                {
+                    all[kept++] = all[i];
+                }
+            }
+
+            rectangles.RemoveRange(kept, count - kept);
+            System.Buffers.ArrayPool<int>.Shared.Return(partners);
+            System.Buffers.ArrayPool<long>.Shared.Return(costs);
+        }
+
+        // The later rectangle that is cheapest to merge a rectangle with (the first of equal ones); none: the highest cost.
+        private static void FindPartner(ReadOnlySpan<Rectangle> all, int[] partners, long[] costs, int i)
+        {
+            Rectangle a = all[i];
+            long best = long.MaxValue;
+            int partner = 0;
+            for (int j = i + 1; j < all.Length; j++)
+            {
+                if (partners[j] >= 0)
+                {
+                    long cost = MergeCost(a, all[j]);
+                    if (cost < best)
+                    {
+                        best = cost;
+                        partner = j;
+                    }
+                }
+            }
+
+            costs[i] = best;
+            partners[i] = partner;
+        }
+
+        // What the union of two rectangles covers that they do not.
+        private static long MergeCost(Rectangle a, Rectangle b)
+        {
+            Rectangle u = Rectangle.Union(a, b);
+            Rectangle overlap = Rectangle.Intersect(a, b);
+            return ((long)u.Width * u.Height) - ((long)a.Width * a.Height) - ((long)b.Width * b.Height) + ((long)overlap.Width * overlap.Height);
         }
 
         /// <summary>Gets the total area of rectangles (overlaps counted twice, as they are drawn).</summary>

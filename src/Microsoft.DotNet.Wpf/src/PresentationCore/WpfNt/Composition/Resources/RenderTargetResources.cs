@@ -136,7 +136,48 @@ namespace MS.Internal.WpfNt.Composition.Resources
         private RenderSurface _renderSurface;
 
         /// <summary>The back buffer's bytes of the current frame (<see cref="_pixels"/> may be larger, <see cref="BackBuffer"/>).</summary>
-        private Span<byte> Frame => _pixels.AsSpan(0, _renderSurface.Stride * _renderSurface.Height);
+        private Span<byte> Frame
+        {
+            get
+            {
+                // Brings them back when the GPU has them.
+                _ = _renderSurface.Texels;
+                return _pixels.AsSpan(0, _renderSurface.Stride * _renderSurface.Height);
+            }
+        }
+
+        /// <summary>The back buffer as SDM's bitmap, while SDM's GPU package is on and may keep the frame there, else null.</summary>
+        private System.Drawing.Bitmap _bitmap;
+
+        /// <summary>Whether the last frame was shown from the GPU: the window has no older one in memory to change a part of.</summary>
+        private bool _shownFromGpu;
+
+        /// <summary>
+        /// Whether the next frame is shown even if nothing in it changed: the window asked for one (it was exposed), as it
+        /// has none in memory after one from the GPU.
+        /// </summary>
+        private bool _presentNext;
+
+        /// <summary>
+        /// Makes the surface over the back buffer. While SDM's GPU package is on and the window can show frames from the
+        /// GPU, the frame may stay there (<see cref="RenderSurface.Open(System.Drawing.Rectangle)"/>).
+        /// </summary>
+        private unsafe void CreateSurface()
+        {
+            _bitmap?.Dispose();
+            _bitmap = null;
+            if (Acceleration.IsOn && _surface.Surface is global::WpfNt.Platform.Windowing.IPlatformGpuSurface)
+            {
+                _bitmap = new System.Drawing.Bitmap(_width, _height, _width * 4, System.Drawing.Imaging.PixelFormat.Format32bppPArgb, System.Runtime.InteropServices.Marshal.UnsafeAddrOfPinnedArrayElement(_pixels, 0));
+
+                // A window shows it: the pixels need not be in memory after a drawing.
+                System.Drawing.Imaging.WindowPresenter.CanPresent(_bitmap);
+                _renderSurface = new RenderSurface(_pixels, _bitmap, _width * 4);
+                return;
+            }
+
+            _renderSurface = new RenderSurface(_pixels, _width, _height, _width * 4);
+        }
 
         /// <summary>
         /// A back buffer of at least <paramref name="bytes"/> bytes for a new size: the one there is while it is large
@@ -187,6 +228,7 @@ namespace MS.Internal.WpfNt.Composition.Resources
                     _width = Math.Max(0, cmd->windowRect.right - cmd->windowRect.left);
                     _height = Math.Max(0, cmd->windowRect.bottom - cmd->windowRect.top);
                     _enabled = cmd->renderingEnabled != 0;
+                    _presentNext = true;
                     break;
                 }
 
@@ -253,6 +295,7 @@ namespace MS.Internal.WpfNt.Composition.Resources
 
                 width = frame.Width;
                 height = frame.Height;
+                _ = target.Frame;
                 pixels = new byte[width * height * 4];
                 for (int y = 0; y < height; y++)
                 {
@@ -290,7 +333,13 @@ namespace MS.Internal.WpfNt.Composition.Resources
             if (resized)
             {
                 _pixels = BackBuffer(stride * _height);
-                _renderSurface = new RenderSurface(_pixels, _width, _height, stride);
+                CreateSurface();
+            }
+            else if (_bitmap is null == Acceleration.IsOn && _surface.Surface is global::WpfNt.Platform.Windowing.IPlatformGpuSurface)
+            {
+                // The package was turned on or off: the same pixels, back in memory.
+                _ = Frame;
+                CreateSurface();
             }
 
             _skipped = false;
@@ -306,7 +355,9 @@ namespace MS.Internal.WpfNt.Composition.Resources
             bool scrolls = false;
             if (Root is not null)
             {
-                // The damage pass also records where every visual is now, for the next frame.
+                // The damage pass also records where every visual is now, for the next frame. The GPU draws what a scroll
+                // uncovers, and moves the rest: a scroll layer in memory would only cost copies.
+                _regions.NoLayer = _renderSurface.OnGpu;
                 _regions.Collect(walker, Root, full ? null : changed, _width, _height);
                 damage = _regions.Rectangles;
                 scrolls = _regions.Scrolls;
@@ -331,7 +382,17 @@ namespace MS.Internal.WpfNt.Composition.Resources
                 scrolls = false;
                 reason ??= Root is null ? global::WpfNt.Platform.Diagnostics.FullFrameReason.NoRoot : global::WpfNt.Platform.Diagnostics.FullFrameReason.Large;
                 global::WpfNt.Platform.Diagnostics.RenderStatistics.RecordFullFrame(reason.Value);
-                if (Root is null || !RenderBands(walker, clear))
+                var whole = new System.Drawing.Rectangle(0, 0, _width, _height);
+                if (_renderSurface.Open(whole))
+                {
+                    // One walk: the GPU works while it goes on.
+                    _renderSurface.Clear(whole, clear);
+                    if (Root is not null)
+                    {
+                        walker.RenderVisual(Root, Matrix.Identity, 1.0);
+                    }
+                }
+                else if (Root is null || !RenderBands(walker, clear))
                 {
                     System.Runtime.InteropServices.MemoryMarshal.Cast<byte, uint>(Frame).Fill(clear);
                     if (Root is not null)
@@ -349,7 +410,19 @@ namespace MS.Internal.WpfNt.Composition.Resources
             }
             else
             {
-                Span<uint> pixels = System.Runtime.InteropServices.MemoryMarshal.Cast<byte, uint>(Frame);
+                bool gpu = false;
+                if (_toDraw.Count > 0)
+                {
+                    System.Drawing.Rectangle all = _toDraw[0];
+                    foreach (System.Drawing.Rectangle rect in _toDraw)
+                    {
+                        all = System.Drawing.Rectangle.Union(all, rect);
+                    }
+
+                    gpu = _renderSurface.Open(all);
+                }
+
+                Span<uint> pixels = _renderSurface.OnGpu ? default : System.Runtime.InteropServices.MemoryMarshal.Cast<byte, uint>(Frame);
                 if (scrolls || _regions.ScrollRejected)
                 {
                     global::WpfNt.Platform.Diagnostics.RenderStatistics.RecordScrollCandidate(scrolls);
@@ -359,10 +432,16 @@ namespace MS.Internal.WpfNt.Composition.Resources
                 {
                     // Scrolling: the pixels that stay visible move; what the move uncovered is in the damage, or copied
                     // from the scroll layer that holds it (what is drawn over it is in the damage).
-                    Shift(pixels, _regions.ScrollSource, _regions.ScrollX, _regions.ScrollY);
+                    if (!_renderSurface.TryMove(_regions.ScrollSource, _regions.ScrollX, _regions.ScrollY))
+                    {
+                        pixels = System.Runtime.InteropServices.MemoryMarshal.Cast<byte, uint>(Frame);
+                        Shift(pixels, _regions.ScrollSource, _regions.ScrollX, _regions.ScrollY);
+                    }
+
                     ScrolledFrames++;
                     if (_regions.LayerCopies.Count > 0)
                     {
+                        pixels = System.Runtime.InteropServices.MemoryMarshal.Cast<byte, uint>(Frame);
                         long copied = 0;
                         foreach (System.Drawing.Rectangle copy in _regions.LayerCopies)
                         {
@@ -380,7 +459,7 @@ namespace MS.Internal.WpfNt.Composition.Resources
                 bool precomputed = false;
                 foreach (System.Drawing.Rectangle dirty in _toDraw)
                 {
-                    if (BandCount(dirty.Width, dirty.Height, 48) is int count && count >= 2)
+                    if (!gpu && BandCount(dirty.Width, dirty.Height, 48) is int count && count >= 2)
                     {
                         // A large rectangle (a strip a scroll uncovers, a view fading in): its rows in bands on several
                         // threads, each drawn as a rectangle of its own (rows are rasterized independently; each band is
@@ -420,7 +499,7 @@ namespace MS.Internal.WpfNt.Composition.Resources
                     redrawn += (long)rect.Width * rect.Height;
                 }
 
-                if (VerifyDirtyRegions && (damage.Count > 0 || scrolls) && !Verify(clear))
+                if (VerifyDirtyRegions && !_renderSurface.OnGpu && (damage.Count > 0 || scrolls) && !Verify(clear))
                 {
                     // The whole redraw was copied in: present it whole.
                     full = true;
@@ -452,14 +531,37 @@ namespace MS.Internal.WpfNt.Composition.Resources
             }
 
             long rendered = System.Diagnostics.Stopwatch.GetTimestamp();
-            if (!full && redrawn == 0 && !scrolls)
+            bool presented = false;
+            bool again = _presentNext && _bitmap is not null;
+            _presentNext = false;
+            if (!full && redrawn == 0 && !scrolls && !again)
             {
                 // Nothing on screen changed (a resource no visual draws): no frame.
                 return;
             }
 
-            if (full)
+            if (_bitmap is not null && _surface.Surface is global::WpfNt.Platform.Windowing.IPlatformGpuSurface surface && System.Drawing.Imaging.WindowPresenter.CanPresent(_bitmap))
             {
+                System.Drawing.Imaging.PresentResult result = surface.Present(_bitmap);
+                if (result == System.Drawing.Imaging.PresentResult.PixelsLost)
+                {
+                    // The GPU failed with the only copy of the pixels: the frame is drawn again, in memory.
+                    _shownFromGpu = true;
+                    RenderFrame(changed, redrawAll: true);
+                    return;
+                }
+
+                presented = result != System.Drawing.Imaging.PresentResult.InMemory;
+                _shownFromGpu |= presented;
+            }
+
+            if (presented)
+            {
+                // SDM showed it: nothing was copied to memory.
+            }
+            else if (full || _shownFromGpu || again)
+            {
+                _shownFromGpu = false;
                 _surface.Surface.Present(Frame, _width, _height, stride, ReadOnlySpan<global::WpfNt.Platform.PixelRect>.Empty);
             }
             else
@@ -768,13 +870,8 @@ namespace MS.Internal.WpfNt.Composition.Resources
             System.Drawing.Rectangle rect = dirty;
             for (int attempt = 0; ; attempt++)
             {
-                Span<uint> pixels = System.Runtime.InteropServices.MemoryMarshal.Cast<byte, uint>(Frame);
-                for (int y = rect.Top; y < rect.Bottom; y++)
-                {
-                    pixels.Slice((y * _width) + rect.Left, rect.Width).Fill(clear);
-                }
-
                 surface.Clip = null;
+                surface.Clear(rect, clear);
                 surface.Clip = surface.IntersectClip(DirtyRegions.Polygon(rect));
                 surface.EdgeNeeded = int.MaxValue;
                 surface.TrackEdges = !s_noEdge;
@@ -923,6 +1020,8 @@ namespace MS.Internal.WpfNt.Composition.Resources
             // entries only as their sets grow): the frame, megabytes for a large window, goes now.
             lock (_frameLock)
             {
+                _bitmap?.Dispose();
+                _bitmap = null;
                 _pixels = null;
                 _renderSurface = null;
                 _bandSurfaces = null;

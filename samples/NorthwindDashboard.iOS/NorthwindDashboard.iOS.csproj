@@ -78,6 +78,12 @@
     <ProjectReference Include="../../src/Microsoft.DotNet.Wpf/src/WpfNt.Platform.iOS/WpfNt.Platform.iOS.csproj" AdditionalProperties="WpfNtPrebuilt=$(WpfNtPrebuilt)" />
   </ItemGroup>
 
+  <!-- SDM (SystemDrawing-NT on nuget.org): PresentationCore's text, images and rendering. The prebuilt keeps it apart
+       (sdm/), so the app gets it from the package, at run time only, as WpfNtApp.targets does for applications. -->
+  <ItemGroup>
+    <PackageReference Include="IceTeaGroup.SystemDrawing-NT" Version="*-*" ExcludeAssets="compile" />
+  </ItemGroup>
+
   <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
   <Import Project="../../eng/WPF-NT/WpfNt.Trimming.targets" />
   <Import Project="../../src/Microsoft.DotNet.Wpf/src/PresentationBuildTasks/Microsoft.WinFX.targets" />

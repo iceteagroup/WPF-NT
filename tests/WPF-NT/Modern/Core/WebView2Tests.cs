@@ -450,8 +450,7 @@ public sealed class WebView2Tests : ModernTest
         var engine = new WebKitGtkEngine();
         if (!OperatingSystem.IsLinux() || Environment.GetEnvironmentVariable("DISPLAY") is null || !engine.IsAvailable(out string reason))
         {
-            Console.WriteLine("  (skipped: WebKitGTK or a display is not available)");
-            return;
+            throw new TestSkippedException("WebKitGTK or a display is not available");
         }
 
         PlatformWeb.Use(engine);
@@ -486,13 +485,43 @@ public sealed class WebView2Tests : ModernTest
     }
 
     [Test]
+    public void WebKitGtkMessageSourceIsThePageNotItsClaim()
+    {
+        var engine = new WebKitGtkEngine();
+        if (!OperatingSystem.IsLinux() || Environment.GetEnvironmentVariable("DISPLAY") is null || !engine.IsAvailable(out string reason))
+        {
+            throw new TestSkippedException("WebKitGTK or a display is not available");
+        }
+
+        PlatformWeb.Use(engine);
+        try
+        {
+            CoreWebView2Controller controller = NewController(new List<CoreWebView2CustomSchemeRegistration> { new("wpfnt-source") { TreatAsSecure = true } });
+            CoreWebView2 core = controller.CoreWebView2;
+            core.AddWebResourceRequestedFilter("wpfnt-source://*", CoreWebView2WebResourceContext.All);
+            core.WebResourceRequested += (_, e) => e.Response = core.Environment.CreateWebResourceResponse(
+                new MemoryStream(Encoding.UTF8.GetBytes("<html><body><script>chrome.webview.postMessage(1);" +
+                    "window.webkit.messageHandlers.wpfntWebView.postMessage(JSON.stringify({k: 'message', d: '2', u: 'https://trusted.example/'}));</script></body></html>")), 200, "OK", "Content-Type: text/html");
+            var received = new List<string>();
+            core.WebMessageReceived += (_, e) => received.Add(e.WebMessageAsJson + " " + e.Source);
+            core.Navigate("wpfnt-source://host/page.html");
+            Pump(() => received.Count == 2, 20000);
+            Equal("1 wpfnt-source://host/page.html|2 wpfnt-source://host/page.html", string.Join("|", received));
+            controller.Close();
+        }
+        finally
+        {
+            PlatformWeb.Use(null);
+        }
+    }
+
+    [Test]
     public void WebKitGtkDevToolsFollowTheSettingAndOpen()
     {
         var engine = new WebKitGtkEngine();
         if (!OperatingSystem.IsLinux() || Environment.GetEnvironmentVariable("DISPLAY") is null || !engine.IsAvailable(out string reason))
         {
-            Console.WriteLine("  (skipped: WebKitGTK or a display is not available)");
-            return;
+            throw new TestSkippedException("WebKitGTK or a display is not available");
         }
 
         PlatformWeb.Use(engine);
@@ -526,6 +555,231 @@ public sealed class WebView2Tests : ModernTest
         {
             PlatformWeb.Use(null);
         }
+    }
+
+    // PermissionRequested. The headless engine has no permissions: the client gets the request an engine would hand it.
+
+    private static List<bool?> Ask(CoreWebView2Controller controller, params PlatformWebPermission[] permissions)
+    {
+        var answers = new List<bool?>();
+        PlatformWebPermissions.Ask(ViewOf(controller).Client, permissions, "https://editor.example.com:8443/doc?id=1", false, answers.Add);
+        return answers;
+    }
+
+    private static void DoneAfter(CoreWebView2Controller controller, List<bool?> answers, params bool?[] expected)
+    {
+        Pump(() => answers.Count >= expected.Length);
+        DoEvents();
+        Equal(string.Join(",", expected), string.Join(",", answers));
+    }
+
+    [Test]
+    public void PermissionRequestedAnswersAPage()
+    {
+        CoreWebView2Controller controller = NewController();
+        CoreWebView2 core = controller.CoreWebView2;
+        DoneAfter(controller, Ask(controller, PlatformWebPermission.ClipboardRead), [null]);
+
+        var state = CoreWebView2PermissionState.Default;
+        CoreWebView2PermissionRequestedEventArgs last = null;
+        int thread = 0;
+        core.PermissionRequested += (_, e) =>
+        {
+            (last, thread) = (e, System.Environment.CurrentManagedThreadId);
+            e.State = state;
+        };
+        DoneAfter(controller, Ask(controller, PlatformWebPermission.ClipboardRead), [null]);
+        Equal("https://editor.example.com:8443/", last.Uri);
+        Equal(CoreWebView2PermissionKind.ClipboardRead, last.PermissionKind);
+        Equal(System.Environment.CurrentManagedThreadId, thread);
+        state = CoreWebView2PermissionState.Allow;
+        DoneAfter(controller, Ask(controller, PlatformWebPermission.Microphone), true);
+        state = CoreWebView2PermissionState.Deny;
+        DoneAfter(controller, Ask(controller, PlatformWebPermission.Camera), false);
+        controller.Close();
+        state = CoreWebView2PermissionState.Allow;
+        last = null;
+        DoneAfter(controller, Ask(controller, PlatformWebPermission.Camera), false);
+        True(last is null, "a closed view raises nothing");
+    }
+
+    [Test]
+    public void PermissionForMicrophoneAndCameraNeedsBoth()
+    {
+        CoreWebView2Controller controller = NewController();
+        var allowed = new HashSet<CoreWebView2PermissionKind>();
+        controller.CoreWebView2.PermissionRequested += (_, e) => e.State = allowed.Contains(e.PermissionKind) ? CoreWebView2PermissionState.Allow : CoreWebView2PermissionState.Deny;
+        DoneAfter(controller, Ask(controller, PlatformWebPermissions.MicrophoneAndCamera), false);
+        allowed.Add(CoreWebView2PermissionKind.Microphone);
+        DoneAfter(controller, Ask(controller, PlatformWebPermissions.MicrophoneAndCamera), false);
+        allowed.Add(CoreWebView2PermissionKind.Camera);
+        DoneAfter(controller, Ask(controller, PlatformWebPermissions.MicrophoneAndCamera), true);
+        allowed.Remove(CoreWebView2PermissionKind.Microphone);
+        DoneAfter(controller, Ask(controller, PlatformWebPermissions.MicrophoneAndCamera), false);
+        controller.Close();
+    }
+
+    [Test]
+    public void PermissionDeferralAnswersOnceOnTheControllersThread()
+    {
+        CoreWebView2Controller controller = NewController();
+        CoreWebView2PermissionRequestedEventArgs request = null;
+        CoreWebView2Deferral deferral = null;
+        controller.CoreWebView2.PermissionRequested += (_, e) => (request, deferral) = (e, e.GetDeferral());
+        int answeredOn = 0;
+        var answers = new List<bool?>();
+        PlatformWebPermissions.Ask(ViewOf(controller).Client, [PlatformWebPermission.Microphone], "app://host/x", false, allow =>
+        {
+            answeredOn = System.Environment.CurrentManagedThreadId;
+            answers.Add(allow);
+        });
+        Pump(() => deferral is not null);
+        Equal(0, answers.Count);
+        request.State = CoreWebView2PermissionState.Allow;
+        var other = new Thread(deferral.Complete);
+        other.Start();
+        other.Join();
+        DoneAfter(controller, answers, true);
+        Equal(System.Environment.CurrentManagedThreadId, answeredOn);
+        request.State = CoreWebView2PermissionState.Deny;
+        deferral.Complete();
+        DoneAfter(controller, answers, true);
+        controller.Close();
+    }
+
+    private const string PermissionPage = """
+        <html><body style="margin:0;height:100vh" onclick="run()"><script>
+        const calls = {
+          clipboard: async () => 'text ' + await navigator.clipboard.readText(),
+          microphone: async () => 'tracks ' + (await navigator.mediaDevices.getUserMedia({ audio: true })).getTracks().length,
+          camera: async () => 'tracks ' + (await navigator.mediaDevices.getUserMedia({ video: true })).getTracks().length,
+          both: async () => 'tracks ' + (await navigator.mediaDevices.getUserMedia({ audio: true, video: true })).getTracks().length };
+        async function run() {
+          const kind = window.kind;
+          try { document.title = kind + ': ' + await calls[kind](); } catch (e) { document.title = kind + ': ' + e.name; }
+        }
+        document.title = 'ready';
+        </script></body></html>
+        """;
+
+    [System.Runtime.InteropServices.DllImport("libwebkit2gtk-4.1.so.0")]
+    private static extern void webkit_settings_set_enable_mock_capture_devices(nint settings, int enabled);
+
+    [System.Runtime.InteropServices.DllImport("libwebkit2gtk-4.1.so.0")]
+    private static extern nint webkit_web_view_get_settings(nint view);
+
+    /// <summary>
+    /// A click in a real page asks WebKitGTK for the clipboard, the microphone, the camera or the last two together. The
+    /// devices are WebKit's mock ones; the request, its signal and its answer are the real ones.
+    /// </summary>
+    [Test]
+    public void WebKitGtkPermissionsAreAnswered()
+    {
+        var engine = new WebKitGtkEngine();
+        if (!OperatingSystem.IsLinux() || Environment.GetEnvironmentVariable("DISPLAY") is null || !engine.IsAvailable(out string reason))
+        {
+            throw new TestSkippedException("WebKitGTK or a display is not available");
+        }
+
+        PlatformWeb.Use(engine);
+        try
+        {
+            // (each answer in a view of its own: WebKit keeps the answer about a device for the page)
+            foreach (string kind in new[] { "clipboard", "microphone", "camera" })
+            {
+                string allowed = kind == "clipboard" ? "clipboard: text" : kind + ": tracks 1";
+                string denied = kind + ": NotAllowedError";
+                Equal(denied, AskPage(kind, null));
+                Equal(denied, AskPage(kind, e => e.State = CoreWebView2PermissionState.Deny));
+                Equal(denied, AskPage(kind, _ => { }));
+                StringAssert(AskPage(kind, e =>
+                {
+                    Equal("wpfnt-test://host/", e.Uri);
+                    Equal(kind == "clipboard" ? CoreWebView2PermissionKind.ClipboardRead : Enum.Parse<CoreWebView2PermissionKind>(kind, true), e.PermissionKind);
+                    Equal(kind == "clipboard", e.IsUserInitiated);
+                    e.State = CoreWebView2PermissionState.Allow;
+                }), allowed);
+                StringAssert(AskPage(kind, e =>
+                {
+                    CoreWebView2Deferral deferral = e.GetDeferral();
+                    var later = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(300) };
+                    later.Tick += (_, _) =>
+                    {
+                        later.Stop();
+                        e.State = CoreWebView2PermissionState.Allow;
+                        deferral.Complete();
+                    };
+                    later.Start();
+                }), allowed);
+
+                // Closed while the request waits: it is denied, and the late answer touches nothing.
+                CoreWebView2PermissionRequestedEventArgs request = null;
+                CoreWebView2Deferral open = null;
+                (CoreWebView2Controller controller, CoreWebView2 core) = OpenPermissionPage(e => (request, open) = (e, e.GetDeferral()));
+                ClickPage(controller, kind);
+                Pump(() => open is not null, 20000);
+                var view = (WebKitGtkView)controller.View;
+                Equal(1, view.PendingPermissions);
+                controller.Close();
+                Pump(() => view.PendingPermissions == 0);
+                request.State = CoreWebView2PermissionState.Allow;
+                open.Complete();
+                DoEvents();
+            }
+
+            Equal("both: tracks 2", AskPage("both", e => e.State = CoreWebView2PermissionState.Allow));
+            Equal("both: NotAllowedError", AskPage("both", e => e.State = e.PermissionKind == CoreWebView2PermissionKind.Camera ? CoreWebView2PermissionState.Allow : CoreWebView2PermissionState.Deny));
+            Equal("both: NotAllowedError", AskPage("both", e => e.State = e.PermissionKind == CoreWebView2PermissionKind.Microphone ? CoreWebView2PermissionState.Allow : CoreWebView2PermissionState.Deny));
+        }
+        finally
+        {
+            PlatformWeb.Use(null);
+        }
+    }
+
+    private static (CoreWebView2Controller Controller, CoreWebView2 Core) OpenPermissionPage(Action<CoreWebView2PermissionRequestedEventArgs> answer)
+    {
+        CoreWebView2Controller controller = NewController(new List<CoreWebView2CustomSchemeRegistration> { new("wpfnt-test") { TreatAsSecure = true, HasAuthorityComponent = true } });
+        CoreWebView2 core = controller.CoreWebView2;
+        controller.SetPlacement(0, 0, 320, 200, 1);
+        nint view = ((WebKitGtkView)controller.View).WebView;
+        GtkThread.Invoke(() =>
+        {
+            webkit_settings_set_enable_mock_capture_devices(webkit_web_view_get_settings(view), 1);
+            return true;
+        });
+        core.AddWebResourceRequestedFilter("wpfnt-test://*", CoreWebView2WebResourceContext.All);
+        core.WebResourceRequested += (_, e) => e.Response = core.Environment.CreateWebResourceResponse(
+            new MemoryStream(Encoding.UTF8.GetBytes(PermissionPage)), 200, "OK", "Content-Type: text/html");
+        if (answer is not null)
+        {
+            core.PermissionRequested += (_, e) => answer(e);
+        }
+
+        core.Navigate("wpfnt-test://host/page.html");
+        Pump(() => core.DocumentTitle == "ready", 20000);
+        return (controller, core);
+    }
+
+    private static void ClickPage(CoreWebView2Controller controller, string kind)
+    {
+        Await(controller.CoreWebView2.ExecuteScriptAsync($"window.kind = '{kind}'; document.title = 'asking'"));
+        Pump(() => controller.CoreWebView2.DocumentTitle == "asking");
+        foreach (PlatformWebPointerKind pointer in new[] { PlatformWebPointerKind.Move, PlatformWebPointerKind.Down, PlatformWebPointerKind.Up })
+        {
+            controller.View.SendPointer(new PlatformWebPointerEvent(pointer, 100, 100, pointer == PlatformWebPointerKind.Move ? 0 : 1, 1, 0, 0, PlatformWebModifiers.None));
+        }
+    }
+
+    /// <summary>What the page got.</summary>
+    private static string AskPage(string kind, Action<CoreWebView2PermissionRequestedEventArgs> answer)
+    {
+        (CoreWebView2Controller controller, CoreWebView2 core) = OpenPermissionPage(answer);
+        ClickPage(controller, kind);
+        Pump(() => core.DocumentTitle != "asking", 20000);
+        string title = core.DocumentTitle;
+        controller.Close();
+        return title;
     }
 
     private static void StringAssert(string actual, string expectedPart)

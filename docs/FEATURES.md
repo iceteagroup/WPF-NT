@@ -1026,6 +1026,7 @@ Notes:
 | [Northwind Dashboard for iOS](../samples/NorthwindDashboard.iOS) | The same XAML and C# as an iPhone and iPad app, with a scripted tour run in the simulators. | `docs/images/ios/` |
 | [HelloWasm](../samples/HelloWasm) | A WPF NT application in a web page (WebAssembly): compiled XAML, a menu, text box, combo box, a modal dialog and message boxes, with the asynchronous and the blocking calls side by side. | `docs/images/wasm/` |
 | [Northwind Dashboard for the browser](../samples/NorthwindDashboard.Browser) | The same XAML and C# as a web page: all seven views and the order dialog in Chromium. | `docs/images/wasm/` |
+| [AnimatedDialog](../samples/AnimatedDialog) | A checkout dialog in which everything that moves is an animation: a card that turns over in 3D (Motion), a button that becomes a spinner, a check mark and confetti (WPF animations). | |
 | [HelloSdk](../samples/HelloSdk) | The smallest WPF NT application made with the `IceTeaGroup.WPF-NT` package only; runs in a window, headless, or as NativeAOT. | |
 | [WinFormsInWpf](../samples/WinFormsInWpf) | A WPF window hosting a Windows Forms order panel (winforms-nt) that itself hosts WPF content. | `docs/images/interop/` |
 | [IosProbe](../samples/IosProbe) | A minimal UIKit app (no WPF) that checks the iOS toolchain and simulator loop. | |

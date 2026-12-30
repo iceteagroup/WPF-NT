@@ -1,0 +1,36 @@
+<!-- Copyright (c) Ice Tea Group LLC. Licensed under the MIT license. -->
+<Project>
+  <!--
+    A checkout dialog whose every movement is an animation: Motion (CSS-style enter and press animations, the card that
+    turns over in 3D; docs/MODERN.md) and WPF storyboard animations (the button, the check mark, the confetti).
+
+    Build: dotnet build samples/AnimatedDialog -c Release -p:Platform=x64
+    Run:   dotnet <out>/AnimatedDialog.dll
+  -->
+  <Import Project="Sdk.props" Sdk="Microsoft.NET.Sdk" />
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>AnimatedDialog</AssemblyName>
+    <RootNamespace>AnimatedDialog</RootNamespace>
+    <StartupObject>AnimatedDialog.Program</StartupObject>
+    <IsShipping>false</IsShipping>
+    <Platforms>x64;x86;arm64</Platforms>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <InternalMarkupCompilation>true</InternalMarkupCompilation>
+    <NoInternalTypeHelper>true</NoInternalTypeHelper>
+    <NoWarn>$(NoWarn);CS1591;IDE1006;CA1416</NoWarn>
+    <RunAnalyzersDuringBuild>false</RunAnalyzersDuringBuild>
+    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+  <Import Project="$(WpfNtRoot)eng/WPF-NT/WpfNtApp.targets" />
+  <ItemGroup>
+    <Compile Include="**/*.cs" Exclude="obj/**;bin/**" />
+    <Page Include="*.xaml" Generator="MSBuild:Compile" />
+    <!-- Inter 4.1 (SIL OFL 1.1; the files and the license are in samples/NorthwindDashboard.Browser/fonts): the same font on every platform. -->
+    <Resource Include="../NorthwindDashboard.Browser/fonts/Inter-*.ttf" LogicalName="fonts/%(Filename)%(Extension)" Link="fonts/%(Filename)%(Extension)" />
+  </ItemGroup>
+  <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
+</Project>

@@ -333,10 +333,7 @@ public sealed class X11PlatformTests : ModernTest
     [Test]
     public void Server_WindowPresentsFramesAndReportsInput()
     {
-        if (CreatePlatform() is not { } platform)
-        {
-            return;
-        }
+        X11Platform platform = CreatePlatform();
 
         var client = new RecordingClient();
         RunOnOwnThread(() =>
@@ -422,10 +419,7 @@ public sealed class X11PlatformTests : ModernTest
     [Test]
     public void Server_ClipboardCrossesConnections()
     {
-        if (CreatePlatform() is not { } platform)
-        {
-            return;
-        }
+        X11Platform platform = CreatePlatform();
 
         // Two selection owners on two connections are two applications.
         IPlatformClipboard first = platform.Clipboard;
@@ -454,8 +448,7 @@ public sealed class X11PlatformTests : ModernTest
     {
         if (!OperatingSystem.IsLinux() || string.IsNullOrEmpty(Environment.GetEnvironmentVariable("DISPLAY")))
         {
-            Console.WriteLine("  (skipped: no X display)");
-            return null;
+            throw new TestSkippedException("No X display");
         }
 
         try
@@ -464,8 +457,7 @@ public sealed class X11PlatformTests : ModernTest
         }
         catch (PlatformNotSupportedException e)
         {
-            Console.WriteLine("  (skipped: " + e.Message + ")");
-            return null;
+            throw new TestSkippedException(e.Message);
         }
     }
 

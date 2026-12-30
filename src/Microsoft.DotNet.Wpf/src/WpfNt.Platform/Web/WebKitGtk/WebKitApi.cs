@@ -60,6 +60,7 @@ internal static unsafe class WebKitApi
     internal static delegate* unmanaged<nint, void> g_free;
     internal static delegate* unmanaged<nuint, nint> g_malloc;
     internal static delegate* unmanaged<byte*, nint> g_strdup;
+    internal static delegate* unmanaged<byte*, byte*> g_getenv;
     internal static delegate* unmanaged<int, delegate* unmanaged<nint, int>, nint, nint, uint> g_idle_add_full;
     internal static delegate* unmanaged<uint, int, byte*, nint> g_error_new_literal;
     internal static delegate* unmanaged<nint, void> g_error_free;
@@ -165,6 +166,7 @@ internal static unsafe class WebKitApi
     internal static delegate* unmanaged<nint> webkit_website_data_manager_new_ephemeral;
     internal static delegate* unmanaged<nint, nint> webkit_web_context_new_with_website_data_manager;
     internal static delegate* unmanaged<nint, nint> webkit_web_context_get_website_data_manager;
+    internal static delegate* unmanaged<nint, int, void> webkit_web_context_set_sandbox_enabled;
     internal static delegate* unmanaged<nint, byte*, delegate* unmanaged<nint, nint, void>, nint, nint, void> webkit_web_context_register_uri_scheme;
     internal static delegate* unmanaged<nint, nint> webkit_web_context_get_security_manager;
     internal static delegate* unmanaged<nint, byte*, void> webkit_security_manager_register_uri_scheme_as_secure;
@@ -205,6 +207,7 @@ internal static unsafe class WebKitApi
     internal static delegate* unmanaged<nint, int, void> webkit_settings_set_enable_javascript;
     internal static delegate* unmanaged<nint, int, void> webkit_settings_set_enable_developer_extras;
     internal static delegate* unmanaged<nint, int> webkit_settings_get_enable_developer_extras;
+    internal static delegate* unmanaged<nint, int, void> webkit_settings_set_enable_media_stream;
     internal static delegate* unmanaged<nint, byte*, void> webkit_settings_set_user_agent;
     internal static delegate* unmanaged<nint, byte*> webkit_settings_get_user_agent;
     internal static delegate* unmanaged<nint, double, void> webkit_web_view_set_zoom_level;
@@ -342,6 +345,7 @@ internal static unsafe class WebKitApi
             g_free = (delegate* unmanaged<nint, void>)Get(glib, "g_free");
             g_malloc = (delegate* unmanaged<nuint, nint>)Get(glib, "g_malloc");
             g_strdup = (delegate* unmanaged<byte*, nint>)Get(glib, "g_strdup");
+            g_getenv = (delegate* unmanaged<byte*, byte*>)Get(glib, "g_getenv");
             g_idle_add_full = (delegate* unmanaged<int, delegate* unmanaged<nint, int>, nint, nint, uint>)Get(glib, "g_idle_add_full");
             g_error_new_literal = (delegate* unmanaged<uint, int, byte*, nint>)Get(glib, "g_error_new_literal");
             g_error_free = (delegate* unmanaged<nint, void>)Get(glib, "g_error_free");
@@ -447,6 +451,7 @@ internal static unsafe class WebKitApi
             webkit_website_data_manager_new_ephemeral = (delegate* unmanaged<nint>)Get(webkit, "webkit_website_data_manager_new_ephemeral");
             webkit_web_context_new_with_website_data_manager = (delegate* unmanaged<nint, nint>)Get(webkit, "webkit_web_context_new_with_website_data_manager");
             webkit_web_context_get_website_data_manager = (delegate* unmanaged<nint, nint>)Get(webkit, "webkit_web_context_get_website_data_manager");
+            webkit_web_context_set_sandbox_enabled = (delegate* unmanaged<nint, int, void>)Get(webkit, "webkit_web_context_set_sandbox_enabled");
             webkit_web_context_register_uri_scheme = (delegate* unmanaged<nint, byte*, delegate* unmanaged<nint, nint, void>, nint, nint, void>)Get(webkit, "webkit_web_context_register_uri_scheme");
             webkit_web_context_get_security_manager = (delegate* unmanaged<nint, nint>)Get(webkit, "webkit_web_context_get_security_manager");
             webkit_security_manager_register_uri_scheme_as_secure = (delegate* unmanaged<nint, byte*, void>)Get(webkit, "webkit_security_manager_register_uri_scheme_as_secure");
@@ -487,6 +492,7 @@ internal static unsafe class WebKitApi
             webkit_settings_set_enable_javascript = (delegate* unmanaged<nint, int, void>)Get(webkit, "webkit_settings_set_enable_javascript");
             webkit_settings_set_enable_developer_extras = (delegate* unmanaged<nint, int, void>)Get(webkit, "webkit_settings_set_enable_developer_extras");
             webkit_settings_get_enable_developer_extras = (delegate* unmanaged<nint, int>)Get(webkit, "webkit_settings_get_enable_developer_extras");
+            webkit_settings_set_enable_media_stream = (delegate* unmanaged<nint, int, void>)Get(webkit, "webkit_settings_set_enable_media_stream");
             webkit_settings_set_user_agent = (delegate* unmanaged<nint, byte*, void>)Get(webkit, "webkit_settings_set_user_agent");
             webkit_settings_get_user_agent = (delegate* unmanaged<nint, byte*>)Get(webkit, "webkit_settings_get_user_agent");
             webkit_web_view_set_zoom_level = (delegate* unmanaged<nint, double, void>)Get(webkit, "webkit_web_view_set_zoom_level");

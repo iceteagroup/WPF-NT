@@ -13,7 +13,7 @@ namespace MS.Internal.WpfNt.Rendering
     /// destination = min(1, layer + destination * (1 - layer alpha)). Such texels are resolved against the destination
     /// here (the compositor's own blending assumes valid premultiplied colors); valid texels pass through.
     /// </summary>
-    internal sealed class SaturatingLayerPaint : IPaintSource
+    internal sealed class SaturatingLayerPaint : ICopyPaintSource
     {
         private readonly Layer _layer;
         private readonly uint _alpha;
@@ -28,6 +28,19 @@ namespace MS.Internal.WpfNt.Rendering
 
         public bool IsOpaque => false;
 
+        // The GPU's own blending is Direct3D's: it takes the texels as they are.
+        public bool TryGetSource(out System.Drawing.Engine.Pixels.PixelBuffer source, out int dx, out int dy)
+        {
+            (source, dx, dy) = (_layer.Surface.Buffer, _layer.X, _layer.Y);
+            return _alpha >= 256;
+        }
+
+        public bool TryGetScaled(out System.Drawing.Engine.Pixels.PixelBuffer source, out int dx, out int dy, out System.Numerics.Vector4 factors, out bool ofAlpha)
+        {
+            (source, dx, dy, factors, ofAlpha) = (_layer.Surface.Buffer, _layer.X, _layer.Y, new System.Numerics.Vector4(_alpha / 256f), false);
+            return true;
+        }
+
         public void GetSpan(int x, int y, Span<uint> destination)
         {
             int ly = y - _layer.Y;
@@ -38,15 +51,16 @@ namespace MS.Internal.WpfNt.Rendering
             }
 
             ReadOnlySpan<uint> row = _layer.Texels.Slice(ly * _layer.Width, _layer.Width);
-            ReadOnlySpan<uint> target = (uint)y < (uint)_target.Height
-                ? MemoryMarshal.Cast<byte, uint>(_target.Pixels.AsSpan(y * _target.Stride, _target.Width * 4))
+            bool blended = _target.OnGpu;
+            ReadOnlySpan<uint> target = !blended && (uint)y < (uint)_target.Height
+                ? _target.Texels.Slice(y * (_target.Stride / 4), _target.Width)
                 : default;
             for (int i = 0; i < destination.Length; i++)
             {
                 int lx = x + i - _layer.X;
                 uint c = (uint)lx < (uint)_layer.Width ? Layer.Scale(row[lx], _alpha) : 0;
                 uint a = c >> 24;
-                if (((c >> 16) & 0xFF) <= a && ((c >> 8) & 0xFF) <= a && (c & 0xFF) <= a)
+                if (blended || (((c >> 16) & 0xFF) <= a && ((c >> 8) & 0xFF) <= a && (c & 0xFF) <= a))
                 {
                     destination[i] = c;
                     continue;

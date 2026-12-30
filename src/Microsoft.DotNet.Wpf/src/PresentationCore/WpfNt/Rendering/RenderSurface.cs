@@ -7,6 +7,7 @@ using System.Drawing.Engine.Geometry;
 using System.Drawing.Engine.Pixels;
 using System.Drawing.Engine.Raster;
 using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 
 namespace MS.Internal.WpfNt.Rendering
 {
@@ -19,8 +20,11 @@ namespace MS.Internal.WpfNt.Rendering
         /// <summary>WPF's pixel model: pixel <c>x</c> covers [x, x + 1).</summary>
         private const float PixelCenter = 0.5f;
 
-        private readonly PixelBuffer _buffer;
-        private readonly Compositor _compositor;
+        private PixelBuffer _buffer;
+        private Compositor _compositor;
+
+        /// <summary>Whether the drawing may go to the GPU, where SDM's package then keeps the pixels until something reads them.</summary>
+        private readonly bool _gpu;
 
         /// <param name="pinnedPixels">Pixel memory allocated on the pinned object heap.</param>
         internal RenderSurface(byte[] pinnedPixels, int width, int height, int stride)
@@ -33,7 +37,121 @@ namespace MS.Internal.WpfNt.Rendering
             _compositor = new Compositor(_buffer);
         }
 
+        /// <summary>Creates the surface of a bitmap over <paramref name="pinnedPixels"/> that a window may show from the GPU.</summary>
+        internal RenderSurface(byte[] pinnedPixels, Bitmap bitmap, int stride)
+        {
+            Pixels = pinnedPixels;
+            Width = bitmap.Width;
+            Height = bitmap.Height;
+            Stride = stride;
+            _gpu = true;
+            _buffer = bitmap.WritableRaster;
+            _compositor = new Compositor(_buffer);
+        }
+
+        /// <summary>
+        /// Creates a transparent surface that may be on the GPU, for content drawn onto one that is: its memory exists only
+        /// when something on the CPU needs it.
+        /// </summary>
+        internal RenderSurface(int width, int height)
+        {
+            Width = width;
+            Height = height;
+            Stride = width * 4;
+            _gpu = true;
+            _buffer = new PixelBuffer(width, height, PixelLayout.Format32bppPArgb);
+            _compositor = new Compositor(_buffer);
+        }
+
+        /// <summary>Gets the memory the surface was made over, or null. <see cref="Texels"/> has the pixels wherever they are.</summary>
         internal byte[] Pixels { get; }
+
+        /// <summary>Gets the pixels as SDM's buffer.</summary>
+        internal PixelBuffer Buffer => _buffer;
+
+        /// <summary>Gets whether the pixels are on the GPU.</summary>
+        internal bool OnGpu => _buffer.Remote is not null;
+
+        /// <summary>Gets the pixels in memory: they come back from the GPU when they are there.</summary>
+        internal Span<uint> Texels => MemoryMarshal.Cast<byte, uint>(_buffer.Span);
+
+        /// <summary>
+        /// Lets the next drawing in <paramref name="area"/> go to the GPU, or to memory: when the package is off, has
+        /// failed, or the area is too small to take the pixels there.
+        /// </summary>
+        /// <returns>Whether the GPU draws.</returns>
+        internal bool Open(Rectangle area)
+        {
+            if (!_gpu)
+            {
+                return false;
+            }
+
+            PictureCanvas canvas = System.Drawing.Engine.PixelAccelerator.Current?.TryOpen(_buffer, area, System.Drawing.Engine.AcceleratorMode.Default);
+            _compositor.Canvas = canvas;
+            return canvas is not null;
+        }
+
+        private void Open()
+        {
+            if (_gpu)
+            {
+                var whole = new Rectangle(0, 0, Width, Height);
+                Open(_compositor.Clip is { } clip ? Rectangle.Intersect(whole, clip.Bounds) : whole);
+            }
+        }
+
+        /// <summary>Replaces the pixels of a rectangle by a premultiplied color.</summary>
+        internal void Clear(Rectangle area, uint color)
+        {
+            area.Intersect(new Rectangle(0, 0, Width, Height));
+            if (area.Width <= 0 || area.Height <= 0)
+            {
+                return;
+            }
+
+            if (Open(area))
+            {
+                IShapeCanvas canvas = _compositor.Canvas;
+                canvas.Begin(null, color, opaque: (color >> 24) == 255, copy: true, gamma: false, additive: false);
+                canvas.Fill(area.X, area.Y, area.Width, area.Height, 255);
+                canvas.End();
+                return;
+            }
+
+            Span<uint> texels = Texels;
+            for (int y = area.Top; y < area.Bottom; y++)
+            {
+                texels.Slice((y * (Stride / 4)) + area.Left, area.Width).Fill(color);
+            }
+        }
+
+        /// <summary>Moves the pixels of <paramref name="source"/>; false when they are in memory (nothing changed).</summary>
+        internal bool TryMove(Rectangle source, int dx, int dy) =>
+            _buffer.Remote is { } remote
+            && remote.TryMove(Rectangle.Union(source, new Rectangle(source.X + dx, source.Y + dy, source.Width, source.Height)), dx, dy);
+
+        /// <summary>Multiplies the pixels by the alpha of a surface of the same size, on the GPU; false when that is not possible (nothing changed).</summary>
+        internal bool TryKeepInside(RenderSurface mask) =>
+            Open(new Rectangle(0, 0, Width, Height)) && ((PictureCanvas)_compositor.Canvas).TryKeepInside(mask._buffer);
+
+        /// <summary>
+        /// Blurs the pixels on the GPU and leaves them there; false when they are not there (nothing changed).
+        /// </summary>
+        /// <param name="deviation">The standard deviation.</param>
+        /// <param name="tint">A premultiplied color that replaces those of the pixels, for a shadow.</param>
+        internal bool TryBlur(float deviation, uint? tint) =>
+            OnGpu && System.Drawing.Engine.PixelAccelerator.Current?.TryBlurRemote(
+                _buffer, new Rectangle(0, 0, Width, Height), deviation, BlurEdge.Transparent, tint, System.Drawing.Engine.AcceleratorMode.Default) == true;
+
+        /// <summary>Frees the pixels of a surface that is not used any more, on the GPU too.</summary>
+        internal void Release()
+        {
+            if (Pixels is null)
+            {
+                _buffer.Release();
+            }
+        }
 
         internal int Width { get; }
 
@@ -103,6 +221,7 @@ namespace MS.Internal.WpfNt.Rendering
                 return;
             }
 
+            Open();
             _compositor.SetSource(argb);
             if (TryFillAxisRectangle(polygon, antialias))
             {
@@ -254,6 +373,7 @@ namespace MS.Internal.WpfNt.Rendering
                 return;
             }
 
+            Open();
             if (FastPaths && paint is System.Drawing.Engine.Paint.SolidPaint solid)
             {
                 // A solid paint as a color: runs of full coverage are filled, not fetched from the paint and blended.
@@ -286,6 +406,7 @@ namespace MS.Internal.WpfNt.Rendering
                 return;
             }
 
+            Open();
             byte[] rented = null;
             int width = bounds.Width, height = bounds.Height;
             if (FastPaths && paint is System.Drawing.Engine.Paint.SolidPaint solid && (clip is null || (clip.Mask is null && clip.Region.IsRectangle)))
@@ -308,7 +429,7 @@ namespace MS.Internal.WpfNt.Rendering
                     rented = System.Buffers.ArrayPool<byte>.Shared.Rent(visible.Width * visible.Height);
                     for (int y = 0; y < visible.Height; y++)
                     {
-                        Buffer.BlockCopy(mask, ((visible.Y - bounds.Y + y) * width) + (visible.X - bounds.X), rented, y * visible.Width, visible.Width);
+                        System.Buffer.BlockCopy(mask, ((visible.Y - bounds.Y + y) * width) + (visible.X - bounds.X), rented, y * visible.Width, visible.Width);
                     }
 
                     mask = rented;

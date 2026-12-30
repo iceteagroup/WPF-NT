@@ -3,6 +3,8 @@
 
 using System;
 using System.Collections.Generic;
+using System.Drawing;
+using System.Drawing.Imaging;
 using System.Runtime.InteropServices;
 using System.Threading;
 using WpfNt.Platform.MacOS.Native;
@@ -23,7 +25,7 @@ namespace WpfNt.Platform.MacOS;
 /// backing scale factor. Screen coordinates are device pixels from the top left of the primary screen (Cocoa's are
 /// points from its bottom left).
 /// </remarks>
-internal sealed unsafe class MacWindow : IPlatformWindow, IPlatformSurface
+internal sealed unsafe class MacWindow : IPlatformWindow, IPlatformGpuSurface
 {
     private static readonly Dictionary<nint, MacWindow> s_objects = new();
     private static readonly List<MacWindow> s_windows = new();
@@ -45,6 +47,15 @@ internal sealed unsafe class MacWindow : IPlatformWindow, IPlatformSurface
     private nint _window;
     private nint _view;
     private nint _layer;
+
+    // Shows the frames that the GPU holds, over the layer's contents (Present(Bitmap)). The renderer's thread uses the
+    // presenter, the main thread makes the layer and ends both, under the lock.
+    private readonly Lock _gpuLock = new();
+    private nint _metalLayer;
+    private WindowPresenter? _presenter;
+    private volatile bool _onGpu;
+    private volatile bool _presentWhenVisible;
+    private volatile bool _wantsMetalLayer;
     private nint _delegate;
     private nint _lastMouseEvent;
     private string _title;
@@ -947,9 +958,105 @@ internal sealed unsafe class MacWindow : IPlatformWindow, IPlatformSurface
         }
     }
 
+    /// <inheritdoc/>
+    public PresentResult Present(Bitmap frame)
+    {
+        // The contents of the layer stay under the picture of the GPU, and would show through transparent pixels.
+        if (_transparent || _isPopup)
+        {
+            return PresentResult.InMemory;
+        }
+
+        lock (_gpuLock)
+        {
+            if (_closed)
+            {
+                return PresentResult.InMemory;
+            }
+
+            if (_metalLayer == 0)
+            {
+                if (!MacPlatform.IsMainThread)
+                {
+                    // The main thread makes the layer, when it shows this frame from memory.
+                    _wantsMetalLayer = true;
+                    return PresentResult.InMemory;
+                }
+
+                CreateMetalLayer();
+                if (_metalLayer == 0)
+                {
+                    return PresentResult.InMemory;
+                }
+            }
+
+            nint pool = ObjC.PoolPush();
+            try
+            {
+                _presenter ??= WindowPresenter.ForMetalLayer(_metalLayer, opaque: true);
+                nint transaction = ObjC.Class("CATransaction");
+                ObjC.Send(transaction, "begin");
+                ObjC.SendFlag(transaction, "setDisableActions:", true);
+                ObjC.Send(_metalLayer, "setFrame:", new NSRect(0, 0, frame.Width / _scale, frame.Height / _scale));
+                ObjC.SendDouble(_metalLayer, "setContentsScale:", _scale);
+                PresentResult result = _presenter.TryPresent(frame);
+                if (result == PresentResult.Shown && !_onGpu)
+                {
+                    // After the presenter, which sets the pixel format.
+                    ObjC.Send(_metalLayer, "setColorspace:", ObjC.SrgbColorSpace);
+                    ObjC.SendFlag(_metalLayer, "setHidden:", false);
+                    _onGpu = true;
+                }
+
+                ObjC.Send(transaction, "commit");
+                _presentWhenVisible = result == PresentResult.NotVisible;
+                return result;
+            }
+            finally
+            {
+                ObjC.PoolPop(pool);
+            }
+        }
+    }
+
+    // On the main thread, under the lock.
+    private void CreateMetalLayer()
+    {
+        _wantsMetalLayer = false;
+        nint metalLayer = ObjC.Class("CAMetalLayer");
+        if (metalLayer == 0 || _metalLayer != 0 || _layer == 0)
+        {
+            return;
+        }
+
+        nint pool = ObjC.PoolPush();
+        _metalLayer = ObjC.Retain(ObjC.Send(metalLayer, "layer"));
+        ObjC.Send(_metalLayer, "setContentsGravity:", ObjC.NSString("topLeft"));
+        ObjC.SendFlag(_metalLayer, "setGeometryFlipped:", false);
+        ObjC.SendFlag(_metalLayer, "setHidden:", true);
+
+        // Below the layers of child views. In the window already now: the presenter finds out there whether it is visible.
+        ObjC.Send(_layer, "insertSublayer:atIndex:", _metalLayer, 0);
+        ObjC.PoolPop(pool);
+    }
+
     /// <summary>Shows the latest frame as the layer's contents (main thread).</summary>
     internal void ShowFrame()
     {
+        if (_wantsMetalLayer)
+        {
+            lock (_gpuLock)
+            {
+                if (!_closed)
+                {
+                    CreateMetalLayer();
+                }
+            }
+
+            // A new frame for it.
+            _client.OnExposed();
+        }
+
         void* frame;
         int width, height;
         lock (_frameLock)
@@ -979,6 +1086,12 @@ internal sealed unsafe class MacWindow : IPlatformWindow, IPlatformSurface
             ObjC.SendFlag(transaction, "setDisableActions:", true);
             ObjC.SendDouble(_layer, "setContentsScale:", _scale);
             ObjC.Send(_layer, "setContents:", image);
+            if (_onGpu)
+            {
+                ObjC.SendFlag(_metalLayer, "setHidden:", true);
+                _onGpu = false;
+            }
+
             ObjC.Send(transaction, "commit");
         }
         finally
@@ -995,10 +1108,22 @@ internal sealed unsafe class MacWindow : IPlatformWindow, IPlatformSurface
             return;
         }
 
-        _closed = true;
         nint pool = ObjC.PoolPush();
         try
         {
+            lock (_gpuLock)
+            {
+                _closed = true;
+                _presenter?.Dispose();
+                _presenter = null;
+                if (_metalLayer != 0)
+                {
+                    ObjC.Send(_metalLayer, "removeFromSuperlayer");
+                    ObjC.Release(_metalLayer);
+                    _metalLayer = 0;
+                }
+            }
+
             if (_owner is { _closed: false } owner && !_isPopup)
             {
                 ObjC.Send(owner._window, "removeChildWindow:", _window);
@@ -1138,6 +1263,11 @@ internal sealed unsafe class MacWindow : IPlatformWindow, IPlatformSurface
                 {
                     _occluded = !visible;
                     _client.OnVisibilityChanged(visible);
+                }
+
+                if (visible && _presentWhenVisible)
+                {
+                    _client.OnExposed();
                 }
 
                 break;

@@ -492,7 +492,8 @@ internal sealed class AndroidWebViewHost : IPlatformWebView
         {
             if (message is not null && message.StartsWith(BridgePrefix, StringComparison.Ordinal))
             {
-                NativeWebScripts.HandleBridgeMessage(message.Substring(BridgePrefix.Length), host._client, host._currentNavigation, host._settings.WebMessageEnabled);
+                // url: the page that asked, as the WebView knows it (the page's own claim can be anything).
+                NativeWebScripts.HandleBridgeMessage(message.Substring(BridgePrefix.Length), host._client, host._currentNavigation, host._settings.WebMessageEnabled, url ?? "");
                 result?.Confirm(string.Empty);
                 return true;
             }
@@ -517,10 +518,10 @@ internal sealed class AndroidWebViewHost : IPlatformWebView
             }
 
             string[] resources = request.GetResources() ?? Array.Empty<string>();
-            PlatformWebPermission kind = resources.Contains(PermissionRequest.ResourceVideoCapture) ? PlatformWebPermission.Camera
-                : resources.Contains(PermissionRequest.ResourceAudioCapture) ? PlatformWebPermission.Microphone
-                : PlatformWebPermission.Unknown;
-            host._client.OnPermissionRequested(kind, request.Origin?.ToString() ?? "", false, allow => host.Main(() =>
+            bool camera = resources.Contains(PermissionRequest.ResourceVideoCapture), microphone = resources.Contains(PermissionRequest.ResourceAudioCapture);
+            PlatformWebPermission[] kinds = camera && microphone ? PlatformWebPermissions.MicrophoneAndCamera
+                : new[] { camera ? PlatformWebPermission.Camera : microphone ? PlatformWebPermission.Microphone : PlatformWebPermission.Unknown };
+            PlatformWebPermissions.Ask(host._client, kinds, request.Origin?.ToString() ?? "", false, allow => host.Main(() =>
             {
                 if (allow == true)
                 {

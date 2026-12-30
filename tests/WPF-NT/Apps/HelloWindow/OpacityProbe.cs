@@ -14,7 +14,8 @@ namespace WpfNt.Apps.HelloWindow;
 /// Whole-window opacity on a real desktop (<c>HELLO_OPACITY=1</c>; the scripts' <c>opacity</c> part): a red backdrop
 /// window, a blue window with <c>Opacity</c> 0.5 over it (then 0.25, then 1), a window opened and closed with Motion's
 /// <c>window-open</c> and <c>window-close</c> (stretched to 3 seconds so that a script samples several frames), and a
-/// popup with half-transparent content over the backdrop. Each phase prints <c>PHASE name</c> and the screen points
+/// popup with half-transparent content over the backdrop; with <c>HELLO_OPACITY_TRANSPARENT=1</c> also a window with
+/// <c>AllowsTransparency</c>, then resized. Each phase prints <c>PHASE name</c> and the screen points
 /// (device pixels) the script reads: <c>AT name x y</c>. The application exits after the last phase.
 /// <para>
 /// A phase is held for a fixed time (<c>HELLO_OPACITY_HOLD_MS</c>), or, with <c>HELLO_OPACITY_SYNC</c> naming a file,
@@ -198,6 +199,55 @@ internal static class OpacityProbe
             popup!.IsOpen = false;
             After(TimeSpan.FromMilliseconds(1000), Next);
         }));
+
+        // AllowsTransparency: only what the window draws shows (an opaque and a half-transparent square), also after a resize.
+        if (Environment.GetEnvironmentVariable("HELLO_OPACITY_TRANSPARENT") == "1")
+        {
+            Window? transparent = null;
+            void PrintTransparent(string suffix)
+            {
+                Print($"AT TransparentEmpty{suffix} " + Screen(transparent!, transparent!.ActualWidth - 20, 20));
+                Print($"AT TransparentHalf{suffix} " + Screen(transparent, transparent.ActualWidth / 2, transparent.ActualHeight / 2));
+                Print($"AT TransparentOpaque{suffix} " + Screen(transparent, transparent.ActualWidth - 50, transparent.ActualHeight - 50));
+            }
+
+            steps.Enqueue(("transparent", () =>
+            {
+                transparent = Over("WPF NT opacity transparent", 1);
+                transparent.WindowStyle = WindowStyle.None;
+                transparent.AllowsTransparency = true;
+                transparent.Background = Brushes.Transparent;
+                transparent.Content = new Grid
+                {
+                    Children =
+                    {
+                        new Border { Width = 100, Height = 100, Background = s_blue, Opacity = 0.5 },
+                        new Border { Width = 100, Height = 100, Background = s_blue, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Bottom },
+                    },
+                };
+                transparent.ContentRendered += (_, _) => After(TimeSpan.FromMilliseconds(1200), () =>
+                {
+                    PrintTransparent("");
+                    Hold("transparent");
+                });
+                transparent.Show();
+            }));
+            steps.Enqueue(("transparent-resized", () =>
+            {
+                transparent!.Width = 500;
+                transparent.Height = 300;
+                After(TimeSpan.FromMilliseconds(1200), () =>
+                {
+                    PrintTransparent("Resized");
+                    Hold("transparent-resized");
+                });
+            }));
+            steps.Enqueue(("transparent-closed", () =>
+            {
+                transparent!.Close();
+                After(TimeSpan.FromMilliseconds(1000), Next);
+            }));
+        }
 
         backdrop.ContentRendered += (_, _) => After(TimeSpan.FromMilliseconds(1500), () =>
         {

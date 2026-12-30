@@ -125,14 +125,15 @@ namespace MS.Internal.WpfNt.Composition
         /// <summary>Renders into a new premultiplied surface of the given size and returns it as a texture.</summary>
         internal ImageTexture RenderToTexture(int width, int height, Action<RenderWalker> draw)
         {
-            byte[] pixels = GC.AllocateArray<byte>(checked(width * height * 4), pinned: true);
+            byte[] pixels = _surface.OnGpu ? null : GC.AllocateArray<byte>(checked(width * height * 4), pinned: true);
+            RenderSurface surface = pixels is null ? new RenderSurface(width, height) : new RenderSurface(pixels, width, height, width * 4);
             if (_depth < MaxDepth)
             {
-                var inner = new RenderWalker(new RenderSurface(pixels, width, height, width * 4), _depth + 1) { BitmapScalingMode = BitmapScalingMode, TextRenderingMode = TextRenderingMode, Multisample3D = Multisample3D };
+                var inner = new RenderWalker(surface, _depth + 1) { BitmapScalingMode = BitmapScalingMode, TextRenderingMode = TextRenderingMode, Multisample3D = Multisample3D };
                 draw(inner);
             }
 
-            return ImageTexture.FromPremultipliedBytes(pixels, width, height);
+            return pixels is null ? ImageTexture.FromSurface(surface) : ImageTexture.FromPremultipliedBytes(pixels, width, height);
         }
 
         /// <summary>
@@ -568,7 +569,7 @@ namespace MS.Internal.WpfNt.Composition
 
             int x0 = (int)Math.Floor(device.Left), y0 = (int)Math.Floor(device.Top);
             int x1 = (int)Math.Ceiling(device.Right), y1 = (int)Math.Ceiling(device.Bottom);
-            Layer layer = Layer.Rent(x0, y0, x1 - x0, y1 - y0);
+            Layer layer = Layer.Rent(x0, y0, x1 - x0, y1 - y0, _surface.OnGpu);
             Viewport3DRenderer.Render(this, visual, transform * new Matrix(1, 0, 0, 1, -x0, -y0), layer, Multisample3D);
             _surface.FillPolygon(WpfPath.Rectangle(viewport).Transformed(transform).ToPolygon(Tolerance), new SaturatingLayerPaint(layer, opacity, _surface), antialias: false);
             layer.Release();
@@ -669,7 +670,7 @@ namespace MS.Internal.WpfNt.Composition
                 return null;
             }
 
-            var frame = new LayerFrame(Layer.Rent(x0, y0, x1 - x0, y1 - y0), _surface, mask, maskBounds, maskTransform, effect, scale, opacity);
+            var frame = new LayerFrame(Layer.Rent(x0, y0, x1 - x0, y1 - y0, _surface.OnGpu), _surface, mask, maskBounds, maskTransform, effect, scale, opacity);
             _surface = frame.Layer.Surface;
             return frame;
         }
@@ -698,7 +699,7 @@ namespace MS.Internal.WpfNt.Composition
                 }
 
                 // The mask brush painted over the content bounds; its alpha scales the layer.
-                Layer mask = Layer.Rent(layer.X, layer.Y, layer.Width, layer.Height);
+                Layer mask = Layer.Rent(layer.X, layer.Y, layer.Width, layer.Height, layer.Pixels is null);
                 _surface = mask.Surface;
                 Matrix maskTransform = frame.MaskTransform * Shift(frame);
                 FillWith(frame.Mask, WpfPath.Rectangle(frame.MaskBounds).Transformed(maskTransform).ToPolygon(Tolerance), frame.MaskBounds, maskTransform, 1);
@@ -1197,7 +1198,7 @@ namespace MS.Internal.WpfNt.Composition
         /// </summary>
         private void FillWithImage(Engine.Polygon polygon, ImagePaint paint)
         {
-            if (Acceleration.IsOn && paint.CanResample)
+            if (Acceleration.IsOn && !_surface.OnGpu && paint.CanResample)
             {
                 System.Drawing.Rectangle area = DeviceBounds(polygon);
                 if ((long)area.Width * area.Height >= Acceleration.MinimumPixels)

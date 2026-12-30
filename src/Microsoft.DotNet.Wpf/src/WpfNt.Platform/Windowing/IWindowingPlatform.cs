@@ -513,6 +513,20 @@ public interface IPlatformSurface
     void Present(ReadOnlySpan<byte> pixels, int width, int height, int stride, ReadOnlySpan<PixelRect> dirty) => Present(pixels, width, height, stride);
 }
 
+/// <summary>
+/// A surface that shows frames directly from the GPU, without a copy to memory, while System.Drawing.Managed's optional
+/// GPU package holds their pixels there.
+/// </summary>
+public interface IPlatformGpuSurface : IPlatformSurface
+{
+    /// <summary>Shows a whole frame of the window's size, if its pixels are on the GPU. The renderer's thread calls it.</summary>
+    /// <returns>
+    /// What happened: after <see cref="System.Drawing.Imaging.PresentResult.InMemory"/> the frame is still to be presented
+    /// as pixels, and completely when the one before it was shown from the GPU.
+    /// </returns>
+    System.Drawing.Imaging.PresentResult Present(System.Drawing.Bitmap frame);
+}
+
 /// <summary>The standard cursors.</summary>
 public enum PlatformCursor
 {

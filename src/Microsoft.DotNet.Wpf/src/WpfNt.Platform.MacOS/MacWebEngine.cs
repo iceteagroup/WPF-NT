@@ -229,6 +229,9 @@ internal sealed unsafe class MacWebView : IPlatformWebView
     private PlatformWebSettings _settings = new();
     private bool _disposed;
 
+    // The decision handlers of permission requests that wait for their answer (main thread).
+    private readonly HashSet<nint> _permissions = new();
+
     internal MacWebView(MacWebContext context, IPlatformWebViewClient client)
     {
         _context = context;
@@ -279,6 +282,8 @@ internal sealed unsafe class MacWebView : IPlatformWebView
             ObjC.AddMethod(cls, "webViewWebContentProcessDidTerminate:", (delegate* unmanaged<nint, nint, nint, void>)&ProcessTerminated, "v@:@");
             ObjC.AddMethod(cls, "webView:didReceiveAuthenticationChallenge:completionHandler:", (delegate* unmanaged<nint, nint, nint, nint, nint, void>)&AuthenticationChallenge, "v@:@@@?");
             ObjC.AddMethod(cls, "webView:createWebViewWithConfiguration:forNavigationAction:windowFeatures:", (delegate* unmanaged<nint, nint, nint, nint, nint, nint, nint>)&CreateWebView, "@@:@@@@");
+            // macOS 12; earlier versions never ask it.
+            ObjC.AddMethod(cls, "webView:requestMediaCapturePermissionForOrigin:initiatedByFrame:type:decisionHandler:", (delegate* unmanaged<nint, nint, nint, nint, nint, nint, nint, void>)&RequestMediaCapturePermission, "v@:@@@q@?");
             ObjC.AddMethod(cls, "webViewDidClose:", (delegate* unmanaged<nint, nint, nint, void>)&DidClose, "v@:@");
             ObjC.AddMethod(cls, "userContentController:didReceiveScriptMessage:", (delegate* unmanaged<nint, nint, nint, nint, void>)&ScriptMessage, "v@:@@");
             ObjC.AddMethod(cls, "webView:startURLSchemeTask:", (delegate* unmanaged<nint, nint, nint, nint, void>)&StartSchemeTask, "v@:@@");
@@ -453,6 +458,51 @@ internal sealed unsafe class MacWebView : IPlatformWebView
         });
     }
 
+    /// <summary>
+    /// A page asks for the microphone, the camera or both (<c>WKMediaCaptureType</c>). The answer is a
+    /// <c>WKPermissionDecision</c>; the default, prompt, is WebKit's own without this method.
+    /// </summary>
+    [UnmanagedCallersOnly]
+    private static void RequestMediaCapturePermission(nint self, nint sel, nint webView, nint origin, nint frame, nint type, nint handler)
+    {
+        nint block = ObjCBlock.Copy(handler);
+        if (From(self) is not { } view)
+        {
+            AnswerPermission(block, false);
+            return;
+        }
+
+        string host = ObjC.ToManagedString(ObjC.Send(origin, "host")) ?? "";
+        string protocol = ObjC.ToManagedString(ObjC.Send(origin, "protocol")) ?? "https";
+        nint port = ObjC.Send(origin, "port");
+        PlatformWebPermission[] kinds = type switch
+        {
+            0 => new[] { PlatformWebPermission.Camera },
+            1 => new[] { PlatformWebPermission.Microphone },
+            _ => PlatformWebPermissions.MicrophoneAndCamera,
+        };
+        view._permissions.Add(block);
+        bool answered = false;
+        PlatformWebPermissions.Ask(view._client, kinds, protocol + "://" + host + (port > 0 ? ":" + port : "") + "/", false, allow =>
+        {
+            // WebKit wants exactly one answer; Dispose denies what is still open.
+            if (!answered && !view._disposed)
+            {
+                answered = true;
+                view._permissions.Remove(block);
+                AnswerPermission(block, allow);
+            }
+        });
+    }
+
+    private static void AnswerPermission(nint block, bool? allow)
+    {
+        // WKPermissionDecisionPrompt, Grant, Deny
+        nint decision = allow switch { null => 0, true => 1, false => 2 };
+        ((delegate* unmanaged<nint, nint, void>)ObjCBlock.InvokeOf(block))(block, decision);
+        ObjCBlock.Release(block);
+    }
+
     [UnmanagedCallersOnly]
     private static nint CreateWebView(nint self, nint sel, nint webView, nint configuration, nint action, nint features)
     {
@@ -494,7 +544,11 @@ internal sealed unsafe class MacWebView : IPlatformWebView
     {
         if (From(self) is { } view && ObjC.ToManagedString(ObjC.Send(message, "body")) is { } text)
         {
-            NativeWebScripts.HandleBridgeMessage(text, view._client, view._nextNavigation, view._settings.WebMessageEnabled);
+            // The sender as WebKit knows it (the page's own claim can be anything): the shown page for the main frame, none
+            // for a frame inside it.
+            bool mainFrame = ObjC.SendBool(ObjC.Send(message, "frameInfo"), "isMainFrame");
+            string source = mainFrame ? UrlString(ObjC.Send(view._webView, "URL")) : "";
+            NativeWebScripts.HandleBridgeMessage(text, view._client, view._nextNavigation, view._settings.WebMessageEnabled, source);
         }
     }
 
@@ -779,6 +833,12 @@ internal sealed unsafe class MacWebView : IPlatformWebView
         }
 
         _disposed = true;
+        foreach (nint block in _permissions)
+        {
+            AnswerPermission(block, false);
+        }
+
+        _permissions.Clear();
         ObjC.Send(_webView, "removeObserver:forKeyPath:", _delegate, ObjC.NSString("title"));
         ObjC.Send(_webView, "removeObserver:forKeyPath:", _delegate, ObjC.NSString("URL"));
         ObjC.Send(_contentManager, "removeScriptMessageHandlerForName:", ObjC.NSString(MessageHandler));

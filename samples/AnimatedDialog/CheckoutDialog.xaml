@@ -1,0 +1,102 @@
+<!-- Copyright (c) Ice Tea Group LLC. Licensed under the MIT license. -->
+<Window x:Class="AnimatedDialog.CheckoutDialog" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Width="960" Height="640" WindowStyle="None" AllowsTransparency="True" Background="Transparent" ResizeMode="NoResize"
+        ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
+        FontFamily="/AnimatedDialog;component/fonts/#Inter" UseLayoutRounding="True" Title="Checkout" TextOptions.TextFormattingMode="Ideal">
+  <Window.Resources>
+    <Style x:Key="Field" TargetType="TextBox">
+      <Setter Property="FontSize" Value="15"/><Setter Property="Foreground" Value="#1B1D2A"/><Setter Property="Height" Value="38"/>
+      <Setter Property="CaretBrush" Value="#5B5BF6"/>
+      <Setter Property="Template"><Setter.Value>
+        <ControlTemplate TargetType="TextBox">
+          <Border x:Name="B" CornerRadius="9" Background="#F3F4F9" BorderBrush="#E2E4EE" BorderThickness="1.5" Motion.Transition="BorderBrush 180ms, Background 180ms">
+            <ScrollViewer x:Name="PART_ContentHost" Margin="9,0" VerticalAlignment="Center"/>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="#6A5CFF"/><Setter TargetName="B" Property="Background" Value="White"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style x:Key="Cap" TargetType="TextBlock"><Setter Property="FontSize" Value="11.5"/><Setter Property="Foreground" Value="#7A7F94"/><Setter Property="Margin" Value="2,0,0,5"/></Style>
+    <Style x:Key="OnCard" TargetType="TextBlock"><Setter Property="Foreground" Value="White"/></Style>
+  </Window.Resources>
+  <Grid Height="540">
+    <Border x:Name="Dialog" Width="400" Height="500" CornerRadius="20" Background="White">
+      <Border.Effect><DropShadowEffect BlurRadius="60" ShadowDepth="18" Direction="270" Opacity="0.35" Color="#0A1030"/></Border.Effect>
+      <Motion.Enter>
+        <MotionAnimation Duration="950ms" Delay="250ms" Fill="Both" Perspective="1300">
+          <MotionKeyframe At="0" RotateX="82" Y="60" Scale="0.8" Opacity="0" Easing="cubic-bezier(.16,.9,.3,1)"/>
+          <MotionKeyframe At="0.5" RotateX="-13" Y="0" Scale="1" Opacity="1" Easing="ease-in-out"/>
+          <MotionKeyframe At="0.76" RotateX="5" Easing="ease-in-out"/>
+          <MotionKeyframe At="1" RotateX="0" Y="0" Scale="1" Opacity="1"/>
+        </MotionAnimation>
+      </Motion.Enter>
+      <Grid Margin="30,24,30,26">
+        <Grid x:Name="Form">
+          <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+          <DockPanel Margin="0,0,0,16" Motion.Enter="fade-in-up 420ms ease-out 650ms both">
+            <TextBlock DockPanel.Dock="Right" Text="$1,264.25" FontSize="19" FontWeight="SemiBold" Foreground="#5B4DF0" VerticalAlignment="Center"/>
+            <TextBlock Text="Checkout" FontSize="19" FontWeight="Bold" Foreground="#1B1D2A"/>
+          </DockPanel>
+          <Grid x:Name="Card" Grid.Row="1" Width="316" Height="188" Motion.Enter="fade-in-up 600ms cubic-bezier(.2,.9,.3,1.4) 750ms both">
+            <Border x:Name="Front" CornerRadius="16">
+              <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#7B5CFF"/><GradientStop Color="#C04DF5" Offset=".55"/><GradientStop Color="#FF6FA5" Offset="1"/></LinearGradientBrush></Border.Background>
+              <Grid>
+                <Grid ClipToBounds="True"><Ellipse Width="260" Height="260" Fill="#1CFFFFFF" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-130,-60,0"/></Grid>
+                <Grid Margin="22,20">
+                  <Border Width="42" Height="31" CornerRadius="6" HorizontalAlignment="Left" VerticalAlignment="Top">
+                    <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#FFE9A8"/><GradientStop Color="#E0AE4A" Offset="1"/></LinearGradientBrush></Border.Background>
+                    <Path Stroke="#80805A10" StrokeThickness="1" Data="M0,10 H14 M0,21 H14 M28,10 H42 M28,21 H42 M14,0 V31 M28,0 V31"/>
+                  </Border>
+                  <TextBlock Style="{StaticResource OnCard}" Text="northwind" FontSize="17" FontWeight="Bold" HorizontalAlignment="Right"/>
+                  <TextBlock x:Name="CardNumber" Style="{StaticResource OnCard}" Text="•••• •••• •••• ••••" FontSize="21" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,22,0,0"/>
+                  <TextBlock x:Name="CardName" Style="{StaticResource OnCard}" Text="CARDHOLDER" FontSize="12" Opacity=".9" VerticalAlignment="Bottom"/>
+                  <TextBlock Style="{StaticResource OnCard}" Text="12/29" FontSize="12" Opacity=".9" VerticalAlignment="Bottom" HorizontalAlignment="Right"/>
+                </Grid>
+              </Grid>
+            </Border>
+            <Border x:Name="Back" CornerRadius="16" Opacity="0">
+              <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#FF6FA5"/><GradientStop Color="#C04DF5" Offset=".45"/><GradientStop Color="#7B5CFF" Offset="1"/></LinearGradientBrush></Border.Background>
+              <Grid>
+                <Rectangle Height="38" Fill="#E0181428" VerticalAlignment="Top" Margin="0,24,0,0"/>
+                <Border Height="34" Margin="22,18,22,0" Background="#F4FFFFFF" CornerRadius="5">
+                  <TextBlock x:Name="CardCvv" Text="•••" FontSize="16" FontWeight="SemiBold" Foreground="#1B1D2A" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,14,0"/>
+                </Border>
+                <TextBlock Style="{StaticResource OnCard}" Text="CVV" FontSize="11" Opacity=".85" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,24,28"/>
+              </Grid>
+            </Border>
+          </Grid>
+          <StackPanel Grid.Row="2" Margin="0,20,0,0">
+            <StackPanel Motion.Enter="fade-in-up 420ms ease-out 900ms both">
+              <TextBlock Style="{StaticResource Cap}" Text="Card number"/><TextBox x:Name="Number" Style="{StaticResource Field}"/>
+            </StackPanel>
+            <Grid Margin="0,12,0,0" Motion.Enter="fade-in-up 420ms ease-out 990ms both">
+              <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition Width="96"/></Grid.ColumnDefinitions>
+              <StackPanel><TextBlock Style="{StaticResource Cap}" Text="Name on card"/><TextBox x:Name="Holder" Style="{StaticResource Field}"/></StackPanel>
+              <StackPanel Grid.Column="2"><TextBlock Style="{StaticResource Cap}" Text="CVV"/><TextBox x:Name="Cvv" MaxLength="3" Style="{StaticResource Field}"/></StackPanel>
+            </Grid>
+          </StackPanel>
+        </Grid>
+        <Grid x:Name="PayHost" VerticalAlignment="Bottom" Height="46" Motion.Enter="fade-in-up 420ms ease-out 1080ms both">
+          <Button x:Name="Pay" Width="340" Height="46" Cursor="Hand" Motion.Press="press" Click="OnPay">
+            <Button.Template><ControlTemplate TargetType="Button">
+              <Grid>
+                <Border x:Name="Shape" CornerRadius="23"><Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#6A5CFF"/><GradientStop Color="#B24DF5" Offset="1"/></LinearGradientBrush></Border.Background></Border>
+                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+              </Grid></ControlTemplate></Button.Template>
+            <TextBlock x:Name="PayText" Text="Pay $1,264.25" FontSize="15" FontWeight="SemiBold" Foreground="White"/>
+          </Button>
+          <Path x:Name="Spinner" Width="46" Height="46" Opacity="0" IsHitTestVisible="False" Stroke="White" StrokeThickness="3" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M23,11 A12,12 0 1 1 11,23"/>
+        </Grid>
+      </Grid>
+    </Border>
+    <!-- Success -->
+    <Ellipse x:Name="Burst" Width="46" Height="46" Opacity="0" IsHitTestVisible="False"><Ellipse.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#3DDC84"/><GradientStop Color="#0FA968" Offset="1"/></LinearGradientBrush></Ellipse.Fill></Ellipse>
+    <Path x:Name="Check" Opacity="0" Width="120" Height="120" Margin="0,0,0,90" Stroke="White" StrokeThickness="10" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Data="M34,62 L53,81 L88,42" StrokeDashArray="7.95 20" StrokeDashOffset="7.95"/>
+    <StackPanel x:Name="Done" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,130,0,0" Visibility="Collapsed">
+      <TextBlock x:Name="Done1" Text="Payment complete" FontSize="24" FontWeight="Bold" Foreground="#1B1D2A" HorizontalAlignment="Center" Motion.Enter="fade-in-up 420ms ease-out both"/>
+      <TextBlock x:Name="Done2" Text="Order #11077 is on its way" FontSize="14" Foreground="#7A7F94" HorizontalAlignment="Center" Margin="0,8,0,0" Motion.Enter="fade-in-up 420ms ease-out 90ms both"/>
+    </StackPanel>
+    <Canvas x:Name="Confetti" IsHitTestVisible="False"/>
+  </Grid>
+</Window>

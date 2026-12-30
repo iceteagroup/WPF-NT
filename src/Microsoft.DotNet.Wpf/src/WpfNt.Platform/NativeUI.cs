@@ -43,6 +43,7 @@ public static class NativeUI
     private static string? s_webView;
     private static NativeUIRemoteFiles? s_remoteFiles;
     private static bool? s_mcpNativeDialogs;
+    private static bool? s_webViewSandbox;
 
     /// <summary>
     /// Message boxes and file dialogs outside Win32: the platform's (Windows, macOS, the XDG desktop portal on Linux,
@@ -111,6 +112,19 @@ public static class NativeUI
     {
         get => s_mcpNativeDialogs ??= Read("Mcp.NativeDialogs") is { } value && (value == "1" || bool.TryParse(value, out bool on) && on);
         set => s_mcpNativeDialogs = value;
+    }
+
+    /// <summary>
+    /// Whether WebKitGTK, the web engine on Linux, runs web pages in its sandbox (bubblewrap): <see langword="false"/> by
+    /// default, as WebKitGTK 4.1's own default. The sandbox needs unprivileged user namespaces, which Ubuntu 24.04 does not
+    /// allow: where it cannot start, web views then fail with an error that says so (docs/WEBVIEW.md). Set it before the
+    /// first web view. The system web views of Windows, macOS, iOS and Android always have their own sandbox.
+    /// <c>WpfNt.WebViewSandbox</c>, <c>WPFNT_WEBVIEWSANDBOX</c>.
+    /// </summary>
+    public static bool WebViewSandbox
+    {
+        get => s_webViewSandbox ??= Read("WebViewSandbox") is { } value && (value == "1" || bool.TryParse(value, out bool on) && on);
+        set => s_webViewSandbox = value;
     }
 
     private static NativeUIMode ReadMode(string feature)
