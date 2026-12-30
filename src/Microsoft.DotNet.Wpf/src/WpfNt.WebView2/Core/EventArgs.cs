@@ -251,16 +251,19 @@ public class CoreWebView2PermissionRequestedEventArgs : EventArgs
         IsUserInitiated = isUserInitiated;
     }
 
-    /// <summary>Gets the URI of the page.</summary>
+    /// <summary>Gets the origin of the page (<c>https://example.com/</c>).</summary>
     public string Uri { get; }
 
     /// <summary>Gets the permission.</summary>
     public CoreWebView2PermissionKind PermissionKind { get; }
 
-    /// <summary>Gets whether a user gesture asked.</summary>
+    /// <summary>Gets whether a user gesture asked; false where the engine does not tell.</summary>
     public bool IsUserInitiated { get; }
 
-    /// <summary>Gets or sets the answer; <see cref="CoreWebView2PermissionState.Default"/> denies.</summary>
+    /// <summary>
+    /// Gets or sets the answer; <see cref="CoreWebView2PermissionState.Default"/> is the engine's own: WebKitGTK and Android
+    /// deny, WKWebView asks the user.
+    /// </summary>
     public CoreWebView2PermissionState State { get; set; }
 
     /// <summary>Gets or sets whether the request was handled.</summary>

@@ -207,6 +207,7 @@ internal static unsafe class WebKitApi
     internal static delegate* unmanaged<nint, int, void> webkit_settings_set_enable_javascript;
     internal static delegate* unmanaged<nint, int, void> webkit_settings_set_enable_developer_extras;
     internal static delegate* unmanaged<nint, int> webkit_settings_get_enable_developer_extras;
+    internal static delegate* unmanaged<nint, int, void> webkit_settings_set_enable_media_stream;
     internal static delegate* unmanaged<nint, byte*, void> webkit_settings_set_user_agent;
     internal static delegate* unmanaged<nint, byte*> webkit_settings_get_user_agent;
     internal static delegate* unmanaged<nint, double, void> webkit_web_view_set_zoom_level;
@@ -491,6 +492,7 @@ internal static unsafe class WebKitApi
             webkit_settings_set_enable_javascript = (delegate* unmanaged<nint, int, void>)Get(webkit, "webkit_settings_set_enable_javascript");
             webkit_settings_set_enable_developer_extras = (delegate* unmanaged<nint, int, void>)Get(webkit, "webkit_settings_set_enable_developer_extras");
             webkit_settings_get_enable_developer_extras = (delegate* unmanaged<nint, int>)Get(webkit, "webkit_settings_get_enable_developer_extras");
+            webkit_settings_set_enable_media_stream = (delegate* unmanaged<nint, int, void>)Get(webkit, "webkit_settings_set_enable_media_stream");
             webkit_settings_set_user_agent = (delegate* unmanaged<nint, byte*, void>)Get(webkit, "webkit_settings_set_user_agent");
             webkit_settings_get_user_agent = (delegate* unmanaged<nint, byte*>)Get(webkit, "webkit_settings_get_user_agent");
             webkit_web_view_set_zoom_level = (delegate* unmanaged<nint, double, void>)Get(webkit, "webkit_web_view_set_zoom_level");
