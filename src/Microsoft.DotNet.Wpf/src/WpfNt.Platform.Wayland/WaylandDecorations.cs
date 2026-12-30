@@ -90,6 +90,8 @@ internal sealed unsafe class WaylandDecorations : IDisposable
     /// <summary>Something the decorations show changed (size, title, state, activation, scale): drawn at the next commit.</summary>
     internal void Invalidate() => _dirty = true;
 
+    internal bool IsDirty => _dirty;
+
     /// <summary>Places the decorations around the content (applied with the content's next commit).</summary>
     internal void Update()
     {
