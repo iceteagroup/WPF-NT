@@ -492,7 +492,8 @@ internal sealed class AndroidWebViewHost : IPlatformWebView
         {
             if (message is not null && message.StartsWith(BridgePrefix, StringComparison.Ordinal))
             {
-                NativeWebScripts.HandleBridgeMessage(message.Substring(BridgePrefix.Length), host._client, host._currentNavigation, host._settings.WebMessageEnabled);
+                // url: the page that asked, as the WebView knows it (the page's own claim can be anything).
+                NativeWebScripts.HandleBridgeMessage(message.Substring(BridgePrefix.Length), host._client, host._currentNavigation, host._settings.WebMessageEnabled, url ?? "");
                 result?.Confirm(string.Empty);
                 return true;
             }
