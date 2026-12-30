@@ -25,5 +25,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\WpfNt.Platform\WpfNt.Platform.csproj" />
+    <!-- SDM's WindowPresenter (IPlatformGpuSurface): compiled against only, as in WpfNt.Platform. -->
+    <PackageReference Include="IceTeaGroup.SystemDrawing-NT" Version="$(SystemDrawingNtVersion)" IncludeAssets="compile" PrivateAssets="all" />
   </ItemGroup>
 </Project>

@@ -119,7 +119,7 @@ type names, member names, signatures and enum values.
 | `CoreWebView2` other | `Settings`, `CookieManager`, `Profile`, `Environment`, `OpenDevToolsWindow` (WebKit's Web Inspector on Linux; see "Developer tools"), `CapturePreviewAsync` (PNG, frame-presenting engines), `CallDevToolsProtocolMethodAsync` for `Browser.getVersion` and `Runtime.evaluate`, `TrySuspendAsync` (false), `Resume`, `BrowserProcessId` | `OpenDevToolsWindow` on macOS, iOS and Android (no API opens the inspector from code: throws, see "Developer tools"), `CallDevToolsProtocolMethodAsync` for other methods and `GetDevToolsProtocolEventReceiver` (no Chrome DevTools Protocol), `PrintToPdfAsync`, `OpenTaskManagerWindow`, `CapturePreviewAsync` with JPEG |
 | `CoreWebView2Settings` | `IsScriptEnabled`, `IsWebMessageEnabled`, `AreDevToolsEnabled` (true by default; see "Developer tools"), `UserAgent`, `IsZoomControlEnabled`, `AreBrowserAcceleratorKeysEnabled` (F12 and Ctrl+Shift+I in the WPF control) | Kept without effect: `AreDefaultContextMenusEnabled` (no engine context menu in WPF NT's WebKitGTK views either way), `AreDefaultScriptDialogsEnabled`, `IsStatusBarEnabled`, `AreHostObjectsAllowed`, `IsBuiltInErrorPageEnabled` (the engine's error page shows), `IsPasswordAutosaveEnabled`, `IsGeneralAutofillEnabled`, `IsPinchZoomEnabled`, `IsSwipeNavigationEnabled` |
 | `CoreWebView2CookieManager`, `CoreWebView2Cookie` | `CreateCookie`, `CopyCookie`, `CreateCookieWithSystemNetCookie`, `GetCookiesAsync` (all cookies for an empty URI), `AddOrUpdateCookie`, `DeleteCookie`, `DeleteCookies`, `DeleteCookiesWithDomainAndPath`, `DeleteAllCookies`; `Name`, `Value`, `Domain`, `Path`, `Expires`, `IsHttpOnly`, `SameSite`, `IsSecure`, `IsSession`, `ToSystemNetCookie` | Android's cookie store reports names and values only |
-| Event arguments | `CoreWebView2NavigationStartingEventArgs`, `...NavigationCompletedEventArgs`, `...ContentLoadingEventArgs`, `...SourceChangedEventArgs`, `...DOMContentLoadedEventArgs`, `...WebMessageReceivedEventArgs`, `...WebResourceRequestedEventArgs`, `...NewWindowRequestedEventArgs`, `...PermissionRequestedEventArgs` (`State` Default denies), `...BasicAuthenticationRequestedEventArgs` (HTTP basic and digest), `...ProcessFailedEventArgs` (the web content process: `RenderProcessExited`, reason crashed, out of memory, terminated), `...InitializationCompletedEventArgs`, `CoreWebView2Deferral` | |
+| Event arguments | `CoreWebView2NavigationStartingEventArgs`, `...NavigationCompletedEventArgs`, `...ContentLoadingEventArgs`, `...SourceChangedEventArgs`, `...DOMContentLoadedEventArgs`, `...WebMessageReceivedEventArgs`, `...WebResourceRequestedEventArgs`, `...NewWindowRequestedEventArgs`, `...PermissionRequestedEventArgs` (see [Permissions](#permissions)), `...BasicAuthenticationRequestedEventArgs` (HTTP basic and digest), `...ProcessFailedEventArgs` (the web content process: `RenderProcessExited`, reason crashed, out of memory, terminated), `...InitializationCompletedEventArgs`, `CoreWebView2Deferral` | |
 
 The WPF control `Microsoft.Web.WebView2.Wpf.WebView2` derives from `HwndHost`, as Microsoft's (applications override
 its members and call `HwndHost`'s through it), and implements `IWebView2`, as Microsoft's, so its members are
@@ -138,6 +138,50 @@ IceTeaGroup.WinForms-NT package (eng/WPF-NT/WinFormsNt.targets).
 
 Diagnostics: `WPFNT_WEBVIEW_TRACE=1` writes navigation decisions, resource requests, unsupported DevTools protocol
 calls and `OpenDevToolsWindow` calls ignored because `AreDevToolsEnabled` is false to standard error.
+
+### Permissions
+
+`CoreWebView2.PermissionRequested` lets the application allow or deny what a page asks for: the clipboard
+(`navigator.clipboard.read`), the microphone and the camera (`getUserMedia`), the location, notifications.
+
+```csharp
+webView.CoreWebView2.PermissionRequested += async (_, e) =>
+{
+    if (e.Uri != "https://editor.example.com/")
+        return;                                     // Default: the engine decides
+    if (e.PermissionKind == CoreWebView2PermissionKind.ClipboardRead)
+        e.State = CoreWebView2PermissionState.Allow;
+    else if (e.PermissionKind is CoreWebView2PermissionKind.Microphone or CoreWebView2PermissionKind.Camera)
+    {
+        using CoreWebView2Deferral deferral = e.GetDeferral();
+        e.State = await AskUserAsync(e.PermissionKind)   // a dialog of the application
+            ? CoreWebView2PermissionState.Allow : CoreWebView2PermissionState.Deny;
+    }
+};
+```
+
+- The event is raised on the UI thread, with the page's origin in `Uri`. The answer is read when the handlers return, or
+  when the deferral completes (on any thread). Each request is answered once; closing the view denies those that wait.
+- Without a handler, or with `State` left at `Default`, the engine does what it does without the event.
+- A page that asks for the microphone and the camera together raises `Microphone`, then, if that was allowed, `Camera`:
+  it gets them only if both are allowed.
+- A page asks only from a secure address (https, `localhost`, or a scheme registered with `TreatAsSecure`): not the HTML
+  of `NavigateToString`.
+- Per engine:
+  - **Linux (WebKitGTK).** Without an answer every request is denied. The clipboard needs WebKitGTK 2.42 or later
+    (earlier versions deny it without asking) and a user gesture: call `navigator.clipboard.read()` in a click
+    handler. The page's scripts stand still until the request is answered, so show a dialog, but don't wait for the
+    page. A page may read what it copied itself without a request. The microphone and the camera need GStreamer's
+    capture plugins (`gstreamer1.0-plugins-good`, `-bad` on Debian and Ubuntu). For a request of an `<iframe>`,
+    `Uri` is the top page's: WebKitGTK doesn't tell the frame's.
+  - **macOS (WKWebView).** The microphone and the camera, on macOS 12 and later; Default shows WebKit's own prompt. The
+    application's `Info.plist` needs `NSMicrophoneUsageDescription` and `NSCameraUsageDescription`: macOS ends an
+    application that captures without them, and it asks the user once for the application as well. WebKit has no public
+    API for the clipboard: it decides itself (it shows its Paste button), and the event is not raised for it.
+  - **Android.** The microphone and the camera only; Default denies. The
+    application needs the matching Android permission too.
+  - **iOS.** Requests are not forwarded: the event is not raised, and WebKit decides.
+  - **Windows.** Applications use Microsoft's WebView2, with its own event and prompt.
 
 ### Developer tools
 

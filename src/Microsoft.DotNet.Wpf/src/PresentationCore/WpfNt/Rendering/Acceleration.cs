@@ -47,10 +47,21 @@ namespace MS.Internal.WpfNt.Rendering
 
         private static void Blur(Layer layer, int radius, byte[] alpha)
         {
+            float deviation = radius / 3f;
+            if (alpha is null && layer.Surface.TryBlur(deviation, null))
+            {
+                return;
+            }
+
+            if (layer.Pixels is null)
+            {
+                BlurMemory(layer, deviation, alpha);
+                return;
+            }
+
             // A layer's pixels are pinned.
             IntPtr pixels = Marshal.UnsafeAddrOfPinnedArrayElement(layer.Pixels, 0);
             int stride = layer.Width * 4;
-            float deviation = radius / 3f;
             AcceleratorTiming timing = default;
             if (PixelAccelerator.Current?.TryBlur(new BlurJob(pixels, stride, new Size(layer.Width, layer.Height), deviation, BlurEdge.Transparent, alpha), AcceleratorMode.Default, out timing) != true)
             {
@@ -66,6 +77,23 @@ namespace MS.Internal.WpfNt.Rendering
             }
 
             timing.Stop();
+        }
+
+        // The layer of a surface on the GPU that has its pixels in memory: it is small, or was drawn there.
+        private static void BlurMemory(Layer layer, float deviation, byte[] alpha)
+        {
+            var area = new Rectangle(0, 0, layer.Width, layer.Height);
+            Span<byte> pixels = MemoryMarshal.AsBytes(layer.Texels);
+            byte[] copy = pixels.ToArray();
+            if (alpha is null)
+            {
+                GaussianBlur.BlurPArgb(copy, layer.Width * 4, area, deviation, deviation, BlurEdge.Transparent);
+                copy.CopyTo(pixels);
+            }
+            else
+            {
+                GaussianBlur.BlurAlpha(copy, layer.Width * 4, area, deviation, deviation, BlurEdge.Transparent, alpha);
+            }
         }
 
         /// <summary>Samples an image bilinearly for every pixel of a device rectangle (transparent outside the image).</summary>

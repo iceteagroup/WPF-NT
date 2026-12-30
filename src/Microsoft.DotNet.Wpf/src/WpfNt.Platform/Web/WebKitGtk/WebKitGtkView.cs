@@ -27,6 +27,7 @@ internal sealed unsafe class WebKitGtkView : IPlatformWebView
     private readonly GCHandle _self;
     private readonly Dictionary<string, nint> _userScripts = new();
     private readonly HashSet<nint> _requests = new();     // of the custom schemes, not answered yet (GTK thread)
+    private readonly HashSet<PermissionRequest> _permissions = new(); // not answered yet (GTK thread)
     private readonly object _frameLock = new();
     private nint _window;
     private nint _view;
@@ -103,6 +104,9 @@ internal sealed unsafe class WebKitGtkView : IPlatformWebView
         // right after, this keeps the engine and the settings equal from the start).
         webkit_settings_set_enable_developer_extras(webkit_web_view_get_settings(_view), _settings.DevToolsEnabled ? 1 : 0);
 
+        // navigator.mediaDevices, which some builds of WebKitGTK have off; its requests come with "permission-request".
+        webkit_settings_set_enable_media_stream(webkit_web_view_get_settings(_view), 1);
+
         // The Web Inspector opens in a window of its own: attached, it would be inside the offscreen window.
         Connect(webkit_web_view_get_inspector(_view), "attach", (nint)(delegate* unmanaged<nint, nint, int>)&OnInspectorAttach, self);
 
@@ -128,6 +132,9 @@ internal sealed unsafe class WebKitGtkView : IPlatformWebView
 
     /// <summary>Gets the <c>WebKitWebView</c>.</summary>
     internal nint WebView => _view;
+
+    /// <summary>Gets how many permission requests wait for their answer (tests).</summary>
+    internal int PendingPermissions => GtkThread.Invoke(() => _permissions.Count);
 
     public PlatformWebPresentation Presentation => PlatformWebPresentation.Frames;
 
@@ -680,6 +687,12 @@ internal sealed unsafe class WebKitGtkView : IPlatformWebView
 
     // Requests from the page.
 
+    /// <summary>A permission request that waits for its answer (an object of its own: the address of a finished request can come again).</summary>
+    private sealed class PermissionRequest(nint handle)
+    {
+        internal nint Handle { get; } = handle;
+    }
+
     [UnmanagedCallersOnly]
     private static int OnPermissionRequest(nint webView, nint request, nint data)
     {
@@ -689,27 +702,46 @@ internal sealed unsafe class WebKitGtkView : IPlatformWebView
             return 0;
         }
 
-        PlatformWebPermission kind = PlatformWebPermission.Unknown;
+        // WebKit asks for the clipboard only in a user gesture, and does not tell for the others.
+        bool isUserInitiated = false;
+        PlatformWebPermission[] kinds = { PlatformWebPermission.Unknown };
         if (g_type_check_instance_is_a(request, webkit_geolocation_permission_request_get_type()) != 0)
         {
-            kind = PlatformWebPermission.Geolocation;
+            kinds = new[] { PlatformWebPermission.Geolocation };
         }
         else if (g_type_check_instance_is_a(request, webkit_notification_permission_request_get_type()) != 0)
         {
-            kind = PlatformWebPermission.Notifications;
+            kinds = new[] { PlatformWebPermission.Notifications };
         }
         else if (g_type_check_instance_is_a(request, webkit_user_media_permission_request_get_type()) != 0)
         {
-            kind = webkit_user_media_permission_is_for_video_device(request) != 0 ? PlatformWebPermission.Camera : PlatformWebPermission.Microphone;
+            // Neither: the page asks for the screen (getDisplayMedia).
+            kinds = (webkit_user_media_permission_is_for_audio_device(request) != 0, webkit_user_media_permission_is_for_video_device(request) != 0) switch
+            {
+                (true, true) => PlatformWebPermissions.MicrophoneAndCamera,
+                (true, false) => new[] { PlatformWebPermission.Microphone },
+                (false, true) => new[] { PlatformWebPermission.Camera },
+                _ => kinds,
+            };
         }
         else if (webkit_clipboard_permission_request_get_type is not null && g_type_check_instance_is_a(request, webkit_clipboard_permission_request_get_type()) != 0)
         {
-            kind = PlatformWebPermission.ClipboardRead;
+            // Since WebKitGTK 2.42; earlier versions refuse the page without asking.
+            kinds = new[] { PlatformWebPermission.ClipboardRead };
+            isUserInitiated = true;
         }
 
         g_object_ref(request);
-        self._client.OnPermissionRequested(kind, FromUtf8(webkit_web_view_get_uri(self._view)) ?? "", false, allow => GtkThread.Post(() =>
+        var pending = new PermissionRequest(request);
+        self._permissions.Add(pending);
+        PlatformWebPermissions.Ask(self._client, kinds, FromUtf8(webkit_web_view_get_uri(self._view)) ?? "", isUserInitiated, allow => GtkThread.Post(() =>
         {
+            // Answered already, or the view is gone (Dispose).
+            if (!self._permissions.Remove(pending))
+            {
+                return;
+            }
+
             // The default (null) denies, as WebKitGTK does without a handler.
             if (allow == true)
             {
@@ -1430,6 +1462,13 @@ internal sealed unsafe class WebKitGtkView : IPlatformWebView
             }
 
             _requests.Clear();
+            foreach (PermissionRequest permission in _permissions)
+            {
+                webkit_permission_request_deny(permission.Handle);
+                g_object_unref(permission.Handle);
+            }
+
+            _permissions.Clear();
             gtk_widget_destroy(_window);
             g_object_unref(_contentManager);
             lock (_frameLock)

@@ -233,7 +233,11 @@ namespace MS.Internal.WpfNt.Composition.Resources
             int radius = ScaledRadius(BlurRadius, scale);
             if (Acceleration.Blurs(radius))
             {
-                ApplyBlurredAlpha(layer, radius, dx, dy, color);
+                if (!layer.TryAddShadow(radius / 3f, dx, dy, color))
+                {
+                    ApplyBlurredAlpha(layer, radius, dx, dy, color);
+                }
+
                 return;
             }
 

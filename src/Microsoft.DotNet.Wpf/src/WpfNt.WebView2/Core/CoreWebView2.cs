@@ -888,7 +888,19 @@ internal sealed class ControllerClient : IPlatformWebViewClient
     {
         if (Live)
         {
-            Core.OnPermissionRequested(permission, uri, isUserInitiated, decide);
+            int thread = System.Environment.CurrentManagedThreadId;
+            Core.OnPermissionRequested(permission, uri, isUserInitiated, allow =>
+            {
+                if (System.Environment.CurrentManagedThreadId == thread)
+                {
+                    decide(allow);
+                }
+                else
+                {
+                    // The deferral was completed on another thread; the system's own views are answered on theirs.
+                    Post(() => decide(allow));
+                }
+            });
         }
         else
         {

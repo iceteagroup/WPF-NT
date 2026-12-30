@@ -15,7 +15,7 @@ namespace MS.Internal.WpfNt.Rendering
     /// picks (<c>CBaseMatrix::ComputePrefilteringDimensions</c>) and then sampled bilinearly. Texels outside the image are
     /// transparent unless the image covers the tile exactly (then edges wrap or clamp, so tiles join seamlessly).
     /// </summary>
-    internal sealed class ImagePaint : IPaintSource
+    internal sealed class ImagePaint : ICanvasPaintSource
     {
         private readonly ImageTexture _texture;
         private readonly Matrix _deviceToTile;
@@ -109,6 +109,42 @@ namespace MS.Internal.WpfNt.Rendering
         {
             _resampled = pixels;
             _region = region;
+        }
+
+        /// <summary>Describes the image for the GPU.</summary>
+        public bool TryDescribe(out CanvasPaint paint)
+        {
+            paint = default;
+            if (!_valid || _resampled is not null)
+            {
+                return false;
+            }
+
+            ImageTexture texture = _nearest ? _texture : _level0;
+            double scaleX = _nearest ? 1 : _levelScaleX, scaleY = _nearest ? 1 : _levelScaleY;
+            paint = new CanvasPaint
+            {
+                Kind = CanvasPaintKind.Image,
+                XX = _deviceToTile.M11,
+                XY = _deviceToTile.M12,
+                YX = _deviceToTile.M21,
+                YY = _deviceToTile.M22,
+                X0 = _deviceToTile.OffsetX,
+                Y0 = _deviceToTile.OffsetY,
+                SpreadX = Spread(TileMode.FlipX),
+                SpreadY = Spread(TileMode.FlipY),
+                Image = texture.GetPixelBuffer(),
+                Size = new System.Numerics.Vector2((float)(_ax * scaleX), (float)(_ay * scaleY)),
+                Origin = new System.Numerics.Vector2((float)(_bx * scaleX), (float)(_by * scaleY)),
+                Transparent = !_fits,
+                Wraps = _fits && _tileMode != TileMode.None,
+                Nearest = _nearest,
+                Opacity = _alpha / 256f,
+            };
+            return true;
+
+            CanvasSpread Spread(TileMode flip) =>
+                _tileMode == TileMode.None ? CanvasSpread.Pad : _tileMode == flip || _tileMode == TileMode.FlipXY ? CanvasSpread.Reflect : CanvasSpread.Repeat;
         }
 
         public void GetSpan(int x, int y, Span<uint> destination)

@@ -168,7 +168,7 @@ namespace MS.Internal.WpfNt.Composition
         /// <summary>A cache bitmap: the visual's local space scaled by (<see cref="ScaleX"/>, <see cref="ScaleY"/>), its pixel (0, 0) at local (<see cref="OriginX"/>, <see cref="OriginY"/>) / scale.</summary>
         internal sealed class Entry
         {
-            internal byte[] Pixels { get; set; }
+            internal byte[] Pixels => Surface.Pixels;
             internal RenderSurface Surface { get; set; }
             internal int Width { get; set; }
             internal int Height { get; set; }
@@ -187,7 +187,7 @@ namespace MS.Internal.WpfNt.Composition
             /// <summary>Maps the bitmap's pixel space to the visual's local space.</summary>
             internal Matrix ToLocal => new(1 / ScaleX, 0, 0, 1 / ScaleY, OriginX / ScaleX, OriginY / ScaleY);
 
-            internal ReadOnlySpan<uint> Texels => System.Runtime.InteropServices.MemoryMarshal.Cast<byte, uint>(Pixels.AsSpan(0, Width * Height * 4));
+            internal ReadOnlySpan<uint> Texels => Surface.Texels;
         }
 
         /// <summary>Gets whether a visual (with a cache mode) is drawn through its cache.</summary>
@@ -260,7 +260,8 @@ namespace MS.Internal.WpfNt.Composition
         /// Gets a visual's cache sized for a bitmap of <paramref name="width"/> x <paramref name="height"/> pixels, its
         /// pixels cleared (reused when the size is the same), making room for it; null when it does not fit the budget.
         /// </summary>
-        internal Entry Prepare(VisualResource visual, int width, int height)
+        /// <param name="gpu">Whether the surface it is drawn on is on the GPU (<see cref="RenderSurface.OnGpu"/>): the cache is there too.</param>
+        internal Entry Prepare(VisualResource visual, int width, int height, bool gpu = false)
         {
             long bytes = (long)width * height * 4;
             if (width <= 0 || height <= 0 || width > MaxSide || height > MaxSide || bytes > Budget)
@@ -269,17 +270,19 @@ namespace MS.Internal.WpfNt.Composition
                 return null;
             }
 
-            if (_entries.TryGetValue(visual, out Entry entry) && entry.Width == width && entry.Height == height)
+            if (_entries.TryGetValue(visual, out Entry entry) && entry.Width == width && entry.Height == height && !gpu && entry.Surface.Pixels is not null)
             {
-                Array.Clear(entry.Pixels, 0, (int)bytes);
+                // Also of a cache that a paint took to the GPU.
+                entry.Surface = new RenderSurface(entry.Surface.Pixels, width, height, width * 4);
+                Array.Clear(entry.Surface.Pixels, 0, (int)bytes);
                 entry.LastUse = ++_use;
                 return entry;
             }
 
             Remove(visual);
             MakeRoom(bytes);
-            entry = new Entry { Width = width, Height = height, Pixels = GC.AllocateArray<byte>((int)bytes, pinned: true), LastUse = ++_use };
-            entry.Surface = new RenderSurface(entry.Pixels, width, height, width * 4);
+            entry = new Entry { Width = width, Height = height, LastUse = ++_use };
+            entry.Surface = gpu ? new RenderSurface(width, height) : new RenderSurface(GC.AllocateArray<byte>((int)bytes, pinned: true), width, height, width * 4);
             _entries[visual] = entry;
             _bytes += bytes;
             global::WpfNt.Platform.Diagnostics.RenderStatistics.SetBitmapCacheBytes(_bytes);
@@ -294,7 +297,8 @@ namespace MS.Internal.WpfNt.Composition
         {
             if (_entries.Remove(visual, out Entry entry))
             {
-                _bytes -= entry.Pixels.LongLength;
+                _bytes -= (long)entry.Width * entry.Height * 4;
+                entry.Surface.Release();
                 global::WpfNt.Platform.Diagnostics.RenderStatistics.SetBitmapCacheBytes(_bytes);
             }
         }
@@ -414,7 +418,7 @@ namespace MS.Internal.WpfNt.Composition
     /// half pixels, transparent outside the bitmap), times an opacity. A map that is a whole-pixel translation samples
     /// texels exactly (as a layer is composited).
     /// </summary>
-    internal sealed class CachePaint : System.Drawing.Engine.Paint.IPaintSource
+    internal sealed class CachePaint : System.Drawing.Engine.Paint.ICopyPaintSource, System.Drawing.Engine.Paint.ICanvasPaintSource
     {
         private readonly BitmapCacheStore.Entry _entry;
         private readonly Projective _deviceToCache;
@@ -454,6 +458,40 @@ namespace MS.Internal.WpfNt.Composition
         }
 
         public bool IsOpaque => false;
+
+        public bool TryGetSource(out System.Drawing.Engine.Pixels.PixelBuffer source, out int dx, out int dy)
+        {
+            (source, dx, dy) = (_entry.Surface.Buffer, -_dx, -_dy);
+            return _translation && _alpha >= 256;
+        }
+
+        public bool TryGetScaled(out System.Drawing.Engine.Pixels.PixelBuffer source, out int dx, out int dy, out System.Numerics.Vector4 factors, out bool ofAlpha)
+        {
+            (source, dx, dy, factors, ofAlpha) = (_entry.Surface.Buffer, -_dx, -_dy, new System.Numerics.Vector4(_alpha / 256f), false);
+            return _translation;
+        }
+
+        /// <summary>Describes the bitmap for the GPU (its edge is transparent: a pixel of margin).</summary>
+        public bool TryDescribe(out System.Drawing.Engine.Paint.CanvasPaint paint)
+        {
+            Projective m = _deviceToCache;
+            double width = _entry.Width, height = _entry.Height;
+            paint = new System.Drawing.Engine.Paint.CanvasPaint
+            {
+                Kind = System.Drawing.Engine.Paint.CanvasPaintKind.Image,
+                XX = m.M11 / width,
+                XY = m.M12 / height,
+                YX = m.M21 / width,
+                YY = m.M22 / height,
+                X0 = m.M31 / width,
+                Y0 = m.M32 / height,
+                Image = _entry.Surface.Buffer,
+                Size = new System.Numerics.Vector2(_entry.Width, _entry.Height),
+                Transparent = true,
+                Opacity = _alpha / 256f,
+            };
+            return m.IsAffine && !_translation;
+        }
 
         public void GetSpan(int x, int y, Span<uint> destination)
         {
