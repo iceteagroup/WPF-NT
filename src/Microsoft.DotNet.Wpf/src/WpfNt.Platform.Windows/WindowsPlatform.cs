@@ -62,6 +62,9 @@ public sealed class WindowsPlatform : IPlatform, IWindowingPlatform
     /// <inheritdoc/>
     public IWindowingPlatform Windowing => this;
 
+    /// <summary>Gets true: layered windows show their frames' alpha (<c>UpdateLayeredWindow</c>).</summary>
+    public bool SupportsTransparency => true;
+
     /// <summary>Gets the system clipboard once a dispatcher loop exists (its window owns what WPF NT places).</summary>
     public IPlatformClipboard? Clipboard => _clipboard;
 

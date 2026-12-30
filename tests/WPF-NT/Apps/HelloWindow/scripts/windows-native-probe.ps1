@@ -18,7 +18,8 @@
 #            process that is not per-monitor aware itself gets the caption of the wrong DPI); the processes' awareness.
 #   opacity  Window.Opacity without AllowsTransparency (OpacityProbe): WS_EX_LAYERED and the layered alpha at 0.5, 0.25,
 #            none at 1, the blend on the screen and the frame fading and repainted opaque, Motion's window-open and
-#            window-close sampled frame by frame (the window closes after the exit), a popup's half-transparent content.
+#            window-close sampled frame by frame (the window closes after the exit), a popup's half-transparent content,
+#            an AllowsTransparency window: see-through where it draws nothing, also after a resize.
 # Windows PowerShell 5.1. Writes PNGs and results.txt to -OutDir; the exit code is the number of failed checks
 # (checks that depend on what the runner offers, such as an input method or a display mode, are reported as SKIP).
 #
@@ -1055,7 +1056,12 @@ public static class Opacity
     [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr hwnd);
     [DllImport("user32.dll")] public static extern bool IsWindow(IntPtr hwnd);
     [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr hwnd, out RECT rect);
+    [DllImport("user32.dll")] static extern IntPtr WindowFromPoint(POINT point);
     [StructLayout(LayoutKind.Sequential)] struct RECT { public int Left, Top, Right, Bottom; }
+    [StructLayout(LayoutKind.Sequential)] struct POINT { public int X, Y; }
+
+    // The window the pointer meets at a screen point.
+    public static IntPtr WindowAt(int x, int y) { return WindowFromPoint(new POINT { X = x, Y = y }); }
 
     public static bool Layered(IntPtr hwnd) { return ((long)GetWindowLongPtr(hwnd, -20) & 0x00080000) != 0; }
 
@@ -1125,12 +1131,14 @@ public static class Opacity
     $env:WPFNT_PLATFORM = 'Windows'
     $env:HELLO_OPACITY = '1'
     $env:HELLO_OPACITY_SYNC = $osync
+    $env:HELLO_OPACITY_TRANSPARENT = '1'
     $oout = Join-Path $OutDir 'opacity-stdout.txt'
     $oerr = Join-Path $OutDir 'opacity-stderr.txt'
     $op = Start-Process dotnet -ArgumentList @((Join-Path $HelloDir 'HelloWindow.dll')) -WorkingDirectory $HelloDir -RedirectStandardOutput $oout -RedirectStandardError $oerr -PassThru
     $null = $op.Handle
     Remove-Item env:HELLO_OPACITY
     Remove-Item env:HELLO_OPACITY_SYNC
+    Remove-Item env:HELLO_OPACITY_TRANSPARENT
     Write-Host "started opacity $($op.Id): $([Native]::Contain($op.Handle))"
     $apps.Add(@{ Name = 'opacity'; Process = $op; Out = $oout; Err = $oerr; Hwnd = [IntPtr]::Zero })
     $ready = WaitFor $oout 'AT ProbeCenter' 90
@@ -1239,6 +1247,26 @@ public static class Opacity
             Go 'popup'
         } else {
             Check 'opacity: popup shown' $false
+        }
+
+        # AllowsTransparency: per-pixel alpha of a top-level window, before and after a resize.
+        foreach ($step in @(@('transparent', ''), @('transparent-resized', 'Resized'))) {
+            $name = $step[0]
+            if (-not (WaitFor $oout "WAIT $name\s" 15)) { Check "opacity: $name`: window shown" $false; continue }
+            Start-Sleep -Milliseconds 500
+            $at = Positions $oout
+            $hwnd = [Opacity]::FindWindow('WpfNtWindow', 'WPF NT opacity transparent')
+            $empty = $at["TransparentEmpty$($step[1])"]; $halfAt = $at["TransparentHalf$($step[1])"]; $solid = $at["TransparentOpaque$($step[1])"]
+            Check "opacity: $name`: WS_EX_LAYERED" ([Opacity]::Layered($hwnd))
+            $seen = [Opacity]::Pixel($empty[0], $empty[1])
+            Check "opacity: $name`: the backdrop shows where nothing is drawn" (Near $seen @(255, 0, 0)) "(pixel $(Fmt $seen))"
+            $seen = [Opacity]::Pixel($halfAt[0], $halfAt[1])
+            Check "opacity: $name`: content at opacity 0.5 blended" (Near $seen (Blend 0.5)) "(pixel $(Fmt $seen))"
+            $seen = [Opacity]::Pixel($solid[0], $solid[1])
+            Check "opacity: $name`: opaque content" (Near $seen @(0, 0, 255)) "(pixel $(Fmt $seen))"
+            Check "opacity: $name`: the pointer meets the window on its content only" (([Opacity]::WindowAt($solid[0], $solid[1]) -eq $hwnd) -and ([Opacity]::WindowAt($empty[0], $empty[1]) -ne $hwnd))
+            [Opacity]::Shot((Join-Path $OutDir "opacity-$name.png"), $box[0], $box[1], $box[2], $box[3])
+            Go $name
         }
 
         Check 'opacity: application exits after the phases' (WaitFor $oout 'PHASE done' 15)
