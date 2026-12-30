@@ -593,7 +593,8 @@ function pointers and a hand-written `IDropTarget` vtable (no built-in COM inter
 NativeAOT-safe; it compiles on every OS.
 - Windows: top-level windows (`WS_OVERLAPPEDWINDOW`, or `WS_POPUP` for `WindowStyle.None`; `Topmost`), owned by their
   owner's window; `ShowDialog` disables the other windows with `EnableWindow` (`IPlatformWindow.SetEnabled`); popups,
-  menus and tooltips are `WS_POPUP` layered windows with `WS_EX_NOACTIVATE`/`MA_NOACTIVATE` and topmost; native
+  menus and tooltips are `WS_POPUP` layered windows with `WS_EX_NOACTIVATE`/`MA_NOACTIVATE` and topmost; windows with
+  `AllowsTransparency` are layered windows too (`UpdateLayeredWindow`: per-pixel alpha); native
   minimize/maximize (`IPlatformWindow.SetState`, the user's changes reach `Window.WindowState` through
   `IPlatformWindowClient.OnStateChanged`); per-monitor DPI v2 set per thread (PresentationCore's module initializer may
   already have made the process system aware), `WM_DPICHANGED` resizes to the suggested rectangle; cursors, title, the
