@@ -128,7 +128,7 @@ def main():
             continue
 
         pairs[path] = value
-        if record.get(path) != value:
+        if path in record and record[path] != value or path not in record and lines:
             drift.append(path)
 
     removed = sorted(set(record) - set(pairs))

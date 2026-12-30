@@ -678,8 +678,7 @@ public sealed class WebView2Tests : ModernTest
         var engine = new WebKitGtkEngine();
         if (!OperatingSystem.IsLinux() || Environment.GetEnvironmentVariable("DISPLAY") is null || !engine.IsAvailable(out string reason))
         {
-            Console.WriteLine("  (skipped: WebKitGTK or a display is not available)");
-            return;
+            throw new TestSkippedException("WebKitGTK or a display is not available");
         }
 
         PlatformWeb.Use(engine);

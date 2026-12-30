@@ -12,7 +12,7 @@ de826f570619   12 NT.AI/DeviceAI.cs
 c06a8168733c    4 NT.Platform.Android/AndroidKeys.cs
 ------------    0 NT.Platform.Android/AndroidMedia.cs
 4c10e50815ff  152 NT.Platform.Android/AndroidPlatform.cs
-2a866cb5a9fc  345 NT.Platform.Android/AndroidWebEngine.cs
+9b9d90474d27  345 NT.Platform.Android/AndroidWebEngine.cs
 055a3451150b   32 NT.Platform.Android/AndroidWindow.cs
 ------------    0 NT.Platform.Android/Device/AndroidAuthentication.cs
 ------------    0 NT.Platform.Android/Device/AndroidBarcodeScanner.cs
@@ -59,7 +59,7 @@ bb1db5481966    8 NT.Platform.MacOS/MacPlatform.cs
 f1448dd44fdd   24 NT.Platform.MacOS/MacSystemSettings.cs
 a0992b7de002    2 NT.Platform.MacOS/MacTextInput.cs
 7e99aaf51fa8   28 NT.Platform.MacOS/MacWebEngine.cs
-d4406e069edf   50 NT.Platform.MacOS/MacWindow.cs
+ec79808b3be8  202 NT.Platform.MacOS/MacWindow.cs
 5d063851c060   28 NT.Platform.MacOS/MacWindowChrome.cs
 ------------    0 NT.Platform.MacOS/Native/AppKit.cs
 ------------    0 NT.Platform.MacOS/Native/ObjC.cs
@@ -102,7 +102,7 @@ fba2cfc8eb08   10 NT.Platform.Remote/client/NT-remote.js
 b19f8101a732    2 NT.Platform.Wayland/WaylandBuffer.cs
 8e609a65627f    2 NT.Platform.Wayland/WaylandConnection.cs
 ------------    0 NT.Platform.Wayland/WaylandCursors.cs
-39a0cb2dd46c    2 NT.Platform.Wayland/WaylandDecorations.cs
+874e571bdd05    4 NT.Platform.Wayland/WaylandDecorations.cs
 ------------    0 NT.Platform.Wayland/WaylandDispatcherLoop.cs
 7efd51dd4225    2 NT.Platform.Wayland/WaylandDragIcon.cs
 8da1994a15e6    2 NT.Platform.Wayland/WaylandKeymap.cs
@@ -114,7 +114,7 @@ e02b92822fd1    2 NT.Platform.Wayland/WaylandSettings.cs
 e30bd1b9a947    6 NT.Platform.Wayland/WaylandTablets.cs
 ------------    0 NT.Platform.Wayland/WaylandTestHooks.cs
 ------------    0 NT.Platform.Wayland/WaylandTextInput.cs
-cd5d9da5c26a   37 NT.Platform.Wayland/WaylandWindow.cs
+bb83df5f3ed3  216 NT.Platform.Wayland/WaylandWindow.cs
 ------------    0 NT.Platform.Windows/ClipboardFormats.cs
 ------------    0 NT.Platform.Windows/LiveResizePacer.cs
 ------------    0 NT.Platform.Windows/Native/Imm32.cs
@@ -134,7 +134,7 @@ a41e5c42d119   10 NT.Platform.Windows/WindowsInput.cs
 737ab41bcc7f   29 NT.Platform.Windows/WindowsPlatform.cs
 ------------    0 NT.Platform.Windows/WindowsScreens.cs
 3644d83d7fd7    2 NT.Platform.Windows/WindowsSystemSettings.cs
-e7f1297adaa9  128 NT.Platform.Windows/WindowsWindow.cs
+db545229580c  181 NT.Platform.Windows/WindowsWindow.cs
 ------------    0 NT.Platform.X11/Native/XExtensions.cs
 ------------    0 NT.Platform.X11/Native/Xlib.cs
 ------------    0 NT.Platform.X11/X11Atoms.cs
@@ -150,7 +150,7 @@ cc5321ec4dfa    6 NT.Platform.X11/X11Connection.cs
 ------------    0 NT.Platform.X11/X11Selections.cs
 848d257e75ef    4 NT.Platform.X11/X11Settings.cs
 ------------    0 NT.Platform.X11/X11TestHooks.cs
-fed46a4be455  141 NT.Platform.X11/X11Window.cs
+833aa3a1a6a9  226 NT.Platform.X11/X11Window.cs
 ------------    0 NT.Platform.iOS/Device/IosAuthentication.cs
 ------------    0 NT.Platform.iOS/Device/IosBarcodeScanner.cs
 e6e6705e8c2d    2 NT.Platform.iOS/Device/IosCommunication.cs
@@ -251,10 +251,11 @@ ee8a68993648   16 NT.Platform/PlatformServices.cs
 ab83c6a88d62   44 NT.Platform/Web/NativeWebScripts.cs
 e02a5650cc92   19 NT.Platform/Web/PageFrameWeb.cs
 9097582d3f63    8 NT.Platform/Web/PlatformWeb.cs
+------------    0 NT.Platform/Web/PlatformWebPermissions.cs
 e0ce224baa18   52 NT.Platform/Web/WebKitGtk/WebKitApi.cs
 981d721789e0    4 NT.Platform/Web/WebKitGtk/WebKitGtkEngine.cs
 ------------    0 NT.Platform/Web/WebKitGtk/WebKitGtkFrameWindow.cs
-2293e0f4e933  160 NT.Platform/Web/WebKitGtk/WebKitGtkView.cs
+4e698ac96536  163 NT.Platform/Web/WebKitGtk/WebKitGtkView.cs
 14bc66edce5e    2 NT.Platform/Web/WebKitGtk/WebKitSandbox.cs
 f29f6c3309d1    2 NT.Platform/Windowing/CompositionEvents.cs
 ------------    0 NT.Platform/Windowing/CompositionFrames.cs
@@ -263,7 +264,7 @@ f29f6c3309d1    2 NT.Platform/Windowing/CompositionEvents.cs
 009a3d3ac19f    2 NT.Platform/Windowing/DecorationText.cs
 dd83531e31a7    4 NT.Platform/Windowing/DragSource.cs
 ------------    0 NT.Platform/Windowing/FrameDamage.cs
-df9c08313786   48 NT.Platform/Windowing/IWindowingPlatform.cs
+81c18cff0004   50 NT.Platform/Windowing/IWindowingPlatform.cs
 c40f9ebe564d   10 NT.Platform/Windowing/InputEvents.cs
 11ce086bf90e    4 NT.Platform/Windowing/PenEvents.cs
 ------------    0 NT.Platform/Windowing/PngImage.cs
