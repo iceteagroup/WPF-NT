@@ -33,6 +33,12 @@ public sealed class WebKitGtkEngine : IPlatformWebEngine
             return false;
         }
 
+        if (NativeUI.WebViewSandbox && WebKitSandbox.Problem is { } problem)
+        {
+            reason = problem;
+            return false;
+        }
+
         return GtkThread.EnsureStarted(out reason);
     }
 
@@ -222,6 +228,12 @@ internal sealed unsafe class WebKitGtkContext : IPlatformWebContext
 
         _context = webkit_web_context_new_with_website_data_manager(manager);
         g_object_unref(manager);
+        if (NativeUI.WebViewSandbox)
+        {
+            // Before the first web process of the context starts: WebKit ends the application otherwise.
+            webkit_web_context_set_sandbox_enabled(_context, 1);
+        }
+
         if (options.Language is { Length: > 0 } language)
         {
             fixed (byte* lang = Utf8(language))

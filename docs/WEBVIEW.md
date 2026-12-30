@@ -49,6 +49,24 @@ manager: 'sudo apt install libwebkit2gtk-4.1-0' (Debian, Ubuntu), ...", as Micro
 runtime is missing; the WPF control reports it in `CoreWebView2InitializationCompleted` and shows no page. `wpf-nt
 check` (docs/RUNNER.md) reports whether it is installed.
 
+### WebKit's sandbox
+
+WebKitGTK can run web pages in a sandbox made with bubblewrap (`bwrap`), which keeps the user's files and the network
+from a page that breaks out of the engine. It is off by default, as in WebKitGTK 4.1 itself, so that web views work on
+every distribution. `NativeUI.WebViewSandbox = true` (or `WpfNt.WebViewSandbox`, `WPFNT_WEBVIEWSANDBOX=1`), set before
+the first web view, turns it on for the application: consider it when the application shows pages it does not control.
+
+The sandbox needs unprivileged user namespaces. Ubuntu 24.04 does not allow them (AppArmor,
+`kernel.apparmor_restrict_unprivileged_userns`), and WebKit then ends the whole process. WPF NT tests the sandbox
+first and throws `WebView2RuntimeNotFoundException` with the reason and what to do. Ubuntu's own profile allows it,
+once per computer:
+
+```sh
+sudo apt install apparmor-profiles
+sudo cp /usr/share/apparmor/extra-profiles/bwrap-userns-restrict /etc/apparmor.d/
+sudo apparmor_parser -r /etc/apparmor.d/bwrap-userns-restrict
+```
+
 ### WebKitGTK: why off screen
 
 The alternative, a native child window in the X11 backend's window at the control's bounds, would have been simpler
@@ -196,6 +214,7 @@ framework must not include them (Microsoft's WebView2 runtime exists there; the 
 
 ## Tests
 
+- `tests/WPF-NT/Modern/Core/WebKitSandboxTests.cs`: `NativeUI.WebViewSandbox` off by default, and the test of the sandbox.
 - `tests/WPF-NT/Modern/Core/WebView2Tests.cs` (in `WpfNt.Modern.Tests`): the facade over the headless engine
   (environment, events and their order, custom schemes answered with and without deferrals, filters, a canceled
   navigation, messages both ways, `IsWebMessageEnabled`, scripts, cookies, unsupported members, `AreDevToolsEnabled`
