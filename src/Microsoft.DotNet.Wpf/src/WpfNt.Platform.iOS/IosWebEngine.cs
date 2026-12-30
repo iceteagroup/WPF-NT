@@ -527,7 +527,10 @@ internal sealed class IosWebView : IPlatformWebView
         {
             if (message.Body is NSString text)
             {
-                NativeWebScripts.HandleBridgeMessage(text.ToString(), owner._client, owner._nextNavigation, owner._settings.WebMessageEnabled);
+                // The sender as WebKit knows it (the page's own claim can be anything): the shown page for the main frame,
+                // none for a frame inside it.
+                string source = message.FrameInfo.MainFrame ? message.WebView?.Url?.AbsoluteString ?? "" : "";
+                NativeWebScripts.HandleBridgeMessage(text.ToString(), owner._client, owner._nextNavigation, owner._settings.WebMessageEnabled, source);
             }
         }
 

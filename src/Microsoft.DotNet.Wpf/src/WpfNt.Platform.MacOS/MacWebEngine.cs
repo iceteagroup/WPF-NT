@@ -494,7 +494,11 @@ internal sealed unsafe class MacWebView : IPlatformWebView
     {
         if (From(self) is { } view && ObjC.ToManagedString(ObjC.Send(message, "body")) is { } text)
         {
-            NativeWebScripts.HandleBridgeMessage(text, view._client, view._nextNavigation, view._settings.WebMessageEnabled);
+            // The sender as WebKit knows it (the page's own claim can be anything): the shown page for the main frame, none
+            // for a frame inside it.
+            bool mainFrame = ObjC.SendBool(ObjC.Send(message, "frameInfo"), "isMainFrame");
+            string source = mainFrame ? UrlString(ObjC.Send(view._webView, "URL")) : "";
+            NativeWebScripts.HandleBridgeMessage(text, view._client, view._nextNavigation, view._settings.WebMessageEnabled, source);
         }
     }
 

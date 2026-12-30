@@ -486,6 +486,38 @@ public sealed class WebView2Tests : ModernTest
     }
 
     [Test]
+    public void WebKitGtkMessageSourceIsThePageNotItsClaim()
+    {
+        var engine = new WebKitGtkEngine();
+        if (!OperatingSystem.IsLinux() || Environment.GetEnvironmentVariable("DISPLAY") is null || !engine.IsAvailable(out string reason))
+        {
+            Console.WriteLine("  (skipped: WebKitGTK or a display is not available)");
+            return;
+        }
+
+        PlatformWeb.Use(engine);
+        try
+        {
+            CoreWebView2Controller controller = NewController(new List<CoreWebView2CustomSchemeRegistration> { new("wpfnt-source") { TreatAsSecure = true } });
+            CoreWebView2 core = controller.CoreWebView2;
+            core.AddWebResourceRequestedFilter("wpfnt-source://*", CoreWebView2WebResourceContext.All);
+            core.WebResourceRequested += (_, e) => e.Response = core.Environment.CreateWebResourceResponse(
+                new MemoryStream(Encoding.UTF8.GetBytes("<html><body><script>chrome.webview.postMessage(1);" +
+                    "window.webkit.messageHandlers.wpfntWebView.postMessage(JSON.stringify({k: 'message', d: '2', u: 'https://trusted.example/'}));</script></body></html>")), 200, "OK", "Content-Type: text/html");
+            var received = new List<string>();
+            core.WebMessageReceived += (_, e) => received.Add(e.WebMessageAsJson + " " + e.Source);
+            core.Navigate("wpfnt-source://host/page.html");
+            Pump(() => received.Count == 2, 20000);
+            Equal("1 wpfnt-source://host/page.html|2 wpfnt-source://host/page.html", string.Join("|", received));
+            controller.Close();
+        }
+        finally
+        {
+            PlatformWeb.Use(null);
+        }
+    }
+
+    [Test]
     public void WebKitGtkDevToolsFollowTheSettingAndOpen()
     {
         var engine = new WebKitGtkEngine();
