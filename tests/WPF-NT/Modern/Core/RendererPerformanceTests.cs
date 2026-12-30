@@ -29,6 +29,54 @@ public sealed class RendererPerformanceTests : ModernTest
     private static int VerifyFailures => (int)WindowTarget.GetProperty("VerifyFailures", BindingFlags.Static | BindingFlags.NonPublic)!.GetValue(null)!;
 
     /// <summary>
+    /// Merging many changed rectangles gives those of comparing every pair again after each merge (the definition): the
+    /// first pair whose union adds the least area, until none is free and at most six remain.
+    /// </summary>
+    [Test]
+    public void DirtyRegions_MergedRectanglesAreThoseOfTheCheapestPairs()
+    {
+        var merge = typeof(Visual).Assembly.GetType("MS.Internal.WpfNt.Composition.DirtyRegions", throwOnError: true)!
+            .GetMethod("Merge", BindingFlags.Static | BindingFlags.NonPublic)!.CreateDelegate<Action<List<System.Drawing.Rectangle>>>();
+        var random = new Random(1);
+        for (int run = 0; run < 600; run++)
+        {
+            // Anywhere, in the cells of a grid (many equal costs), and small ones that overlap or are empty.
+            var rectangles = new List<System.Drawing.Rectangle>();
+            for (int i = random.Next(60); i > 0; i--)
+            {
+                rectangles.Add((run % 3) switch
+                {
+                    0 => new(random.Next(1800), random.Next(900), random.Next(300), random.Next(200)),
+                    1 => new(random.Next(8) * 225, random.Next(34) * 22, 70, 20),
+                    _ => new(random.Next(12), random.Next(12), random.Next(5), random.Next(5)),
+                });
+            }
+
+            var expected = rectangles.Where(r => r.Width > 0 && r.Height > 0).ToList();
+            while (expected.Count > 1)
+            {
+                var (cost, a, b) = (from i in Enumerable.Range(0, expected.Count)
+                                    from j in Enumerable.Range(i + 1, expected.Count - i - 1)
+                                    select (Cost(expected[i], expected[j]), i, j)).MinBy(pair => pair.Item1);
+                if (cost > 0 && expected.Count <= 6)
+                {
+                    break;
+                }
+
+                expected[a] = System.Drawing.Rectangle.Union(expected[a], expected[b]);
+                expected.RemoveAt(b);
+            }
+
+            merge(rectangles);
+            True(rectangles.SequenceEqual(expected), $"run {run}: {string.Join(" ", rectangles)} instead of {string.Join(" ", expected)}");
+        }
+
+        static long Area(System.Drawing.Rectangle r) => (long)r.Width * r.Height;
+        static long Cost(System.Drawing.Rectangle a, System.Drawing.Rectangle b) =>
+            Area(System.Drawing.Rectangle.Union(a, b)) - Area(a) - Area(b) + Area(System.Drawing.Rectangle.Intersect(a, b));
+    }
+
+    /// <summary>
     /// Changes of every kind (a brush of a control, text, a scroll offset, a transform in a group, an element added and
     /// removed, a visual brush's source, opacity) redraw only parts of the window, and every partial frame equals the
     /// whole redraw (verification mode renders each frame twice and compares).
