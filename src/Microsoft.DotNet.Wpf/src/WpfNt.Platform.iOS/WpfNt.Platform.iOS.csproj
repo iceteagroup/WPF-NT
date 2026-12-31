@@ -37,6 +37,8 @@
   <ItemGroup>
     <!-- Touch code shared by the Android and iOS backends (WPF level; also compiled into the headless tests). -->
     <Compile Include="../WpfNt.Platform.Mobile/*.cs" Link="Mobile/%(Filename)%(Extension)" />
+    <!-- The text of a control as a screen reader reads it (shared with the desktop bridges). -->
+    <Compile Include="../WpfNt.Accessibility/AccessibleText.cs" Link="Accessibility/AccessibleText.cs" />
     <!-- The links and MIME types of the device features (internal to WpfNt.Platform, which is signed). -->
     <Compile Include="../WpfNt.Platform/Devices/DeviceLinks.cs" Link="Device/DeviceLinks.cs" />
   </ItemGroup>

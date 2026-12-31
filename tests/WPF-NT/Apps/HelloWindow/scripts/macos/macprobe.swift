@@ -249,6 +249,45 @@ case "axpress":
     } else {
         print("not found")
     }
+case "axtext":
+    // The parameterized text attributes of the first element with a role: what VoiceOver reads by character and line.
+    // axtext <pid> <role> <start> <length>: selects the range when a fifth argument says so.
+    func firstWith(_ e: AXUIElement, _ role: String, _ depth: Int = 0) -> AXUIElement? {
+        if depth > 16 { return nil }
+        if text(attr(e, kAXRoleAttribute)) == role { return e }
+        for c in children(e) { if let hit = firstWith(c, role, depth + 1) { return hit } }
+        return nil
+    }
+    func parameterized(_ e: AXUIElement, _ name: String, _ parameter: AnyObject) -> AnyObject? {
+        var value: AnyObject?
+        let error = AXUIElementCopyParameterizedAttributeValue(e, name as CFString, parameter, &value)
+        return error == .success ? value : "error \(error.rawValue)" as NSString
+    }
+    func rangeText(_ v: AnyObject?) -> String {
+        var r = CFRange()
+        guard let v = v, CFGetTypeID(v) == AXValueGetTypeID(), AXValueGetValue(v as! AXValue, .cfRange, &r) else { return text(v) }
+        return "\(r.location),\(r.length)"
+    }
+    let app = AXUIElementCreateApplication(pid_t(arg(2)) ?? 0)
+    guard let w = window(pid_t(arg(2)) ?? 0) ?? Optional(app), let e = firstWith(w, arg(3)) else { print("not found"); break }
+    var range = CFRange(location: Int(arg(4)) ?? 0, length: Int(arg(5)) ?? 1)
+    let value = AXValueCreate(.cfRange, &range)!
+    if arg(6) == "select" {
+        let set = AXUIElementSetAttributeValue(e, kAXSelectedTextRangeAttribute as CFString, value)
+        pause(500)
+        print("set=\(set.rawValue)")
+    }
+    print("count=\(text(attr(e, kAXNumberOfCharactersAttribute))) selected=\(rangeText(attr(e, kAXSelectedTextRangeAttribute))) selectedtext=\"\(text(attr(e, kAXSelectedTextAttribute)))\" visible=\(rangeText(attr(e, kAXVisibleCharacterRangeAttribute)))")
+    print("string=\"\(text(parameterized(e, kAXStringForRangeParameterizedAttribute, value)))\"")
+    let line = parameterized(e, kAXLineForIndexParameterizedAttribute, range.location as NSNumber)
+    print("line=\(text(line)) linerange=\(rangeText(parameterized(e, kAXRangeForLineParameterizedAttribute, (line as? NSNumber) ?? 0)))")
+    var bounds = CGRect.zero
+    if let b = parameterized(e, kAXBoundsForRangeParameterizedAttribute, value), CFGetTypeID(b) == AXValueGetTypeID() { AXValueGetValue(b as! AXValue, .cgRect, &bounds) }
+    print("bounds=\(Int(bounds.minX)),\(Int(bounds.minY)),\(Int(bounds.width))x\(Int(bounds.height)) frame=\(Int(frame(e).minX)),\(Int(frame(e).minY)),\(Int(frame(e).width))x\(Int(frame(e).height))")
+    var middle = CGPoint(x: bounds.minX + 2, y: bounds.midY)
+    print("position=\(rangeText(parameterized(e, kAXRangeForPositionParameterizedAttribute, AXValueCreate(.cgPoint, &middle)!)))")
+    let attributed = parameterized(e, kAXAttributedStringForRangeParameterizedAttribute, value) as? NSAttributedString
+    print("attributes=\(attributed.map { $0.attributes(at: 0, effectiveRange: nil).keys.map { $0.rawValue }.sorted().joined(separator: ",") } ?? "none")")
 case "axwindow":
     // The focused window: title, frame, minimized, zoomed, full screen.
     if let w = window(pid_t(arg(2)) ?? 0) {
@@ -290,6 +329,6 @@ case "pbsetpng":
     item.setData(try! Data(contentsOf: URL(fileURLWithPath: arg(2))), forType: .png)
     NSPasteboard.general.writeObjects([item])
 default:
-    print("usage: macprobe move|click|down|up|drag|scroll|pixelscroll|key|type|trusted|activate|windows|alphas|pixel|ax|axpress|axwindow|axbutton|axunminimize|pbtypes|pbget|pbset|pbsetfile|pbsetpng ...")
+    print("usage: macprobe move|click|down|up|drag|scroll|pixelscroll|key|type|trusted|activate|windows|alphas|pixel|ax|axpress|axtext|axwindow|axbutton|axunminimize|pbtypes|pbget|pbset|pbsetfile|pbsetpng ...")
     exit(2)
 }

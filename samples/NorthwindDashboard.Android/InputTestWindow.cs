@@ -55,6 +55,7 @@ internal sealed class InputTestWindow : Window
     private readonly Button _playMedia = new() { Content = "Play media", FontSize = 16, Padding = new Thickness(12, 8, 12, 8), Margin = new Thickness(16, 4, 8, 4), Focusable = false };
     private readonly MediaElement _media = new() { Width = 120, Height = 60, Stretch = Stretch.Fill, LoadedBehavior = MediaState.Manual, UnloadedBehavior = MediaState.Close, ScrubbingEnabled = true, Margin = new Thickness(0, 4, 8, 4) };
     private readonly Button _compose = new() { Content = "Compose", FontSize = 16, Padding = new Thickness(12, 8, 12, 8), Margin = new Thickness(0, 4, 16, 4), Focusable = false };
+    private readonly Button _read = new() { Content = "Read", FontSize = 16, Padding = new Thickness(12, 2, 12, 2), Margin = new Thickness(0, 8, 16, 0), Focusable = false };
     private readonly TextBlock _status = new() { Height = 54, Margin = new Thickness(16, 4, 16, 4), TextWrapping = TextWrapping.Wrap, FontSize = 13 };
     private readonly Action<string> _log;
     private int _clicks;
@@ -70,6 +71,7 @@ internal sealed class InputTestWindow : Window
     private bool _focusQueued;
     private bool _boundsQueued;
     private string _mediaState = "none";
+    private string _reading = "none";
     private System.Windows.Media.MediaPlayer _audio;
 
     // The top bars of GStreamer's SMPTE pattern in the test clip, left to right.
@@ -100,6 +102,12 @@ internal sealed class InputTestWindow : Window
     /// </summary>
     public static Action<Point> PinchProbe { get; set; }
 
+    /// <summary>
+    /// Gets or sets the host's accessibility probe (iOS: the text and scroll calls VoiceOver makes on the accessibility
+    /// elements), run on a tap on "Read"; it gives its result to its argument, on any thread.
+    /// </summary>
+    public static Action<Action<string>> AccessibilityProbe { get; set; }
+
     public InputTestWindow(Action<string> log)
     {
         _log = log;
@@ -108,7 +116,22 @@ internal sealed class InputTestWindow : Window
         var root = new DockPanel();
 
         var header = new TextBlock { Text = "Mobile input test", FontSize = 20, FontWeight = FontWeights.SemiBold, Margin = new Thickness(16, 12, 16, 4) };
-        AddTop(root, header);
+        var top = new DockPanel();
+        if (AccessibilityProbe is not null)
+        {
+            // Next to the header: the page keeps its layout.
+            DockPanel.SetDock(_read, Dock.Right);
+            top.Children.Add(_read);
+            AutomationProperties.SetAutomationId(_read, "read");
+            _read.Click += (s, e) => AccessibilityProbe(result => Dispatcher.BeginInvoke(new Action(() =>
+            {
+                _reading = result;
+                Log("reading " + result);
+            })));
+        }
+
+        top.Children.Add(header);
+        AddTop(root, top);
         AutomationProperties.SetName(_input, "Input box");
         AutomationProperties.SetName(_second, "Second box");
         AutomationProperties.SetName(_button, "Tap me");
@@ -500,7 +523,7 @@ internal sealed class InputTestWindow : Window
     {
         var status = new StringBuilder();
         status.Append(CultureInfo.InvariantCulture, $"Focus: {_focus}; clicks: {_clicks}; combo: {_combo.SelectedItem}; scroll: {_list.VerticalOffset:0}; pinch: {_scale:0.00}; pinch touches: {_pinchTouches}; pinch moves: {_pinchMoves}; pinch deltas: {_pinchDeltas}; pinch span: {_pinchSpanFirst:0}-{_pinchSpanLast:0}; size: {ActualWidth:0}x{ActualHeight:0}");
-        status.Append(CultureInfo.InvariantCulture, $"; input: '{_input.Text}'; second: '{_second.Text}'; composition: {_composition}; selection: {_selection}; media: {_mediaState}");
+        status.Append(CultureInfo.InvariantCulture, $"; input: '{_input.Text}'; second: '{_second.Text}'; composition: {_composition}; selection: {_selection}; media: {_mediaState}; reading: {_reading}");
         _status.Text = status.ToString();
         _log("WPFNT-TEST " + line);
     }
