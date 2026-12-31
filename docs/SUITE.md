@@ -6,6 +6,7 @@ uses only the public API of WPF NT, never the other way round, so the package wo
 with and later ones.
 
 - [DockWorkspace](#dockworkspace): panes that the user arranges
+- [TreeDataGrid](#treedatagrid): a tree with columns, or a flat table
 - [The package](#the-package)
 
 ## DockWorkspace
@@ -162,6 +163,155 @@ Only the tabs that fit and the documents that were shown are created. Measured w
 | `SaveLayout` | 7 ms |
 | `LoadLayout`, laid out | 88 ms |
 | Resizing the window, per step | 14 ms |
+
+## TreeDataGrid
+
+![A plan of projects as a tree with columns](images/suite/treedatagrid.png)
+
+A `TreeDataGrid` is a grid whose rows can have children: a tree with columns, or a flat table. It orders and filters the
+rows, selects rows or cells, lets the user change values and drag rows to other places, and stays fast with hundreds of
+thousands of rows.
+
+```xml
+<suite:TreeDataGrid xmlns:suite="urn:wpf-nt:suite" ItemsSource="{Binding Projects}" ChildrenMemberPath="Tasks">
+  <suite:TreeDataGridTextColumn Header="Name" Binding="{Binding Name}" Width="*" />
+  <suite:TreeDataGridTextColumn Header="Cost" Binding="{Binding Cost, StringFormat=C0}" Width="110" TextAlignment="End" />
+  <suite:TreeDataGridCheckBoxColumn Header="Approved" Binding="{Binding Approved}" />
+</suite:TreeDataGrid>
+```
+
+The sample is `samples/TreeTable`.
+
+### Rows
+
+`ItemsSource` takes a list or a `DataTable`. Lists that tell of their changes (`ObservableCollection`, `BindingList`) are
+followed, also when another thread changes them, and so are the items that are in view (`INotifyPropertyChanged`).
+
+| Property | |
+|---|---|
+| `ChildrenMemberPath` | the property with the children; without it the rows are flat |
+| `HasChildrenMemberPath` | says whether there are children, so that they are read only when the row is opened (folders of a disk) |
+| `IsExpandedMemberPath` | a `bool` of the item that says whether it is open, and gets what the user does |
+
+A view model can own the rows instead. A `TreeDataGridSource<T>` has the items, the columns, the order, the filter and the
+selection, without a control; one or several grids show it:
+
+```csharp
+Files = new TreeDataGridSource<FileNode>(roots, f => f.Children, f => f.IsFolder)
+    .WithTextColumn("Name", f => f.Name, (f, v) => f.Name = v, c => c.Width = TreeDataGridLength.Star())
+    .WithTextColumn("Size", f => f.Size, configure: c => c.StringFormat = "N0")
+    .WithCheckBoxColumn("Hidden", f => f.IsHidden, (f, v) => f.IsHidden = v);
+```
+
+```xml
+<suite:TreeDataGrid Source="{Binding Files}" />
+```
+
+Its members work without a grid too, for tests of the view model: `Rows`, `Expand`, `ExpandAll`, `CollapseAll`, `SortBy`,
+`Filter`, `SelectedItems`, `MoveRows`, `FindRow`, `FindPath`. A `TreeDataGridPath` such as `2.0.5` says where an item is
+in the hierarchy of the application, whatever the order on the screen is.
+
+### Columns
+
+| Column | |
+|---|---|
+| `TreeDataGridTextColumn` | a text, with a `StringFormat` (or that of its binding), `TextAlignment`, `WrapsText` (the rows get the height that they need) and `TrimsText` |
+| `TreeDataGridCheckBoxColumn` | a check box, `IsThreeState` for a null |
+| `TreeDataGridTemplateColumn` | a `CellTemplate` for each cell in view, and a `CellEditingTemplate` |
+| `TreeDataGridRowNumberColumn` | the number of the row |
+| `TreeDataGridRowHeaderColumn` | selects the whole row, also when cells are selected |
+
+A `Width` is `Auto` (as wide as the cells that were in view), pixels, or a share such as `2*`, within `MinWidth` and
+`MaxWidth`. `ColumnFitting = FitToViewport` makes all fit in the width of the grid. `FrozenColumnCount` keeps the first
+ones in view. `ShowsExpander` puts the arrows of the hierarchy into another column than the first.
+
+A `Binding` is a binding of WPF, with its converter and format, also a `MultiBinding`. The columns have the data context
+of the grid, so that `IsVisible`, `Header` or `Width` can be bound too, and a `HeaderTemplate`.
+
+The cells are elements that are used again while the grid scrolls. `CellStyle`, `RowStyle` and `HeaderStyle` can have
+triggers on the item (`TreeDataGridCell` and `TreeDataGridRowPresenter` have it as their data context) or on `IsSelected`,
+`IsCurrent` and `IsEditing`. `CellFormatting` gives a cell another text, color or picture in code, `CellPainting` lets the
+application draw it, and `CellFactory` makes cells of a class of the application. `CellPrepared`, `CellClearing`,
+`RowPrepared` and `RowClearing` tell when an element gets and loses its item.
+
+### Order and filter
+
+A click on a header orders the rows, another one the other way round, and with `AllowTriStateSorting` a third one takes
+the order away. Shift and a click add a column to the order, Ctrl and a click take every order away. Siblings are ordered
+among themselves. `ColumnSorting` can change or cancel it, `SortMemberPath` and `SortComparer` say by what; in code there
+are `SortBy`, `ClearSort` and the commands `SortCommand` and `ResetSortCommand` of the source.
+
+`Filter` says which items show. Those above one that shows do too, and are opened; when the filter goes, the rows are as
+open as before.
+
+### Selection
+
+`SelectionUnit` is `Row` or `Cell`, `SelectionMode` is `None`, `Single` or `Multiple`. `SelectedItem` and `SelectedItems`
+can be bound, `SelectedItems` to an `ObservableCollection` that follows the selection and is followed; items can be
+selected before they are in the list. The selection stays when rows are ordered, filtered or moved, and with
+`PreserveSelectionOnSourceReset` also when a list is filled again with the same items.
+
+### Editing
+
+F2 and a double click open the editor of a cell; `BeginEditGestures` of a column can be another combination of `F2`,
+`DoubleTap`, `Tap`, `Enter`, `Space`, `Typing` and `WhenSelected`. Enter keeps the value, Escape leaves the item as it
+was, Tab goes on in the next cell. A text that can't become a value stays in the editor, with the reason below it.
+`CellEditStarting`, `CellEditEnding`, `CellEditEnded` and `CellEditFailed` tell of it, an `IEditableObject` is told too.
+`IsEnabledSelector` turns single cells off; an editor that is open in one closes. In XAML that is `IsEnabledBinding`.
+
+`RowActivated` and `RowActivationCommand` run with a double click or Enter (`RowActivationGestures`), not from a button
+inside a cell, nor from an element with `suite:TreeDataGrid.IgnoreRowActivation="True"`.
+
+### Moving rows
+
+With `CanUserReorderRows` the user drags rows before, after or into others, and they move in the lists of the application.
+Nothing moves until the button is released, and Escape leaves everything as it was. The grid scrolls near its edges and
+opens a closed row when the mouse rests on it. `RowDragStarting`, `RowDragOver` and `RowDrop` can change the place, refuse
+it or do it another way; with `Data` in `RowDragStarting` the rows are dragged to other controls and applications. Between
+ordered rows there is no place to drop, but into one there is.
+
+### Keyboard
+
+| Keys | |
+|---|---|
+| arrows, Page Up, Page Down, Home, End | move; with Shift they select, with Ctrl they move without selecting |
+| Right, Left | open and close a row, or go to the first child and to the parent |
+| `+`, `-`, `*` | open, close, open all siblings |
+| letters | go to the next row that begins with them |
+| F2, Enter, Space | edit, activate, select or check |
+| Ctrl+A, Ctrl+C | select all, copy as a table for a spreadsheet |
+| Ctrl+Left, Ctrl+Right | go to another column |
+| F3, Shift+F3, Ctrl+F3 | order by it, add it to the order, take the order away |
+| Ctrl+Plus, Ctrl+Minus | make it wider and narrower |
+| Alt+Up, Alt+Down, Alt+Right, Alt+Left | move the row among its siblings, into the one above, out of its parent |
+
+### Look
+
+![Dark, with an order and a text that is no date](images/suite/treedatagrid-dark.png)
+
+`GridLines`, `AlternatingRows`, `ShowSelectionHighlight`, `RowHeight`, `HeaderHeight`, `HeadersVisible`, `Indent` and
+`EmptyText` change the look. The control takes its colors from the text, the background and the accent of the window, so
+it follows every theme, and `FlowDirection`. A theme or an application can set `TreeDataGrid.Back`, `.Text`, `.DimText`,
+`.Line`, `.Border`, `.Header`, `.HeaderText`, `.HeaderHot`, `.Alternating`, `.Selected`, `.SelectedInactive`,
+`.SelectedText` and `.Accent` (a `Color` or a `SolidColorBrush` resource). The texts are translated into 13 languages.
+
+### Screen readers and agents
+
+The grid is a table with a row of headers; rows say their level and whether they are open. Through the MCP server
+([MCP.md](MCP.md)) an agent reads the rows with their paths, and has the actions `expand`, `collapse`, `expand_all`,
+`collapse_all`, `scroll_to`, `select`, `clear_selection`, `activate`, `set_value`, `sort`, `clear_sort` and `move`.
+
+### Large lists
+
+Measured with 1,000 groups of 99 items, 100,000 rows in all, in a window of 800 x 600, headless Release build on a 4-core
+Linux container, each laid out:
+
+| | |
+|---|--:|
+| Opening all groups | 80 ms |
+| Ordering by a number | 71 ms |
+| Filtering | 137 ms |
+| Scrolling to a far row | 18 ms |
 
 ## The package
 

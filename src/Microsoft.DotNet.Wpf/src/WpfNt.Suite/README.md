@@ -6,6 +6,7 @@ a package of their own, so that applications that do not use them do not carry t
 | Control | What it does |
 |---|---|
 | `DockWorkspace` | Tool panes around tabbed documents. The user drags them to other places, into windows of their own or behind the edges; the arrangement is saved as a text and loaded again |
+| `TreeDataGrid` | A grid whose rows can have children, with ordering, filtering, selection of rows or cells, editing, dragging of rows and templates; 100,000 rows are no problem |
 
 ## Install
 
@@ -28,6 +29,16 @@ The package works with the version of `IceTeaGroup.WPF-NT` it was built with and
 ```csharp
 string layout = Workspace.SaveLayout();   // JSON
 Workspace.LoadLayout(layout);
+```
+
+A tree with columns:
+
+```xml
+<suite:TreeDataGrid ItemsSource="{Binding Projects}" ChildrenMemberPath="Tasks" CanUserReorderRows="True">
+  <suite:TreeDataGridTextColumn Header="Name" Binding="{Binding Name}" Width="*" />
+  <suite:TreeDataGridTextColumn Header="Cost" Binding="{Binding Cost, StringFormat=C0}" Width="110" TextAlignment="End" />
+  <suite:TreeDataGridCheckBoxColumn Header="Approved" Binding="{Binding Approved}" />
+</suite:TreeDataGrid>
 ```
 
 The whole description: [docs/SUITE.md](https://github.com/iceteagroup/WPF-NT/blob/main/docs/SUITE.md).

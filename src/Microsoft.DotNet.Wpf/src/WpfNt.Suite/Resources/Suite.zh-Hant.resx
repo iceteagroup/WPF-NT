@@ -25,4 +25,15 @@
   <data name="Dock_Maximize" xml:space="preserve"><value>最大化</value></data>
   <data name="Dock_Empty" xml:space="preserve"><value>沒有開啟的文件</value></data>
   <data name="Dock_Panes" xml:space="preserve"><value>窗格</value></data>
+  <data name="Grid_BadValue" xml:space="preserve"><value>「{0}」在此處不是有效的值</value></data>
+  <data name="Grid_Moved" xml:space="preserve"><value>已移至第 {0} 列</value></data>
+  <data name="Grid_Headers" xml:space="preserve"><value>欄標題</value></data>
+  <data name="Grid_Ascending" xml:space="preserve"><value>已遞增排序</value></data>
+  <data name="Grid_Descending" xml:space="preserve"><value>已遞減排序</value></data>
+  <data name="Grid_Sort" xml:space="preserve"><value>排序</value></data>
+  <data name="Grid_Level" xml:space="preserve"><value>層級 {0}</value></data>
+  <data name="Grid_Collapse" xml:space="preserve"><value>摺疊</value></data>
+  <data name="Grid_Expand" xml:space="preserve"><value>展開</value></data>
+  <data name="Grid_Toggle" xml:space="preserve"><value>切換</value></data>
+  <data name="Grid_Edit" xml:space="preserve"><value>編輯</value></data>
 </root>

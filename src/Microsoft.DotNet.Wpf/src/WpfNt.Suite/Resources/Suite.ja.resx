@@ -25,4 +25,15 @@
   <data name="Dock_Maximize" xml:space="preserve"><value>最大化</value></data>
   <data name="Dock_Empty" xml:space="preserve"><value>開いているドキュメントはありません</value></data>
   <data name="Dock_Panes" xml:space="preserve"><value>ペイン</value></data>
+  <data name="Grid_BadValue" xml:space="preserve"><value>「{0}」はここでは有効な値ではありません</value></data>
+  <data name="Grid_Moved" xml:space="preserve"><value>{0} 行目に移動しました</value></data>
+  <data name="Grid_Headers" xml:space="preserve"><value>列見出し</value></data>
+  <data name="Grid_Ascending" xml:space="preserve"><value>昇順で並べ替え済み</value></data>
+  <data name="Grid_Descending" xml:space="preserve"><value>降順で並べ替え済み</value></data>
+  <data name="Grid_Sort" xml:space="preserve"><value>並べ替え</value></data>
+  <data name="Grid_Level" xml:space="preserve"><value>レベル {0}</value></data>
+  <data name="Grid_Collapse" xml:space="preserve"><value>折りたたむ</value></data>
+  <data name="Grid_Expand" xml:space="preserve"><value>展開</value></data>
+  <data name="Grid_Toggle" xml:space="preserve"><value>切り替え</value></data>
+  <data name="Grid_Edit" xml:space="preserve"><value>編集</value></data>
 </root>

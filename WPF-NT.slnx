@@ -45,6 +45,11 @@
       <Platform Solution="*|x86" Project="x86" />
       <Platform Solution="*|arm64" Project="arm64" />
     </Project>
+    <Project Path="samples/TreeTable/TreeTable.csproj">
+      <Platform Solution="*|x64" Project="x64" />
+      <Platform Solution="*|x86" Project="x86" />
+      <Platform Solution="*|arm64" Project="arm64" />
+    </Project>
     <Project Path="samples/WinFormsInWpf/WinFormsInWpf.csproj">
       <Platform Solution="*|x64" Project="x64" />
       <Platform Solution="*|x86" Project="x86" />
