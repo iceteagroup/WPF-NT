@@ -1,2 +1,2 @@
 # The tested source, by system. Written by test-release.sh, read by the publishing workflows.
-Linux ff1e99a65b31299f8958f8c4ac5ad5ee8911dc80 1291 passed, 25 skipped, 2026-12-31
+Linux 499a914093c63e3597413d461b303305be0ed8d8 1291 passed, 25 skipped, 2026-12-31
