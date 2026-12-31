@@ -36,5 +36,7 @@
     <Compile Include="../WpfNt.Platform.Mobile/*.cs" Link="Mobile/%(Filename)%(Extension)" />
     <!-- The links and MIME types of the device features (internal to WpfNt.Platform, which is signed). -->
     <Compile Include="../WpfNt.Platform/Devices/DeviceLinks.cs" Link="Device/DeviceLinks.cs" />
+    <!-- The permission requests of the web view (internal to WpfNt.Platform too). -->
+    <Compile Include="../WpfNt.Platform/Web/PlatformWebPermissions.cs" Link="Web/PlatformWebPermissions.cs" />
   </ItemGroup>
 </Project>
