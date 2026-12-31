@@ -33,6 +33,8 @@
     <ProjectReference Include="..\System.Xaml\System.Xaml.csproj" Private="false" />
     <ProjectReference Include="..\PresentationCore\PresentationCore.csproj" Private="false" />
     <ProjectReference Include="..\PresentationFramework\PresentationFramework.csproj" Private="false" />
+    <ProjectReference Include="..\UIAutomation\UIAutomationProvider\UIAutomationProvider.csproj" Private="false" />
+    <ProjectReference Include="..\UIAutomation\UIAutomationTypes\UIAutomationTypes.csproj" Private="false" />
   </ItemGroup>
   <ItemGroup Condition="'$(WpfNtPrebuilt)' != ''">
     <Reference Include="$([MSBuild]::EnsureTrailingSlash('$(WpfNtPrebuilt)'))lib/WpfNt.Platform.dll" Private="false" />
