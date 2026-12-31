@@ -415,6 +415,11 @@ is started by hand with that run's id, checks `SHA256SUMS` and pushes the three 
 and the templates), then `Publish` with its id when it succeeds. nuget.org's trusted publishing policy names `iceteagroup/WPF-NT`, workflow `publish.yml`,
 environment `nuget`; the repository variable `NUGET_USER` is the nuget.org account that owns it.
 
+A release needs passing tests: run `eng/WPF-NT/test-release.sh` on Linux with everything committed and merge the record it writes
+(`eng/WPF-NT/release-tests.txt`) with the pull request. A "WPF NT packages" run with `release` looks for the record of exactly this source and runs no
+tests itself, so any later change needs a new run. A manual run can go without in an emergency ("Publish without
+tests"); a tag can not. `--no-record` only runs the tests; `eng/WPF-NT/release-tests.sh` lists them.
+
 **GitHub Releases** are not made: no tag, no archives attached. What it would take: a release (tag) with the four
 archives, `install.sh` and `SHA256SUMS` attached, after which
 `sh install.sh https://github.com/iceteagroup/WPF-NT/releases/download/<tag>/wpf-nt-<version>-<rid>.tar.gz` works.
