@@ -22,7 +22,7 @@
 const EV = {
   POINTER: 1, WHEEL: 2, LEAVE: 3, KEY: 4, TEXT: 5, COMPOSITION: 6, RESIZE: 7, CLIPBOARD: 8, PAGEFOCUS: 9, VISIBILITY: 10,
   WINDOWMOVE: 11, WINDOWCLOSE: 12, COLORSCHEME: 13, TOUCH: 14, TOUCHUI: 15, WEBVIEW: 16, TEXTEDIT: 17, TEXTSELECT: 18,
-  TEXTSCROLL: 19,
+  TEXTSCROLL: 19, A11Y: 20,
 };
 // A finger that moves less than this (CSS pixels) between down and up is a tap (the soft keyboard rule below).
 const TAP_SLOP = 10;
@@ -512,52 +512,8 @@ export async function init(runtime) {
   desktop.appendChild(input);
   state.input = input;
 
-  input.addEventListener('keydown', onKeyDown);
-  input.addEventListener('keyup', onKeyUp);
-  input.addEventListener('input', onInput);
-  // Soft keyboards send Backspace and Delete as "Unidentified" keys (keyCode 229) followed by an edit of the textarea,
-  // which is empty: the edit is the key.
-  input.addEventListener('beforeinput', (e) => {
-    const vk = e.inputType === 'deleteContentBackward' ? 8 : e.inputType === 'deleteContentForward' ? 46 : 0;
-    if (vk === 0 || state.composing || e.isComposing || input.value) {
-      return;
-    }
-
-    e.preventDefault();
-    push(EV.KEY, 1, vk, 0, 0);
-    push(EV.KEY, 0, vk, 0, 0);
-  });
-  input.addEventListener('compositionstart', () => {
-    state.composing = true;
-    if (state.mirror) {
-      return;
-    }
-
-    pushText(EV.COMPOSITION, '', 0);
-  });
-  input.addEventListener('compositionupdate', (e) => {
-    if (!state.mirror) {
-      pushText(EV.COMPOSITION, e.data ?? '', 1);
-    }
-  });
-  input.addEventListener('compositionend', (e) => {
-    state.composing = false;
-    if (state.mirror) {
-      // The composed text is in the textarea already (TEXTEDIT as it was typed).
-      mirrorInput();
-      return;
-    }
-
-    pushText(EV.COMPOSITION, e.data ?? '', 2);
-    input.value = '';
-  });
-  input.addEventListener('paste', onPaste);
+  hookInput(input);
   hookMirror(input);
-  input.addEventListener('blur', () => setTimeout(() => {
-    if (document.hasFocus() && (document.activeElement === document.body || !document.activeElement)) {
-      focusInput();
-    }
-  }, 0));
 
   // Mouse and pen: pointer events as the mouse (EV.POINTER). Touch: every finger as EV.TOUCH, which the backend turns
   // into WPF touch, the mouse, or a pan of the scroll viewer under the finger (BrowserTouchInput.cs). The desktop has
@@ -692,6 +648,56 @@ export async function init(runtime) {
   focusInput();
 }
 
+/** Hooks the keys, the text, the IME compositions and the paste of a hidden text field. */
+function hookInput(input) {
+  input.addEventListener('keydown', onKeyDown);
+  input.addEventListener('keyup', onKeyUp);
+  input.addEventListener('input', onInput);
+  // Soft keyboards send Backspace and Delete as "Unidentified" keys (keyCode 229) followed by an edit of the textarea,
+  // which is empty: the edit is the key.
+  input.addEventListener('beforeinput', (e) => {
+    const vk = e.inputType === 'deleteContentBackward' ? 8 : e.inputType === 'deleteContentForward' ? 46 : 0;
+    if (vk === 0 || state.composing || e.isComposing || input.value) {
+      return;
+    }
+
+    e.preventDefault();
+    push(EV.KEY, 1, vk, 0, 0);
+    push(EV.KEY, 0, vk, 0, 0);
+  });
+  input.addEventListener('compositionstart', () => {
+    state.composing = true;
+    if (state.mirror) {
+      return;
+    }
+
+    pushText(EV.COMPOSITION, '', 0);
+  });
+  input.addEventListener('compositionupdate', (e) => {
+    if (!state.mirror) {
+      pushText(EV.COMPOSITION, e.data ?? '', 1);
+    }
+  });
+  input.addEventListener('compositionend', (e) => {
+    state.composing = false;
+    if (state.mirror) {
+      // The composed text is in the textarea already (TEXTEDIT as it was typed).
+      mirrorInput();
+      return;
+    }
+
+    pushText(EV.COMPOSITION, e.data ?? '', 2);
+    input.value = '';
+  });
+  input.addEventListener('paste', onPaste);
+  input.addEventListener('blur', () => setTimeout(() => {
+    a11yHideInput(input);
+    if (document.hasFocus() && (document.activeElement === document.body || !document.activeElement)) {
+      focusInput();
+    }
+  }, 0));
+}
+
 function pointerType(e) {
   return e.pointerType === 'touch' ? 1 : e.pointerType === 'pen' ? 2 : 0;
 }
@@ -710,13 +716,6 @@ function watchScale() {
   };
   check();
   setInterval(check, 500); // an emulated ratio raises no event
-}
-
-function focusInput() {
-  const input = state.input;
-  if (input && document.activeElement !== input) {
-    input.focus({ preventScroll: true });
-  }
 }
 
 /**
@@ -841,6 +840,7 @@ export function setDecorated(id, decorated) {
   element.style.boxShadow = '0 8px 32px rgba(0,0,0,.28), 0 0 0 1px rgba(0,0,0,.18)';
   const bar = document.createElement('div');
   bar.className = 'wpfnt-titlebar';
+  bar.setAttribute('aria-hidden', 'true'); // the window's element has its title (accessibility)
   Object.assign(bar.style, {
     position: 'absolute', left: '0px', right: '0px', top: `${-TITLE_BAR}px`, height: `${TITLE_BAR}px`, display: 'flex', alignItems: 'center',
     background: '#ffffff', color: '#1f1f1f', font: '12px "Segoe UI", system-ui, sans-serif', boxShadow: '0 0 0 1px rgba(0,0,0,.18)',
@@ -911,6 +911,7 @@ export function destroyWindow(id) {
   if (win) {
     win.element.remove();
     state.windows.delete(id);
+    a11yRemove(id);
   }
 }
 
@@ -1033,6 +1034,7 @@ export function endApplication(text, exitUrl) {
       return;
     }
 
+    a11yRemove();
     if (state.desktop) {
       state.desktop.remove();
     }
@@ -1464,6 +1466,10 @@ function placeMirror() {
  * scroll x and y, ack (the edits and selections of the page that WPF has applied).
  */
 export function setTextMirror(id, values, text, font) {
+  if (values[0] && a11y.password && state.input === a11y.password) {
+    a11yReleaseField();
+  }
+
   const input = state.input;
   if (!input) {
     return;
@@ -1476,6 +1482,7 @@ export function setTextMirror(id, values, text, font) {
       input.style.cssText = inputStyle;
       input.value = '';
       input.removeAttribute('readonly');
+      a11yMirrorHidden();
     }
 
     return;
@@ -1502,6 +1509,8 @@ export function setTextMirror(id, values, text, font) {
     whiteSpace: multiline ? (wrap ? 'pre-wrap' : 'pre') : 'pre', overflowWrap: multiline && wrap ? 'break-word' : 'normal',
     overflow: multiline ? 'auto' : 'hidden', scrollbarWidth: 'none', userSelect: 'text', webkitUserSelect: 'text',
     webkitTouchCallout: 'default', touchAction: 'pan-x pan-y', direction: rtl ? 'rtl' : 'ltr', outline: 'none',
+    // There for a screen reader only (accessibility, with a mouse): the pointer works on the drawn box.
+    pointerEvents: window.matchMedia('(pointer: coarse)').matches ? 'auto' : 'none', forcedColorAdjust: 'none',
   });
   placeMirror();
   input.toggleAttribute('readonly', !!readOnly);
@@ -1611,6 +1620,535 @@ export function resetTextInput() {
     focusInput();
   }
 }
+
+/** What the accessibility block below needs of this script. */
+const A11Y_HOST = {
+  prefix: 'wpf-nt',
+  /** The element of a window that gets the pointer: the accessible elements go above its canvas. */
+  layer: (id) => state.windows.get(id)?.element,
+  /** An assistive technology is about to activate an element. */
+  beforeActivate: () => {
+    if (window.matchMedia('(pointer: coarse)').matches) {
+      state.lastPointerType = 'touch';
+    }
+  },
+};
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Accessibility (ARIA). The windows are drawings: assistive technologies read a tree of transparent elements laid over
+// each canvas, one for each control, with its role, name, value, states and place. .NET keeps the tree and sends the
+// differences (accessibilityUpdate). The element of the control that has the focus has the focus of the page, so that a
+// screen reader follows it; the keys it gets go to .NET as those of the hidden text field do. A focused text box is
+// represented by that text field itself, which lies over the box with the same text, caret and selection. What an
+// assistive technology does with an element (a click, a focus) is queued as an A11Y event: kind, window id, node id.
+//
+// The elements are made only while accessibility is on. A page cannot know whether a screen reader runs, so by default
+// a button that only assistive technologies find, the first element of the page, turns it on (the choice is kept in
+// localStorage); accessibilityStart has the mode the application chose.
+//
+// This block is the same in WinForms-NT, WPF-NT and MAUI-NT, except for A11Y_HOST above it: change them together.
+// ---------------------------------------------------------------------------------------------------------------------
+
+const A11Y_MODE = { ONREQUEST: 0, ALWAYS: 1, NEVER: 2 };
+const A11Y_KIND = { ENABLED: 0, ACTIVATE: 1, FOCUS: 2 };
+const A11Y_FLAG = { FOCUSABLE: 1, TEXTFIELD: 2, PASSWORD: 4, CLICKABLE: 8 };
+
+const a11y = {
+  on: false,
+  mode: A11Y_MODE.NEVER,
+  windows: new Map(),  // window id -> { root, nodes: Map(node id -> { id, el, text, data, attributes }) }
+  focus: { window: 0, node: 0 },
+  field: null,         // the node the hidden text field stands for
+  fieldAttributes: [],
+  textarea: null,      // the hidden text field (state.input is the password field while one has the focus)
+  password: null,
+  focusing: false,     // the focus is being moved by this script
+  pointer: -10000,     // when a pointer was last pressed or lifted: clicks that follow are the application's already
+  button: null,
+  live: null,
+  pending: [[], []],
+};
+
+/** Starts accessibility in the mode the application chose (A11Y_MODE); returns whether it is on. */
+export function accessibilityStart(mode) {
+  a11y.mode = mode;
+  if (mode === A11Y_MODE.NEVER) {
+    return false;
+  }
+
+  a11y.textarea = state.input;
+  for (const type of ['pointerdown', 'pointerup']) {
+    document.addEventListener(type, () => { a11y.pointer = performance.now(); }, true);
+  }
+
+  if (mode === A11Y_MODE.ONREQUEST) {
+    const button = document.createElement('button');
+    button.id = `${A11Y_HOST.prefix}-a11y-button`;
+    button.type = 'button';
+    // One transparent pixel, rather than hidden: what is not rendered is not read either.
+    Object.assign(button.style, {
+      position: 'fixed', left: '0', top: '0', width: '1px', height: '1px', padding: '0', border: '0', margin: '0',
+      overflow: 'hidden', opacity: '0', whiteSpace: 'nowrap', zIndex: '2147483647',
+    });
+    button.addEventListener('click', () => {
+      accessibilitySet(!a11y.on);
+      try {
+        localStorage.setItem(`${A11Y_HOST.prefix}-accessibility`, a11y.on ? '1' : '0');
+      } catch {
+        // No storage: asked again the next time.
+      }
+    });
+    document.body.prepend(button);
+    a11y.button = button;
+  }
+
+  let on = mode === A11Y_MODE.ALWAYS;
+  try {
+    on ||= localStorage.getItem(`${A11Y_HOST.prefix}-accessibility`) === '1';
+  } catch {
+    // No storage.
+  }
+
+  accessibilitySet(on);
+  return on;
+}
+
+function accessibilitySet(on) {
+  a11y.on = on;
+  if (a11y.button) {
+    a11y.button.textContent = on ? 'Turn off accessibility' : 'Turn on accessibility';
+  }
+
+  if (on) {
+    a11yLabelInput(null);
+    if (!a11y.live) {
+      a11y.live = ['polite', 'assertive'].map((politeness) => {
+        const region = document.createElement('div');
+        region.setAttribute('aria-live', politeness);
+        region.dataset.a11yLive = politeness;
+        Object.assign(region.style, { position: 'fixed', left: '0', top: '0', width: '1px', height: '1px', overflow: 'hidden', clipPath: 'inset(50%)' });
+        document.body.appendChild(region);
+        return region;
+      });
+    }
+  } else {
+    a11yReleaseField();
+    for (const a of a11y.windows.values()) {
+      a.root.remove();
+    }
+
+    a11y.windows.clear();
+    a11y.focus = { window: 0, node: 0 };
+    a11yLabelInput('This application is drawn as a picture. To use it with a screen reader, press the button Turn on accessibility at the start of the page.');
+  }
+
+  push(EV.A11Y, A11Y_KIND.ENABLED, on ? 1 : 0);
+  if (on) {
+    focusInput();
+  }
+}
+
+/** The hidden text field when it stands for no text box: what it says (accessibility is off), or nothing at all. */
+function a11yLabelInput(label) {
+  const input = a11y.textarea;
+  if (label) {
+    input.removeAttribute('aria-hidden');
+    input.setAttribute('aria-label', label);
+  } else {
+    input.removeAttribute('aria-label');
+    a11yHideInput(input);
+  }
+}
+
+/** Hides a text field that stands for no text box from assistive technologies: not while it has the focus of the page. */
+function a11yHideInput(input) {
+  if (a11y.on && document.activeElement !== input && !(a11y.field && state.input === input)) {
+    input.setAttribute('aria-hidden', 'true');
+  }
+}
+
+/** The element that has the focus of the page while accessibility is on; null: the hidden text field. */
+function a11yFocusTarget() {
+  if (!a11y.on) {
+    return null;
+  }
+
+  const a = a11y.windows.get(a11y.focus.window);
+  const node = a && (a.nodes.get(a11y.focus.node) ?? a.nodes.get(a.id));
+  return node && node !== a11y.field ? node.el : null;
+}
+
+/** Gives the focus of the page to the element of the focused control, or to the hidden text field. */
+function focusInput() {
+  const target = a11yFocusTarget() ?? state.input;
+  if (target && document.activeElement !== target) {
+    a11y.focusing = true;
+    target.focus({ preventScroll: true });
+    a11y.focusing = false;
+  }
+}
+
+function a11yWindow(id) {
+  let a = a11y.windows.get(id);
+  const layer = A11Y_HOST.layer(id);
+  if (a || !layer) {
+    return a;
+  }
+
+  const root = document.createElement('div');
+  root.dataset.a11y = String(id);
+  // Transparent, but rendered; overflow "clip": an assistive technology that scrolls to an element must not move it.
+  Object.assign(root.style, {
+    position: 'absolute', inset: '0', overflow: 'clip', filter: 'opacity(0%)', color: 'transparent', forcedColorAdjust: 'none',
+    font: '12px sans-serif', whiteSpace: 'pre-wrap',
+  });
+  a = { id: 0, root, nodes: new Map() };
+  a11y.windows.set(id, a);
+  const nodeOf = (e, flags) => {
+    for (let el = e.target; el && el !== root; el = el.parentElement) {
+      const node = a.nodes.get(Number(el.dataset.a11yNode));
+      if (node && (!flags || (node.data.f & flags))) {
+        return node;
+      }
+    }
+
+    return null;
+  };
+
+  root.addEventListener('click', (e) => {
+    // A click made by a pointer went to the window under it already.
+    if (performance.now() - a11y.pointer < 1000) {
+      return;
+    }
+
+    const node = nodeOf(e, A11Y_FLAG.CLICKABLE | A11Y_FLAG.FOCUSABLE);
+    if (node) {
+      A11Y_HOST.beforeActivate();
+      push(EV.A11Y, A11Y_KIND.ACTIVATE, id, node.id);
+    }
+  });
+  // The browser must not focus the element under the mouse: the application decides what a press focuses.
+  root.addEventListener('mousedown', (e) => e.preventDefault());
+  root.addEventListener('focusin', (e) => {
+    if (a11y.focusing) {
+      return;
+    }
+
+    const node = nodeOf(e, A11Y_FLAG.FOCUSABLE);
+    if (node && (a11y.focus.window !== id || a11y.focus.node !== node.id)) {
+      push(EV.A11Y, A11Y_KIND.FOCUS, id, node.id);
+    }
+  });
+  root.addEventListener('focusout', a11yKeepFocus);
+  root.addEventListener('keydown', (e) => {
+    onKeyDown(e);
+    const altGr = e.getModifierState && e.getModifierState('AltGraph');
+    if (e.key && e.key.length === 1 && !e.isComposing && ((!e.ctrlKey && !e.metaKey && !e.altKey) || altGr)) {
+      // The element is not a text field: the character of the key.
+      e.preventDefault();
+      pushText(EV.TEXT, e.key);
+    }
+  });
+  root.addEventListener('keyup', onKeyUp);
+  root.addEventListener('paste', onPaste);
+  layer.appendChild(root);
+  return a;
+}
+
+/** The focused element went away: the focus goes to the one the application has it on. */
+function a11yKeepFocus() {
+  setTimeout(() => {
+    if (a11y.on && document.hasFocus() && document.activeElement === document.body) {
+      focusInput();
+    }
+  }, 0);
+}
+
+/**
+ * Changes the elements of a window (JSON): r the id of the root node, g the ids that are gone, n the new and changed
+ * nodes: i id, r role, t text, b bounds in the parent, f flags (A11Y_FLAG), a attributes, c the ids of the children.
+ */
+export function accessibilityUpdate(windowId, json) {
+  const a = a11y.on ? a11yWindow(windowId) : null;
+  if (!a) {
+    return;
+  }
+
+  const update = JSON.parse(json);
+  a.id = update.r;
+  for (const data of update.n) {
+    let node = a.nodes.get(data.i);
+    if (!node) {
+      const el = document.createElement('div');
+      el.id = `${A11Y_HOST.prefix}-a11y-${windowId}-${data.i}`;
+      el.dataset.a11yNode = String(data.i);
+      Object.assign(el.style, { position: 'absolute', overflow: 'clip', outline: 'none' });
+      node = { id: data.i, window: windowId, el, text: null, attributes: [] };
+      a.nodes.set(data.i, node);
+    }
+
+    node.data = data;
+    a11yApply(node);
+  }
+
+  for (const id of update.g) {
+    const node = a.nodes.get(id);
+    if (node) {
+      if (a11y.field === node) {
+        a11yReleaseField();
+      }
+
+      node.el.remove();
+      a.nodes.delete(id);
+    }
+  }
+
+  const root = a.nodes.get(update.r);
+  if (root && root.el.parentElement !== a.root) {
+    a.root.replaceChildren(root.el);
+  }
+
+  for (const data of update.n) {
+    const node = a.nodes.get(data.i);
+    let next = node?.text ? node.text.nextSibling : node?.el.firstChild;
+    for (const id of data.c ?? []) {
+      const child = a.nodes.get(id);
+      if (!child) {
+        continue;
+      }
+
+      if (child.el === next) {
+        next = next.nextSibling;
+      } else {
+        node.el.insertBefore(child.el, next ?? null);
+      }
+    }
+  }
+
+  if (document.activeElement === document.body) {
+    a11yKeepFocus();
+  }
+}
+
+function a11yApply(node) {
+  const { el, data } = node;
+  const [x, y, width, height] = data.b;
+  Object.assign(el.style, { left: `${x}px`, top: `${y}px`, width: `${width}px`, height: `${height}px` });
+  const field = a11y.field === node;
+  const attributes = field ? { role: 'none', 'aria-owns': state.input.id } : { ...data.a };
+  if (!field && data.r) {
+    attributes.role = data.r;
+  }
+
+  const focused = a11y.focus.window === node.window && a11y.focus.node === node.id;
+  if (!field && focused) {
+    attributes.tabindex = '0';
+  } else if (!field && ((data.f & A11Y_FLAG.FOCUSABLE) || a11y.windows.get(node.window)?.id === node.id)) {
+    attributes.tabindex = '-1';
+  }
+
+  node.attributes = a11yAttributes(el, attributes, node.attributes);
+  const text = field ? '' : data.t ?? '';
+  if (text && !node.text) {
+    node.text = document.createElement('span');
+    el.prepend(node.text);
+  }
+
+  if (node.text && node.text.textContent !== text) {
+    node.text.textContent = text;
+  }
+
+  if (field) {
+    a11yDescribeField();
+  }
+}
+
+/** Sets the attributes and removes those set before that are not among them; returns the names set. */
+function a11yAttributes(el, attributes, before) {
+  for (const name of before) {
+    if (!(name in attributes)) {
+      el.removeAttribute(name);
+    }
+  }
+
+  for (const [name, value] of Object.entries(attributes)) {
+    if (el.getAttribute(name) !== value) {
+      el.setAttribute(name, value);
+    }
+  }
+
+  return Object.keys(attributes);
+}
+
+/** The control that has the focus: a node of a window (0: the window itself). */
+export function accessibilityFocus(windowId, nodeId) {
+  if (!a11y.on) {
+    return;
+  }
+
+  const before = a11y.windows.get(a11y.focus.window)?.nodes.get(a11y.focus.node);
+  a11y.focus = { window: windowId, node: nodeId };
+  const node = a11y.windows.get(windowId)?.nodes.get(nodeId);
+  if (a11y.field && a11y.field !== node) {
+    a11yReleaseField();
+  }
+
+  if (before && before !== node) {
+    a11yApply(before);
+  }
+
+  if (node && (node.data.f & A11Y_FLAG.TEXTFIELD)) {
+    a11yUseField(node);
+  } else if (node) {
+    a11yApply(node);
+  }
+
+  // Not while the focus is in a web view, or in something of the page that is not the application's.
+  const active = document.activeElement;
+  if (active === document.body || active === a11y.textarea || active === a11y.password || active?.closest('[data-a11y]')) {
+    focusInput();
+  }
+}
+
+/** The hidden text field stands for the text box: a password field for one whose characters are not spoken. */
+function a11yUseField(node) {
+  const input = (node.data.f & A11Y_FLAG.PASSWORD) && !state.mirror ? a11yPassword() : a11y.textarea;
+  if (a11y.field === node && state.input === input) {
+    a11yApply(node);
+    return;
+  }
+
+  a11yReleaseField();
+  if (state.input !== input) {
+    input.style.cssText = state.input.style.cssText;
+    input.style.display = '';
+    input.value = '';
+    state.input = input;
+  }
+
+  a11y.field = node;
+  a11yApply(node);
+}
+
+/** The mirror of the last text box has gone: only now can a password field stand for the next one. */
+function a11yMirrorHidden() {
+  if (a11y.field) {
+    a11yUseField(a11y.field);
+    if (document.activeElement === a11y.textarea) {
+      focusInput();
+    }
+  }
+}
+
+/** What the text field says: the role, the name and the states of the text box, and its text where it has not got it. */
+function a11yDescribeField() {
+  const { data } = a11y.field;
+  const attributes = { ...data.a };
+  if (data.r && data.r !== 'textbox') {
+    attributes.role = data.r;
+  }
+
+  if (data.t && !state.mirror) {
+    attributes['aria-description'] = [data.t, attributes['aria-description']].filter((t) => t).join(', ');
+  }
+
+  state.input.removeAttribute('aria-hidden');
+  a11y.fieldAttributes = a11yAttributes(state.input, attributes, a11y.fieldAttributes);
+}
+
+function a11yReleaseField() {
+  const node = a11y.field;
+  if (!node) {
+    return;
+  }
+
+  a11y.field = null;
+  a11yAttributes(state.input, {}, a11y.fieldAttributes);
+  a11y.fieldAttributes = [];
+  a11yHideInput(state.input);
+  if (state.input === a11y.password) {
+    a11y.textarea.style.cssText = a11y.password.style.cssText;
+    a11y.password.style.display = 'none';
+    a11y.password.value = '';
+    state.input = a11y.textarea;
+  }
+
+  a11yApply(node);
+}
+
+function a11yPassword() {
+  if (!a11y.password) {
+    const input = document.createElement('input');
+    input.type = 'password';
+    input.id = `${a11y.textarea.id}-password`;
+    input.setAttribute('autocomplete', 'off');
+    input.setAttribute('aria-hidden', 'true');
+    a11y.textarea.after(input);
+    hookInput(input);
+    a11y.password = input;
+  }
+
+  return a11y.password;
+}
+
+/** The elements of a window that .NET shows no longer (its next update makes them again). */
+export function accessibilityRemove(windowId) {
+  const a = a11y.windows.get(windowId);
+  a11yRemove(windowId);
+  a?.root.remove();
+}
+
+/** Whether a window takes no input: a modal dialog is open above it. */
+export function accessibilityBlocked(windowId, blocked) {
+  const a = a11y.windows.get(windowId);
+  if (a) {
+    a.root.inert = blocked;
+  }
+}
+
+/** Has the assistive technology speak a text: when it has finished (polite), or at once. */
+export function accessibilityAnnounce(text, assertive) {
+  if (!a11y.on || !text) {
+    return;
+  }
+
+  const i = assertive ? 1 : 0;
+  const region = a11y.live[i];
+  a11y.pending[i].push(text);
+  if (a11y.pending[i].length > 1) {
+    return;
+  }
+
+  // Emptied first: the same text twice is a change too.
+  region.textContent = '';
+  setTimeout(() => {
+    region.textContent = a11y.pending[i].join('\n');
+    a11y.pending[i] = [];
+  }, 50);
+}
+
+/** The window is gone (or, without an id, the application). */
+function a11yRemove(id) {
+  if (a11y.field && (id === undefined || a11y.field.window === id)) {
+    a11yReleaseField();
+  }
+
+  if (id === undefined) {
+    a11y.on = false;
+    a11y.windows.clear();
+    a11y.button?.remove();
+    a11y.password?.remove();
+    a11y.live?.forEach((region) => region.remove());
+    return;
+  }
+
+  a11y.windows.delete(id);
+  if (a11y.on) {
+    a11yKeepFocus();
+  }
+}
+
+// (end of the accessibility block)
 
 /** Written with the asynchronous Clipboard API (from the key or click that copied: the user activation is valid). */
 export function clipboardWriteText(text) {

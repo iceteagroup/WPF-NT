@@ -11,6 +11,7 @@ the peers unchanged and connects them to each platform's accessibility API (PLAN
 | Android | `AccessibilityNodeProvider` (TalkBack) | `src/Microsoft.DotNet.Wpf/src/WpfNt.Platform.Android/AccessibilityBridge.cs` |
 | iOS | `UIAccessibilityElement`s (VoiceOver) | `src/Microsoft.DotNet.Wpf/src/WpfNt.Platform.iOS/AccessibilityBridge.cs` |
 | macOS (native backend, the macOS default) | NSAccessibility (VoiceOver, any AXUIElement client): the tree read with AXUIElement and a press through it on macOS runners (run 44418750921), text read and selected through it (run 52977827152); VoiceOver itself not run | `src/Microsoft.DotNet.Wpf/src/WpfNt.Accessibility/MacOS` |
+| Browser | ARIA elements over the canvases of the page, on request: NVDA, JAWS, VoiceOver, TalkBack through the browser ([Browser](#browser-aria)) | `src/Microsoft.DotNet.Wpf/src/WpfNt.Platform.Browser/BrowserAccessibility.cs` |
 
 All bridges work the same way: the **UI thread takes snapshots** of the automation tree of its visible windows (role,
 name, help text, bounds in screen pixels, states and the data of the patterns), the platform's thread answers
@@ -136,7 +137,40 @@ native Windows backend (`windows_backend_only` runs only the latter), each with
 process, the WPF elements under it (button, check box, edit, with their bounds), and an Invoke through UI Automation
 that changes a label. The step is `continue-on-error` and prints `UIA result: PASS` or `FAIL`.
 
+## Browser: ARIA
+
+A page's windows are canvases. `BrowserAccessibility` (in the browser backend, with the sources of the snapshot) puts a
+transparent element with an ARIA role over each control, so that screen readers, the browser's own accessibility tree and
+test tools find a check box where a check box is drawn.
+
+- **Turning it on.** A page cannot know whether a screen reader runs, and the snapshots cost time with every change, so by
+  default the elements are made on request: the first element of the page is a button that only assistive technologies
+  find, "Turn on accessibility". The browser remembers the choice (`localStorage`).
+  `BrowserApplication.Accessibility = BrowserAccessibilityMode.Always` (before `Run`/`RunAsync`) turns it on from the
+  start, `Never` leaves it out, as do `WPFNT_ACCESSIBILITY=0` (`?env.WPFNT_ACCESSIBILITY=0`) and the AppContext switch.
+- **Elements.** `AriaMapping` maps control types to roles, with names, help texts, values, states, rows and cells, and the
+  place in a set. The items of an open combo box or menu are a `listbox` or `menu` of their own; the page of a selected tab
+  is a `tabpanel`; a hyperlink in a text follows its text; lists whose items hold controls are plain lists. `AriaDocument`
+  sends only the elements that changed, at most every 100 ms.
+- **Focus.** The element of the focused control has the focus of the page, so a screen reader follows the keyboard. The keys
+  go to WPF as before.
+- **Text boxes.** The page's hidden text field lies over the focused text box with its text, caret and selection (what a
+  phone uses for its selection handles, `TextMirror`). A password box has a password field of its own; its text never gets
+  into the page.
+- **Actions.** A click of an assistive technology focuses the control and runs its first pattern (invoke, toggle, select,
+  expand), as the other bridges do; a focus moves WPF's focus. The mouse and the finger go to the canvas as before.
+- **Dialogs** are ARIA dialogs, and the windows behind a modal one are inert. `RaiseNotificationEvent` and live regions are
+  spoken through two live regions of the page.
+
+`eng/WPF-NT/wasm/accessibility.js` checks it on `samples/HelloWasm` (`?a11ytest`) with what Chromium gives to assistive
+technologies, with and without JavaScript Promise Integration.
+
 ## Not yet
+
+- Browser: nobody has listened to it with a screen reader. Items of virtualized lists that are not realized have no
+  element, and an element scrolled out of view is brought into view by a focus, not by reading it. Rich text boxes and the
+  edit of an editable combo box give their text as a value, without the caret. Applications shown through the remote
+  backend have no elements in the page.
 
 - The native Wayland backend calls `EnsureDesktopBridge` as SDL and X11 do (AT-SPI2 is a D-Bus protocol, the same on Wayland); not yet run with at-spi2-core under a Wayland compositor. macOS: the NSAccessibility bridge exists for the native backend (below); SDL3 windows on macOS still have no accessibility.
 - AT-SPI: text attributes (fonts, colours) and per-character extents outside text boxes; the Hyperlink/Hypertext,

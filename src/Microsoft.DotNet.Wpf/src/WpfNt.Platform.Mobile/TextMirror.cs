@@ -29,6 +29,24 @@ internal static class TextMirror
     /// <summary>Sends the field's state to the page (wpf-nt.js, setTextMirror): window, numbers, text, font family.</summary>
     internal delegate void Send(int window, double[] values, string text, string fontFamily);
 
+    /// <summary>
+    /// Gets or sets whether the field is there on every device: assistive technologies read the text and the caret of
+    /// the focused text box from it (the page's accessibility).
+    /// </summary>
+    internal static bool Always
+    {
+        get => s_always;
+        set
+        {
+            if (s_always != value)
+            {
+                s_always = value;
+                Schedule();
+            }
+        }
+    }
+
+    private static bool s_always;
     private static Locate? s_locate;
     private static Send? s_send;
     private static TextBox? s_box;
@@ -73,7 +91,7 @@ internal static class TextMirror
     {
         s_pending = false;
         TextBox? box = Keyboard.FocusedElement as TextBox;
-        if (box is not null && (NativeUI.TextSelection != NativeUIMode.Native || !MobileScrollBars.IsEnabled || !box.IsEnabled || !box.IsVisible))
+        if (box is not null && ((!s_always && (NativeUI.TextSelection != NativeUIMode.Native || !MobileScrollBars.IsEnabled)) || !box.IsEnabled || !box.IsVisible))
         {
             box = null;
         }
