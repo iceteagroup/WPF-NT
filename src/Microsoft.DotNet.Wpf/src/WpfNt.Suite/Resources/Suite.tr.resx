@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Dock_Close" xml:space="preserve"><value>Kapat</value></data>
+  <data name="Dock_CloseOthers" xml:space="preserve"><value>Diğerlerini kapat</value></data>
+  <data name="Dock_CloseAll" xml:space="preserve"><value>Tümünü kapat</value></data>
+  <data name="Dock_AutoHide" xml:space="preserve"><value>Otomatik gizle</value></data>
+  <data name="Dock_Pin" xml:space="preserve"><value>Açık tut</value></data>
+  <data name="Dock_Menu" xml:space="preserve"><value>Bölme menüsü</value></data>
+  <data name="Dock_AllTabs" xml:space="preserve"><value>Tüm sekmeler</value></data>
+  <data name="Dock_Float" xml:space="preserve"><value>Yüzdür</value></data>
+  <data name="Dock_Dock" xml:space="preserve"><value>Yerleştir</value></data>
+  <data name="Dock_MoveTo" xml:space="preserve"><value>Taşı</value></data>
+  <data name="Dock_Left" xml:space="preserve"><value>Sol</value></data>
+  <data name="Dock_Top" xml:space="preserve"><value>Üst</value></data>
+  <data name="Dock_Right" xml:space="preserve"><value>Sağ</value></data>
+  <data name="Dock_Bottom" xml:space="preserve"><value>Alt</value></data>
+  <data name="Dock_Documents" xml:space="preserve"><value>Belgeler</value></data>
+  <data name="Dock_Tools" xml:space="preserve"><value>Araçlar</value></data>
+  <data name="Dock_SplitRight" xml:space="preserve"><value>Sağdaki yeni gruba taşı</value></data>
+  <data name="Dock_SplitDown" xml:space="preserve"><value>Alttaki yeni gruba taşı</value></data>
+  <data name="Dock_Maximize" xml:space="preserve"><value>Ekranı kapla</value></data>
+  <data name="Dock_Empty" xml:space="preserve"><value>Açık belge yok</value></data>
+  <data name="Dock_Panes" xml:space="preserve"><value>Bölmeler</value></data>
+</root>

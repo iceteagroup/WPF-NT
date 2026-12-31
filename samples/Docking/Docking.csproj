@@ -1,0 +1,37 @@
+<!-- Copyright (c) Ice Tea Group LLC. Licensed under the MIT license. -->
+<Project>
+  <!--
+    An editor with panes that the user arranges (DockWorkspace, docs/SUITE.md): the documents come from a collection, the
+    arrangement is kept between two runs.
+
+    Build: dotnet build samples/Docking -c Release -p:Platform=x64
+    Run:   dotnet <out>/Docking.dll
+  -->
+  <Import Project="Sdk.props" Sdk="Microsoft.NET.Sdk" />
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>Docking</AssemblyName>
+    <RootNamespace>Docking</RootNamespace>
+    <StartupObject>Docking.Program</StartupObject>
+    <IsShipping>false</IsShipping>
+    <Platforms>x64;x86;arm64</Platforms>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <InternalMarkupCompilation>true</InternalMarkupCompilation>
+    <NoInternalTypeHelper>true</NoInternalTypeHelper>
+    <NoWarn>$(NoWarn);CS1591;IDE1006;CA1416</NoWarn>
+    <RunAnalyzersDuringBuild>false</RunAnalyzersDuringBuild>
+    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+  <Import Project="$(WpfNtRoot)eng/WPF-NT/WpfNtApp.targets" />
+  <ItemGroup>
+    <Compile Include="**/*.cs" Exclude="obj/**;bin/**" />
+    <Page Include="MainWindow.xaml" Generator="MSBuild:Compile" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="$(WpfNtSourceDir)WpfNt.Suite/WpfNt.Suite.csproj" />
+  </ItemGroup>
+  <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
+</Project>

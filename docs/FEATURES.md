@@ -409,6 +409,9 @@ Notes:
   operating system's reduced-motion setting (Windows, macOS, iOS, Android, GNOME/X11, also with the SDL backend).
   Motion animates render transforms and opacity only, so layout never runs for it; the renderer composites the
   animated element from its bitmap cache and redraws only where it was and is. See [MODERN.md](MODERN.md#motion).
+- Larger controls of business applications are in a package of their own, `IceTeaGroup.WPF-NT.Suite` (assembly
+  `WpfNt.Suite`): `DockWorkspace`, tool panes around tabbed documents that the user drags to other places, into windows of
+  their own or behind the edges, with documents from a view model and a saved arrangement. See [SUITE.md](SUITE.md).
 
 ### Input
 
