@@ -44,7 +44,20 @@ namespace MS.Internal.WpfNt.Hosting
             if (_site is not null && Mouse.PrimaryDevice.ActiveSource == _source)
             {
                 _active = false;
-                _site.ReportInput(new RawMouseInputReport(InputMode.Foreground, Environment.TickCount, _source, RawMouseActions.Deactivate, 0, 0, 0, IntPtr.Zero));
+                if (InputState.CaptureWindow is var captureWindow && captureWindow != IntPtr.Zero && captureWindow != _source.Window?.Handle
+                    && PlatformPresentationSource.FromHandle(captureWindow) is { IsDisposed: false, MouseProvider: { _site: not null } other })
+                {
+                    // Another window has the capture (a menu that opened while this one faded out): it is the mouse's now.
+                    // A Deactivate would take the capture away, and close the menu.
+                    (int x, int y) = InputState.CursorPosition;
+                    Point client = PointUtil.ScreenToClient(new Point(x, y), other._source);
+                    other._active = true;
+                    other._site.ReportInput(new RawMouseInputReport(InputMode.Foreground, Environment.TickCount, other._source, RawMouseActions.Activate, (int)Math.Round(client.X), (int)Math.Round(client.Y), 0, IntPtr.Zero));
+                }
+                else
+                {
+                    _site.ReportInput(new RawMouseInputReport(InputMode.Foreground, Environment.TickCount, _source, RawMouseActions.Deactivate, 0, 0, 0, IntPtr.Zero));
+                }
             }
 
             _site?.Dispose();
