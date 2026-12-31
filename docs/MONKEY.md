@@ -1,6 +1,6 @@
 # Monkey: random input on every control
 
-`tests/WPF-NT/Monkey` opens every public control in a headless window, fills it with sample data and uses it as a careless user would:
+`tests/WPF-NT/Monkey` opens every public control, those of the Suite package too, in a headless window, fills it with sample data and uses it as a careless user would:
 clicks, drags, the wheel, keys, text, resizing, property changes, removing and adding it again. A seed always gives the
 same actions, so a failure can be repeated and debugged.
 
