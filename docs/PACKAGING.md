@@ -418,7 +418,8 @@ environment `nuget`; the repository variable `NUGET_USER` is the nuget.org accou
 A release needs passing tests: run `eng/WPF-NT/test-release.sh` on Linux with everything committed and merge the record it writes
 (`eng/WPF-NT/release-tests.txt`) with the pull request. A "WPF NT packages" run with `release` looks for the record of exactly this source and runs no
 tests itself, so any later change needs a new run. A manual run can go without in an emergency ("Publish without
-tests"); a tag can not. `--no-record` only runs the tests; `eng/WPF-NT/release-tests.sh` lists them.
+tests"); a tag can not. `--no-record` only runs the tests; `eng/WPF-NT/release-tests.sh` lists them. They also compile the
+Android code, for which the script needs the `android` workload (`dotnet workload install android`) and a JDK.
 
 **GitHub Releases** are not made: no tag, no archives attached. What it would take: a release (tag) with the four
 archives, `install.sh` and `SHA256SUMS` attached, after which
