@@ -110,7 +110,7 @@ public partial class DockWorkspace : IAutomationActions, IAutomationData
 
     IEnumerable<AutomationActionInfo> IAutomationActions.GetActions() => s_actions.Select(a => a.Info);
 
-    object? IAutomationActions.Invoke(string action, IReadOnlyDictionary<string, object?> arguments) 
+    object? IAutomationActions.Invoke(string action, IReadOnlyDictionary<string, object?> arguments)
     {
         Entry entry = Array.Find(s_actions, a => a.Info.Name == action) ?? throw new InvalidOperationException($"no action '{action}' ({string.Join(", ", s_actions.Select(a => a.Info.Name))})");
         return entry.Run(this, arguments);
