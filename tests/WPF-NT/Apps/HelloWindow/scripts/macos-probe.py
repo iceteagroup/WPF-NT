@@ -267,6 +267,26 @@ if args.part in ("all", "hello"):
             time.sleep(0.1)
         check("accessibility: AXPress invokes the button", count(out, r"^Click$") > before, "(%s)" % pressed)
 
+        # Text through accessibility, as VoiceOver reads it: a range's string, line, place and formatting, the
+        # character at a place, and a selection set from outside. The text box holds the text pasted above.
+        reading = helper("axtext", hello.pid, "AXTextField", 7, 4, "select")
+        with open(os.path.join(args.out, "hello-ax-text.txt"), "w") as fh:
+            fh.write(reading)
+        value = re.search(r'AXTextField.*value="([^"]*)"', tree)
+        value = value.group(1) if value else ""
+        check("accessibility: the string, line and count of a text field",
+              len(value) > 11 and 'string="%s"' % value[7:11] in reading and "count=%d " % len(value) in reading and "line=0 linerange=0,%d" % len(value) in reading,
+              "(%s; %s)" % (value, reading.replace("\n", " ")))
+        check("accessibility: a selection set through it", 'selected=7,4 selectedtext="%s"' % value[7:11] in reading)
+        m = re.search(r"bounds=(-?\d+),(-?\d+),(\d+)x(\d+) frame=(-?\d+),(-?\d+),(\d+)x(\d+)", reading)
+        x, y, w, h, fx, fy, fw, fh = (int(v) for v in m.groups()) if m else (0,) * 8
+        check("accessibility: the range is inside the field and found by its position",
+              w > 5 and h > 5 and x > fx + 10 and x + w < fx + fw and y >= fy - 1 and y + h <= fy + fh + 1 and "position=7,1" in reading)
+        check("accessibility: formatting", "AXFont" in reading and "AXForegroundColor" in reading)
+        label = helper("axtext", hello.pid, "AXStaticText", 0, 3)
+        check("accessibility: a label's text", re.search(r'string="[^"]{3}"', label) is not None and re.search(r"bounds=-?\d+,-?\d+,[1-9]", label) is not None,
+              "(%s)" % label.replace("\n", " "))
+
         # Minimize and restore (the window's own buttons, through accessibility).
         helper("axbutton", hello.pid, "minimize")
         check("window: minimized", wait_for(out, r"STATE Minimized", 5))

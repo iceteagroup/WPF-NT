@@ -171,6 +171,17 @@ final class InputTests: XCTestCase {
                "label '\(input.label)', value '\(input.value as? String ?? "")'")
         record("accessibility-static-text", labeled("Row 1").exists, "Row 1 is an element: \(labeled("Row 1").exists)")
 
+        // What VoiceOver reads and does beyond XCUITest's reach: the app calls its elements' text input (text, words,
+        // places, selection), lines and scroll as VoiceOver does (AppDelegate.AccessibilityProbe). The selection and
+        // the scroll reach the WPF controls.
+        let rich = element("rich")
+        record("accessibility-rich-text", (rich.value as? String ?? "").contains("rich text here"), "value '\(rich.value as? String ?? "")'")
+        element("read").tap()
+        record("accessibility-reading", waitStatus("reading: ok"), statusValue("reading") ?? status)
+        record("accessibility-select", waitStatus("selection: Input-box 'alpha'"), statusValue("selection") ?? status)
+        let accessibilityScroll = Double(statusValue("scroll") ?? "0") ?? 0
+        record("accessibility-scroll", accessibilityScroll > 40, "scrolled to \(accessibilityScroll)")
+
         // Tap.
         tap.tap()
         record("tap", waitStatus("clicks: 1"), status)

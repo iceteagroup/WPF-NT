@@ -66,6 +66,7 @@ cat > "$work/IosCompileCheck.csproj" <<PROJ
   <ItemGroup>
     <Compile Include="$src/*.cs;$src/Device/*.cs" />
     <Compile Include="$root/src/Microsoft.DotNet.Wpf/src/WpfNt.Platform.Mobile/*.cs" />
+    <Compile Include="$root/src/Microsoft.DotNet.Wpf/src/WpfNt.Accessibility/AccessibleText.cs" />
     <Compile Include="$root/src/Microsoft.DotNet.Wpf/src/WpfNt.Platform/Devices/DeviceLinks.cs" />
     $extra
     <Reference Include="$cache/Microsoft.iOS.dll" />
