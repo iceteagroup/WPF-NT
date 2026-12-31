@@ -1,0 +1,50 @@
+<!-- Copyright (c) Ice Tea Group LLC. Licensed under the MIT license. -->
+<Window x:Class="TreeTable.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:suite="urn:wpf-nt:suite"
+        Title="Projects" Width="960" Height="600">
+  <DockPanel Margin="12">
+    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+      <TextBlock DockPanel.Dock="Right" Text="{Binding Current.Name}" VerticalAlignment="Center" />
+      <StackPanel Orientation="Horizontal">
+        <TextBlock Text="Name or owner" VerticalAlignment="Center" Margin="0,0,8,0" />
+        <TextBox Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" Width="180" VerticalAlignment="Center" />
+        <Button Content="Expand all" Click="OnExpandAll" Padding="10,4" Margin="12,0,0,0" />
+        <Button Content="Collapse all" Click="OnCollapseAll" Padding="10,4" Margin="6,0,0,0" />
+      </StackPanel>
+    </DockPanel>
+
+    <suite:TreeDataGrid x:Name="Grid" ItemsSource="{Binding Projects}" ChildrenMemberPath="Items" IsExpandedMemberPath="IsOpen"
+                        Filter="{Binding Filter, Mode=OneWay}" SelectedItem="{Binding Current}" SelectionMode="Multiple"
+                        CanUserReorderRows="True" AllowTriStateSorting="True" EmptyText="No project has this name or owner.">
+      <suite:TreeDataGrid.CellStyle>
+        <Style TargetType="suite:TreeDataGridCell">
+          <Style.Triggers>
+            <DataTrigger Binding="{Binding Approved}" Value="False">
+              <Setter Property="FontStyle" Value="Italic" />
+            </DataTrigger>
+          </Style.Triggers>
+        </Style>
+      </suite:TreeDataGrid.CellStyle>
+
+      <suite:TreeDataGridTextColumn Header="Project" Binding="{Binding Name}" Width="*" MinWidth="180" />
+      <suite:TreeDataGridTextColumn Header="Owner" Binding="{Binding Owner}" Width="140" />
+      <suite:TreeDataGridTextColumn Header="Start" Binding="{Binding Start, StringFormat=d}" Width="100" />
+      <suite:TreeDataGridTextColumn Header="Cost" Binding="{Binding Cost, StringFormat=C0}" Width="110" TextAlignment="End" />
+      <suite:TreeDataGridTemplateColumn Header="Progress" Width="130" SortMemberPath="Progress">
+        <suite:TreeDataGridTemplateColumn.CellTemplate>
+          <DataTemplate>
+            <ProgressBar Value="{Binding Progress, Mode=OneWay}" Height="6" Margin="8,0" VerticalAlignment="Center" />
+          </DataTemplate>
+        </suite:TreeDataGridTemplateColumn.CellTemplate>
+        <suite:TreeDataGridTemplateColumn.CellEditingTemplate>
+          <DataTemplate>
+            <Slider Value="{Binding Progress}" Maximum="100" Margin="6,0" VerticalAlignment="Center" />
+          </DataTemplate>
+        </suite:TreeDataGridTemplateColumn.CellEditingTemplate>
+      </suite:TreeDataGridTemplateColumn>
+      <suite:TreeDataGridCheckBoxColumn Header="Approved" Binding="{Binding Approved}" Width="90" />
+    </suite:TreeDataGrid>
+  </DockPanel>
+</Window>

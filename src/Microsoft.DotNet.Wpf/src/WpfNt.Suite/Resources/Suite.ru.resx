@@ -25,4 +25,15 @@
   <data name="Dock_Maximize" xml:space="preserve"><value>Развернуть</value></data>
   <data name="Dock_Empty" xml:space="preserve"><value>Нет открытых документов</value></data>
   <data name="Dock_Panes" xml:space="preserve"><value>Панели</value></data>
+  <data name="Grid_BadValue" xml:space="preserve"><value>«{0}» здесь не является допустимым значением</value></data>
+  <data name="Grid_Moved" xml:space="preserve"><value>Перемещено в строку {0}</value></data>
+  <data name="Grid_Headers" xml:space="preserve"><value>Заголовки столбцов</value></data>
+  <data name="Grid_Ascending" xml:space="preserve"><value>Отсортировано по возрастанию</value></data>
+  <data name="Grid_Descending" xml:space="preserve"><value>Отсортировано по убыванию</value></data>
+  <data name="Grid_Sort" xml:space="preserve"><value>Сортировать</value></data>
+  <data name="Grid_Level" xml:space="preserve"><value>Уровень {0}</value></data>
+  <data name="Grid_Collapse" xml:space="preserve"><value>Свернуть</value></data>
+  <data name="Grid_Expand" xml:space="preserve"><value>Развернуть</value></data>
+  <data name="Grid_Toggle" xml:space="preserve"><value>Переключить</value></data>
+  <data name="Grid_Edit" xml:space="preserve"><value>Изменить</value></data>
 </root>

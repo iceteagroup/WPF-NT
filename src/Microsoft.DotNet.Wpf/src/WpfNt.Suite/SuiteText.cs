@@ -12,4 +12,6 @@ internal static class SuiteText
     private static readonly ResourceManager s_resources = new("System.Windows.Controls.Suite.Resources.Suite", typeof(SuiteText).Assembly);
 
     internal static string Get(string name) => s_resources.GetString(name, CultureInfo.CurrentUICulture) ?? name;
+
+    internal static string Format(string name, params object?[] values) => string.Format(CultureInfo.CurrentCulture, Get(name), values);
 }

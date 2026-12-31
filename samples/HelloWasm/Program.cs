@@ -92,7 +92,8 @@ public static class Program
 
             var app = new App();
             app.InitializeComponent();
-            int exitCode = await app.RunAsync(new MainWindow());
+            // ?a11ytest: ordinary controls for assistive technologies (AccessibilityWindow, eng/WPF-NT/wasm/accessibility.js).
+            int exitCode = await app.RunAsync(args.Contains("--a11ytest") ? new AccessibilityWindow() : new MainWindow());
             TestHook.Log("exit " + exitCode);
         });
     }

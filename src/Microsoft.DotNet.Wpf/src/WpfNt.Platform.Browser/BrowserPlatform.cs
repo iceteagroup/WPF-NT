@@ -23,7 +23,8 @@ public sealed class BrowserPlatform : IPlatform, IWindowingPlatform
 
     private const int EventPointer = 1, EventWheel = 2, EventLeave = 3, EventKey = 4, EventText = 5, EventComposition = 6,
         EventResize = 7, EventClipboard = 8, EventPageFocus = 9, EventVisibility = 10, EventWindowMove = 11, EventWindowClose = 12,
-        EventColorScheme = 13, EventTouch = 14, EventTouchUi = 15, EventWebView = 16, EventTextEdit = 17, EventTextSelect = 18, EventTextScroll = 19;
+        EventColorScheme = 13, EventTouch = 14, EventTouchUi = 15, EventWebView = 16, EventTextEdit = 17, EventTextSelect = 18, EventTextScroll = 19,
+        EventAccessibility = 20;
 
     private readonly List<BrowserWindow> _windows = new(); // bottom to top
     private readonly Queue<Action> _posted = new();
@@ -331,6 +332,9 @@ public sealed class BrowserPlatform : IPlatform, IWindowingPlatform
             case EventTextScroll: // x, y (CSS pixels)
                 global::WpfNt.Platform.Mobile.TextMirror.OnScroll(e[1], e[2]);
                 break;
+            case EventAccessibility: // kind (0 turned on or off, 1 activate, 2 focus), on or window, node
+                BrowserAccessibility.OnEvent(this, (int)e[1], (int)e[2], (int)e[3]);
+                break;
             case EventWebView: // a web view's iframe: view, kind, text, extra, ok, request (PageFrameWebEngine.OnEvent)
                 _web?.OnEvent((int)e[1], (int)e[2], Text(ref texts, (int)e[3]), Text(ref texts, (int)e[4]), (int)e[5] != 0, (int)e[6]);
                 break;
@@ -483,6 +487,10 @@ public sealed class BrowserPlatform : IPlatform, IWindowingPlatform
         css = 1;
         return false;
     }
+
+    /// <summary>The window of a presentation source (accessibility).</summary>
+    internal BrowserWindow? FindWindow(System.Windows.PresentationSource source)
+        => LocateTextMirror(source, out int id, out _) ? Find(id) : null;
 
     private void Released()
     {

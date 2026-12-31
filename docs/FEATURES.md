@@ -411,7 +411,8 @@ Notes:
   animated element from its bitmap cache and redraws only where it was and is. See [MODERN.md](MODERN.md#motion).
 - Larger controls of business applications are in a package of their own, `IceTeaGroup.WPF-NT.Suite` (assembly
   `WpfNt.Suite`): `DockWorkspace`, tool panes around tabbed documents that the user drags to other places, into windows of
-  their own or behind the edges, with documents from a view model and a saved arrangement. See [SUITE.md](SUITE.md).
+  their own or behind the edges, with documents from a view model and a saved arrangement, and `TreeDataGrid`, a grid
+  whose rows can have children, with ordering, filtering, editing, dragging of rows and templates. See [SUITE.md](SUITE.md).
 
 ### Input
 
@@ -822,10 +823,10 @@ WPF's automation peers are unchanged. Each platform has a bridge that exposes th
 
 | Feature | Windows | Linux | macOS | iOS | Android |
 |---|---|---|---|---|---|
-| Accessibility API bridge | Supported (UI Automation) | Supported (AT-SPI2) | Supported (NSAccessibility) | Partial (UIAccessibility) | Supported (`AccessibilityNodeProvider`) |
+| Accessibility API bridge | Supported (UI Automation) | Supported (AT-SPI2) | Supported (NSAccessibility) | Supported (UIAccessibility) | Supported (`AccessibilityNodeProvider`) |
 | Screen reader | Partial (Narrator) | Partial (Orca) | Partial (VoiceOver) | Partial (VoiceOver) | Supported (TalkBack) |
 | Names, roles, states, bounds, actions (invoke, toggle, select, expand, set value) | Supported | Supported | Partial | Partial | Supported |
-| Reading and editing text | Partial | Supported | Partial | Partial | Partial |
+| Reading and editing text | Partial | Supported | Supported | Partial | Partial |
 | Events: focus, state and value changes, live regions and announcements | Partial | Supported | Partial | Partial | Supported |
 | Automation peers for the modern controls and their drawn parts | Supported | Supported | Partial | Partial | Supported |
 
@@ -846,14 +847,15 @@ Notes:
   limited.
 - iOS: elements, traits, actions and announcements are implemented. XCUITest reads the tree in the simulator (what
   VoiceOver gets): elements by automation id (`accessibilityIdentifier`), button and static text traits, a text box's
-  label and value. VoiceOver itself (gestures, rotor, activate) has not run: it cannot be driven in the simulator.
+  label and value. Text boxes, rich text boxes and documents are read, selected and edited by character, word and line
+  (a text input responder and reading content), and VoiceOver's three-finger swipe scrolls. VoiceOver itself (gestures, rotor, activate) has not run: it cannot be driven in the simulator.
 - macOS (native backend): WPF's peers become NSAccessibility elements under each window's content view (roles,
   labels, values, frames, press, increment/decrement, value, focus and selection; notifications for focus, value,
   title, structure changes and announcements). The macOS workflow reads the tree with AXUIElement, the API VoiceOver
   uses (buttons, check box with its state, text field with its value, slider, list, menu items, pop-up button:
   [tree](images/macos/hello-ax-tree.txt)), presses a button through it and opens a Northwind Dashboard view through it.
-  Text fields carry their value, character count and selection; the parameterized text attributes (the string
-  and bounds of a range) are not yet implemented. VoiceOver itself has not been run. SDL3 windows on macOS have no accessibility.
+  Text is read by character, word and line through the text attributes (the string, formatting, frame and line of a
+  range, the character at a position, the selection, also set from outside). VoiceOver itself has not been run. SDL3 windows on macOS have no accessibility.
 - `WPFNT_ACCESSIBILITY=0` turns the desktop bridge off. Details: [ACCESSIBILITY.md](ACCESSIBILITY.md).
 
 ### Dispatcher and threading
@@ -1125,7 +1127,7 @@ From [ROADMAP.md](ROADMAP.md), in the order of work; no dates.
 Still open in wave 2:
 - Fidelity: references at 144 and 192 DPI, control states (hover, pressed, focused), non-Latin scripts, and the
   renderer differences the corpus found (FIDELITY.md).
-- Accessibility: macOS parameterized text attributes for VoiceOver; AT-SPI2 text attributes and the Hypertext, Document and Collection
+- Accessibility: AT-SPI2 text attributes and the Hypertext, Document and Collection
   interfaces.
 - Packaging: the designer on `IceTeaGroup.WPF-NT`; `dotnet new` templates.
 - The native Windows backend as a complete alternative to SDL3.

@@ -25,4 +25,15 @@
   <data name="Dock_Maximize" xml:space="preserve"><value>Maximize</value></data>
   <data name="Dock_Empty" xml:space="preserve"><value>No document is open</value></data>
   <data name="Dock_Panes" xml:space="preserve"><value>Panes</value></data>
+  <data name="Grid_BadValue" xml:space="preserve"><value>'{0}' isn't a valid value here</value></data>
+  <data name="Grid_Moved" xml:space="preserve"><value>Moved to row {0}</value></data>
+  <data name="Grid_Headers" xml:space="preserve"><value>Column headers</value></data>
+  <data name="Grid_Ascending" xml:space="preserve"><value>Sorted ascending</value></data>
+  <data name="Grid_Descending" xml:space="preserve"><value>Sorted descending</value></data>
+  <data name="Grid_Sort" xml:space="preserve"><value>Sort</value></data>
+  <data name="Grid_Level" xml:space="preserve"><value>Level {0}</value></data>
+  <data name="Grid_Collapse" xml:space="preserve"><value>Collapse</value></data>
+  <data name="Grid_Expand" xml:space="preserve"><value>Expand</value></data>
+  <data name="Grid_Toggle" xml:space="preserve"><value>Toggle</value></data>
+  <data name="Grid_Edit" xml:space="preserve"><value>Edit</value></data>
 </root>

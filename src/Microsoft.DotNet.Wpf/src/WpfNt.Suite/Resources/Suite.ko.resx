@@ -25,4 +25,15 @@
   <data name="Dock_Maximize" xml:space="preserve"><value>최대화</value></data>
   <data name="Dock_Empty" xml:space="preserve"><value>열린 문서가 없습니다</value></data>
   <data name="Dock_Panes" xml:space="preserve"><value>창</value></data>
+  <data name="Grid_BadValue" xml:space="preserve"><value>'{0}'은(는) 여기에 사용할 수 없는 값입니다</value></data>
+  <data name="Grid_Moved" xml:space="preserve"><value>{0}행으로 이동됨</value></data>
+  <data name="Grid_Headers" xml:space="preserve"><value>열 머리글</value></data>
+  <data name="Grid_Ascending" xml:space="preserve"><value>오름차순으로 정렬됨</value></data>
+  <data name="Grid_Descending" xml:space="preserve"><value>내림차순으로 정렬됨</value></data>
+  <data name="Grid_Sort" xml:space="preserve"><value>정렬</value></data>
+  <data name="Grid_Level" xml:space="preserve"><value>수준 {0}</value></data>
+  <data name="Grid_Collapse" xml:space="preserve"><value>축소</value></data>
+  <data name="Grid_Expand" xml:space="preserve"><value>확장</value></data>
+  <data name="Grid_Toggle" xml:space="preserve"><value>전환</value></data>
+  <data name="Grid_Edit" xml:space="preserve"><value>편집</value></data>
 </root>

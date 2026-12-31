@@ -10,7 +10,8 @@ the peers unchanged and connects them to each platform's accessibility API (PLAN
 | Windows (native and SDL backends) | UI Automation: `WM_GETOBJECT` answered with WPF's providers: Narrator, Inspect, any UIA client | `src/Microsoft.DotNet.Wpf/src/WpfNt.Accessibility/Windows`, `src/Microsoft.DotNet.Wpf/src/WpfNt.Platform.Windows/WindowsWindow.cs`, `src/Microsoft.DotNet.Wpf/src/WpfNt.Platform.Sdl/Win32Accessibility.cs` |
 | Android | `AccessibilityNodeProvider` (TalkBack) | `src/Microsoft.DotNet.Wpf/src/WpfNt.Platform.Android/AccessibilityBridge.cs` |
 | iOS | `UIAccessibilityElement`s (VoiceOver) | `src/Microsoft.DotNet.Wpf/src/WpfNt.Platform.iOS/AccessibilityBridge.cs` |
-| macOS (native backend, the macOS default) | NSAccessibility (VoiceOver, any AXUIElement client): the tree read with AXUIElement and a press through it on macOS runners (run 44418750921); VoiceOver itself not run | `src/Microsoft.DotNet.Wpf/src/WpfNt.Accessibility/MacOS` |
+| macOS (native backend, the macOS default) | NSAccessibility (VoiceOver, any AXUIElement client): the tree read with AXUIElement and a press through it on macOS runners (run 44418750921), text read and selected through it (run 52977827152); VoiceOver itself not run | `src/Microsoft.DotNet.Wpf/src/WpfNt.Accessibility/MacOS` |
+| Browser | ARIA elements over the canvases of the page, on request: NVDA, JAWS, VoiceOver, TalkBack through the browser ([Browser](#browser-aria)) | `src/Microsoft.DotNet.Wpf/src/WpfNt.Platform.Browser/BrowserAccessibility.cs` |
 
 All bridges work the same way: the **UI thread takes snapshots** of the automation tree of its visible windows (role,
 name, help text, bounds in screen pixels, states and the data of the patterns), the platform's thread answers
@@ -136,7 +137,40 @@ native Windows backend (`windows_backend_only` runs only the latter), each with
 process, the WPF elements under it (button, check box, edit, with their bounds), and an Invoke through UI Automation
 that changes a label. The step is `continue-on-error` and prints `UIA result: PASS` or `FAIL`.
 
+## Browser: ARIA
+
+A page's windows are canvases. `BrowserAccessibility` (in the browser backend, with the sources of the snapshot) puts a
+transparent element with an ARIA role over each control, so that screen readers, the browser's own accessibility tree and
+test tools find a check box where a check box is drawn.
+
+- **Turning it on.** A page cannot know whether a screen reader runs, and the snapshots cost time with every change, so by
+  default the elements are made on request: the first element of the page is a button that only assistive technologies
+  find, "Turn on accessibility". The browser remembers the choice (`localStorage`).
+  `BrowserApplication.Accessibility = BrowserAccessibilityMode.Always` (before `Run`/`RunAsync`) turns it on from the
+  start, `Never` leaves it out, as do `WPFNT_ACCESSIBILITY=0` (`?env.WPFNT_ACCESSIBILITY=0`) and the AppContext switch.
+- **Elements.** `AriaMapping` maps control types to roles, with names, help texts, values, states, rows and cells, and the
+  place in a set. The items of an open combo box or menu are a `listbox` or `menu` of their own; the page of a selected tab
+  is a `tabpanel`; a hyperlink in a text follows its text; lists whose items hold controls are plain lists. `AriaDocument`
+  sends only the elements that changed, at most every 100 ms.
+- **Focus.** The element of the focused control has the focus of the page, so a screen reader follows the keyboard. The keys
+  go to WPF as before.
+- **Text boxes.** The page's hidden text field lies over the focused text box with its text, caret and selection (what a
+  phone uses for its selection handles, `TextMirror`). A password box has a password field of its own; its text never gets
+  into the page.
+- **Actions.** A click of an assistive technology focuses the control and runs its first pattern (invoke, toggle, select,
+  expand), as the other bridges do; a focus moves WPF's focus. The mouse and the finger go to the canvas as before.
+- **Dialogs** are ARIA dialogs, and the windows behind a modal one are inert. `RaiseNotificationEvent` and live regions are
+  spoken through two live regions of the page.
+
+`eng/WPF-NT/wasm/accessibility.js` checks it on `samples/HelloWasm` (`?a11ytest`) with what Chromium gives to assistive
+technologies, with and without JavaScript Promise Integration.
+
 ## Not yet
+
+- Browser: nobody has listened to it with a screen reader. Items of virtualized lists that are not realized have no
+  element, and an element scrolled out of view is brought into view by a focus, not by reading it. Rich text boxes and the
+  edit of an editable combo box give their text as a value, without the caret. Applications shown through the remote
+  backend have no elements in the page.
 
 - The native Wayland backend calls `EnsureDesktopBridge` as SDL and X11 do (AT-SPI2 is a D-Bus protocol, the same on Wayland); not yet run with at-spi2-core under a Wayland compositor. macOS: the NSAccessibility bridge exists for the native backend (below); SDL3 windows on macOS still have no accessibility.
 - AT-SPI: text attributes (fonts, colours) and per-character extents outside text boxes; the Hyperlink/Hypertext,
@@ -156,6 +190,35 @@ areas, secure fields, combo boxes as pop-up buttons, tabs, sliders, lists, trees
 content view returns the root elements, and focus and structure changes post NSAccessibility notifications.
 `MacOSPlatformTests.Accessibility_RolesOfControls` checks the role mapping on every OS; the macOS workflow reads the
 tree of HelloWindow and the Northwind Dashboard with AXUIElement (what VoiceOver reads), presses a button through it
-and opens a Northwind view through it ([HelloWindow's tree](images/macos/hello-ax-tree.txt)). Text fields carry their
-value, character count and selection; the parameterized text attributes (the string and bounds of a range) are not
-yet implemented.
+and opens a Northwind view through it ([HelloWindow's tree](images/macos/hello-ax-tree.txt)).
+
+Text boxes, password boxes, rich text boxes, documents and labels answer the text attributes too
+(`MacAccessibilityBridge.Text.cs`): the number of characters, the selected text and range (settable on text and rich text
+boxes), the visible range, the insertion point's line, and for a range, an index or a position the string, the attributed
+string (font, colors, underline, strikethrough, superscript), the frame, the line, the character and the run of
+formatting. VoiceOver reads by character, word and line with them. A caret move posts `AXSelectedTextChanged`. The
+answers come from `AccessibleText` (below).
+
+## Text on macOS and iOS
+
+`WpfNt.Accessibility/AccessibleText.cs` reads the text of a control for both bridges: its visual lines (wrapped lines
+included; list markers belong to their item's line), characters as a person sees them (an emoji or an accented letter is
+one), formatting runs, selection, the screen rectangles of a range and the character at a point. It uses public WPF API
+only: `TextBox`'s character indices, and `TextPointer`s for rich text boxes, flow documents and text blocks. The macOS
+bridge asks it live, since AppKit asks on WPF's UI thread. The iOS bridge freezes it in each snapshot, which measures the
+visible lines: character by character around the caret of the focused box, and in proportion in the other lines.
+`AccessibleTextTests` (modern test suite) checks it on every OS.
+
+## iOS (UIAccessibility)
+
+`WpfNt.Platform.iOS/AccessibilityBridge.cs` gives VoiceOver a `UIAccessibilityElement` for each peer it can read or use,
+with its label, value, hint (help text, expanded or collapsed, row and column of a cell), traits, frame and actions.
+VoiceOver's three-finger swipe (`accessibilityScroll:`) scrolls the nearest container around the element by a page. Text
+boxes, rich text boxes and documents (`AccessibilityText.cs`) are read line by line (`UIAccessibilityReadingContent`),
+carry their formatting (`accessibilityAttributedValue`), and have a text input responder
+(`accessibilityTextInputResponder`, a `UITextInput`) through which VoiceOver moves the caret, selects and edits by
+character, word and line. A changed value or caret updates the element VoiceOver holds; only new, gone or moved elements
+are a layout change.
+
+The iOS workflow's input tests read the tree with XCUITest, and the test page's "Read" button makes the text, selection
+and scroll calls VoiceOver makes. VoiceOver itself does not run in the simulator.

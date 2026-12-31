@@ -15,6 +15,7 @@ using System.Windows.Media;
 using CoreGraphics;
 using Foundation;
 using UIKit;
+using WpfNt.Accessibility;
 using WpfNt.Platform.Windowing;
 
 namespace WpfNt.Platform.iOS;
@@ -25,7 +26,9 @@ namespace WpfNt.Platform.iOS;
 /// (<c>UIElement.OnCreateAutomationPeer</c>) of the visible windows that VoiceOver can read or use: its label (the
 /// peer's name), value (a text box's text, a toggle's state, a range's value), traits (button, link, static text,
 /// image, header, selected, not enabled, adjustable), frame, and actions (activate through Invoke, Toggle,
-/// SelectionItem or ExpandCollapse, or focus for a text box; increment and decrement through RangeValue).
+/// SelectionItem or ExpandCollapse, or focus for a text box; increment and decrement through RangeValue; the
+/// three-finger scroll through Scroll). Text boxes, rich text boxes and documents are read and edited by character, word
+/// and line (<see cref="WpfAccessibilityTextElement"/>).
 /// </summary>
 /// <remarks>
 /// The peers live on WPF's UI thread; UIKit asks on the main thread. The UI thread takes a snapshot of the tree (after
@@ -155,20 +158,23 @@ internal sealed class AccessibilityBridge : IPlatformAutomationEvents
     {
         Interlocked.Exchange(ref _scheduled, 0);
         Snapshot snapshot;
+        Snapshot? previous;
         try
         {
             snapshot = BuildSnapshot();
+            Volatile.Write(ref _builtAt, Environment.TickCount64);
+            previous = Interlocked.Exchange(ref _snapshot, snapshot);
         }
         finally
         {
+            // After the snapshot is stored: the main thread waits for it on the first read.
             _built.Set();
         }
 
-        Volatile.Write(ref _builtAt, Environment.TickCount64);
-        Snapshot? previous = Interlocked.Exchange(ref _snapshot, snapshot);
         var announcements = new List<string>();
+        bool changed = previous is not null && !previous.SameAs(snapshot);
         int focus = int.MinValue;
-        bool layout = previous is not null && !previous.SameAs(snapshot);
+        bool layout = previous is not null && !previous.SameLayoutAs(snapshot);
         bool screen = previous is not null && previous.ModalWindow != snapshot.ModalWindow;
         lock (_pendingEvents)
         {
@@ -209,10 +215,19 @@ internal sealed class AccessibilityBridge : IPlatformAutomationEvents
             }
         }
 
-        if (layout || screen || focus != int.MinValue || announcements.Count > 0)
+        if (changed || layout || screen || focus != int.MinValue || announcements.Count > 0)
         {
             _platform.RunOnMainThread(() =>
             {
+                // The elements VoiceOver holds have their new values and carets without being asked for again.
+                foreach ((int id, WpfAccessibilityElement held) in _elements)
+                {
+                    if (snapshot.Nodes.TryGetValue(id, out Node? node) && node.IsElement)
+                    {
+                        Update(held, node);
+                    }
+                }
+
                 if (screen)
                 {
                     UIAccessibility.PostNotification(UIAccessibilityPostNotification.ScreenChanged, null);
@@ -440,6 +455,40 @@ internal sealed class AccessibilityBridge : IPlatformAutomationEvents
             traits |= UIAccessibilityTrait.NotEnabled;
         }
 
+        // A document viewer's peer has the document's as its child: one of them is read.
+        bool document = AccessibleText.IsDocument(peer, element)
+            && !(peer is ContentElementAutomationPeer && context.Nodes.TryGetValue(parentId, out Node? viewer) && viewer.Text is not null);
+        if (document)
+        {
+            var windowOrigin = new Point(context.Window.ScreenPosition.X, context.Window.ScreenPosition.Y);
+            AccessibleText text = AccessibleText.Create(peer, element, valueText ?? string.Empty, windowOrigin, context.Window.Scale, screen)
+                .Freeze(characters: peer.HasKeyboardFocus());
+            node.Text = text;
+            int firstVisible = text.VisibleRange().Start;
+            node.TextPlace = string.Join(' ', text.Bounds(firstVisible, firstVisible));
+            traits |= text.IsSelectable || text.IsPassword ? UIAccessibilityTrait.None : UIAccessibilityTrait.StaticText;
+            editable |= text.IsEditable;
+            valueText = text.IsPassword ? valueText : text.Text;
+        }
+
+        if (peer.GetPattern(PatternInterface.Scroll) is IScrollProvider scroll)
+        {
+            node.ScrollsHorizontally = scroll.HorizontallyScrollable;
+            node.ScrollsVertically = scroll.VerticallyScrollable;
+        }
+
+        // What a sighted person sees around the element: its description, its place in a table.
+        if (peer.GetHelpText() is { Length: > 0 } help && help != name)
+        {
+            node.Hint = node.Hint is null ? help : $"{help}, {node.Hint}";
+        }
+
+        if (peer.GetPattern(PatternInterface.GridItem) is IGridItemProvider cell)
+        {
+            string position = $"row {cell.Row + 1}, column {cell.Column + 1}";
+            node.Hint = node.Hint is null ? position : $"{node.Hint}, {position}";
+        }
+
         node.Label = name;
         node.Value = valueText;
         node.Traits = traits;
@@ -458,7 +507,7 @@ internal sealed class AccessibilityBridge : IPlatformAutomationEvents
 
         // VoiceOver visits what it can read or use: controls, texts, images and named items; unnamed containers
         // (panes, groups, lists, the window) only hold their children.
-        node.IsElement = clickable || editable || range is not null
+        node.IsElement = clickable || editable || document || range is not null
             || (name.Length > 0 && type is not (AutomationControlType.Window or AutomationControlType.Pane or AutomationControlType.Group
                 or AutomationControlType.List or AutomationControlType.DataGrid or AutomationControlType.Tree or AutomationControlType.ScrollBar
                 or AutomationControlType.Custom or AutomationControlType.ToolBar or AutomationControlType.Tab or AutomationControlType.Menu))
@@ -613,7 +662,73 @@ internal sealed class AccessibilityBridge : IPlatformAutomationEvents
         return true;
     }
 
+    /// <summary>VoiceOver selected text or moved the caret of an element (main thread).</summary>
+    internal void SelectText(int id, int start, int end) => EditText(id, element => AccessibleText.Select(element, start, end));
+
+    /// <summary>VoiceOver (dictation, the rotor's edit actions) replaced text of an element (main thread).</summary>
+    internal void ReplaceText(int id, int start, int end, string text) => EditText(id, element => AccessibleText.Replace(element, start, end, text));
+
+    private void EditText(int id, Func<UIElement, bool> edit)
+    {
+        if (NodeOf(id) is { Enabled: true } node)
+        {
+            _platform.PostInput(() => IosLog.Guard(() =>
+            {
+                edit(node.Element);
+                Rebuild();
+            }));
+        }
+    }
+
+    /// <summary>
+    /// VoiceOver's three-finger swipe (main thread): the nearest container around the element that scrolls that way
+    /// moves by a page, and VoiceOver says how far it is.
+    /// </summary>
+    internal bool OnScroll(int id, UIAccessibilityScrollDirection direction)
+    {
+        // UIKit names the vertical directions after the scroll bar's movement, the horizontal ones after the fingers'.
+        bool vertical = direction is UIAccessibilityScrollDirection.Up or UIAccessibilityScrollDirection.Down;
+        bool forward = direction is UIAccessibilityScrollDirection.Down or UIAccessibilityScrollDirection.Left or UIAccessibilityScrollDirection.Next;
+        bool either = direction is UIAccessibilityScrollDirection.Next or UIAccessibilityScrollDirection.Previous;
+        for (Node? node = NodeOf(id); node is not null; node = NodeOf(node.ParentId))
+        {
+            bool down = node.ScrollsVertically && (vertical || either);
+            if (!down && !(node.ScrollsHorizontally && !vertical))
+            {
+                continue;
+            }
+
+            AutomationPeer peer = node.Peer;
+            _platform.PostInput(() => IosLog.Guard(() =>
+            {
+                if (peer.GetPattern(PatternInterface.Scroll) is not IScrollProvider scroll)
+                {
+                    return;
+                }
+
+                ScrollAmount amount = forward ? ScrollAmount.LargeIncrement : ScrollAmount.LargeDecrement;
+                scroll.Scroll(down ? ScrollAmount.NoAmount : amount, down ? amount : ScrollAmount.NoAmount);
+                node.Element.UpdateLayout();
+                double percent = down ? scroll.VerticalScrollPercent : scroll.HorizontalScrollPercent;
+                Rebuild();
+                _platform.RunOnMainThread(() => UIAccessibility.PostNotification(
+                    UIAccessibilityPostNotification.PageScrolled, new NSString($"{Math.Round(Math.Clamp(percent, 0, 100))}%")));
+            }));
+            return true;
+        }
+
+        return false;
+    }
+
     // Main thread: UIKit's questions.
+
+    private Node? NodeOf(int id) => Volatile.Read(ref _snapshot) is { } snapshot && snapshot.Nodes.TryGetValue(id, out Node? node) ? node : null;
+
+    /// <summary>The text of an element in the latest snapshot.</summary>
+    internal AccessibleText? TextOf(int id) => NodeOf(id)?.Text;
+
+    /// <summary>Screen device pixels per point of the host view.</summary>
+    internal double PixelsPerPoint => Math.Max(1.0, _platform.Density);
 
     private Snapshot? Current()
     {
@@ -649,7 +764,6 @@ internal sealed class AccessibilityBridge : IPlatformAutomationEvents
             return NSArray.FromNSObjects(list.ToArray());
         }
 
-        double scale = Math.Max(1.0, _platform.Density);
         var live = new HashSet<int>();
         void Visit(int id)
         {
@@ -662,19 +776,11 @@ internal sealed class AccessibilityBridge : IPlatformAutomationEvents
             {
                 if (!_elements.TryGetValue(id, out WpfAccessibilityElement? element))
                 {
-                    element = new WpfAccessibilityElement(_view, this, id);
+                    element = node.Text is { IsPassword: false } ? new WpfAccessibilityTextElement(_view, this, id) : new WpfAccessibilityElement(_view, this, id);
                     _elements[id] = element;
                 }
 
-                Rect b = node.Bounds;
-                element.AccessibilityFrameInContainerSpace = new CGRect(b.X / scale, b.Y / scale, b.Width / scale, b.Height / scale);
-                element.AccessibilityLabel = node.Label;
-                element.AccessibilityValue = node.Value;
-                element.AccessibilityHint = node.Hint;
-                element.AccessibilityTraits = (ulong)node.Traits;
-                // The automation id (AutomationProperties.AutomationId) identifies the element for UI tests (XCUITest);
-                // without one, the control type.
-                element.AccessibilityIdentifier = node.AutomationId.Length > 0 ? node.AutomationId : node.Role;
+                Update(element, node);
                 list.Add(element);
                 live.Add(id);
             }
@@ -709,6 +815,24 @@ internal sealed class AccessibilityBridge : IPlatformAutomationEvents
         }
 
         return NSArray.FromNSObjects(list.ToArray());
+    }
+
+    private void Update(WpfAccessibilityElement element, Node node)
+    {
+        double scale = PixelsPerPoint;
+        Rect b = node.Bounds;
+        element.AccessibilityFrameInContainerSpace = new CGRect(b.X / scale, b.Y / scale, b.Width / scale, b.Height / scale);
+        element.AccessibilityLabel = node.Label;
+        element.AccessibilityValue = node.Value;
+        element.AccessibilityHint = node.Hint;
+        element.AccessibilityTraits = (ulong)node.Traits;
+        // The automation id (AutomationProperties.AutomationId) identifies the element for UI tests (XCUITest);
+        // without one, the control type.
+        element.AccessibilityIdentifier = node.AutomationId.Length > 0 ? node.AutomationId : node.Role;
+        if (node.Text is { } text)
+        {
+            (element as WpfAccessibilityTextElement)?.Update(text);
+        }
     }
 
     /// <summary>Writes the accessibility elements to the log (main thread): label, value, traits and frame (points).</summary>
@@ -773,10 +897,22 @@ internal sealed class AccessibilityBridge : IPlatformAutomationEvents
 
         internal bool IsElement { get; set; }
 
+        /// <summary>Gets or sets the text of a text or password box, rich text box or document, measured.</summary>
+        internal AccessibleText? Text { get; set; }
+
+        /// <summary>Gets or sets where the first visible line of <see cref="Text"/> is (it scrolls).</summary>
+        internal string? TextPlace { get; set; }
+
+        internal bool ScrollsHorizontally { get; set; }
+
+        internal bool ScrollsVertically { get; set; }
+
         /// <summary>Gets or sets the live setting: 0 off, 1 polite, 2 assertive.</summary>
         internal int LiveRegion { get; set; }
 
-        internal string Signature => $"{Id}|{ParentId}|{Bounds}|{Label}|{Value}|{Traits}|{string.Join(",", Children)}";
+        internal string LayoutSignature => $"{Id}|{ParentId}|{Bounds}|{IsElement}|{string.Join(",", Children)}";
+
+        internal string Signature => $"{LayoutSignature}|{Label}|{Value}|{Hint}|{Traits}|{Text?.SelectionStart}|{Text?.SelectionEnd}|{TextPlace}";
     }
 
     private sealed class Snapshot
@@ -795,7 +931,12 @@ internal sealed class AccessibilityBridge : IPlatformAutomationEvents
         /// <summary>Gets the handle of the dialog on top, or zero.</summary>
         internal IntPtr ModalWindow { get; }
 
-        internal bool SameAs(Snapshot other)
+        internal bool SameAs(Snapshot other) => Same(other, static node => node.Signature);
+
+        /// <summary>Whether the elements and their places are the same (their values may differ).</summary>
+        internal bool SameLayoutAs(Snapshot other) => Same(other, static node => node.LayoutSignature);
+
+        private bool Same(Snapshot other, Func<Node, string> signature)
         {
             if (other.Nodes.Count != Nodes.Count || other.ModalWindow != ModalWindow)
             {
@@ -804,7 +945,7 @@ internal sealed class AccessibilityBridge : IPlatformAutomationEvents
 
             foreach (Node node in Nodes.Values)
             {
-                if (!other.Nodes.TryGetValue(node.Id, out Node? o) || o.Signature != node.Signature)
+                if (!other.Nodes.TryGetValue(node.Id, out Node? o) || signature(o) != signature(node))
                 {
                     return false;
                 }
@@ -816,25 +957,30 @@ internal sealed class AccessibilityBridge : IPlatformAutomationEvents
 }
 
 /// <summary>A UIAccessibility element of a WPF automation peer: VoiceOver's activate, increment and decrement act on it.</summary>
-internal sealed class WpfAccessibilityElement : UIAccessibilityElement
+internal class WpfAccessibilityElement : UIAccessibilityElement
 {
-    private readonly AccessibilityBridge _bridge;
-    private readonly int _id;
-
     internal WpfAccessibilityElement(NSObject container, AccessibilityBridge bridge, int id)
         : base(container)
     {
-        _bridge = bridge;
-        _id = id;
+        Bridge = bridge;
+        Id = id;
         IsAccessibilityElement = true;
     }
 
+    private protected AccessibilityBridge Bridge { get; }
+
+    private protected int Id { get; }
+
+    /// <summary>VoiceOver's three-finger swipe.</summary>
+    [Export("accessibilityScroll:")]
+    public bool Scroll(UIAccessibilityScrollDirection direction) => Bridge.OnScroll(Id, direction);
+
     [Export("accessibilityActivate")]
-    public bool Activate() => _bridge.OnAction(_id, AccessibilityBridge.Action.Activate);
+    public bool Activate() => Bridge.OnAction(Id, AccessibilityBridge.Action.Activate);
 
     /// <inheritdoc/>
-    public override void AccessibilityIncrement() => _bridge.OnAction(_id, AccessibilityBridge.Action.Increment);
+    public override void AccessibilityIncrement() => Bridge.OnAction(Id, AccessibilityBridge.Action.Increment);
 
     /// <inheritdoc/>
-    public override void AccessibilityDecrement() => _bridge.OnAction(_id, AccessibilityBridge.Action.Decrement);
+    public override void AccessibilityDecrement() => Bridge.OnAction(Id, AccessibilityBridge.Action.Decrement);
 }

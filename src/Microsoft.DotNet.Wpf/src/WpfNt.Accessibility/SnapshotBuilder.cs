@@ -31,6 +31,12 @@ internal sealed class SnapshotBuilder
     private readonly Dictionary<PresentationSource, (Visual Root, Point Origin, double Scale)> _sources = new();
     private int _nextId = 1;
 
+    /// <summary>
+    /// Gets whether the hyperlinks of text blocks are nodes under their text (the page's bridge: a link is an element).
+    /// Their peers report no bounds of their own except in a Win32 window.
+    /// </summary>
+    public bool Hyperlinks { get; init; }
+
     /// <summary>Gets the id of an element or peer (UI thread).</summary>
     public int IdOf(object key)
     {
@@ -298,7 +304,8 @@ internal sealed class SnapshotBuilder
         {
             // A part a control draws (the modern controls' part peers), or an item without a container element: the
             // screen bounds it reports itself.
-            screen = peer.GetBoundingRectangle();
+            screen = Hyperlinks && owner is TextBlock text && peer is HyperlinkAutomationPeer { Owner: Hyperlink link }
+                ? ScreenBounds(text, link) : peer.GetBoundingRectangle();
             if (screen.IsEmpty || screen.Width < 0.5 || screen.Height < 0.5)
             {
                 return null;
@@ -486,6 +493,25 @@ internal sealed class SnapshotBuilder
         node.HasPopup = type is AutomationControlType.ComboBox or AutomationControlType.SplitButton
             || (type == AutomationControlType.MenuItem && element is MenuItem { HasItems: true } && peer is UIElementAutomationPeer);
         return node;
+    }
+
+    /// <summary>The bounds of a hyperlink from its first to its last character; the lines it covers when it wraps.</summary>
+    private Rect ScreenBounds(TextBlock text, Hyperlink link)
+    {
+        if (!text.IsVisible || PresentationSource.FromVisual(text) is not { } source || SourceInfo(source) is not { } info)
+        {
+            return Rect.Empty;
+        }
+
+        Rect bounds = link.ContentStart.GetCharacterRect(LogicalDirection.Forward), end = link.ContentEnd.GetCharacterRect(LogicalDirection.Backward);
+        if (bounds.IsEmpty || end.IsEmpty)
+        {
+            return Rect.Empty;
+        }
+
+        bounds = end.Top >= bounds.Bottom ? new Rect(new Point(0, bounds.Top), new Point(text.ActualWidth, end.Bottom)) : Rect.Union(bounds, end);
+        bounds = text.TransformToAncestor(info.Root).TransformBounds(bounds);
+        return new Rect(info.Origin.X + (bounds.X * info.Scale), info.Origin.Y + (bounds.Y * info.Scale), bounds.Width * info.Scale, bounds.Height * info.Scale);
     }
 
     /// <summary>The element that shows a peer: its owner, or an item's container.</summary>

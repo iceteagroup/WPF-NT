@@ -77,6 +77,8 @@ namespace MS.Internal.WpfNt.Dialogs
                     IsCancel = choice == cancelButton,
                     Name = "Button" + choice.ToString(),
                 };
+                // A label with an access key is an element, which gives the button no name.
+                AutomationProperties_SetName(button, PlatformMessageBoxRequest.LabelOf(choice));
                 PlatformMessageBoxButton answer = choice;
                 button.Click += (_, _) => Answer(answer);
                 buttons.Children.Add(button);

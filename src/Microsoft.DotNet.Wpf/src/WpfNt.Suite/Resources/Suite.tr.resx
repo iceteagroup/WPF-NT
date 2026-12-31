@@ -25,4 +25,15 @@
   <data name="Dock_Maximize" xml:space="preserve"><value>Ekranı kapla</value></data>
   <data name="Dock_Empty" xml:space="preserve"><value>Açık belge yok</value></data>
   <data name="Dock_Panes" xml:space="preserve"><value>Bölmeler</value></data>
+  <data name="Grid_BadValue" xml:space="preserve"><value>'{0}' burada geçerli bir değer değil</value></data>
+  <data name="Grid_Moved" xml:space="preserve"><value>{0}. satıra taşındı</value></data>
+  <data name="Grid_Headers" xml:space="preserve"><value>Sütun başlıkları</value></data>
+  <data name="Grid_Ascending" xml:space="preserve"><value>Artan düzende sıralandı</value></data>
+  <data name="Grid_Descending" xml:space="preserve"><value>Azalan düzende sıralandı</value></data>
+  <data name="Grid_Sort" xml:space="preserve"><value>Sırala</value></data>
+  <data name="Grid_Level" xml:space="preserve"><value>Düzey {0}</value></data>
+  <data name="Grid_Collapse" xml:space="preserve"><value>Daralt</value></data>
+  <data name="Grid_Expand" xml:space="preserve"><value>Genişlet</value></data>
+  <data name="Grid_Toggle" xml:space="preserve"><value>Değiştir</value></data>
+  <data name="Grid_Edit" xml:space="preserve"><value>Düzenle</value></data>
 </root>

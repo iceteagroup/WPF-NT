@@ -8,6 +8,7 @@ using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Automation.Peers;
 using System.Windows.Automation.Provider;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Threading;
 using WpfNt.Platform;
@@ -24,10 +25,10 @@ namespace WpfNt.Accessibility.MacOS;
 /// subrole, label, help, identifier, value, minimum and maximum, enabled, focused, selected, expanded, frame on the
 /// screen, parent and children); elements keep their identity while their node lives, so VoiceOver's cursor stays.
 /// Actions (press: invoke, toggle, select, expand or collapse; increment and decrement; setting the value; focusing)
-/// are queued to WPF's dispatcher. Focus, value and layout changes are posted as notifications once an assistive
+/// are queued to WPF's dispatcher. Text is read through <see cref="AccessibleText"/> (MacAccessibilityBridge.Text.cs). Focus, value and layout changes are posted as notifications once an assistive
 /// technology asked for the tree.
 /// </summary>
-internal sealed unsafe class MacAccessibilityBridge : IMacAccessibility, IPlatformAutomationEvents, IDisposable
+internal sealed unsafe partial class MacAccessibilityBridge : IMacAccessibility, IPlatformAutomationEvents, IDisposable
 {
     private const string ElementClassName = "WpfNtAccessibilityElement";
 
@@ -54,6 +55,8 @@ internal sealed unsafe class MacAccessibilityBridge : IMacAccessibility, IPlatfo
         _layoutProbe = new UIElement();
         _layoutProbe.LayoutUpdated += (_, _) => OnChanged();
         EventManager.RegisterClassHandler(typeof(UIElement), Keyboard.GotKeyboardFocusEvent, new KeyboardFocusChangedEventHandler((_, _) => s_instance?.OnChanged()), true);
+        // The caret moves without a layout pass, and the peers report it only once a client asked for their text pattern.
+        EventManager.RegisterClassHandler(typeof(TextBoxBase), TextBoxBase.SelectionChangedEvent, new RoutedEventHandler((_, _) => s_instance?.OnChanged()), true);
         _previousEvents = PlatformServices.AutomationEvents;
         PlatformServices.AutomationEvents = this;
     }
@@ -75,6 +78,7 @@ internal sealed unsafe class MacAccessibilityBridge : IMacAccessibility, IPlatfo
             ObjC.AddMethod(cls, "setAccessibilityFocused:", (delegate* unmanaged<nint, nint, byte, void>)&SetFocused, "v@:B");
             ObjC.AddMethod(cls, "setAccessibilitySelected:", (delegate* unmanaged<nint, nint, byte, void>)&SetSelected, "v@:B");
             ObjC.AddMethod(cls, "isAccessibilitySelectorAllowed:", (delegate* unmanaged<nint, nint, nint, byte>)&SelectorAllowed, "B@::");
+            AddTextMethods(cls);
         });
 
         s_instance = new MacAccessibilityBridge();
@@ -207,6 +211,7 @@ internal sealed unsafe class MacAccessibilityBridge : IMacAccessibility, IPlatfo
         AccessibilitySnapshot? previous = _snapshot;
         _snapshot = snapshot;
         _dirty = false;
+        _texts.Clear();
         Sync(snapshot);
         if (previous is not null && _requested)
         {
@@ -329,13 +334,6 @@ internal sealed unsafe class MacAccessibilityBridge : IMacAccessibility, IPlatfo
             ObjC.Send(element, "setAccessibilityMaxValue:", ObjC.NSNumber(range.Maximum));
         }
 
-        if (node.Text is { } text && (node.Features & NodeFeatures.Text) != 0)
-        {
-            ObjC.Send(element, "setAccessibilityNumberOfCharacters:", text.Length);
-            (int start, int end) = node.TextSelection ?? (Math.Max(0, node.Caret), Math.Max(0, node.Caret));
-            ObjC.Send(element, "setAccessibilitySelectedTextRange:", new NSRange(start, end - start));
-        }
-
         if (view != 0)
         {
             (double scale, double primaryHeight) = Metrics(view);
@@ -389,6 +387,11 @@ internal sealed unsafe class MacAccessibilityBridge : IMacAccessibility, IPlatfo
                 if (old.Value != node.Value || old.Toggle != node.Toggle || old.Range?.Value != node.Range?.Value || old.Text != node.Text)
                 {
                     ObjC.NSAccessibilityPostNotification(element, ObjC.NSString("AXValueChanged"));
+                }
+
+                if ((node.Caret >= 0 && old.Text != node.Text) || old.Caret != node.Caret || old.TextSelection != node.TextSelection)
+                {
+                    ObjC.NSAccessibilityPostNotification(element, ObjC.NSString("AXSelectedTextChanged"));
                 }
 
                 if (old.Name != node.Name)
@@ -621,7 +624,7 @@ internal sealed unsafe class MacAccessibilityBridge : IMacAccessibility, IPlatfo
         }
 
         string name = ObjC.SelectorName(selector);
-        bool allowed = name switch
+        bool allowed = TextSelectorAllowed(node, name) ?? name switch
         {
             "accessibilityPerformPress" => (node.Features & (NodeFeatures.Invoke | NodeFeatures.Toggle | NodeFeatures.SelectionItem | NodeFeatures.ExpandCollapse)) != 0,
             "accessibilityPerformIncrement" or "accessibilityPerformDecrement" => node.Range is not null && !node.ReadOnly,

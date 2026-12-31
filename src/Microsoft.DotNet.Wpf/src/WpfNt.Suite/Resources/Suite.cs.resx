@@ -25,4 +25,15 @@
   <data name="Dock_Maximize" xml:space="preserve"><value>Maximalizovat</value></data>
   <data name="Dock_Empty" xml:space="preserve"><value>Není otevřen žádný dokument</value></data>
   <data name="Dock_Panes" xml:space="preserve"><value>Podokna</value></data>
+  <data name="Grid_BadValue" xml:space="preserve"><value>Hodnotu „{0}“ zde nelze použít</value></data>
+  <data name="Grid_Moved" xml:space="preserve"><value>Přesunuto na řádek {0}</value></data>
+  <data name="Grid_Headers" xml:space="preserve"><value>Záhlaví sloupců</value></data>
+  <data name="Grid_Ascending" xml:space="preserve"><value>Seřazeno vzestupně</value></data>
+  <data name="Grid_Descending" xml:space="preserve"><value>Seřazeno sestupně</value></data>
+  <data name="Grid_Sort" xml:space="preserve"><value>Seřadit</value></data>
+  <data name="Grid_Level" xml:space="preserve"><value>Úroveň {0}</value></data>
+  <data name="Grid_Collapse" xml:space="preserve"><value>Sbalit</value></data>
+  <data name="Grid_Expand" xml:space="preserve"><value>Rozbalit</value></data>
+  <data name="Grid_Toggle" xml:space="preserve"><value>Přepnout</value></data>
+  <data name="Grid_Edit" xml:space="preserve"><value>Upravit</value></data>
 </root>

@@ -64,6 +64,7 @@ public sealed class AppDelegate : WpfNtAppDelegate
             IosHostView host = HostView;
             InputTestWindow.ComposeProbe = () => Platform.RunOnMainThread(() => ComposeProbe(host));
             InputTestWindow.PinchProbe = center => Platform.RunOnMainThread(() => PinchProbe(host, center.X, center.Y));
+            InputTestWindow.AccessibilityProbe = done => Platform.RunOnMainThread(() => AccessibilityProbe(host, done));
             var test = new InputTestWindow(line => Console.WriteLine(line));
             app.MainWindow = test;
             test.Show();
@@ -112,6 +113,82 @@ public sealed class AppDelegate : WpfNtAppDelegate
             view.SetMarkedText("かな", new NSRange(2, 0));
             NSTimer.CreateScheduledTimer(2.0, _ => view.UnmarkText());
         });
+    }
+
+    // The Objective-C message UIKit sends: the C# AccessibilityScroll method doesn't reach the element's own.
+    [System.Runtime.InteropServices.DllImport("/usr/lib/libobjc.dylib", EntryPoint = "objc_msgSend")]
+    private static extern byte SendScroll(IntPtr receiver, IntPtr selector, nint direction);
+
+    // The calls VoiceOver makes to read, select and scroll, on the elements it gets (main thread): it does not run in the
+    // simulator. The first box holds a text that starts with its first word; the result says "ok" or what was wrong.
+    private static void AccessibilityProbe(IosHostView host, Action<string> done)
+    {
+        var problems = new System.Collections.Generic.List<string>();
+        void Check(bool ok, string what)
+        {
+            if (!ok)
+            {
+                problems.Add(what);
+            }
+        }
+
+        UIAccessibilityElement Find(string id)
+        {
+            NSArray elements = host.AccessibilityElementsForWpf;
+            for (nuint i = 0; elements is not null && i < elements.Count; i++)
+            {
+                if (elements.GetItem<NSObject>(i) is UIAccessibilityElement e && e.AccessibilityIdentifier == id)
+                {
+                    return e;
+                }
+            }
+
+            return null;
+        }
+
+        try
+        {
+            UIAccessibilityElement box = Find("input");
+            string value = box?.AccessibilityValue ?? string.Empty;
+            int word = value.IndexOf(' ');
+            if (box?.GetAccessibilityTextInputResponder() is not { } input || word <= 0)
+            {
+                done($"no text input for '{value}'");
+                return;
+            }
+
+            UITextRange all = input.GetTextRange(input.BeginningOfDocument, input.EndOfDocument);
+            Check(input.TextInRange(all) == value, "text");
+            var tokenizer = (IUITextInputTokenizer)input.WeakTokenizer;
+            UITextRange first = tokenizer.GetRangeEnclosingPosition(input.BeginningOfDocument, UITextGranularity.Word, (nint)(long)UITextStorageDirection.Forward);
+            Check(first is not null && input.TextInRange(first) == value[..word], "first word");
+            CoreGraphics.CGRect rect = first is null ? default : input.GetFirstRectForRange(first);
+            Check(rect.Width > 10 && rect.Height > 5 && box.AccessibilityFrameInContainerSpace.Contains(rect), $"word at {rect}");
+            UITextPosition at = input.GetClosestPositionToPoint(new CoreGraphics.CGPoint(rect.X + (rect.Width / 2), rect.Y + (rect.Height / 2)));
+            nint offset = at is null ? -1 : input.GetOffsetFromPosition(input.BeginningOfDocument, at);
+            Check(offset > 0 && offset < word, $"position {offset}");
+            input.SelectedTextRange = first;
+            Check(input.TextInRange(input.SelectedTextRange) == value[..word], "selection");
+            Check(box is IUIAccessibilityReadingContent reading && reading.GetAccessibilityContent(0) == value, "line");
+            Check(Find("rich")?.AccessibilityValue?.StartsWith("rich text", StringComparison.Ordinal) == true, "rich text");
+            Check(Find("password")?.AccessibilityValue?.Contains("secret") == false, "password");
+
+            // A row of the list: the scroll viewer around it scrolls a page.
+            UIAccessibilityElement row = null;
+            NSArray rows = host.AccessibilityElementsForWpf;
+            for (nuint i = 0; i < rows.Count; i++)
+            {
+                row = rows.GetItem<NSObject>(i) is UIAccessibilityElement e && e.AccessibilityLabel?.StartsWith("Row ", StringComparison.Ordinal) == true ? e : row;
+            }
+
+            Check(row is not null && SendScroll(row.Handle, ObjCRuntime.Selector.GetHandle("accessibilityScroll:"), (nint)(long)UIAccessibilityScrollDirection.Down) != 0, "scroll");
+        }
+        catch (Exception e)
+        {
+            problems.Add(e.GetType().Name + " " + e.Message);
+        }
+
+        done(problems.Count == 0 ? "ok" : string.Join(", ", problems));
     }
 
     // A wide two-finger pinch around a point (screen device pixels), injected at the host view's touch entry point
