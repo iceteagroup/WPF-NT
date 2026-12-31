@@ -569,6 +569,7 @@ public sealed class LookupBoxTests : ModernTest
         Press(host, Keys.F4);
         Equal("Bobby", host.Current);
         Equal("1 4 5 6", host.Rows);
+        True(host.Box.List.ActualHeight >= 6 * 20, "there is room for the rows that are closed");
         Press(host, Keys.Home | Keys.Control, Keys.Right, Keys.Right);
         Equal("Ann", host.Current);
         Press(host, Keys.Left, Keys.Left);
@@ -799,6 +800,9 @@ public sealed class LookupBoxTests : ModernTest
             True(one.ActualHeight >= usual.ActualHeight && one.ActualHeight <= Math.Max(usual.ActualHeight, combo.ActualHeight) + 1, $"{theme}: {usual.ActualHeight}, {combo.ActualHeight}, {one.ActualHeight}");
             Equal(one.ActualHeight, empty.ActualHeight);
             Verify(several, theme);
+            one.Focus();
+            DoEvents();
+            Equal(0, Buttons(one.Editor));
             Snapshot(WindowOf(panel), "Suite", "lookup-theme-" + theme);
             several.Focus();
             several.IsDropDownOpen = true;
@@ -811,6 +815,10 @@ public sealed class LookupBoxTests : ModernTest
             DoEvents();
         }
     }
+
+    /// <summary>How many buttons of the theme there are: the field has its own.</summary>
+    private static int Buttons(DependencyObject element) => Enumerable.Range(0, VisualTreeHelper.GetChildrenCount(element)).Select(i => VisualTreeHelper.GetChild(element, i))
+        .Sum(c => (c is Button { IsVisible: true } ? 1 : 0) + Buttons(c));
 
     [Test]
     public void LightAndDark()
@@ -854,6 +862,37 @@ public sealed class LookupBoxTests : ModernTest
             CloseWindows();
             Windowing.Scale = before;
         }
+    }
+
+    /// <summary>In places that ask how wide it wants to be, and in one that is drawn larger.</summary>
+    [Test]
+    public void ItFitsIntoAnyPanel()
+    {
+        LookupBox New(HorizontalAlignment alignment) => new()
+        {
+            ItemsSource = People(), DisplayMemberPath = "Name", ValueMemberPath = "Id", SelectionMode = LookupSelectionMode.Multiple, SelectedValues = new[] { 1, 2, 3, 4, 5 },
+            MaxTokenLines = 4, HorizontalAlignment = alignment, VerticalAlignment = VerticalAlignment.Top,
+        };
+        LookupBox left = New(HorizontalAlignment.Left), row = New(HorizontalAlignment.Stretch), larger = New(HorizontalAlignment.Stretch), narrow = New(HorizontalAlignment.Stretch);
+        larger.LayoutTransform = new ScaleTransform(1.5, 1.5);
+        narrow.Width = 30;
+        StackPanel panel = new() { Children = { left, new StackPanel { Orientation = Orientation.Horizontal, Children = { row, narrow } }, larger } };
+        long from = Stopwatch.GetTimestamp();
+        Host(new ScrollViewer { Content = panel, VerticalScrollBarVisibility = ScrollBarVisibility.Auto }, 420, 300);
+        True(Stopwatch.GetElapsedTime(from).TotalSeconds < Budget(5), "the layout ends");
+        foreach (LookupBox box in new[] { left, row, larger, narrow })
+        {
+            Verify(box, box.ActualWidth.ToString());
+            True(box.ActualWidth <= 420);
+        }
+
+        Equal(5, larger.ShownTokens.Count);
+        larger.Focus();
+        larger.IsDropDownOpen = true;
+        DoEvents();
+        Rect list = new(larger.List.PointToScreen(new Point(0, 0)), larger.List.PointToScreen(new Point(larger.List.ActualWidth, 0)));
+        Rect field = new(larger.PointToScreen(new Point(0, 0)), larger.PointToScreen(new Point(larger.ActualWidth, 0)));
+        True(Math.Abs(list.X - field.X) < 9 && Math.Abs(list.Right - field.Right) < 9, $"{list} below {field}");
     }
 
     /// <summary>Near the end of the screen the list is above the field.</summary>

@@ -135,6 +135,13 @@ public partial class LookupBox
         OnDropDownClosed(EventArgs.Empty);
     }
 
+    /// <summary>How many rows there can be, those that are closed too, up to a number.</summary>
+    internal int CountItems(int most)
+    {
+        int rows = _grid.ActualSource.Rows.Count;
+        return rows == 0 || rows >= most || !_grid.ActualSource.IsHierarchical ? Math.Min(rows, most) : Math.Max(rows, AllItems().Take(most).Count());
+    }
+
     private void ForgetTexts()
     {
         _texts = null;

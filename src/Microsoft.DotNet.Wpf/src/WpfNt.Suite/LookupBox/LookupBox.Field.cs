@@ -753,6 +753,16 @@ public partial class LookupBox
             }
         }
 
+        /// <summary>The field has its own button for that: the one of the Fluent theme would be on the others.</summary>
+        public override void OnApplyTemplate()
+        {
+            base.OnApplyTemplate();
+            if (GetTemplateChild("DeleteButton") is UIElement button)
+            {
+                button.Visibility = Visibility.Collapsed;
+            }
+        }
+
         // (before the commands of the text box, which moves its caret with the same keys)
         protected override void OnPreviewKeyDown(KeyEventArgs e)
         {

@@ -100,7 +100,7 @@ internal sealed class LookupDropDown : FrameworkElement
         double scale = _owner.ActualWidth > 0 ? anchor.Width / _owner.ActualWidth : 1;
         scale = scale > 0.01 ? scale : 1;
         Rect area = DockScreen.AreaOf(anchor);
-        int count = _owner.SearchProvider is null ? Math.Min(_grid.ActualSource.Rows.Count, _owner.MaxDropDownItems) : _owner.MaxDropDownItems;
+        int count = _owner.SearchProvider is null ? _owner.CountItems(_owner.MaxDropDownItems) : _owner.MaxDropDownItems;
         if (_owner.CurrentSearch is not null)
         {
             // It opened with a search: there can be more when the user takes letters away.
