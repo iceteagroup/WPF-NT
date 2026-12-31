@@ -25,8 +25,8 @@
 # Jobs: "packages" (Linux) builds WPF NT for x64 and arm64, the Android backend, and the iOS backend compiled against
 # the Microsoft.iOS reference assembly, and stages the files of WPF-NT; "ios" (macOS, only in runs with
 # "Include iOS" or from a tag) builds the iOS backend with the iOS workload; "publish" (Linux) packs WPF-NT from the staged files,
-# with the macOS iOS backend when that job ran, and uploads it. Nothing is tested here, a release included: the packaging
-# checks, the template tests and the runner's test run by hand. Every version has every backend; the run summary says how its
+# with the macOS iOS backend when that job ran, and uploads it. No tests run here; a release needs a source tested
+# with eng/WPF-NT/test-release.sh (the job "tested"). The packaging checks, the template tests and the runner's test run by hand. Every version has every backend; the run summary says how its
 # iOS backend was built.
 #
 # SDL3 (the desktop backend's native library) is built from the official sources for linux-x64, linux-arm64, osx
@@ -72,6 +72,10 @@ on:
         description: SDK switch check (open-source WPF applications switched to the new package, built on Linux, macOS and Windows; run on Linux)
         type: boolean
         default: false
+      without-tests:
+        description: Publish without tests (only for an emergency)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -94,9 +98,33 @@ env:
     -DSDL_AUDIO=OFF
 
 jobs:
+  # Publishes only a tested source: looks for it in the record of eng/WPF-NT/test-release.sh and runs no tests itself.
+  tested:
+    name: Tested
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Look for the passing tests of this source
+        env:
+          PUBLISHES: ${{ github.event_name == 'push' || inputs.release }}
+          WITHOUT_TESTS: ${{ inputs.without-tests }}
+        run: |
+          if [ "$PUBLISHES" != true ]; then echo "Nothing is published by this run."; exit 0; fi
+          if result="$(eng/WPF-NT/test-release.sh --check 2>&1)"; then echo "$result" | tee -a "$GITHUB_STEP_SUMMARY"; exit 0; fi
+          if [ "$WITHOUT_TESTS" = true ]; then
+            echo "::warning::Published without passing tests, as asked for"
+            echo "**Published without passing tests, as asked for by $GITHUB_ACTOR.** $result" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          echo "::error::$result"
+          exit 1
+
   # Which SDL3 builds are cached already (lookup only: nothing is downloaded).
   sdl3-check:
     name: SDL3 cache
+    needs: tested
     runs-on: ubuntu-24.04
     outputs:
       osx: ${{ steps.osx.outputs.cache-hit }}
@@ -115,6 +143,7 @@ jobs:
 
   sdl3-linux:
     name: SDL3 ${{ matrix.rid }}
+    needs: tested
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     # The arm64 runner may not be available to every repository: the package then has no linux-arm64 SDL3.
@@ -510,7 +539,7 @@ jobs:
           dotnet pack src/Reactor/WpfNt.Reactor -c Release -nologo -v q -o artifacts/packages -p:ReactorVersion="$VERSION"
 
       # IceTeaGroup.WPF-NT.Templates (templates/README.md): the dotnet new templates, their projects referencing this run's package.
-      # A release runs no tests: templates/test.sh, the packaging checks (tests/WPF-NT/Packaging) and the runner's test
+      # Not part of the release tests (eng/WPF-NT/test-release.sh): templates/test.sh, the packaging checks (tests/WPF-NT/Packaging) and the runner's test
       # (tests/WPF-NT/Runner/test-runner.sh) run by hand.
       - name: Pack the templates (IceTeaGroup.WPF-NT.Templates)
         if: ${{ github.event_name == 'push' || inputs.templates-version != '' }}
