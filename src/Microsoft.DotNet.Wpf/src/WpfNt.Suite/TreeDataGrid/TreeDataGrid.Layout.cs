@@ -275,8 +275,6 @@ public partial class TreeDataGrid
 
     // ---- What a grid in a drop-down does in another way (LookupGrid) ----
 
-    internal const double CheckWidth = 24;
-
     /// <summary>Whether the focus stays elsewhere, in the field that the grid drops down from. The grid looks as if it had it.</summary>
     internal virtual bool LeavesFocus => false;
 

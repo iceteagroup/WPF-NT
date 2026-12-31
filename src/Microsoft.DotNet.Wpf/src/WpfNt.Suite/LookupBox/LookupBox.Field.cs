@@ -430,24 +430,29 @@ public partial class LookupBox
         }
         else if (!Has(e.NewFocus as DependencyObject))
         {
-            _leaving = true;
-            try
-            {
-                Settle();
-                CloseList(settle: false);
-            }
-            finally
-            {
-                _leaving = false;
-            }
-
-            _currentToken = -1;
+            Leave();
         }
 
         foreach (LookupPart token in ShownTokens)
         {
             token.InvalidateVisual();
         }
+    }
+
+    private void Leave()
+    {
+        _leaving = true;
+        try
+        {
+            Settle();
+            CloseList(settle: false);
+        }
+        finally
+        {
+            _leaving = false;
+        }
+
+        _currentToken = -1;
     }
 
     // ---- The mouse ----
@@ -520,6 +525,9 @@ public partial class LookupBox
         {
             Take(row.Item);
         }
+
+        // (it can be the only field: then nothing else gets the focus)
+        Leave();
     }
 
     /// <returns>Whether the key was for the list or the tokens.</returns>

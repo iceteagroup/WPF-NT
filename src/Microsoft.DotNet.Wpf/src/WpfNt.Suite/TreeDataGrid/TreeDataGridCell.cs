@@ -255,7 +255,22 @@ public class TreeDataGridCell : Control
     private bool HasExpander => Row is { } row && Owner is { ActualSource.IsHierarchical: true } grid && Column!.Definition == grid.Controller.ExpanderColumn && row.Source == grid.ActualSource;
 
     /// <summary>What a cell needs beside its content: the levels and the arrow.</summary>
-    private double IndentOfRow => LevelsWidth + (_check is null ? 0 : TreeDataGrid.CheckWidth);
+    private double IndentOfRow => LevelsWidth + CheckWidth;
+
+    /// <summary>The boxes of the themes have very different sizes.</summary>
+    private double CheckWidth
+    {
+        get
+        {
+            if (_check is null)
+            {
+                return 0;
+            }
+
+            _check.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+            return Math.Max(24, Math.Ceiling(_check.DesiredSize.Width) + 9);
+        }
+    }
 
     private double LevelsWidth => HasExpander ? Row!.Level * Owner!.Indent + TreeDataGrid.ExpanderWidth : 0;
 
@@ -303,7 +318,6 @@ public class TreeDataGridCell : Control
         Rect content = ContentRect(new Size(double.IsInfinity(constraint.Width) ? 0 : constraint.Width, double.IsInfinity(constraint.Height) ? 0 : constraint.Height));
         _content?.Measure(Column is TreeDataGridTemplateColumn ? content.Size : new Size(double.PositiveInfinity, content.Height));
         _editor?.Measure(EditorRect(content).Size);
-        _check?.Measure(new Size(double.PositiveInfinity, content.Height));
         return new Size(content.Right, content.Height);
     }
 

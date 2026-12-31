@@ -14,7 +14,7 @@ namespace System.Windows.Controls.Suite;
 /// </summary>
 internal sealed class LookupDropDown : FrameworkElement
 {
-    /// <summary>The room around it for the shadow.</summary>
+    /// <summary>The room around it for the shadow. There is none on the side of the field, which would get no clicks below it.</summary>
     private const double Shade = 12;
 
     private const double Pad = 3;
@@ -116,7 +116,7 @@ internal sealed class LookupDropDown : FrameworkElement
 
         // Where there is more room, and no higher than that.
         double below = (area.Bottom - anchor.Bottom) / scale, above = (anchor.Top - area.Top) / scale;
-        double most = area.Height / scale * 0.72 - (Shade * 2);
+        double most = area.Height / scale * 0.72 - Shade;
         size.Width = Math.Max(1, Math.Min(area.Width / scale, Math.Max(size.Width, _owner.ActualWidth)));
         _above = size.Height > below - 4 && above > below;
         size.Height = Math.Max(1, Math.Min(size.Height, Math.Min(most, Math.Max(80, (_above ? above : below) - 4))));
@@ -134,9 +134,9 @@ internal sealed class LookupDropDown : FrameworkElement
     }
 
     /// <summary>The size without the shadow.</summary>
-    private Size FrameSize => new(Math.Max(1, Width - (Shade * 2)), Math.Max(1, Height - (Shade * 2)));
+    private Size FrameSize => new(Math.Max(1, Width - (Shade * 2)), Math.Max(1, Height - Shade));
 
-    private void SetSize(Size size) => (Width, Height) = (size.Width + (Shade * 2), size.Height + (Shade * 2));
+    private void SetSize(Size size) => (Width, Height) = (size.Width + (Shade * 2), size.Height + Shade);
 
     /// <summary>Items came or went, or others are selected.</summary>
     internal void Refresh()
@@ -161,7 +161,7 @@ internal sealed class LookupDropDown : FrameworkElement
     {
         double scale = Width > 0 ? popupSize.Width / Width : 1, shade = Shade * scale;
         double x = _owner.FlowDirection == FlowDirection.RightToLeft ? shade - popupSize.Width : -shade;
-        double y = _above ? shade - popupSize.Height - scale : targetSize.Height - shade + scale;
+        double y = _above ? -popupSize.Height - scale : targetSize.Height + scale;
         return [new CustomPopupPlacement(new Point(x, y), PopupPrimaryAxis.None)];
     }
 
@@ -217,7 +217,7 @@ internal sealed class LookupDropDown : FrameworkElement
     protected override Size ArrangeOverride(Size finalSize)
     {
         Size size = FrameSize;
-        Rect all = new(Shade, Shade, size.Width, size.Height);
+        Rect all = new(Shade, _above ? Shade : 0, size.Width, size.Height);
         double line = LineHeight, list = Math.Max(0, size.Height - 2 - line - (HasLine ? Pad : Pad * 2)), top = all.Bottom - 1 - line;
         _frame.Arrange(all);
         _grid.Arrange(new Rect(all.X + 1 + Pad, all.Y + 1 + Pad, Math.Max(0, size.Width - 2 - (Pad * 2)), list));
@@ -276,7 +276,7 @@ internal sealed class LookupDropDown : FrameworkElement
         double width = Math.Max(Math.Min(_owner.ActualWidth, 120), sizing.Size.Width + ((rtl ? -more.X : more.X) / pixels));
         double height = Math.Max(80, sizing.Size.Height + (more.Y / pixels));
         double mostWidth = (rtl ? anchor.Right - area.Left : area.Right - anchor.Left) / scale;
-        double mostHeight = Math.Min((area.Bottom - anchor.Bottom) / scale - 4, (area.Height / scale * 0.72) - (Shade * 2));
+        double mostHeight = Math.Min((area.Bottom - anchor.Bottom) / scale - 4, (area.Height / scale * 0.72) - Shade);
         _userSize = new Size(Math.Max(1, Math.Min(width, mostWidth)), Math.Max(1, Math.Min(height, mostHeight)));
         SetSize(_userSize);
     }

@@ -111,7 +111,7 @@ internal sealed class LookupPart : FrameworkElement
 
     private bool HasClose => Kind == LookupPartKind.Token && _owner.CanRemove;
 
-    private double Lead => Kind == LookupPartKind.All ? 20 : 0;
+    private double Lead => _check is null ? 0 : Math.Max(20, Math.Ceiling(_check.DesiredSize.Width) + 5);
 
     /// <summary>The width that shows all of a text.</summary>
     internal double WidthOf(string text) => Math.Ceiling(TextOf(text, Brushes.Black).WidthIncludingTrailingWhitespace) + (Kind == LookupPartKind.Summary ? 4 : Pad * 2) + Lead + (HasClose ? CloseWidth - Pad + 2 : 0);
