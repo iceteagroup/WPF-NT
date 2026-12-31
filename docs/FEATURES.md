@@ -411,7 +411,8 @@ Notes:
   animated element from its bitmap cache and redraws only where it was and is. See [MODERN.md](MODERN.md#motion).
 - Larger controls of business applications are in a package of their own, `IceTeaGroup.WPF-NT.Suite` (assembly
   `WpfNt.Suite`): `DockWorkspace`, tool panes around tabbed documents that the user drags to other places, into windows of
-  their own or behind the edges, with documents from a view model and a saved arrangement. See [SUITE.md](SUITE.md).
+  their own or behind the edges, with documents from a view model and a saved arrangement, and `TreeDataGrid`, a grid
+  whose rows can have children, with ordering, filtering, editing, dragging of rows and templates. See [SUITE.md](SUITE.md).
 
 ### Input
 

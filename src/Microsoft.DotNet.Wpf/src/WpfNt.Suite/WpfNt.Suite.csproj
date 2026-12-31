@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!--
-    IceTeaGroup.WPF-NT.Suite: the larger controls of business applications (docking), in a package of their own, so that
+    IceTeaGroup.WPF-NT.Suite: the larger controls of business applications (docking, a tree with columns), in a package of their own, so that
     applications that do not use them do not carry them. It uses only the public API of WPF NT, never the other way
     round, so a package works with every WPF-NT version from its own on (eng/WPF-NT/pack-suite.sh). See README.md and docs/SUITE.md.
   -->
