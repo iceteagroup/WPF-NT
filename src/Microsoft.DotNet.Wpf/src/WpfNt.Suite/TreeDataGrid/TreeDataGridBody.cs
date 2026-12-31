@@ -264,7 +264,7 @@ internal sealed class TreeDataGridBody : FrameworkElement, IScrollInfo
         return changed;
     }
 
-    private Size NaturalSize(TreeDataGridRow row, TreeDataGridColumn column, double width) => ((TreeDataGridCell)ElementFor(row).GetOrMake(column)).NaturalSize(width);
+    internal Size NaturalSize(TreeDataGridRow row, TreeDataGridColumn column, double width) => ((TreeDataGridCell)ElementFor(row).GetOrMake(column)).NaturalSize(width);
 
     private TreeDataGridRowPresenter ElementFor(TreeDataGridRow row)
     {

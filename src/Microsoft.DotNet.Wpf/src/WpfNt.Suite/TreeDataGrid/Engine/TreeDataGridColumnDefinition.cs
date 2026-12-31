@@ -163,6 +163,9 @@ public class TreeDataGridColumnDefinition : INotifyPropertyChanged
         return TextOf(Display is null ? GetValue(row) : Display(row.Item));
     }
 
+    /// <summary>The text of an item, also of one without a row.</summary>
+    internal string GetItemText(object item) => TextOf(Display is null ? _accessor?.GetValue(item) : Display(item));
+
     private string TextOf(object? value)
     {
         CultureInfo culture = Culture ?? CultureInfo.CurrentCulture;

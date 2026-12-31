@@ -1,0 +1,63 @@
+<!-- Copyright (c) Ice Tea Group LLC. Licensed under the MIT license. -->
+<Window x:Class="Lookups.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:suite="urn:wpf-nt:suite"
+        Title="New project" Width="560" Height="560">
+  <Grid Margin="20">
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="Auto" />
+      <ColumnDefinition Width="*" />
+    </Grid.ColumnDefinitions>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+    </Grid.RowDefinitions>
+    <Grid.Resources>
+      <Style TargetType="Label">
+        <Setter Property="Margin" Value="0,0,16,16" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+      </Style>
+    </Grid.Resources>
+
+    <!-- One item, found by its name or its city. -->
+    <Label Grid.Row="0" Content="_Manager" Target="{Binding ElementName=Manager}" />
+    <suite:LookupBox x:Name="Manager" Grid.Row="0" Grid.Column="1" Margin="0,0,0,16" ItemsSource="{Binding People}" DisplayMemberPath="Name" ValueMemberPath="Id"
+                     SelectedValue="{Binding ManagerId}" PlaceholderText="Name or city" ShowClearButton="True" DropDownResizable="True">
+      <suite:TreeDataGridTextColumn Header="Name" Binding="{Binding Name}" Width="*" />
+      <suite:TreeDataGridTextColumn Header="City" Binding="{Binding City}" Width="120" />
+      <suite:TreeDataGridTextColumn Header="Phone" Binding="{Binding Phone}" Width="90" TextAlignment="End" />
+    </suite:LookupBox>
+
+    <!-- Several, as tokens. -->
+    <Label Grid.Row="1" Content="_Team" Target="{Binding ElementName=Team}" />
+    <suite:LookupBox x:Name="Team" Grid.Row="1" Grid.Column="1" Margin="0,0,0,16" ItemsSource="{Binding People}" DisplayMemberPath="Name"
+                     SelectionMode="Multiple" SelectedItems="{Binding Team}" MaxTokenLines="3">
+      <suite:TreeDataGridTextColumn Header="Name" Binding="{Binding Name}" Width="*" />
+      <suite:TreeDataGridTextColumn Header="City" Binding="{Binding City}" Width="120" />
+    </suite:LookupBox>
+
+    <!-- A tree. -->
+    <Label Grid.Row="2" Content="_Department" Target="{Binding ElementName=Department}" />
+    <suite:LookupBox x:Name="Department" Grid.Row="2" Grid.Column="1" Margin="0,0,0,16" ItemsSource="{Binding Departments}" ChildrenMemberPath="Parts" DisplayMemberPath="Name"
+                     SelectedItem="{Binding Department}" />
+
+    <!-- What the user writes becomes an item. -->
+    <Label Grid.Row="3" Content="_Labels" Target="{Binding ElementName=Labels}" />
+    <suite:LookupBox x:Name="Labels" Grid.Row="3" Grid.Column="1" Margin="0,0,0,16" ItemsSource="{Binding Labels}" SelectionMode="Multiple"
+                     AllowNewItems="True" NewItemRequested="OnNewLabel" PlaceholderText="Write a label and press Enter" />
+
+    <!-- The items come from a server while the user writes. -->
+    <Label Grid.Row="4" Content="_Customer" Target="{Binding ElementName=Customer}" />
+    <suite:LookupBox x:Name="Customer" Grid.Row="4" Grid.Column="1" Margin="0,0,0,16" SearchProvider="{Binding FindCustomers}" PlaceholderText="Two letters of the name" />
+
+    <TextBlock Grid.Row="5" Grid.ColumnSpan="2" TextWrapping="Wrap">
+      <Run Text="Manager:" /> <Run Text="{Binding ManagerId, Mode=OneWay}" />
+      <Run Text="Team:" /> <Run Text="{Binding Team.Count, Mode=OneWay}" />
+    </TextBlock>
+  </Grid>
+</Window>

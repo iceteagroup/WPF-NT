@@ -329,7 +329,7 @@ public class TreeDataGridRowPresenter : TreeDataGridStrip
         SetValue(s_isSelectedKey, row.IsSelected);
         SetValue(s_isExpandedKey, row.ShowsChildren);
         SetValue(s_levelKey, row.Level);
-        bool active = Owner.IsKeyboardFocusWithin;
+        bool active = Owner.LooksActive;
         TreeDataGridPalette colors = Owner.Palette;
         Brush own = Background ?? (Owner.AlternatingRows && row.Index % 2 == 1 ? Owner.AlternatingRowBackground ?? colors.Alternating : Brushes.Transparent);
         ShowsSelected = row.IsSelected && Owner.ShowSelectionHighlight && Owner.ActualSource.SelectionUnit == TreeDataGridSelectionUnit.Row;
