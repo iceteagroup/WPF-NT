@@ -156,6 +156,35 @@ areas, secure fields, combo boxes as pop-up buttons, tabs, sliders, lists, trees
 content view returns the root elements, and focus and structure changes post NSAccessibility notifications.
 `MacOSPlatformTests.Accessibility_RolesOfControls` checks the role mapping on every OS; the macOS workflow reads the
 tree of HelloWindow and the Northwind Dashboard with AXUIElement (what VoiceOver reads), presses a button through it
-and opens a Northwind view through it ([HelloWindow's tree](images/macos/hello-ax-tree.txt)). Text fields carry their
-value, character count and selection; the parameterized text attributes (the string and bounds of a range) are not
-yet implemented.
+and opens a Northwind view through it ([HelloWindow's tree](images/macos/hello-ax-tree.txt)).
+
+Text boxes, password boxes, rich text boxes, documents and labels answer the text attributes too
+(`MacAccessibilityBridge.Text.cs`): the number of characters, the selected text and range (settable on text and rich text
+boxes), the visible range, the insertion point's line, and for a range, an index or a position the string, the attributed
+string (font, colors, underline, strikethrough, superscript), the frame, the line, the character and the run of
+formatting. VoiceOver reads by character, word and line with them. A caret move posts `AXSelectedTextChanged`. The
+answers come from `AccessibleText` (below).
+
+## Text on macOS and iOS
+
+`WpfNt.Accessibility/AccessibleText.cs` reads the text of a control for both bridges: its visual lines (wrapped lines
+included; list markers belong to their item's line), characters as a person sees them (an emoji or an accented letter is
+one), formatting runs, selection, the screen rectangles of a range and the character at a point. It uses public WPF API
+only: `TextBox`'s character indices, and `TextPointer`s for rich text boxes, flow documents and text blocks. The macOS
+bridge asks it live, since AppKit asks on WPF's UI thread. The iOS bridge freezes it in each snapshot, which measures the
+visible lines: character by character around the caret of the focused box, and in proportion in the other lines.
+`AccessibleTextTests` (modern test suite) checks it on every OS.
+
+## iOS (UIAccessibility)
+
+`WpfNt.Platform.iOS/AccessibilityBridge.cs` gives VoiceOver a `UIAccessibilityElement` for each peer it can read or use,
+with its label, value, hint (help text, expanded or collapsed, row and column of a cell), traits, frame and actions.
+VoiceOver's three-finger swipe (`accessibilityScroll:`) scrolls the nearest container around the element by a page. Text
+boxes, rich text boxes and documents (`AccessibilityText.cs`) are read line by line (`UIAccessibilityReadingContent`),
+carry their formatting (`accessibilityAttributedValue`), and have a text input responder
+(`accessibilityTextInputResponder`, a `UITextInput`) through which VoiceOver moves the caret, selects and edits by
+character, word and line. A changed value or caret updates the element VoiceOver holds; only new, gone or moved elements
+are a layout change.
+
+The iOS workflow's input tests read the tree with XCUITest, and the test page's "Read" button makes the text, selection
+and scroll calls VoiceOver makes. VoiceOver itself does not run in the simulator.

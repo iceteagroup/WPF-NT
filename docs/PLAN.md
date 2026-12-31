@@ -1514,7 +1514,8 @@ the sample's own code) against the iOS reference assembly from nuget.org there.
   as `UIAccessibilityElement`s of the host view (`accessibilityElements`): label (name, or an icon button's tooltip),
   value (text box text, toggle state, range value), traits (button, link, static text, image, header, selected, not
   enabled, adjustable, search field), frame; activate (Invoke, Toggle, SelectionItem, ExpandCollapse, focus for text
-  boxes), increment/decrement (RangeValue); a dialog hides what is below it. Events: notifications and live regions
+  boxes), increment/decrement (RangeValue), scroll (three-finger swipe); text read, selected and edited by character,
+  word and line (`AccessibilityText.cs`, ACCESSIBILITY.md); a dialog hides what is below it. Events: notifications and live regions
   are announcements, focus changes move VoiceOver's cursor, structure changes are layout changes, a dialog opening is a
   screen change. The tour logs the elements VoiceOver would get (Orders, the order dialog); neither that log nor
   VoiceOver has run yet.
@@ -1531,7 +1532,7 @@ the sample's own code) against the iOS reference assembly from nuget.org there.
   (`MtouchInterpreter`, everything else AOT-compiled; the simulator build interprets everything anyway). WPF NT itself (the prebuilt folder) is built on Linux for arm64 and
   handed to the macOS job.
 - Not done on iOS: the native text selection UI (handles, the edit menu; a long press opens WPF's context menu),
-  Apple Pencil hover and the pencil's double tap, VoiceOver scrolling (three-finger swipe) and rotor, autocorrection,
+  Apple Pencil hover and the pencil's double tap, autocorrection,
   multiple scenes/windows (Stage Manager windows, external displays), a Metal presentation (the layer gets a CPU image
   per frame), drag and drop with other apps.
 
