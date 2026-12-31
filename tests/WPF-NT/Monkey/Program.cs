@@ -216,13 +216,21 @@ internal sealed class WpfStack : IMonkeyStack
         }
     }
 
-    private sealed class Row
+    private class Row
     {
         public string Name { get; set; } = "";
         public int Count { get; set; }
         public bool Active { get; set; }
         public override string ToString() => Name;
     }
+
+    // A row that has rows of its own.
+    private sealed class Node : Row
+    {
+        public List<Row> Children { get; set; }
+    }
+
+    private static List<Row> Rows() => Enumerable.Range(0, 40).Select(i => new Row { Name = $"Row {i}", Count = i, Active = i % 2 == 0 }).ToList();
 
     // Content by convention, so that new controls get some without a change here.
     private static void Fill(FrameworkElement control)
@@ -232,7 +240,7 @@ internal sealed class WpfStack : IMonkeyStack
             switch (control)
             {
                 case DataGrid grid:
-                    grid.ItemsSource = Enumerable.Range(0, 40).Select(i => new Row { Name = $"Row {i}", Count = i, Active = i % 2 == 0 }).ToList();
+                    grid.ItemsSource = Rows();
                     break;
                 case TreeView tree:
                     for (int i = 0; i < 8; i++)
@@ -247,6 +255,19 @@ internal sealed class WpfStack : IMonkeyStack
                     workspace.Panes.AddTool("log", "Log", new ListBox(), DockEdge.Bottom);
                     workspace.Panes.AddDocument("one", "One", new TextBox());
                     workspace.Panes.AddDocument("two", "Two", new Button());
+                    break;
+                case TreeDataGrid grid:
+                    grid.ItemsSource = Enumerable.Range(0, 40).Select(i => new Node { Name = $"Node {i}", Count = i, Children = i % 3 == 0 ? Rows() : null }).ToList();
+                    grid.ChildrenMemberPath = "Children";
+                    grid.Columns.Add(new TreeDataGridTextColumn { Header = "Name", Binding = new System.Windows.Data.Binding("Name") });
+                    grid.Columns.Add(new TreeDataGridTextColumn { Header = "Count", Binding = new System.Windows.Data.Binding("Count") });
+                    break;
+                case LookupBox lookup:
+                    lookup.ItemsSource = Rows();
+                    lookup.DisplayMemberPath = "Name";
+                    lookup.SelectionMode = LookupSelectionMode.Multiple;
+                    lookup.Columns.Add(new TreeDataGridTextColumn { Header = "Name", Binding = new System.Windows.Data.Binding("Name") });
+                    lookup.Columns.Add(new TreeDataGridTextColumn { Header = "Count", Binding = new System.Windows.Data.Binding("Count") });
                     break;
                 case TabControl tabs:
                     for (int i = 0; i < 3; i++)
