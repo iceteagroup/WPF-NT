@@ -3,6 +3,7 @@
 
 using System.Collections;
 using System.Globalization;
+using System.Windows.Input;
 using System.Windows.Media;
 
 namespace System.Windows.Controls.Suite;
@@ -187,7 +188,7 @@ public partial class TreeDataGrid
 
     internal double DefaultRowHeight => RowHeight > 0 ? Snap(RowHeight) : Math.Max(LineHeight, 14) + 9;
 
-    private double ActualHeaderHeight => !HeadersVisible ? 0 : HeaderHeight > 0 ? Snap(HeaderHeight) : Math.Max(LineHeight + 12, Math.Ceiling(_headers.NaturalHeight));
+    internal double ActualHeaderHeight => !HeadersVisible ? 0 : HeaderHeight > 0 ? Snap(HeaderHeight) : Math.Max(LineHeight + 12, Math.Ceiling(_headers.NaturalHeight));
 
     internal FormattedText TextOf(string text, Control styled, Brush foreground, FontWeight? weight = null)
         => new(text, CultureInfo.CurrentUICulture, FlowDirection, new Typeface(styled.FontFamily, styled.FontStyle, weight ?? styled.FontWeight, styled.FontStretch),
@@ -270,6 +271,52 @@ public partial class TreeDataGrid
         {
             drawingContext.DrawRectangle(brush, null, new Rect(0, Math.Max(0, all.Height - border.Bottom), all.Width, border.Bottom));
         }
+    }
+
+    // ---- What a grid in a drop-down does in another way (LookupGrid) ----
+
+    internal const double CheckWidth = 24;
+
+    /// <summary>Whether the focus stays elsewhere, in the field that the grid drops down from. The grid looks as if it had it.</summary>
+    internal virtual bool LeavesFocus => false;
+
+    /// <summary>Whether the selected rows look as those of the control that has the keyboard.</summary>
+    internal bool LooksActive => LeavesFocus || IsKeyboardFocusWithin;
+
+    /// <summary>Whether each row has a check box before its first text, which isn't a value of the item.</summary>
+    internal virtual bool HasRowChecks => false;
+
+    internal virtual bool IsRowChecked(TreeDataGridRow row) => false;
+
+    /// <summary>Whether a row can be used.</summary>
+    internal virtual bool IsRowUsable(TreeDataGridRow row) => true;
+
+    /// <summary>What a screen reader does with a row, when the grid itself doesn't select it.</summary>
+    /// <returns>Whether this grid has its own meaning of a selected row.</returns>
+    internal virtual bool TakeRow(TreeDataGridRow row, bool? taken) => false;
+
+    /// <summary>Draws below the text of a cell.</summary>
+    internal virtual void PaintBelowText(DrawingContext g, TreeDataGridColumn column, FormattedText text, Point place)
+    {
+    }
+
+    /// <summary>The column with those check boxes: the one with the arrows, or the first.</summary>
+    internal TreeDataGridColumn? CheckColumn
+        => !HasRowChecks ? null : _controller.ExpanderColumn is { } expander ? VisibleColumns.Find(c => c.Definition == expander) : VisibleColumns.Find(c => c.Definition.HasCells);
+
+    /// <summary>The key of another control that the grid acts on.</summary>
+    internal bool TakeKey(Key key)
+    {
+        bool done = _controller.KeyDown(KeyOf(key, command: false), default);
+        Redraw();
+        return done;
+    }
+
+    /// <summary>Letters typed in another control go to the next row that begins with them.</summary>
+    internal void TypeText(string text)
+    {
+        _controller.Type(text);
+        Redraw();
     }
 
     // ---- Places ----

@@ -322,6 +322,9 @@ public class TreeDataGridRowAutomationPeer : TreeDataGridItemAutomationPeer, ISe
     protected override string GetItemStatusCore() => Grid.ActualSource.IsHierarchical ? SuiteText.Format("Grid_Level", Row.Level + 1) : string.Empty;
 
     /// <inheritdoc/>
+    protected override bool IsEnabledCore() => base.IsEnabledCore() && Grid.IsRowUsable(Row);
+
+    /// <inheritdoc/>
     protected override int GetPositionInSetCore() => Row.SourceIndex + 1;
 
     /// <inheritdoc/>
@@ -344,15 +347,33 @@ public class TreeDataGridRowAutomationPeer : TreeDataGridItemAutomationPeer, ISe
         }
     }
 
-    bool ISelectionItemProvider.IsSelected => Row.IsSelected;
+    bool ISelectionItemProvider.IsSelected => Grid.LeavesFocus ? Grid.IsRowChecked(Row) : Row.IsSelected;
 
     IRawElementProviderSimple ISelectionItemProvider.SelectionContainer => ParentPeer.Provide(ParentPeer);
 
-    void ISelectionItemProvider.Select() => Grid.ActualSource.SelectRows([Row]);
+    void ISelectionItemProvider.Select()
+    {
+        if (!Grid.TakeRow(Row, true))
+        {
+            Grid.ActualSource.SelectRows([Row]);
+        }
+    }
 
-    void ISelectionItemProvider.AddToSelection() => Row.IsSelected = true;
+    void ISelectionItemProvider.AddToSelection()
+    {
+        if (!Grid.TakeRow(Row, true))
+        {
+            Row.IsSelected = true;
+        }
+    }
 
-    void ISelectionItemProvider.RemoveFromSelection() => Row.IsSelected = false;
+    void ISelectionItemProvider.RemoveFromSelection()
+    {
+        if (!Grid.TakeRow(Row, false))
+        {
+            Row.IsSelected = false;
+        }
+    }
 
     ExpandCollapseState IExpandCollapseProvider.ExpandCollapseState => !Row.HasChildren ? ExpandCollapseState.LeafNode : Row.ShowsChildren ? ExpandCollapseState.Expanded : ExpandCollapseState.Collapsed;
 
@@ -376,7 +397,13 @@ public class TreeDataGridRowAutomationPeer : TreeDataGridItemAutomationPeer, ISe
 
     void IVirtualizedItemProvider.Realize() => Grid.ScrollIntoView(Row);
 
-    void IInvokeProvider.Invoke() => Grid.Controller.Activate(Row);
+    void IInvokeProvider.Invoke()
+    {
+        if (!Grid.TakeRow(Row, null))
+        {
+            Grid.Controller.Activate(Row);
+        }
+    }
 }
 
 /// <summary>Exposes a cell.</summary>

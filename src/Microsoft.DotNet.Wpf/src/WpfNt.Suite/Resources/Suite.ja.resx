@@ -36,4 +36,18 @@
   <data name="Grid_Expand" xml:space="preserve"><value>展開</value></data>
   <data name="Grid_Toggle" xml:space="preserve"><value>切り替え</value></data>
   <data name="Grid_Edit" xml:space="preserve"><value>編集</value></data>
+  <data name="Lookup_All" xml:space="preserve"><value>すべて選択</value></data>
+  <data name="Lookup_Selected" xml:space="preserve"><value>選択済み: {0}</value></data>
+  <data name="Lookup_Count" xml:space="preserve"><value>{0} 件を選択</value></data>
+  <data name="Lookup_New" xml:space="preserve"><value>「{0}」を追加</value></data>
+  <data name="Lookup_NotFound" xml:space="preserve"><value>見つかりませんでした</value></data>
+  <data name="Lookup_Empty" xml:space="preserve"><value>リストは空です</value></data>
+  <data name="Lookup_Searching" xml:space="preserve"><value>検索しています...</value></data>
+  <data name="Lookup_Failed" xml:space="preserve"><value>検索に失敗しました: {0}</value></data>
+  <data name="Lookup_Clear" xml:space="preserve"><value>クリア</value></data>
+  <data name="Lookup_Open" xml:space="preserve"><value>開く</value></data>
+  <data name="Lookup_Close" xml:space="preserve"><value>閉じる</value></data>
+  <data name="Lookup_Remove" xml:space="preserve"><value>削除</value></data>
+  <data name="Lookup_Removed" xml:space="preserve"><value>{0}、削除しました</value></data>
+  <data name="Lookup_Checked" xml:space="preserve"><value>{0}、選択済み</value></data>
 </root>

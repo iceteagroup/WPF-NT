@@ -51,6 +51,20 @@ internal static class DockScreen
         return new Rect(Math.Clamp(bounds.X, nearest.X, nearest.Right - width), Math.Clamp(bounds.Y, nearest.Y, nearest.Bottom - height), width, height);
     }
 
+    /// <summary>What can be used of the screen that has the most of these bounds, or is nearest.</summary>
+    internal static Rect AreaOf(Rect bounds)
+    {
+        List<Rect> areas = WorkAreas();
+        Rect best = areas.MaxBy(a => Rect.Intersect(a, bounds) is { IsEmpty: false } seen ? seen.Width * seen.Height : 0);
+        if (best.IntersectsWith(bounds))
+        {
+            return best;
+        }
+
+        Point middle = new(bounds.X + bounds.Width / 2, bounds.Y + bounds.Height / 2);
+        return areas.MinBy(a => (new Point(Math.Clamp(middle.X, a.X, a.Right), Math.Clamp(middle.Y, a.Y, a.Bottom)) - middle).LengthSquared);
+    }
+
     private static List<Rect> WorkAreas()
     {
         List<Rect> areas = [];
