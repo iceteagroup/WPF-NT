@@ -48,7 +48,6 @@ internal sealed class DockGroupView : DockPart
         _flyout = flyout;
         Background = Brushes.Transparent;
         ClipToBounds = true;
-        FollowDirection(this, workspace);
         _pin = new DockButton(flyout ? DockGlyph.Unpin : DockGlyph.Pin, flyout ? "Pin" : "AutoHide");
         _menu.Click += (_, _) => WithSelected(p => Workspace.ShowPaneMenu(p, _menu));
         _pin.Click += (_, _) => WithSelected(p =>
@@ -75,6 +74,8 @@ internal sealed class DockGroupView : DockPart
     internal DockWorkspace Workspace { get; }
 
     internal DockGroupNode Node { get; }
+
+    protected override bool FollowsDirection => true;
 
     /// <summary>The surface it is on; null while it slides out from the edge.</summary>
     internal DockSurface? Surface => Parent as DockSurface;
@@ -187,7 +188,6 @@ internal sealed class DockGroupView : DockPart
         _made.Clear();
         (Parent as Panel)?.Children.Remove(this);
         Children.Clear();
-        System.Windows.Data.BindingOperations.ClearAllBindings(this);
     }
 
     protected override void OnPaletteChanged()
@@ -210,11 +210,12 @@ internal sealed class DockGroupView : DockPart
         }
         else
         {
-            _title.Measure(endless);
+            _title.Measure(new Size(TitleRoom(size.Width), double.PositiveInfinity));
             _captionHeight = Math.Ceiling(Math.Max(_title.DesiredSize.Height, DockButton.Extent)) + 6;
         }
 
         ArrangeTabs(size.Width);
+        _overflow.Visibility = Overflows ? Visibility.Visible : Visibility.Hidden;
         Size content = ContentBounds(size).Size;
         foreach (DockPaneHost host in _hosts.Values)
         {
@@ -222,6 +223,13 @@ internal sealed class DockGroupView : DockPart
         }
 
         return default;
+    }
+
+    /// <summary>The width that the buttons leave to the title.</summary>
+    private double TitleRoom(double width)
+    {
+        int buttons = ((DockButton[])[_close, _pin, _menu]).Count(b => b.Visibility == Visibility.Visible);
+        return Math.Max(0, width - 12 - buttons * (DockButton.Extent + 2));
     }
 
     /// <summary>Where the selected pane is, inside the border.</summary>
@@ -338,6 +346,7 @@ internal sealed class DockGroupView : DockPart
             }
 
             double w = Math.Min(widths[i], Math.Max(0, available + 1 - x));
+            TabFor(Node.Panes[i]).Measure(new Size(w, double.PositiveInfinity));
             _tabs.Add(new Rect(x, 0, w, _tabHeight));
             x += w;
         }
@@ -374,8 +383,7 @@ internal sealed class DockGroupView : DockPart
             }
         }
 
-        double room = Node.IsDocuments ? 0 : Math.Max(0, x - 8);
-        _title.Measure(new Size(room, _captionHeight));
+        double room = Node.IsDocuments ? 0 : TitleRoom(finalSize.Width);
         _title.Arrange(new Rect(8, 0, room, _captionHeight));
 
         double top = Node.IsDocuments ? 0 : Math.Max(0, finalSize.Height - _tabHeight);
@@ -390,7 +398,6 @@ internal sealed class DockGroupView : DockPart
         }
 
         _overflow.Arrange(Overflows ? new Rect(Math.Max(0, finalSize.Width - OverflowWidth), top + (_tabHeight - DockButton.Extent) / 2, DockButton.Extent, DockButton.Extent) : new Rect(0, 0, 0, 0));
-        _overflow.IsHitTestVisible = Overflows;
         Rect content = ContentBounds(finalSize);
         foreach (DockPaneHost host in _hosts.Values)
         {

@@ -1,7 +1,6 @@
 // Copyright (c) Ice Tea Group LLC.
 // Licensed under the MIT license.
 
-using System.Windows.Data;
 using System.Windows.Media;
 
 namespace System.Windows.Controls.Suite;
@@ -78,6 +77,10 @@ internal abstract class DockPart : Panel
             OnPaletteChanged();
             InvalidateVisual();
         }
+        else if (e.Property == DirectionProperty)
+        {
+            OnDirectionChanged((FlowDirection)e.NewValue);
+        }
     }
 
     protected virtual void OnPaletteChanged()
@@ -122,9 +125,24 @@ internal abstract class DockPart : Panel
         }
     }
 
-    /// <summary>Follows the reading direction of the workspace; the surfaces around are always from left to right, as the edges are physical.</summary>
-    internal static void FollowDirection(FrameworkElement part, DockWorkspace workspace)
-        => part.SetBinding(FlowDirectionProperty, new Binding { Source = workspace, Path = new PropertyPath(FlowDirectionProperty) });
+    /// <summary>
+    ///  The reading direction of the workspace, as a part inherits it. FlowDirection itself is no help: the surfaces around are
+    ///  always from left to right, as the edges are physical, and an element loses a binding of it when it gets a parent.
+    /// </summary>
+    internal static readonly DependencyProperty DirectionProperty = DependencyProperty.RegisterAttached("Direction", typeof(FlowDirection), typeof(DockPart),
+        new FrameworkPropertyMetadata(FlowDirection.LeftToRight, FrameworkPropertyMetadataOptions.Inherits));
+
+    /// <summary>Whether the part follows the reading direction of the workspace.</summary>
+    protected virtual bool FollowsDirection => false;
+
+    /// <summary>The reading direction of the workspace has changed.</summary>
+    protected virtual void OnDirectionChanged(FlowDirection direction)
+    {
+        if (FollowsDirection)
+        {
+            FlowDirection = direction;
+        }
+    }
 }
 
 /// <summary>Holds a pane as its visual child. The pane's logical parent stays the workspace, wherever the pane is.</summary>

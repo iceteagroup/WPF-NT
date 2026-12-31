@@ -37,7 +37,6 @@ internal sealed class DockNavigator : DockPart
         FocusVisualStyle = null;
         Background = Brushes.Transparent;
         ClipToBounds = true;
-        FollowDirection(this, workspace);
         IReadOnlyList<DockPane> panes = workspace.RecentPanes;
         _columns = [[.. panes.Where(p => !IsDocument(p))], [.. panes.Where(IsDocument)]];
         _column = _before is { } active && !IsDocument(active) ? 0 : 1;
@@ -55,6 +54,8 @@ internal sealed class DockNavigator : DockPart
     }
 
     private static bool IsDocument(DockPane pane) => pane.Kind == DockPaneKind.Document || pane.Group is { IsDocuments: true };
+
+    protected override bool FollowsDirection => true;
 
     internal DockPane? Selected => _row >= 0 && _row < _columns[_column].Count ? _columns[_column][_row] : null;
 

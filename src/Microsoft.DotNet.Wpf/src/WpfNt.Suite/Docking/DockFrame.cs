@@ -20,7 +20,6 @@ internal sealed class DockFrame : DockPart
         FlowDirection = FlowDirection.LeftToRight;
         ClipToBounds = true;
         _empty.HorizontalAlignment = HorizontalAlignment.Center;
-        FollowDirection(_empty, workspace);
         Children.Add(workspace.Surface);
         Children.Add(_empty);
         foreach (DockEdgeStrip strip in workspace.Strips)
@@ -31,6 +30,8 @@ internal sealed class DockFrame : DockPart
         Children.Add(workspace.Flyout);
         OnPaletteChanged();
     }
+
+    protected override void OnDirectionChanged(FlowDirection direction) => _empty.FlowDirection = direction;
 
     /// <summary>The room between the buttons at the edges, where a pane slides out.</summary>
     internal Rect Area { get; private set; }

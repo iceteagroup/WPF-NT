@@ -419,7 +419,6 @@ internal sealed class DockWindowBar : DockPart
         _window = window;
         Visibility = Visibility.Collapsed;
         Background = Brushes.Transparent;
-        FollowDirection(this, window.Workspace);
         Children.Add(_title);
         Children.Add(_close);
         _close.Click += (_, _) => window.ClosePanes();
@@ -428,13 +427,15 @@ internal sealed class DockWindowBar : DockPart
 
     internal DockButton CloseButton => _close;
 
+    protected override bool FollowsDirection => true;
+
     internal void SetText(string text) => _title.Text = text;
 
     protected override void OnPaletteChanged() => _title.Foreground = Brush(Palette.Text);
 
     protected override Size MeasureOverride(Size availableSize)
     {
-        _title.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+        _title.Measure(new Size(Math.Max(0, availableSize.Width - 36), double.PositiveInfinity));
         _close.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
         return new Size(0, Math.Ceiling(Math.Max(_title.DesiredSize.Height, DockButton.Extent)) + 6);
     }
@@ -443,7 +444,6 @@ internal sealed class DockWindowBar : DockPart
     {
         _close.Arrange(new Rect(Math.Max(0, finalSize.Width - 24), (finalSize.Height - DockButton.Extent) / 2, DockButton.Extent, DockButton.Extent));
         double room = Math.Max(0, finalSize.Width - 36);
-        _title.Measure(new Size(room, finalSize.Height));
         _title.Arrange(new Rect(8, 0, room, finalSize.Height));
         return finalSize;
     }

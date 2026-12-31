@@ -1432,5 +1432,9 @@ public partial class DockWorkspace : Control
         {
             InvalidateMeasure();
         }
+        else if (e.Property == FlowDirectionProperty)
+        {
+            SetValue(DockPart.DirectionProperty, e.NewValue);
+        }
     }
 }

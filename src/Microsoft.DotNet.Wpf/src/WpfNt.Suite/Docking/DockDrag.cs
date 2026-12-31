@@ -103,15 +103,14 @@ internal sealed class DockDrag
             return;
         }
 
-        Point local = Mouse.GetPosition(Source);
+        // Where the mouse is on the screen, before the window under it moves.
+        Point local = Mouse.GetPosition(Source), device = Source.PointToScreen(local);
         if (_window is not null)
         {
-            // Where the mouse is on the screen, before the window under it moves.
             Point p = DockScreen.ToScreen(Source, local) - _grab;
             _window.Bounds = new Rect(new Point(Math.Round(p.X), Math.Round(p.Y)), _windowStart.Size);
         }
 
-        Point device = Source.PointToScreen(Mouse.GetPosition(Source));
         DockSurface? surface = (Keyboard.Modifiers & ModifierKeys.Control) != 0 ? null : SurfaceAt(device);
         DockGroupNode? group = null;
         Point at = default;

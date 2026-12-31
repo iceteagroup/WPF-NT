@@ -30,6 +30,11 @@
       <Platform Solution="*|x86" Project="x86" />
       <Platform Solution="*|arm64" Project="arm64" />
     </Project>
+    <Project Path="samples/Docking/Docking.csproj">
+      <Platform Solution="*|x64" Project="x64" />
+      <Platform Solution="*|x86" Project="x86" />
+      <Platform Solution="*|arm64" Project="arm64" />
+    </Project>
     <Project Path="samples/FluentMarkup/FluentMarkup.csproj">
       <Platform Solution="*|x64" Project="x64" />
       <Platform Solution="*|x86" Project="x86" />
@@ -273,6 +278,11 @@
       <Platform Solution="*|x86" Project="x86" />
     </Project>
     <Project Path="src/Microsoft.DotNet.Wpf/src/WpfNt.Modern/WpfNt.Modern.csproj">
+      <Platform Solution="*|arm64" Project="arm64" />
+      <Platform Solution="*|x64" Project="x64" />
+      <Platform Solution="*|x86" Project="x86" />
+    </Project>
+    <Project Path="src/Microsoft.DotNet.Wpf/src/WpfNt.Suite/WpfNt.Suite.csproj">
       <Platform Solution="*|arm64" Project="arm64" />
       <Platform Solution="*|x64" Project="x64" />
       <Platform Solution="*|x86" Project="x86" />

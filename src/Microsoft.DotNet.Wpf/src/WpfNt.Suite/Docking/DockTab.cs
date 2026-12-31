@@ -77,10 +77,7 @@ internal sealed class DockTab : DockPart
 
     protected override Size MeasureOverride(Size availableSize)
     {
-        _text.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-        _textWidth = _text.DesiredSize.Width;
-        double width = Side * 2 + Math.Min(MaximumText, _textWidth) + 2;
-        double height = Math.Max(IconSize, _text.DesiredSize.Height);
+        double width = Side * 2 + 2;
         if (_image.Visibility == Visibility.Visible)
         {
             _image.Measure(new Size(IconSize, IconSize));
@@ -93,7 +90,16 @@ internal sealed class DockTab : DockPart
             width += CloseSize;
         }
 
-        return new Size(Math.Ceiling(width), Math.Ceiling(height));
+        // Without a limit it says what it wants; then the group gives it the width that it gets, for the ellipsis.
+        bool wants = double.IsInfinity(availableSize.Width);
+        _text.Measure(new Size(wants ? double.PositiveInfinity : Math.Max(0, availableSize.Width - width + 2), double.PositiveInfinity));
+        if (wants)
+        {
+            _textWidth = _text.DesiredSize.Width;
+        }
+
+        width += Math.Min(MaximumText, _text.DesiredSize.Width);
+        return new Size(Math.Ceiling(width), Math.Ceiling(Math.Max(IconSize, _text.DesiredSize.Height)));
     }
 
     protected override Size ArrangeOverride(Size finalSize)
@@ -112,9 +118,7 @@ internal sealed class DockTab : DockPart
             right -= CloseSize + 3;
         }
 
-        // Measured again, so that the ellipsis comes where the room ends.
         double room = Math.Max(0, right - left);
-        _text.Measure(new Size(room, finalSize.Height));
         _text.Arrange(new Rect(left, 0, room, finalSize.Height));
         UpdateClose();
         return finalSize;

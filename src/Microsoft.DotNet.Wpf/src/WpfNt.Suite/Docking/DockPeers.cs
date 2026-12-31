@@ -41,6 +41,14 @@ internal class DockPartAutomationPeer(FrameworkElement owner, AutomationControlT
     protected override AutomationControlType GetAutomationControlTypeCore() => type;
 
     protected override string GetNameCore() => name() ?? string.Empty;
+
+    /// <summary>Without the parts that are not shown now: buttons, the panes behind other tabs.</summary>
+    protected override List<AutomationPeer>? GetChildrenCore()
+    {
+        List<AutomationPeer>? children = base.GetChildrenCore();
+        children?.RemoveAll(c => c is UIElementAutomationPeer { Owner.IsVisible: false });
+        return children;
+    }
 }
 
 /// <summary>A group of panes: a list of tabs.</summary>

@@ -21,13 +21,11 @@ internal sealed class DockEdgeStrip : DockPart
         _edge = edge;
         Background = Brushes.Transparent;
         ClipToBounds = true;
-        if (!Upright)
-        {
-            FollowDirection(this, workspace);
-        }
     }
 
     private bool Upright => DockTree.IsSideBySide(_edge);
+
+    protected override bool FollowsDirection => !Upright;
 
     internal IEnumerable<DockEdgeButton> Buttons => InternalChildren.Cast<DockEdgeButton>();
 
@@ -53,6 +51,7 @@ internal sealed class DockEdgeStrip : DockPart
             button.Sync();
         }
 
+        Visibility = panes.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         InvalidateMeasure();
     }
 
