@@ -10,6 +10,7 @@ using System.Threading;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Controls.Suite;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
@@ -25,7 +26,7 @@ internal static class Program
     private static int Main(string[] args) => MonkeyDriver.Run(args, new WpfStack());
 }
 
-/// <summary>Every public control of PresentationFramework and WpfNt.Modern with a parameterless constructor, on the headless platform.</summary>
+/// <summary>Every public control of PresentationFramework, WpfNt.Modern and WpfNt.Suite with a parameterless constructor, on the headless platform.</summary>
 internal sealed class WpfStack : IMonkeyStack
 {
     private static readonly string[] s_texts = ["a", "Hello world", "12", "-3.5", " ", "\u00e9\u00df", "\ud83d\ude00", "\u05e9\u05dc\u05d5\u05dd", "x\u0301", "(", "\"", "0000000000"];
@@ -53,7 +54,7 @@ internal sealed class WpfStack : IMonkeyStack
         .Where(t => !typeof(ContextMenu).IsAssignableFrom(t) && !typeof(ToolTip).IsAssignableFrom(t))
         .Select(t => t.FullName!).Distinct();
 
-    private static Assembly[] Assemblies() => [typeof(Control).Assembly, typeof(HeadlessApp).Assembly];
+    private static Assembly[] Assemblies() => [typeof(Control).Assembly, typeof(HeadlessApp).Assembly, typeof(DockWorkspace).Assembly];
 
     public void Start() => _app = HeadlessApp.Start();
 
@@ -239,6 +240,13 @@ internal sealed class WpfStack : IMonkeyStack
                         tree.Items.Add(new TreeViewItem { Header = $"Node {i}", Items = { new TreeViewItem { Header = "Child 1" }, new TreeViewItem { Header = "Child 2" } } });
                     }
 
+                    break;
+                case DockWorkspace workspace:
+                    workspace.Panes.AddTool("files", "Files", new TreeView());
+                    workspace.Panes.AddTool("search", "Search", new TextBox());
+                    workspace.Panes.AddTool("log", "Log", new ListBox(), DockEdge.Bottom);
+                    workspace.Panes.AddDocument("one", "One", new TextBox());
+                    workspace.Panes.AddDocument("two", "Two", new Button());
                     break;
                 case TabControl tabs:
                     for (int i = 0; i < 3; i++)
