@@ -881,6 +881,7 @@ directly, `LoadFilesAsync` puts served files into the in-memory file system. Fil
 | The main window is the page | `eng/WPF-NT/wasm/pagemode.js`; `tests/WPF-NT/Modern/Core/PageModeTests.cs` (headless) | 22 of 22 checks; 6 of 6 tests |
 | High-DPI pages, touch, an input method composition | `eng/WPF-NT/wasm/input.js` | 12 of 12 checks; Firefox and WebKit skipped (not installed) |
 | Touch on phones: panning, flings, taps, long press, the soft keyboard, the visible area, mobile scroll bars, scroll chaining | `eng/WPF-NT/wasm/touch.js` (HelloWasm, and Northwind with `--northwind`); `tests/WPF-NT/Modern/Core/MobileScrollBarsTests.cs` | 47 of 47 checks (Pixel 7 with JSPI, iPhone 14 without, in Chromium; a desktop context with the wheel; the Orders and Customers grids), scroll chaining included; 1 of 1 test |
+| Accessibility: roles, names and states in Chromium's accessibility tree, focus, typing, clicks of assistive technologies | `eng/WPF-NT/wasm/accessibility.js` | 77 of 77 checks in each mode |
 | `OpenFileDialog`, `SaveFileDialog` | `eng/WPF-NT/wasm/files.js` | 7 of 7 checks (the save picker is a stand-in) |
 | An application built against the `IceTeaGroup.WPF-NT` package | `tests/WPF-NT/Packaging/BrowserApp`, `eng/WPF-NT/wasm/packaged.js` | 6 of 6 checks in each mode |
 | The assemblies loaded after startup | `eng/WPF-NT/wasm/lazy.js` | 5 of 5 checks |
@@ -895,6 +896,7 @@ node eng/WPF-NT/wasm/pagemode.js artifacts/bin/HelloWasm/Release/net10.0/publish
 node eng/WPF-NT/wasm/input.js artifacts/bin/HelloWasm/Release/net10.0/publish/wwwroot [screenshot folder]
 node eng/WPF-NT/wasm/touch.js artifacts/bin/HelloWasm/Release/net10.0/publish/wwwroot [screenshot folder] \
   --northwind artifacts/bin/NorthwindDashboard.Browser/Release/net10.0/publish/wwwroot
+node eng/WPF-NT/wasm/accessibility.js artifacts/bin/HelloWasm/Release/net10.0/publish/wwwroot [screenshot folder]
 node eng/WPF-NT/wasm/files.js artifacts/bin/HelloWasm/Release/net10.0/publish/wwwroot
 node eng/WPF-NT/wasm/lazy.js artifacts/bin/HelloWasm/Release/net10.0/publish/wwwroot
 node eng/WPF-NT/wasm/bench.js northwind artifacts/bin/NorthwindDashboard.Browser/Release/net10.0/publish/wwwroot --runs 5
@@ -928,7 +930,7 @@ node eng/WPF-NT/wasm/tests.js artifacts/bin/WpfNt.Modern.Tests.Browser/Release/n
   method takes inside the browser; no operating system input method was used. Touch is Playwright's touch screen
   (pointer events of type touch). High-DPI is Chromium's device scale emulation.
 - CI: `.github/workflows/wpfnt-wasm.yml`, started by hand: builds the prebuilt folder, publishes HelloWasm (no
-  workload), runs the smoke test in both modes, the page mode test, the input and file dialog tests; packs the package
+  workload), runs the smoke test in both modes, the page mode test, the input, accessibility and file dialog tests; packs the package
   and runs the application built against it; optionally the Northwind scenario, the tests in the page and an AOT
   build (which installs the workload); uploads the screenshots.
 
@@ -952,8 +954,9 @@ node eng/WPF-NT/wasm/tests.js artifacts/bin/WpfNt.Modern.Tests.Browser/Release/n
   asynchronous read needs a permission prompt), except the Paste of the text boxes' context menu, which reads the
   system clipboard first (`IPlatformClipboard.RefreshThen`; the browser may ask once, and a refused read pastes what
   the page saw last). Images on the clipboard are not transferred.
-- **Not in the page (v1)**: accessibility (a hidden ARIA tree from the automation peers is the plan; nothing is
-  exposed to screen readers now), media (`MediaElement`: a `<video>` behind `IPlatformMedia` is the plan), the
+- **Accessibility**: ARIA elements over the canvases, on request; not heard with a screen reader yet
+  ([ACCESSIBILITY.md](ACCESSIBILITY.md#browser-aria)).
+- **Not in the page (v1)**: media (`MediaElement`: a `<video>` behind `IPlatformMedia` is the plan), the
   WebView2 stand-in (an `<iframe>` engine is the plan), printing, drags out of the page and files dropped from the
   desktop, Windows Forms interop, the Win32 compatibility layer.
 - **Not run**: pen input; pinch; a real phone or tablet (the soft keyboard itself, iOS Safari); an operating
@@ -994,4 +997,4 @@ node eng/WPF-NT/wasm/tests.js artifacts/bin/WpfNt.Modern.Tests.Browser/Release/n
 | `samples/HelloWasm`, `samples/NorthwindDashboard.Browser`, `samples/Browser.Common.props`/`.targets` | The samples and their shared build settings |
 | `tests/WPF-NT/Wasm` | The modern suite for the page |
 | `tests/WPF-NT/Packaging/BrowserApp` | An application on the package, for the browser |
-| `eng/WPF-NT/wasm/` | `serve.js`, `page.js` (Playwright helpers), `smoke.js`, `northwind.js`, `tests.js`, `pagemode.js`, `input.js`, `touch.js`, `files.js`, `lazy.js`, `packaged.js`, `bench.js` |
+| `eng/WPF-NT/wasm/` | `serve.js`, `page.js` (Playwright helpers), `smoke.js`, `northwind.js`, `tests.js`, `pagemode.js`, `input.js`, `touch.js`, `accessibility.js`, `files.js`, `lazy.js`, `packaged.js`, `bench.js` |

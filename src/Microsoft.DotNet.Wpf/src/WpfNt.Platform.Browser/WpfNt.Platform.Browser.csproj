@@ -46,5 +46,7 @@
   <ItemGroup>
     <!-- Touch code shared with the Android and iOS backends (WPF level). -->
     <Compile Include="../WpfNt.Platform.Mobile/*.cs" Link="Mobile/%(Filename)%(Extension)" />
+    <!-- The snapshots of WPF's automation tree, shared with the desktop accessibility bridges (their assembly is not in a page). -->
+    <Compile Include="../WpfNt.Accessibility/AccessibilitySnapshot.cs;../WpfNt.Accessibility/SnapshotBuilder.cs" Link="Accessibility/%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

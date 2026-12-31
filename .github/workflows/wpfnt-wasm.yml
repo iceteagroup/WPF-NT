@@ -84,6 +84,9 @@ jobs:
       - name: Touch on emulated phones (panning, flings, the soft keyboard, mobile scroll bars)
         run: node eng/WPF-NT/wasm/touch.js artifacts/bin/HelloWasm/Release/net10.0/publish/wwwroot artifacts/wasm-shots
 
+      - name: Accessibility (ARIA elements over the drawn windows)
+        run: node eng/WPF-NT/wasm/accessibility.js artifacts/bin/HelloWasm/Release/net10.0/publish/wwwroot artifacts/wasm-shots
+
       - name: OpenFileDialog and SaveFileDialog through the browser
         run: node eng/WPF-NT/wasm/files.js artifacts/bin/HelloWasm/Release/net10.0/publish/wwwroot
 

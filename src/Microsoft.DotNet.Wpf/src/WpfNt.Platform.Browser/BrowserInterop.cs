@@ -309,6 +309,25 @@ internal static partial class BrowserInterop
     [JSImport("openUri", Module)]
     internal static partial void OpenUri(string uri);
 
+    [JSImport("accessibilityStart", Module)]
+    internal static partial bool AccessibilityStart(int mode);
+
+    /// <summary>The elements of a window that changed (<see cref="AriaDocument"/>).</summary>
+    [JSImport("accessibilityUpdate", Module)]
+    internal static partial void AccessibilityUpdate(int id, string changes);
+
+    [JSImport("accessibilityRemove", Module)]
+    internal static partial void AccessibilityRemove(int id);
+
+    [JSImport("accessibilityFocus", Module)]
+    internal static partial void AccessibilityFocus(int id, int node);
+
+    [JSImport("accessibilityBlocked", Module)]
+    internal static partial void AccessibilityBlocked(int id, bool blocked);
+
+    [JSImport("accessibilityAnnounce", Module)]
+    internal static partial void AccessibilityAnnounce(string text, bool assertive);
+
     [JSImport("now", Module)]
     internal static partial double Now();
 
