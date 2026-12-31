@@ -215,7 +215,7 @@ in the hierarchy of the application, whatever the order on the screen is.
 
 | Column | |
 |---|---|
-| `TreeDataGridTextColumn` | a text, with `Format` or the `StringFormat` of its binding, `TextAlignment`, `WrapsText` (the rows get the height that they need) and `TrimsText` |
+| `TreeDataGridTextColumn` | a text, with a `StringFormat` (or that of its binding), `TextAlignment`, `WrapsText` (the rows get the height that they need) and `TrimsText` |
 | `TreeDataGridCheckBoxColumn` | a check box, `IsThreeState` for a null |
 | `TreeDataGridTemplateColumn` | a `CellTemplate` for each cell in view, and a `CellEditingTemplate` |
 | `TreeDataGridRowNumberColumn` | the number of the row |
