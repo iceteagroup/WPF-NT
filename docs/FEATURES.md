@@ -822,10 +822,10 @@ WPF's automation peers are unchanged. Each platform has a bridge that exposes th
 
 | Feature | Windows | Linux | macOS | iOS | Android |
 |---|---|---|---|---|---|
-| Accessibility API bridge | Supported (UI Automation) | Supported (AT-SPI2) | Supported (NSAccessibility) | Partial (UIAccessibility) | Supported (`AccessibilityNodeProvider`) |
+| Accessibility API bridge | Supported (UI Automation) | Supported (AT-SPI2) | Supported (NSAccessibility) | Supported (UIAccessibility) | Supported (`AccessibilityNodeProvider`) |
 | Screen reader | Partial (Narrator) | Partial (Orca) | Partial (VoiceOver) | Partial (VoiceOver) | Supported (TalkBack) |
 | Names, roles, states, bounds, actions (invoke, toggle, select, expand, set value) | Supported | Supported | Partial | Partial | Supported |
-| Reading and editing text | Partial | Supported | Partial | Partial | Partial |
+| Reading and editing text | Partial | Supported | Supported | Partial | Partial |
 | Events: focus, state and value changes, live regions and announcements | Partial | Supported | Partial | Partial | Supported |
 | Automation peers for the modern controls and their drawn parts | Supported | Supported | Partial | Partial | Supported |
 

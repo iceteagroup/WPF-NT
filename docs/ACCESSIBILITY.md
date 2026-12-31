@@ -10,7 +10,7 @@ the peers unchanged and connects them to each platform's accessibility API (PLAN
 | Windows (native and SDL backends) | UI Automation: `WM_GETOBJECT` answered with WPF's providers: Narrator, Inspect, any UIA client | `src/Microsoft.DotNet.Wpf/src/WpfNt.Accessibility/Windows`, `src/Microsoft.DotNet.Wpf/src/WpfNt.Platform.Windows/WindowsWindow.cs`, `src/Microsoft.DotNet.Wpf/src/WpfNt.Platform.Sdl/Win32Accessibility.cs` |
 | Android | `AccessibilityNodeProvider` (TalkBack) | `src/Microsoft.DotNet.Wpf/src/WpfNt.Platform.Android/AccessibilityBridge.cs` |
 | iOS | `UIAccessibilityElement`s (VoiceOver) | `src/Microsoft.DotNet.Wpf/src/WpfNt.Platform.iOS/AccessibilityBridge.cs` |
-| macOS (native backend, the macOS default) | NSAccessibility (VoiceOver, any AXUIElement client): the tree read with AXUIElement and a press through it on macOS runners (run 44418750921); VoiceOver itself not run | `src/Microsoft.DotNet.Wpf/src/WpfNt.Accessibility/MacOS` |
+| macOS (native backend, the macOS default) | NSAccessibility (VoiceOver, any AXUIElement client): the tree read with AXUIElement and a press through it on macOS runners (run 44418750921), text read and selected through it (run 52977827152); VoiceOver itself not run | `src/Microsoft.DotNet.Wpf/src/WpfNt.Accessibility/MacOS` |
 
 All bridges work the same way: the **UI thread takes snapshots** of the automation tree of its visible windows (role,
 name, help text, bounds in screen pixels, states and the data of the patterns), the platform's thread answers
