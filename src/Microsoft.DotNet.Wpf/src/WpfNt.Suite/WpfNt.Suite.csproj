@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    IceTeaGroup.WPF-NT.Suite: the larger controls of business applications (docking), in a package of their own, so that
+    applications that do not use them do not carry them. It uses only the public API of WPF NT, never the other way
+    round, so a package works with every WPF-NT version from its own on (eng/WPF-NT/pack-suite.sh). See README.md and docs/SUITE.md.
+  -->
+  <PropertyGroup>
+    <AssemblyName>WpfNt.Suite</AssemblyName>
+    <RootNamespace>System.Windows.Controls.Suite</RootNamespace>
+    <IsShipping>true</IsShipping>
+    <Platforms>x64;x86;arm64</Platforms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <CLSCompliant>false</CLSCompliant>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <NeutralLanguage>en</NeutralLanguage>
+    <!-- Dependency property fields follow the WPF naming convention (XxxProperty). -->
+    <NoWarn>$(NoWarn);IDE1006;CA1416</NoWarn>
+    <RunAnalyzersDuringBuild>false</RunAnalyzersDuringBuild>
+    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
+  </PropertyGroup>
+  <Import Project="$(WpfNtRoot)eng/WPF-NT/WpfNtApp.targets" />
+  <ItemGroup>
+    <Compile Include="**/*.cs" Exclude="obj/**;bin/**" />
+    <!-- The repository gives every .resx the same name and a generated class; these are found by theirs (SuiteText). -->
+    <EmbeddedResource Include="Resources/*.resx" ManifestResourceName="$(RootNamespace).Resources.%(Filename)" GenerateSource="false" />
+    <EmbeddedResource Include="Resources/*.png" LogicalName="WpfNt.Suite.%(Filename)%(Extension)" />
+    <InternalsVisibleTo Include="WpfNt.Modern.Tests" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Dock_Close" xml:space="preserve"><value>Chiudi</value></data>
+  <data name="Dock_CloseOthers" xml:space="preserve"><value>Chiudi gli altri</value></data>
+  <data name="Dock_CloseAll" xml:space="preserve"><value>Chiudi tutto</value></data>
+  <data name="Dock_AutoHide" xml:space="preserve"><value>Nascondi automaticamente</value></data>
+  <data name="Dock_Pin" xml:space="preserve"><value>Mantieni aperto</value></data>
+  <data name="Dock_Menu" xml:space="preserve"><value>Menu del riquadro</value></data>
+  <data name="Dock_AllTabs" xml:space="preserve"><value>Tutte le schede</value></data>
+  <data name="Dock_Float" xml:space="preserve"><value>Rendi mobile</value></data>
+  <data name="Dock_Dock" xml:space="preserve"><value>Ancora</value></data>
+  <data name="Dock_MoveTo" xml:space="preserve"><value>Sposta in</value></data>
+  <data name="Dock_Left" xml:space="preserve"><value>Sinistra</value></data>
+  <data name="Dock_Top" xml:space="preserve"><value>In alto</value></data>
+  <data name="Dock_Right" xml:space="preserve"><value>Destra</value></data>
+  <data name="Dock_Bottom" xml:space="preserve"><value>In basso</value></data>
+  <data name="Dock_Documents" xml:space="preserve"><value>Documenti</value></data>
+  <data name="Dock_Tools" xml:space="preserve"><value>Strumenti</value></data>
+  <data name="Dock_SplitRight" xml:space="preserve"><value>Sposta in un nuovo gruppo a destra</value></data>
+  <data name="Dock_SplitDown" xml:space="preserve"><value>Sposta in un nuovo gruppo sotto</value></data>
+  <data name="Dock_Maximize" xml:space="preserve"><value>Ingrandisci</value></data>
+  <data name="Dock_Empty" xml:space="preserve"><value>Nessun documento aperto</value></data>
+  <data name="Dock_Panes" xml:space="preserve"><value>Riquadri</value></data>
+</root>

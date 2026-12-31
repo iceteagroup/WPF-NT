@@ -100,4 +100,8 @@
     <ProjectReference Include="$(WpfNtSourceDir)WpfNt.WebView2/Wpf/Microsoft.Web.WebView2.Wpf.csproj" />
     <ProjectReference Include="$(WpfNtSourceDir)WpfNt.WebView2/Core/Microsoft.Web.WebView2.Core.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- IceTeaGroup.WPF-NT.Suite (Suite/, docs/SUITE.md). -->
+    <ProjectReference Include="$(WpfNtSourceDir)WpfNt.Suite/WpfNt.Suite.csproj" />
+  </ItemGroup>
 </Project>
