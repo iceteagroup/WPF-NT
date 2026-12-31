@@ -1346,8 +1346,9 @@ public partial class DockWorkspace : Control
     {
         get
         {
-            List<object> children = [_frame, .. _windows.Select(w => w.Frame)];
-            children.AddRange(Panes);
+            // The panes first: a walk through the tree that comes to a pane by the element that shows it, before it came
+            // here, would leave the pane without the inherited value.
+            List<object> children = [.. Panes, _frame, .. _windows.Select(w => w.Frame)];
             return children.GetEnumerator();
         }
     }

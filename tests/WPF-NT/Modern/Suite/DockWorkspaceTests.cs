@@ -815,6 +815,30 @@ public sealed class DockWorkspaceTests : ModernTest
     }
 
     [Test]
+    public void PanesInheritTheDataContextOfTheWindow()
+    {
+        foreach (bool late in (bool[])[false, true])
+        {
+            Desk host = new();
+            TextBlock text = new();
+            text.SetBinding(TextBlock.TextProperty, new Binding("Length"));
+            host.Workspace.Panes.Add(new DockPane("one", text));
+            Window window = new() { Width = 300, Height = 300, Content = host.Workspace };
+            if (!late)
+            {
+                window.DataContext = "123";
+            }
+
+            window.Show();
+            DoEvents();
+            window.DataContext = "1234567";
+            DoEvents();
+            Equal("7", text.Text);
+            window.Close();
+        }
+    }
+
+    [Test]
     public void ContentStaysLoadedBehindOtherTabs()
     {
         Desk host = Create();
@@ -1010,11 +1034,13 @@ public sealed class DockWorkspaceTests : ModernTest
     }
 
     [Test]
-    public void ClosedWindowIsCollected()
+    public void ClosedWindowsAreCollected()
     {
-        WeakReference[] references = Use();
+        WeakReference[][] uses = [Use(), Use(), Use()];
         CloseWindows();
-        for (int i = 0; i < 20 && references.Any(r => r.IsAlive); i++)
+
+        // The last one may stay, as in ClosedWindowMemoryTests: the focus and the mouse remember the last element.
+        for (int i = 0; i < 20 && uses.Count(u => u.Any(r => r.IsAlive)) > 1; i++)
         {
             Host(new Button(), 100, 100);
             CloseWindows();
@@ -1023,10 +1049,8 @@ public sealed class DockWorkspaceTests : ModernTest
             GC.WaitForPendingFinalizers();
         }
 
-        foreach (WeakReference reference in references)
-        {
-            False(reference.IsAlive, reference.Target?.ToString());
-        }
+        string[] alive = [.. uses.Select(u => string.Join(" ", u.Where(r => r.IsAlive).Select(r => r.Target?.GetType().Name)))];
+        True(alive.Count(a => a.Length > 0) <= 1, string.Join(" | ", alive));
 
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
         WeakReference[] Use()
