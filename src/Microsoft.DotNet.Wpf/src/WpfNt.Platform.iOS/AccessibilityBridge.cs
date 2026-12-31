@@ -158,17 +158,19 @@ internal sealed class AccessibilityBridge : IPlatformAutomationEvents
     {
         Interlocked.Exchange(ref _scheduled, 0);
         Snapshot snapshot;
+        Snapshot? previous;
         try
         {
             snapshot = BuildSnapshot();
+            Volatile.Write(ref _builtAt, Environment.TickCount64);
+            previous = Interlocked.Exchange(ref _snapshot, snapshot);
         }
         finally
         {
+            // After the snapshot is stored: the main thread waits for it on the first read.
             _built.Set();
         }
 
-        Volatile.Write(ref _builtAt, Environment.TickCount64);
-        Snapshot? previous = Interlocked.Exchange(ref _snapshot, snapshot);
         var announcements = new List<string>();
         bool changed = previous is not null && !previous.SameAs(snapshot);
         int focus = int.MinValue;

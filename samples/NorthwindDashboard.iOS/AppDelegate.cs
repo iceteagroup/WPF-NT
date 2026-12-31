@@ -115,6 +115,10 @@ public sealed class AppDelegate : WpfNtAppDelegate
         });
     }
 
+    // The Objective-C message UIKit sends: the C# AccessibilityScroll method doesn't reach the element's own.
+    [System.Runtime.InteropServices.DllImport("/usr/lib/libobjc.dylib", EntryPoint = "objc_msgSend")]
+    private static extern byte SendScroll(IntPtr receiver, IntPtr selector, nint direction);
+
     // The calls VoiceOver makes to read, select and scroll, on the elements it gets (main thread): it does not run in the
     // simulator. The first box holds a text that starts with its first word; the result says "ok" or what was wrong.
     private static void AccessibilityProbe(IosHostView host, Action<string> done)
@@ -177,7 +181,7 @@ public sealed class AppDelegate : WpfNtAppDelegate
                 row = rows.GetItem<NSObject>(i) is UIAccessibilityElement e && e.AccessibilityLabel?.StartsWith("Row ", StringComparison.Ordinal) == true ? e : row;
             }
 
-            Check(row is not null && row.AccessibilityScroll(UIAccessibilityScrollDirection.Down), "scroll");
+            Check(row is not null && SendScroll(row.Handle, ObjCRuntime.Selector.GetHandle("accessibilityScroll:"), (nint)(long)UIAccessibilityScrollDirection.Down) != 0, "scroll");
         }
         catch (Exception e)
         {
