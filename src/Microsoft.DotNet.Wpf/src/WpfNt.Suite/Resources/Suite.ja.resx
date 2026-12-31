@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Dock_Close" xml:space="preserve"><value>閉じる</value></data>
+  <data name="Dock_CloseOthers" xml:space="preserve"><value>他を閉じる</value></data>
+  <data name="Dock_CloseAll" xml:space="preserve"><value>すべて閉じる</value></data>
+  <data name="Dock_AutoHide" xml:space="preserve"><value>自動的に隠す</value></data>
+  <data name="Dock_Pin" xml:space="preserve"><value>開いたままにする</value></data>
+  <data name="Dock_Menu" xml:space="preserve"><value>ペイン メニュー</value></data>
+  <data name="Dock_AllTabs" xml:space="preserve"><value>すべてのタブ</value></data>
+  <data name="Dock_Float" xml:space="preserve"><value>フローティング</value></data>
+  <data name="Dock_Dock" xml:space="preserve"><value>ドッキング</value></data>
+  <data name="Dock_MoveTo" xml:space="preserve"><value>移動先</value></data>
+  <data name="Dock_Left" xml:space="preserve"><value>左</value></data>
+  <data name="Dock_Top" xml:space="preserve"><value>上</value></data>
+  <data name="Dock_Right" xml:space="preserve"><value>右</value></data>
+  <data name="Dock_Bottom" xml:space="preserve"><value>下</value></data>
+  <data name="Dock_Documents" xml:space="preserve"><value>ドキュメント</value></data>
+  <data name="Dock_Tools" xml:space="preserve"><value>ツール</value></data>
+  <data name="Dock_SplitRight" xml:space="preserve"><value>右側の新しいグループに移動</value></data>
+  <data name="Dock_SplitDown" xml:space="preserve"><value>下の新しいグループに移動</value></data>
+  <data name="Dock_Maximize" xml:space="preserve"><value>最大化</value></data>
+  <data name="Dock_Empty" xml:space="preserve"><value>開いているドキュメントはありません</value></data>
+  <data name="Dock_Panes" xml:space="preserve"><value>ペイン</value></data>
+</root>
