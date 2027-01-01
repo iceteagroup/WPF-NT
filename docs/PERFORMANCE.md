@@ -33,7 +33,9 @@ back buffer per window, and presents it to the platform surface (`IPlatformSurfa
   the root or clear color changes, when a frame was skipped (a hidden or minimized window), when the dirty area
   exceeds half of the window, counted as the rectangles are drawn (from further left) (drawing through a clip mask
   costs more per pixel than
-  drawing unclipped, so a large partial frame is not cheaper than a whole one), and with `WPFNT_DIRTY_REGIONS=0`. `RenderTargetBitmap` always renders whole.
+  drawing unclipped, so a large partial frame is not cheaper than a whole one), and with `WPFNT_DIRTY_REGIONS=0`. When 64 or more
+  rectangles changed, whether they cover more than half of the window is found out before merging them, whose time grows
+  with the square of their number (`DirtyRegions.CoverMoreThanHalf`: a grid whose 600 cells all change). `RenderTargetBitmap` always renders whole.
   A target without content (a closed popup's, between its root's release and its deletion) shows its clear color
   once and draws nothing more. Hidden and minimized windows are not rendered (on Windows too since this change:
   `WM_SIZE` minimized and `Hide` stop rendering, showing or restoring resumes it with a whole frame).
@@ -188,6 +190,11 @@ back buffer per window, and presents it to the platform surface (`IPlatformSurfa
   is not bit-identical to the uncached path: glyphs whose ink overlaps add their coverage instead of uniting it, and
   positions are quantized to 1/16 pixel. In the Northwind snapshots 0.16% of the pixels differ, by at most 86 of 255
   (single antialiasing pixels where letters touch); the fidelity score is unchanged (99.84).
+- **Shaped text** (`TextAnalyzer.ShapedCache`): the glyphs, clusters and positions in font units of the texts a thread
+  shaped last, by font, features and text. A line is formatted to measure it and again to draw it, and a line cut at a
+  break is shaped again. Bounded (two halves of 64 K characters, about 4 MB when full). Texts under 32 characters are
+  not kept: thousands of small results that live for a few frames made a grid of 600 changing cells slower than shaping
+  them again does, with stalls of 110 ms at garbage collections on a machine where .NET lets 250 MB gather first.
 - **Simple primitives** (`Rendering/RenderSurface.cs`, `WPFNT_RENDER_FAST_PATHS=0` turns them off for comparisons):
   what the general paths would draw, with less work. A polygon that is one axis-aligned rectangle with its sides on
   whole pixels (a snapped background, border side, grid line, selection) is filled as runs (SDM's

@@ -31,6 +31,9 @@ namespace MS.Internal.WpfNt.Composition
         /// <summary>The most rectangles a frame redraws separately; more are merged (WPF keeps a few, too).</summary>
         private const int MaxRectangles = 6;
 
+        /// <summary>From this many rectangles on, whether they cover most of the window is found out before merging them (fewer merge faster).</summary>
+        private const int MinCoverageRectangles = 64;
+
         private static long s_pass;
 
         private static readonly bool s_traceScroll = global::WpfNt.Platform.Diagnostics.TraceOutput.IsOn("WPFNT_TRACE_SCROLL");
@@ -1119,7 +1122,62 @@ namespace MS.Internal.WpfNt.Composition
                 rectangles.Add(Rectangle.FromLTRB((int)Math.Floor(r.Left), (int)Math.Floor(r.Top), (int)Math.Ceiling(r.Right), (int)Math.Ceiling(r.Bottom)));
             }
 
+            if (rectangles.Count >= MinCoverageRectangles && CoverMoreThanHalf(rectangles, (int)window.Width, (int)window.Height))
+            {
+                // The frame is drawn whole whatever they merge to: merging adds area and never removes any.
+                rectangles.Clear();
+                rectangles.Add(new Rectangle(0, 0, (int)window.Width, (int)window.Height));
+                return;
+            }
+
             Merge(rectangles);
+        }
+
+        /// <summary>
+        /// Gets whether rectangles inside a window cover more than half of its pixels, each pixel counted once: a bit per
+        /// pixel, up to the rectangle that passes the half. The time grows with the pixels they cover, not with their pairs.
+        /// </summary>
+        internal static bool CoverMoreThanHalf(List<Rectangle> rectangles, int width, int height)
+        {
+            long half = (long)width * height / 2;
+            if (Area(rectangles) <= half)
+            {
+                return false;
+            }
+
+            int stride = (width + 63) >> 6;
+            int length = stride * height;
+            ulong[] pixels = System.Buffers.ArrayPool<ulong>.Shared.Rent(length);
+            Array.Clear(pixels, 0, length);
+            long covered = 0;
+            foreach (Rectangle r in rectangles)
+            {
+                if (r.Width <= 0 || r.Height <= 0)
+                {
+                    continue;
+                }
+
+                int first = r.Left >> 6, last = (r.Right - 1) >> 6;
+                ulong left = ulong.MaxValue << (r.Left & 63), right = ulong.MaxValue >> (63 - ((r.Right - 1) & 63));
+                for (int y = r.Top; y < r.Bottom; y++)
+                {
+                    Span<ulong> row = pixels.AsSpan(y * stride, stride);
+                    for (int i = first; i <= last; i++)
+                    {
+                        ulong mask = (i == first ? left : ulong.MaxValue) & (i == last ? right : ulong.MaxValue);
+                        covered += System.Numerics.BitOperations.PopCount(mask & ~row[i]);
+                        row[i] |= mask;
+                    }
+                }
+
+                if (covered > half)
+                {
+                    break;
+                }
+            }
+
+            System.Buffers.ArrayPool<ulong>.Shared.Return(pixels);
+            return covered > half;
         }
 
         /// <summary>
