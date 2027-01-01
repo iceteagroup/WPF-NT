@@ -76,6 +76,123 @@ public sealed class RendererPerformanceTests : ModernTest
             Area(System.Drawing.Rectangle.Union(a, b)) - Area(a) - Area(b) + Area(System.Drawing.Rectangle.Intersect(a, b));
     }
 
+    /// <summary>Whether rectangles cover more than half of a window counts every pixel once, wherever they are and overlap.</summary>
+    [Test]
+    public void DirtyRegions_CoverageCountsEachPixelOnce()
+    {
+        var covers = typeof(Visual).Assembly.GetType("MS.Internal.WpfNt.Composition.DirtyRegions", throwOnError: true)!
+            .GetMethod("CoverMoreThanHalf", BindingFlags.Static | BindingFlags.NonPublic)!.CreateDelegate<Func<List<System.Drawing.Rectangle>, int, int, bool>>();
+        var random = new Random(1);
+        int more = 0;
+        for (int run = 0; run < 600; run++)
+        {
+            // Widths on and off the 64 pixels of a word.
+            int width = run % 4 == 0 ? 128 : random.Next(1, 200), height = random.Next(1, 40);
+            var rectangles = new List<System.Drawing.Rectangle>();
+            for (int i = random.Next(40); i > 0; i--)
+            {
+                int x = random.Next(width), y = random.Next(height);
+                rectangles.Add(new(x, y, random.Next(Math.Min(width - x, 90) + 1), random.Next(Math.Min(height - y, 12) + 1)));
+            }
+
+            int pixels = Enumerable.Range(0, width * height).Count(p => rectangles.Exists(r => r.Contains(p % width, p / width)));
+            bool expected = pixels > (long)width * height / 2;
+            more += expected ? 1 : 0;
+            True(covers(rectangles, width, height) == expected, $"run {run}: {pixels} of {width}x{height} covered");
+        }
+
+        True(more is > 100 and < 500, $"{more} of 600 cover more than half");
+    }
+
+    /// <summary>
+    /// A frame that changes most of the window in many places is drawn whole, one that changes little is not, and both
+    /// equal the whole redraw.
+    /// </summary>
+    [Test]
+    public void DirtyRegions_ManyChangesOfMostOfTheWindowDrawItWhole()
+    {
+        bool verify = Verify;
+        Verify = true;
+        try
+        {
+            int failures = VerifyFailures;
+            var cells = new System.Windows.Controls.Primitives.UniformGrid { Columns = 20, Rows = 10 };
+            for (int i = 0; i < 200; i++)
+            {
+                cells.Children.Add(new Border { Background = Brushes.LightBlue, Child = new TextBlock { Text = $"{i}", FontFamily = TestFonts.DejaVuSans, FontSize = 10 } });
+            }
+
+            Host(cells, 400, 200);
+            DoEvents(50);
+
+            void Change(int count, Brush brush)
+            {
+                for (int i = 0; i < count; i++)
+                {
+                    var cell = (Border)cells.Children[i];
+                    cell.Background = brush;
+                    ((TextBlock)cell.Child).Text = $"{i + 1}";
+                }
+
+                DoEvents(30);
+            }
+
+            long full = RenderStatistics.FullFrames;
+            Change(200, Brushes.LightGreen);
+            True(RenderStatistics.FullFrames > full, "all cells changed: a whole frame");
+            full = RenderStatistics.FullFrames;
+            Change(70, Brushes.Khaki);
+            Equal(full, RenderStatistics.FullFrames);
+            Equal(failures, VerifyFailures);
+        }
+        finally
+        {
+            Verify = verify;
+        }
+    }
+
+    /// <summary>
+    /// Text shaped before gives the same line as text shaped anew: widths and pictures of texts (kerning, ligatures, bold,
+    /// sizes, wrapped at many widths) formatted once more, on this thread with its cache and on one that shaped nothing yet.
+    /// </summary>
+    [Test]
+    public void ShapedText_ReusedEqualsShapedAnew()
+    {
+        static List<string> Format()
+        {
+            var results = new List<string>();
+            foreach ((double size, FontWeight weight) in new[] { (11.0, FontWeights.Normal), (17.0, FontWeights.Normal), (11.0, FontWeights.Bold) })
+            {
+                for (int width = 90; width < 300; width += 30)
+                {
+                    var text = new TextBlock { Text = "AVATAR office difficult To We, fjord 12.5 Ta Yo \u0644\u0627 e\u0301", FontFamily = TestFonts.DejaVuSans, FontSize = size, FontWeight = weight, TextWrapping = TextWrapping.Wrap };
+                    text.Measure(new Size(width, double.PositiveInfinity));
+                    text.Arrange(new Rect(text.DesiredSize));
+                    var bitmap = new RenderTargetBitmap(width, 200, 96, 96, PixelFormats.Pbgra32);
+                    bitmap.Render(text);
+                    var pixels = new byte[width * 200 * 4];
+                    bitmap.CopyPixels(pixels, width * 4, 0);
+                    results.Add($"{size} {weight} {width}: {text.DesiredSize} {Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(pixels))}");
+                }
+            }
+
+            return results;
+        }
+
+        List<string> first = Format(), again = Format(), anew = null!;
+        var thread = new Thread(() => anew = Format());
+        if (OperatingSystem.IsWindows())
+        {
+            thread.SetApartmentState(ApartmentState.STA);
+        }
+
+        thread.Start();
+        thread.Join();
+        True(first.SequenceEqual(again), "formatted again");
+        True(first.SequenceEqual(anew), "formatted on another thread");
+        True(first.Distinct().Count() == first.Count, "the pictures differ from each other");
+    }
+
     /// <summary>
     /// Changes of every kind (a brush of a control, text, a scroll offset, a transform in a group, an element added and
     /// removed, a visual brush's source, opacity) redraw only parts of the window, and every partial frame equals the

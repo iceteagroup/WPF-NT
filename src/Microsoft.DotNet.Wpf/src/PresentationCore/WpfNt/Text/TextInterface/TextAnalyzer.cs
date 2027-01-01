@@ -35,6 +35,9 @@ namespace MS.Internal.Text.TextInterface
         [ThreadStatic]
         private static Shaped s_lastShaped;
 
+        [ThreadStatic]
+        private static ShapedCache s_shapedCache;
+
         internal TextAnalyzer()
         {
         }
@@ -243,8 +246,8 @@ namespace MS.Internal.Text.TextInterface
         }
 
         /// <summary>
-        /// Shapes the text with the font (the last result is kept for the GetGlyphPlacements call that follows
-        /// GetGlyphs with the same text).
+        /// Shapes the text with the font. Recent results are kept: GetGlyphPlacements follows GetGlyphs with the same
+        /// text, and a line is formatted to measure it and again to draw it.
         /// </summary>
         private static Shaped Shape(char* textString, int length, Font font, ushort blankGlyph, bool isRightToLeft, DWriteFontFeature[][] features, uint[] featureRangeLengths, ItemProps itemProps)
         {
@@ -269,10 +272,17 @@ namespace MS.Internal.Text.TextInterface
                 return last;
             }
 
-            Shaped shaped = ShapeText(text, font, blankGlyph, isRightToLeft, features, featureRangeLengths, itemProps);
-            shaped.Text = text;
-            shaped.Key = key;
-            shaped.Font = font;
+            ShapedCache cache = length >= ShapedCache.MinLength ? s_shapedCache ??= new ShapedCache() : null;
+            Shaped shaped = null;
+            if (cache?.TryGet(font, key, text, out shaped) != true)
+            {
+                shaped = ShapeText(text, font, blankGlyph, isRightToLeft, features, featureRangeLengths, itemProps);
+                shaped.Text = text;
+                shaped.Key = key;
+                shaped.Font = font;
+                cache?.Add(shaped);
+            }
+
             s_lastShaped = shaped;
             return shaped;
         }
@@ -593,6 +603,59 @@ namespace MS.Internal.Text.TextInterface
             internal int[] DesignAdvances { get; set; }
             internal int[] OffsetX { get; set; }
             internal int[] OffsetY { get; set; }
+        }
+
+        /// <summary>
+        /// The texts a thread shaped last, never changed after shaping (their size, position and rounding are applied to a
+        /// copy). Two halves: when the newer one is full, it becomes the older one, and what was not used since goes.
+        /// </summary>
+        private sealed class ShapedCache
+        {
+            /// <summary>
+            /// Shorter texts are not kept: they are shaped fast, and many small results that live for a few frames (the
+            /// changing cells of a grid) cost the garbage collector more than shaping them again.
+            /// </summary>
+            internal const int MinLength = 32;
+
+            /// <summary>The characters a half holds (about 30 bytes each): two halves hold the lines of a page of text.</summary>
+            private const int MaxCharacters = 64 * 1024;
+
+            /// <summary>What an entry costs besides its characters, counted in characters.</summary>
+            private const int EntryCost = 16;
+
+            private Dictionary<(Font Font, string Key, string Text), Shaped> _newer = new();
+            private Dictionary<(Font Font, string Key, string Text), Shaped> _older = new();
+            private int _characters;
+
+            internal bool TryGet(Font font, string key, string text, out Shaped shaped)
+            {
+                if (_newer.TryGetValue((font, key, text), out shaped))
+                {
+                    return true;
+                }
+
+                if (!_older.Remove((font, key, text), out shaped))
+                {
+                    return false;
+                }
+
+                Add(shaped);
+                return true;
+            }
+
+            internal void Add(Shaped shaped)
+            {
+                int cost = shaped.Text.Length + EntryCost;
+                if (_characters + cost > MaxCharacters)
+                {
+                    (_newer, _older) = (_older, _newer);
+                    _newer.Clear();
+                    _characters = 0;
+                }
+
+                _newer[(shaped.Font, shaped.Key, shaped.Text)] = shaped;
+                _characters += cost;
+            }
         }
 
         private readonly record struct Flags(bool IsIndic, bool IsLatin, bool HasCombiningMark, bool NeedsCaretInfo, bool HasExtended, bool HasDigits, bool IsSet = true)
