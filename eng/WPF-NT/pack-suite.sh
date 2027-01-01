@@ -58,14 +58,14 @@ cat > "$work/$id.nuspec" <<XML
     <authors>Gianluca Pivato, Ice Tea Group</authors>
     <owners>IceTeaGroup</owners>
     <copyright>Copyright (c) Ice Tea Group LLC</copyright>
-    <description>The larger controls of business applications for WPF-NT. DockWorkspace: tool panes around tabbed documents that the user drags to other places, into windows of their own or behind the edges, with documents from a view model and an arrangement that is saved and loaded as a text. TreeDataGrid: a grid whose rows can have children, with ordering, filtering, editing, templates and drag and drop.</description>
+    <description>The larger controls of business applications for WPF-NT. DockWorkspace: tool panes around tabbed documents that the user drags to other places, into windows of their own or behind the edges, with documents from a view model and an arrangement that is saved and loaded as a text. TreeDataGrid: a grid whose rows can have children, with ordering, filtering, editing, templates and drag and drop. LookupBox: a combo box with columns, a tree, search, and tokens for several items.</description>
     <summary>Docking and a tree with columns for WPF-NT applications.</summary>
     <license type="expression">MIT</license>
     <projectUrl>https://wpf-nt.org/</projectUrl>
     <repository type="git" url="https://github.com/iceteagroup/WPF-NT" />
     <readme>README.md</readme>
     <icon>wpf-nt-icon.png</icon>
-    <tags>WPF XAML WPF-NT docking dock-panel tabbed-documents MDI treegrid tree-list datagrid controls</tags>
+    <tags>WPF XAML WPF-NT docking dock-panel tabbed-documents MDI treegrid tree-list datagrid lookup combobox multiselect controls</tags>
     <requireLicenseAcceptance>false</requireLicenseAcceptance>
     <dependencies>
       <group targetFramework="net10.0">

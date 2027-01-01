@@ -36,4 +36,18 @@
   <data name="Grid_Expand" xml:space="preserve"><value>Развернуть</value></data>
   <data name="Grid_Toggle" xml:space="preserve"><value>Переключить</value></data>
   <data name="Grid_Edit" xml:space="preserve"><value>Изменить</value></data>
+  <data name="Lookup_All" xml:space="preserve"><value>Выбрать все</value></data>
+  <data name="Lookup_Selected" xml:space="preserve"><value>Выбрано: {0}</value></data>
+  <data name="Lookup_Count" xml:space="preserve"><value>Выбрано: {0}</value></data>
+  <data name="Lookup_New" xml:space="preserve"><value>Добавить «{0}»</value></data>
+  <data name="Lookup_NotFound" xml:space="preserve"><value>Ничего не найдено</value></data>
+  <data name="Lookup_Empty" xml:space="preserve"><value>Список пуст</value></data>
+  <data name="Lookup_Searching" xml:space="preserve"><value>Поиск...</value></data>
+  <data name="Lookup_Failed" xml:space="preserve"><value>Поиск не удался: {0}</value></data>
+  <data name="Lookup_Clear" xml:space="preserve"><value>Очистить</value></data>
+  <data name="Lookup_Open" xml:space="preserve"><value>Открыть</value></data>
+  <data name="Lookup_Close" xml:space="preserve"><value>Закрыть</value></data>
+  <data name="Lookup_Remove" xml:space="preserve"><value>Удалить</value></data>
+  <data name="Lookup_Removed" xml:space="preserve"><value>{0}, удалено</value></data>
+  <data name="Lookup_Checked" xml:space="preserve"><value>{0}, выбрано</value></data>
 </root>

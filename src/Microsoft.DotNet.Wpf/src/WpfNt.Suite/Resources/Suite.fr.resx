@@ -36,4 +36,18 @@
   <data name="Grid_Expand" xml:space="preserve"><value>Développer</value></data>
   <data name="Grid_Toggle" xml:space="preserve"><value>Basculer</value></data>
   <data name="Grid_Edit" xml:space="preserve"><value>Modifier</value></data>
+  <data name="Lookup_All" xml:space="preserve"><value>Tout sélectionner</value></data>
+  <data name="Lookup_Selected" xml:space="preserve"><value>Sélection : {0}</value></data>
+  <data name="Lookup_Count" xml:space="preserve"><value>{0} sélectionnés</value></data>
+  <data name="Lookup_New" xml:space="preserve"><value>Ajouter « {0} »</value></data>
+  <data name="Lookup_NotFound" xml:space="preserve"><value>Aucun résultat</value></data>
+  <data name="Lookup_Empty" xml:space="preserve"><value>La liste est vide</value></data>
+  <data name="Lookup_Searching" xml:space="preserve"><value>Recherche...</value></data>
+  <data name="Lookup_Failed" xml:space="preserve"><value>La recherche a échoué : {0}</value></data>
+  <data name="Lookup_Clear" xml:space="preserve"><value>Effacer</value></data>
+  <data name="Lookup_Open" xml:space="preserve"><value>Ouvrir</value></data>
+  <data name="Lookup_Close" xml:space="preserve"><value>Fermer</value></data>
+  <data name="Lookup_Remove" xml:space="preserve"><value>Supprimer</value></data>
+  <data name="Lookup_Removed" xml:space="preserve"><value>{0}, supprimé</value></data>
+  <data name="Lookup_Checked" xml:space="preserve"><value>{0}, sélectionné</value></data>
 </root>

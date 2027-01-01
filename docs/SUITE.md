@@ -7,6 +7,7 @@ with and later ones.
 
 - [DockWorkspace](#dockworkspace): panes that the user arranges
 - [TreeDataGrid](#treedatagrid): a tree with columns, or a flat table
+- [LookupBox](#lookupbox): a field that searches in a list and takes one or several of its items
 - [The package](#the-package)
 
 ## DockWorkspace
@@ -312,6 +313,123 @@ Linux container, each laid out:
 | Ordering by a number | 71 ms |
 | Filtering | 137 ms |
 | Scrolling to a far row | 18 ms |
+
+## LookupBox
+
+![Several people as tokens, and the list with what was searched for](images/suite/lookupbox.png)
+
+A `LookupBox` is a field that takes one or several items of a list. The list drops down with columns or as a tree, and
+what the user writes searches in it. It stays fast with a hundred thousand items.
+
+```xml
+<suite:LookupBox xmlns:suite="urn:wpf-nt:suite" ItemsSource="{Binding People}" DisplayMemberPath="Name" ValueMemberPath="Id"
+                 SelectedValue="{Binding ManagerId}" PlaceholderText="Name or city">
+  <suite:TreeDataGridTextColumn Header="Name" Binding="{Binding Name}" Width="*" />
+  <suite:TreeDataGridTextColumn Header="City" Binding="{Binding City}" Width="110" />
+</suite:LookupBox>
+
+<suite:LookupBox ItemsSource="{Binding People}" DisplayMemberPath="Name" SelectionMode="Multiple"
+                 SelectedItems="{Binding Team}" MaxTokenLines="3" />
+```
+
+The sample is `samples/Lookups`.
+
+### Items
+
+`ItemsSource` is a list or a `DataTable`; what the list and its items tell of their changes shows at once.
+`DisplayMemberPath` or `DisplaySelector` say what the field shows of an item, `ValueMemberPath` what its value is. The
+`Columns` are those of the [TreeDataGrid](#columns); without any the list shows the texts. `ChildrenMemberPath` makes
+it a tree. `Filter` leaves items out, for a field that depends on another one, and `IsEnabledSelector` shows items that
+can't be taken.
+
+### What is selected
+
+| | |
+|---|---|
+| `SelectedItem`, `SelectedValue` | the item and its value, for one |
+| `SelectedItems`, `SelectedValues` | all of them, in the order in which they were taken |
+| `SelectionChanged` | after every change |
+| `SelectionChangeCommitted` | after one by the user |
+
+**A value stays when the list doesn't have its item.** It can be set before the list, the field shows the item as soon
+as there is one, and a record isn't changed by a list that is too short.
+
+`SelectionMode` is `Single` or `Multiple`. With several the list has check boxes and stays open, and has a line with
+"Select all", which means everything that was found, and with the number of selected ones: a click on it shows only
+those. `MaxSelectionCount` is a limit for the user. The field shows them as `Tokens`, as `Text` or as their `Count`
+(`SelectionDisplay`); tokens take up to `MaxTokenLines` lines, the field grows with them, and "+3" stands for those
+that have no room.
+
+All four can be bound. A list of the view model that can change (`ObservableCollection`) follows the selection and is
+followed; an array or a list without changes is replaced (with `Mode=TwoWay`).
+
+### Search
+
+Upper and lower case and accents make no difference. `SearchMode` is `Words` (every word somewhere, in any column: `ber
+smi` finds Smith in Berlin), `Contains`, `StartsWith`, or `None` for a field that nobody can write in.
+
+`SearchProvider` asks a server or a database instead of a list, when the user has stopped writing for `SearchDelay`
+milliseconds. A search that is no longer wanted is cancelled, and a late answer doesn't replace a newer one:
+
+```xml
+<suite:LookupBox SearchProvider="{Binding FindCustomers}" />
+```
+
+```csharp
+public Func<string, CancellationToken, Task<IEnumerable>> FindCustomers => async (text, cancel) => await service.FindCustomersAsync(text, cancel);
+```
+
+With `AllowNewItems` the user can write what isn't in the list. `NewItemRequested` makes the item:
+
+```csharp
+labels.AllowNewItems = true;
+labels.NewItemRequested += (s, e) => { names.Add(e.Text); e.Item = e.Text; };
+```
+
+Several can be pasted, one on each line or with one of the `Separators` between them.
+
+### Keyboard
+
+| Keys | |
+|---|---|
+| Down, F4, Alt+Down | open the list; F4 and Alt+Up close it |
+| Up, Down, Page Up, Page Down, Ctrl+Home, Ctrl+End | move in it |
+| Right, Left | open and close a row of a tree, while nothing is written |
+| Enter | takes the item, with several it checks or unchecks it |
+| Tab | takes the item that was searched for, and goes on to the next field |
+| Escape | closes the list and leaves everything as it was; with several, those that were checked stay |
+| Ctrl+Enter | makes a new item of what was written |
+| Ctrl+A | with several, checks everything that was found, while nothing is written |
+| F6 | with several, shows only those that are selected |
+| Left, Right, Delete, Backspace | go over the tokens and take one away |
+
+### Look
+
+![Dark, with a tree](images/suite/lookupbox-dark.png)
+
+The field has the look and the height of a text box of the theme in use, and the list its check boxes and colors; both
+follow `FlowDirection`. `Background`, `Foreground`, `BorderBrush`, `BorderThickness` and the font can be set.
+`PlaceholderText`, `ShowClearButton`, `ColumnHeadersVisible`, `MaxDropDownItems`, `DropDownWidth` and
+`DropDownResizable`, with which the user changes the size of the list, change the look. The texts are translated into
+13 languages.
+
+### Screen readers and agents
+
+The field is a combo box that says its text and whether it is open; tokens, buttons and the rows of the list are its
+children. Through the MCP server ([MCP.md](MCP.md)) an agent reads the items with their values, and has the actions
+`select`, `unselect`, `clear`, `search`, `expand` and `collapse`.
+
+### Large lists
+
+Measured with 100,000 items in two columns, headless Release build on a 4-core Linux container, each laid out:
+
+| | |
+|---|--:|
+| Opening the list | 100 ms |
+| The first letter that is written | 290 ms |
+| Eight letters, one after the other | 480 ms |
+| Selecting all | 290 ms |
+| Setting `SelectedValue` | 140 ms |
 
 ## The package
 

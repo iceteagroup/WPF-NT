@@ -32,6 +32,7 @@ public class TreeDataGridCell : Control
     private TreeDataGridCellFormattingEventArgs? _format;
     private FrameworkElement? _content;
     private FrameworkElement? _editor;
+    private CheckBox? _check;
     private FormattedText? _text;
     private (string Text, double Width, double Height, Brush Brush)? _textFor;
 
@@ -93,7 +94,7 @@ public class TreeDataGridCell : Control
         {
             case TreeDataGridCheckBoxColumn:
                 // The box of the theme. The grid does what the user does with it.
-                _content = new CheckBox { IsHitTestVisible = false, Focusable = false, IsTabStop = false, MinWidth = 0, MinHeight = 0, Padding = default, Margin = default, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Left };
+                _content = NewCheckBox();
                 break;
             case TreeDataGridTemplateColumn template:
                 _content = new ContentPresenter { ContentTemplate = template.Template, ContentTemplateSelector = template.Template is null ? template.CellTemplateSelector : null };
@@ -138,7 +139,8 @@ public class TreeDataGridCell : Control
         }
 
         _format = grid.Format(row, column);
-        bool usable = grid.IsEnabled && column.Definition.IsEnabledFor(row.Item);
+        bool usable = grid.IsEnabled && column.Definition.IsEnabledFor(row.Item) && grid.IsRowUsable(row);
+        UpdateCheck(grid.CheckColumn == column, usable);
         switch (_content)
         {
             case CheckBox box:
@@ -160,6 +162,32 @@ public class TreeDataGridCell : Control
         Refresh();
     }
 
+    /// <summary>The box of the theme that says whether the row is taken (LookupGrid).</summary>
+    private void UpdateCheck(bool has, bool usable)
+    {
+        if (has != _check is not null)
+        {
+            if (_check is null)
+            {
+                _check = NewCheckBox();
+                AddVisualChild(_check);
+            }
+            else
+            {
+                RemoveVisualChild(_check);
+                _check = null;
+            }
+        }
+
+        if (_check is not null)
+        {
+            _check.IsEnabled = usable;
+        }
+    }
+
+    private static CheckBox NewCheckBox()
+        => new() { IsHitTestVisible = false, Focusable = false, IsTabStop = false, MinWidth = 0, MinHeight = 0, Padding = default, Margin = default, VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Left };
+
     /// <summary>The state and the colors.</summary>
     internal void Refresh()
     {
@@ -167,6 +195,11 @@ public class TreeDataGridCell : Control
         {
             SetValue(s_isSelectedKey, grid.ActualSource.IsCellSelected(row, Column!.Definition) || (row.IsSelected && grid.ActualSource.SelectionUnit == TreeDataGridSelectionUnit.Row));
             SetValue(s_isCurrentKey, row == grid.Controller.Current && Column.Definition == grid.Controller.CurrentColumn);
+            if (_check is not null)
+            {
+                _check.IsChecked = grid.IsRowChecked(row);
+            }
+
             InvalidateVisual();
         }
     }
@@ -212,16 +245,34 @@ public class TreeDataGridCell : Control
     }
 
     /// <inheritdoc/>
-    protected override int VisualChildrenCount => (_content is null ? 0 : 1) + (_editor is null ? 0 : 1);
+    protected override int VisualChildrenCount => (_content is null ? 0 : 1) + (_editor is null ? 0 : 1) + (_check is null ? 0 : 1);
 
     /// <inheritdoc/>
     protected override Visual GetVisualChild(int index)
-        => index == 0 && _content is not null ? _content : index == (_content is null ? 0 : 1) && _editor is not null ? _editor : throw new ArgumentOutOfRangeException(nameof(index));
+        => index == 0 && _content is not null ? _content : index == (_content is null ? 0 : 1) && _editor is not null ? _editor
+            : index == VisualChildrenCount - 1 && _check is not null ? _check : throw new ArgumentOutOfRangeException(nameof(index));
 
     private bool HasExpander => Row is { } row && Owner is { ActualSource.IsHierarchical: true } grid && Column!.Definition == grid.Controller.ExpanderColumn && row.Source == grid.ActualSource;
 
     /// <summary>What a cell needs beside its content: the levels and the arrow.</summary>
-    private double IndentOfRow => HasExpander ? Row!.Level * Owner!.Indent + TreeDataGrid.ExpanderWidth : 0;
+    private double IndentOfRow => LevelsWidth + CheckWidth;
+
+    /// <summary>The boxes of the themes have very different sizes.</summary>
+    private double CheckWidth
+    {
+        get
+        {
+            if (_check is null)
+            {
+                return 0;
+            }
+
+            _check.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+            return Math.Max(24, Math.Ceiling(_check.DesiredSize.Width) + 9);
+        }
+    }
+
+    private double LevelsWidth => HasExpander ? Row!.Level * Owner!.Indent + TreeDataGrid.ExpanderWidth : 0;
 
     private Rect ContentRect(Size size)
     {
@@ -278,6 +329,12 @@ public class TreeDataGridCell : Control
         Rect content = ContentRect(arrangeBounds);
         _content?.Arrange(Column is TreeDataGridTemplateColumn ? content : BoxRect(content));
         _editor?.Arrange(EditorRect(content));
+        if (_check is not null)
+        {
+            Size box = _check.DesiredSize;
+            _check.Arrange(new Rect(LevelsWidth + 5, Owner!.Snap(Math.Max(0, (content.Height - box.Height) / 2)), box.Width, Math.Min(box.Height, content.Height)));
+        }
+
         return arrangeBounds;
     }
 
@@ -340,7 +397,7 @@ public class TreeDataGridCell : Control
         TreeDataGridColumnDefinition definition = column.Definition;
         bool rowSelected = _presenter!.ShowsSelected;
         bool selected = rowSelected || (IsSelected && grid.ShowSelectionHighlight);
-        Brush selection = grid.IsKeyboardFocusWithin ? colors.Selected : colors.SelectedInactive;
+        Brush selection = grid.LooksActive ? colors.Selected : colors.SelectedInactive;
         Brush? own = IsSet(BackgroundProperty, out bool chosen) ? Background : null;
         own = chosen ? own : format.Background ?? own;
         Brush? fill = chosen && own is not null ? own
@@ -354,7 +411,7 @@ public class TreeDataGridCell : Control
         drawingContext.DrawRectangle(fill ?? Brushes.Transparent, null, new Rect(0, 0, all.Width, Math.Max(0, all.Height - bottom)));
         Brush behind = fill ?? (_presenter.Fill == Brushes.Transparent ? colors.Back : _presenter.Fill);
         Brush text = format.Foreground ?? (IsSet(ForegroundProperty, out _) ? Foreground : definition.HasCells ? selected ? colors.SelectedText : colors.Text : colors.Dim);
-        if (grid.IsEnabled && !definition.IsEnabledFor(row.Item))
+        if (grid.IsEnabled && !(definition.IsEnabledFor(row.Item) && grid.IsRowUsable(row)))
         {
             text = TreeDataGridPalette.Mix(text, behind, 0.45);
         }
@@ -459,7 +516,9 @@ public class TreeDataGridCell : Control
             _textFor = (format.Text, width, bounds.Height, foreground);
         }
 
-        grid.DrawText(drawingContext, _text, new Point(x, bounds.Y + (wraps ? 4 : grid.Snap((bounds.Height - _text.Height) / 2))));
+        Point at = new(x, bounds.Y + (wraps ? 4 : grid.Snap((bounds.Height - _text.Height) / 2)));
+        grid.PaintBelowText(drawingContext, Column, _text, at);
+        grid.DrawText(drawingContext, _text, at);
     }
 
     internal static TextAlignment AlignmentOf(TreeDataGridTextAlignment alignment) => alignment switch
