@@ -1,5 +1,7 @@
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 
 //
@@ -81,6 +83,28 @@ namespace MS.Internal.Text
             _showParagraphEllipsis = showParagraphEllipsis;
             _wrappingWidth = width;
             _line = _owner.TextFormatter.FormatLine(this, dcp, width, lineProperties, textLineBreak, textRunCache);
+        }
+
+        // ------------------------------------------------------------------
+        // WPF NT: hands over the formatted line (Dispose leaves it alone then).
+        // ------------------------------------------------------------------
+        internal System.Windows.Media.TextFormatting.TextLine DetachTextLine()
+        {
+            System.Windows.Media.TextFormatting.TextLine line = _line;
+            _line = null;
+            return line;
+        }
+
+        // ------------------------------------------------------------------
+        // WPF NT: takes a line formatted before (left to right, no ellipsis) instead of formatting it.
+        // ------------------------------------------------------------------
+        internal void AttachTextLine(System.Windows.Media.TextFormatting.TextLine line, int dcp, double width)
+        {
+            _mirror = false;
+            _dcp = dcp;
+            _showParagraphEllipsis = false;
+            _wrappingWidth = width;
+            _line = line;
         }
 
         // ------------------------------------------------------------------

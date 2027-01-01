@@ -31,7 +31,7 @@ namespace System.Windows.Controls
     /// reused during Measure, Arrange and Render phase.
     /// </summary>
     ///
-    internal class TextBlockCache
+    internal partial class TextBlockCache
     {
         public LineProperties _lineProperties;
         public TextRunCache _textRunCache;
@@ -1172,7 +1172,7 @@ namespace System.Windows.Controls
 #endif
 
             // Clear and repopulate our text block cache. (Handles multiple measure before arrange)
-            _textBlockCache = null;
+            ReleaseTextBlockCache();
 
             EnsureTextBlockCache();
             LineProperties lineProperties = _textBlockCache._lineProperties;
@@ -1266,6 +1266,9 @@ namespace System.Windows.Controls
                 // Remove it when bug MIL Text API starts allowing Double.PositiveInfinity as ParagraphWidth
                 TextDpi.EnsureValidLineWidth(ref contentSize);
 
+                // WPF NT: OnRender draws the lines formatted here when it would format the same ones again.
+                bool keepLines = TextBlockCache.CanKeepLines(lineProperties, _complexContent != null);
+
                 while (!endOfParagraph)
                 {
                     using(line)
@@ -1320,6 +1323,7 @@ namespace System.Windows.Controls
                         textLineBreakIn = line.GetTextLineBreak();
 
                         endOfParagraph = line.EndOfParagraph;
+                        int lineStart = dcp;
                         dcp += line.Length;
 
                         // don't wrap a line that was artificially broken because of excessive length
@@ -1328,6 +1332,11 @@ namespace System.Windows.Controls
                             line.Length == MS.Internal.TextFormatting.TextStore.MaxCharactersPerLine)
                         {
                             endOfParagraph = true;
+                        }
+
+                        if (keepLines)
+                        {
+                            _textBlockCache.KeepLine(line, lineStart, GetDpi().PixelsPerDip);
                         }
                     }
                 }
@@ -1348,6 +1357,7 @@ namespace System.Windows.Controls
                 if(exceptionThrown)
                 {
                     _textBlockCache._textRunCache = null;
+                    _textBlockCache.ReleaseLines();
                     ClearLineMetrics();
                 }
             }
@@ -1548,7 +1558,11 @@ Debug.Assert(lineCount == LineCount);
                     {
                         using (line)
                         {
-                            Format(line, lineMetrics.Length, dcp, wrappingWidth, GetLineProperties(dcp == 0, showParagraphEllipsis, lineProperties), lineMetrics.TextLineBreak, _textBlockCache._textRunCache, showParagraphEllipsis);
+                            if (!_textBlockCache.TakeLine(line, i, dcp, wrappingWidth, GetDpi().PixelsPerDip))
+                            {
+                                Format(line, lineMetrics.Length, dcp, wrappingWidth, GetLineProperties(dcp == 0, showParagraphEllipsis, lineProperties), lineMetrics.TextLineBreak, _textBlockCache._textRunCache, showParagraphEllipsis);
+                            }
+
 
                             // Workaround for (Crash when mouse over a Button with TextBlock). Re-enable this assert when MIL Text issue is fixed.
                             //if (!showParagraphEllipsis)
@@ -1581,7 +1595,7 @@ Debug.Assert(lineCount == LineCount);
             finally
             {
                 SetFlags(false, Flags.TreeInReadOnlyMode);
-                _textBlockCache = null;
+                ReleaseTextBlockCache();
             }
         }
 
@@ -1614,7 +1628,7 @@ Debug.Assert(lineCount == LineCount);
                             // render, invalidate TextRunCache. It will force TextFormatter to refetch
                             // runs and properties.
                            // _lineProperties = null;
-                            _textBlockCache = null;
+                            ReleaseTextBlockCache();
                         }
                     }
                 }
@@ -3008,6 +3022,12 @@ Debug.Assert(lineCount == LineCount);
                     SetFlags(false, Flags.TextContentChanging);
                 }
             }
+        }
+
+        private void ReleaseTextBlockCache()
+        {
+            _textBlockCache?.ReleaseLines();
+            _textBlockCache = null;
         }
 
         private void EnsureTextBlockCache()

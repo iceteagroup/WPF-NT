@@ -180,6 +180,9 @@ back buffer per window, and presents it to the platform surface (`IPlatformSurfa
   (`FrameDamage`); other surfaces (Android, iOS) present whole frames.
 - **Culling**: subtrees whose conservative bounds (cached per render data and content epoch) miss the surface and
   its clip are not walked: a long list or document costs what is on screen.
+- **Measured lines** (`TextBlockCache`): a `TextBlock` draws the lines it formatted to measure itself (WPF formats every
+  line twice), kept from the measure pass to the next drawing. Only for plain text, left-aligned, read from left to right
+  and not trimmed, whose lines do not depend on the final width, and for the first 64 lines of a text.
 - **Glyph cache** (`Rendering/GlyphCache.cs`, milcore's `CGlyphCache`): the hinted grayscale coverage of each glyph,
   keyed by face, glyph, size, scale, simulations, hinting mode and the glyph's position within its pixel (16 steps).
   Bounded (16 MB by default, least recently used dropped first, `WPFNT_GLYPH_CACHE_MB`), thread-safe (the composition
