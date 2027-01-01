@@ -151,6 +151,9 @@ namespace System.Windows.Controls
         /// <summary>Identifies the <see cref="StyleSheet"/> dependency property.</summary>
         public static readonly DependencyProperty StyleSheetProperty = Register(nameof(StyleSheet), typeof(string), null, (d, e) => ((ChatBox)d)._list.StyleSheet = (string)e.NewValue);
 
+        /// <summary>Identifies the <see cref="CodeHighlighter"/> dependency property.</summary>
+        public static readonly DependencyProperty CodeHighlighterProperty = Register(nameof(CodeHighlighter), typeof(Func<string, string, IEnumerable<MarkupHighlight>>), null, (d, e) => ((ChatBox)d)._list.CodeHighlighter = (Func<string, string, IEnumerable<MarkupHighlight>>)e.NewValue);
+
         #endregion
 
         static ChatBox()
@@ -294,6 +297,14 @@ namespace System.Windows.Controls
         [Category("Appearance"), Description("Controls of the application inside the text of messages, by the name of the block.")]
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
         public MarkupTemplateCollection BlockTemplates => _list.BlockTemplates;
+
+        /// <summary>Gets the functions that show tags of the application in messages (see <see cref="MarkupControl.TagHandlers"/>).</summary>
+        [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        public MarkupTagHandlerCollection TagHandlers => _list.TagHandlers;
+
+        /// <summary>Gets or sets the function that colors the code in messages, or null (see <see cref="MarkupControl.CodeHighlighter"/>).</summary>
+        [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        public Func<string, string, IEnumerable<MarkupHighlight>> CodeHighlighter { get => (Func<string, string, IEnumerable<MarkupHighlight>>)GetValue(CodeHighlighterProperty); set => SetValue(CodeHighlighterProperty, value); }
 
         /// <summary>Gets the controls shown for message parts, by the type of the part.</summary>
         [Category("Appearance"), Description("Controls of the application for the parts of messages, by the type of the part.")]

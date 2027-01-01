@@ -311,6 +311,56 @@ public sealed class MarkdownViewTests : ModernTest
     }
 
     [Test]
+    public void CodeColorsAndTagsOfTheApplication()
+    {
+        const string text = "Hi <mention id=\"5\">Ann</mention>, <pick id=\"7\"/> now\n\n```cs\n██████ x\n```\n\nend <b>x</b>";
+        MarkdownView view = Create(text);
+        HeadlessWindow window = Host(view, 400, 300);
+        string plain = view.PlainText;
+        True(plain.Contains("<mention id=\"5\">Ann</mention>"), plain);
+        var made = new List<MarkupBlock>();
+        view.CodeHighlighter = (language, code) => language == "cs" ? [new MarkupHighlight(0, 6, Colors.Red) { IsUnderlined = true }] : null;
+        view.TagHandlers["Mention"] = tag => MarkupTagContent.FromText("@" + tag.Text + tag.Attributes["id"], "color: blue");
+        view.TagHandlers["pick"] = tag => MarkupTagContent.FromObject(tag.Attributes["id"]);
+        view.BlockTemplates["pick"] = block =>
+        {
+            made.Add(block);
+            return new Button { Content = block.Data, Width = 50, Height = 24, HorizontalAlignment = HorizontalAlignment.Left };
+        };
+        DoEvents();
+        Equal("Hi @Ann5,  now\n██████ x\nend <b>x</b>", view.PlainText.TrimEnd().Replace("\n\n", "\n"));
+        Point at = PointOf(view, "██████");
+        Equal(Colors.Red, PixelAt(window, (int)at.X, (int)at.Y));
+        var button = (Button)view.Hosted.Single();
+        Equal("7", button.Content);
+        Near(50, button.ActualWidth, 0.1);
+        Equal(1, made.Count);
+
+        // The button of the code copies all of it, also after a control, which has a position in the text.
+        Equal("██████ x", view.Content.CodeBlocks.Single().Code);
+        Equal(view.Content.Length, view.Content.CaretText.Length);
+
+        // The same control while the text grows, and another one for other data.
+        view.AppendText(" more");
+        DoEvents();
+        True(ReferenceEquals(button, view.Hosted.Single()), "kept");
+        view.Text = text.Replace("7", "8");
+        DoEvents();
+        Equal("8", ((Button)view.Hosted.Single()).Content);
+
+        view.TagHandlers.Clear();
+        view.CodeHighlighter = null;
+        view.Text = text;
+        DoEvents();
+        Equal(0, view.Hosted.Count);
+        Equal(plain, view.PlainText);
+
+        var chat = new ChatBox { CodeHighlighter = (_, _) => null };
+        True(chat.CodeHighlighter is not null, "set");
+        Equal(0, chat.TagHandlers.Count);
+    }
+
+    [Test]
     public void Images()
     {
         MarkdownView view = Create("![The logo](logo.png)\n\n![Later](later.png)");

@@ -40,6 +40,12 @@ internal sealed record MarkupLook
 
     internal string StyleSheet { get; init; }
 
+    /// <summary>The function that colors code, or null.</summary>
+    internal Func<string, string, IEnumerable<MarkupHighlight>> CodeHighlighter { get; init; }
+
+    /// <summary>The functions that show tags: the same collection for all looks of a control, which makes its texts again when it changes.</summary>
+    internal MarkupTagHandlerCollection TagHandlers { get; init; }
+
     internal bool RightToLeft { get; init; }
 
     /// <summary>The names of the fenced blocks shown by a template, joined (part of the equality).</summary>
@@ -66,6 +72,16 @@ internal sealed record MarkupLook
             style.ObjectNames.Add(name);
         }
 
+        if (CodeHighlighter is { } highlighter)
+        {
+            style.CodeHighlighter = (language, code) => highlighter(language, code)?.Select(h => h.ToSdm());
+        }
+
+        foreach ((string name, Func<MarkupTag, MarkupTagContent> handler) in TagHandlers)
+        {
+            style.TagHandlers[name] = tag => handler(new MarkupTag(tag.Name, tag.Attributes, tag.Text))?.ToSdm();
+        }
+
         return style;
     }
 
@@ -74,7 +90,7 @@ internal sealed record MarkupLook
         ? own
         : string.Create(CultureInfo.InvariantCulture, $"th {{ background-color: rgba({TableHeaderColor.R},{TableHeaderColor.G},{TableHeaderColor.B},{TableHeaderColor.A / 255.0:0.###}) }}\n{own}");
 
-    private static DR.Color ToSdm(Color color) => DR.Color.FromArgb(color.A, color.R, color.G, color.B);
+    internal static DR.Color ToSdm(Color color) => DR.Color.FromArgb(color.A, color.R, color.G, color.B);
 }
 
 /// <summary>The SDM fonts of WPF font families: the font files WPF itself draws the family with.</summary>
