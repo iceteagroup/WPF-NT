@@ -3,6 +3,7 @@
 
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using WpfNt.Platform.Headless;
@@ -42,6 +43,27 @@ public sealed class SecondContextMenuTests : ModernTest
         WindowOf(item).Click(p.X, p.Y);
         Wait(400);
         True(!b.ContextMenu.IsOpen && clicks == 1 && Mouse.Captured is null, $"{clicks} clicks, the mouse is captured by {Mouse.Captured}");
+    }
+
+    /// <summary>A popup closes that had the capture before another one took it.</summary>
+    [Test]
+    public void TheCaptureOfAnotherPopupStays()
+    {
+        Button host = new() { Content = "Host" }, a = new() { Content = "A" }, b = new() { Content = "B" };
+        HeadlessWindow window = Host(host, 300, 200);
+        Point p = CenterOf(host);
+        window.MouseMove(p.X, p.Y);
+        Popup first = new() { Child = a, PlacementTarget = host, StaysOpen = true };
+        Popup second = new() { Child = b, PlacementTarget = host, Placement = PlacementMode.Right, StaysOpen = true };
+        first.IsOpen = second.IsOpen = true;
+        Wait(100);
+        True(Mouse.Capture(a) && Mouse.Capture(b));
+        first.IsOpen = false;
+        Wait(300);
+        True(Mouse.Captured == b, $"the mouse is captured by {Mouse.Captured}");
+        second.IsOpen = false;
+        Wait(300);
+        True(Mouse.Captured is null, $"the mouse is captured by {Mouse.Captured}");
     }
 
     private static HeadlessWindow WindowOf(Visual element) => Windowing.Windows.Last(w => w.Handle == ((System.Windows.Interop.HwndSource)PresentationSource.FromVisual(element)).Handle);

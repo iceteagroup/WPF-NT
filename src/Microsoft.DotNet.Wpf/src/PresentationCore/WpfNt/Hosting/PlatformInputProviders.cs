@@ -40,15 +40,17 @@ namespace MS.Internal.WpfNt.Hosting
 
         public void Dispose()
         {
+            // Another window that has the capture by now: a menu that opened while this one faded out.
+            PlatformMouseInputProvider other = InputState.CaptureWindow is var captureWindow && captureWindow != IntPtr.Zero && captureWindow != _source.Window?.Handle
+                && PlatformPresentationSource.FromHandle(captureWindow) is { IsDisposed: false, MouseProvider: { _site: not null } provider } ? provider : null;
+
             // The closed window isn't the mouse's any more: MouseDevice would keep it until another window has the pointer.
             if (_site is not null && Mouse.PrimaryDevice.ActiveSource == _source)
             {
                 _active = false;
-                if (InputState.CaptureWindow is var captureWindow && captureWindow != IntPtr.Zero && captureWindow != _source.Window?.Handle
-                    && PlatformPresentationSource.FromHandle(captureWindow) is { IsDisposed: false, MouseProvider: { _site: not null } other })
+                if (other is not null)
                 {
-                    // Another window has the capture (a menu that opened while this one faded out): it is the mouse's now.
-                    // A Deactivate would take the capture away, and close the menu.
+                    // The mouse is that window's now. A Deactivate would take the capture away, and close the menu.
                     (int x, int y) = InputState.CursorPosition;
                     Point client = PointUtil.ScreenToClient(new Point(x, y), other._source);
                     other._active = true;
@@ -72,7 +74,10 @@ namespace MS.Internal.WpfNt.Hosting
                     InputState.CaptureWindow = IntPtr.Zero;
                 }
 
-                ReportCancelCapture(this);
+                if (other is null)
+                {
+                    ReportCancelCapture(this);
+                }
             }
         }
 
