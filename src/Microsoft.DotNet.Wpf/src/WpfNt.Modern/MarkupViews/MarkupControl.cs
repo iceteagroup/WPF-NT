@@ -48,6 +48,9 @@ namespace System.Windows.Controls
         /// <summary>Identifies the <see cref="StyleSheet"/> dependency property.</summary>
         public static readonly DependencyProperty StyleSheetProperty = ViewProperty<MarkupControl>(nameof(StyleSheet), typeof(string), null);
 
+        /// <summary>Identifies the <see cref="CodeHighlighter"/> dependency property.</summary>
+        public static readonly DependencyProperty CodeHighlighterProperty = ViewProperty<MarkupControl>(nameof(CodeHighlighter), typeof(Func<string, string, IEnumerable<MarkupHighlight>>), null);
+
         #endregion
 
         static MarkupControl()
@@ -71,15 +74,20 @@ namespace System.Windows.Controls
         private protected MarkupControl()
         {
             BlockTemplates = new MarkupTemplateCollection();
-            BlockTemplates.CollectionChanged += (s, e) =>
-            {
-                foreach ((MarkupText text, _) in Texts)
-                {
-                    text.ResetHosted();
-                }
+            BlockTemplates.CollectionChanged += (s, e) => ResetTexts();
+            TagHandlers = new MarkupTagHandlerCollection();
+            TagHandlers.Changed += ResetTexts;
+        }
 
-                UpdateView();
-            };
+        // What the application shows inside the texts changed: they are made again.
+        private void ResetTexts()
+        {
+            foreach ((MarkupText text, _) in Texts)
+            {
+                text.ResetHosted();
+            }
+
+            UpdateView();
         }
 
         #region Events
@@ -119,6 +127,22 @@ namespace System.Windows.Controls
         [Category("Appearance"), DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
         [Description("Controls of the application shown inside the text, by the name of the block.")]
         public MarkupTemplateCollection BlockTemplates { get; }
+
+        /// <summary>
+        /// Gets the functions that show tags of the application, in HTML and inside Markdown, by the name of the tag.
+        /// </summary>
+        [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        [Description("Functions that show tags of the application, by the name of the tag.")]
+        public MarkupTagHandlerCollection TagHandlers { get; }
+
+        /// <summary>
+        /// Gets or sets the function that colors code, or null. It receives the language (<c>cs</c> for <c>```cs</c>) and the
+        /// code of each code block, and returns the look of its parts, or null to leave the block as it is.
+        /// </summary>
+        /// <remarks>It is called again when the text or the theme changes, and for a block that is still growing.</remarks>
+        [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        [Description("The function that colors code blocks.")]
+        public Func<string, string, IEnumerable<MarkupHighlight>> CodeHighlighter { get => (Func<string, string, IEnumerable<MarkupHighlight>>)GetValue(CodeHighlighterProperty); set => SetValue(CodeHighlighterProperty, value); }
 
         /// <summary>Gets or sets whether the user can select text. The default is true.</summary>
         [Category("Behavior"), DefaultValue(true), Description("Whether the user can select and copy text.")]
@@ -230,6 +254,8 @@ namespace System.Windows.Controls
                 AccentColor = Fade(ThemeColor("Markdown.Accent", "#4946EE", "#8B8EF9")),
                 SelectionColor = ThemeColor("Markdown.Selection", "#C9CCFF", "#4A4E9C"),
                 StyleSheet = StyleSheet,
+                CodeHighlighter = CodeHighlighter,
+                TagHandlers = TagHandlers,
                 RightToLeft = FlowDirection == FlowDirection.RightToLeft,
                 ObjectNames = BlockTemplates.Names,
             };
@@ -526,7 +552,7 @@ namespace System.Windows.Controls
             }
             else if (e.ClickCount >= 3)
             {
-                _dragWord = ParagraphAt(hit.Text.Text, position);
+                _dragWord = ParagraphAt(hit.Text.CaretText, position);
             }
             else
             {
@@ -711,7 +737,7 @@ namespace System.Windows.Controls
                 (_anchor, _caret) = (start, end);
             }
 
-            string content = text.Text;
+            string content = text.CaretText;
             switch (key)
             {
                 case Key.Left or Key.Right when control:
@@ -757,7 +783,7 @@ namespace System.Windows.Controls
                 return Rect.Empty;
             }
 
-            bool last = _caret >= text.Length || text.Text[_caret] == '\n';
+            bool last = _caret >= text.Length || text.CaretText[_caret] == '\n';
             Rect bounds = text.BoundsOf(last ? Math.Max(0, _caret - 1) : _caret, 1).FirstOrDefault(Rect.Empty);
             return bounds.IsEmpty ? bounds : new Rect(last ? bounds.Right : bounds.X, bounds.Y, 1, bounds.Height);
         }

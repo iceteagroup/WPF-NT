@@ -43,6 +43,7 @@ internal sealed class MarkupText
     private bool _dirty = true;
     private double _bandScale;
     private string _text;
+    private string _caretText;
     private IReadOnlyList<LinkArea> _links;
     private IReadOnlyList<CodeArea> _code;
 
@@ -172,7 +173,7 @@ internal sealed class MarkupText
         _look = look;
         if (changed)
         {
-            _text = null;
+            _text = _caretText = null;
             SyncHosted();
         }
 
@@ -284,7 +285,7 @@ internal sealed class MarkupText
         {
             // The element stays while its block does: the same object of a growing text, or the same block of a new one.
             HostedBlock same = previous.Find(h => ReferenceEquals(h.Target, target))
-                ?? previous.Find(h => h.Block.Name == target.Name && h.Block.Info == target.Info && h.Block.Text == target.Text);
+                ?? previous.Find(h => h.Block.Name == target.Name && h.Block.Info == target.Info && h.Block.Text == target.Text && Equals(h.Block.Data, target.Tag));
             if (same is not null)
             {
                 previous.Remove(same);
@@ -293,7 +294,7 @@ internal sealed class MarkupText
             HostedBlock hosted = ReferenceEquals(same?.Target, target) ? same : new HostedBlock
             {
                 Target = target,
-                Block = same?.Block ?? new MarkupBlock(target.Name),
+                Block = same?.Block ?? new MarkupBlock(target.Name) { Data = target.Tag },
                 Element = same?.Element,
             };
             hosted.Block.Update(target.Info, target.Text);
@@ -500,6 +501,33 @@ internal sealed class MarkupText
     /// <summary>The shown text, without the markup.</summary>
     internal string Text => _document is null ? string.Empty : _text ??= _document.GetText();
 
+    /// <summary>
+    /// The text by position: <see cref="Text"/> leaves the controls out and has the whole text of an image, and here each
+    /// is one character, as in the selection.
+    /// </summary>
+    internal string CaretText
+    {
+        get
+        {
+            if (_caretText is null)
+            {
+                _caretText = Text;
+                if (_document is not null && (_document.Objects.Count > 0 || _caretText.Length != Length))
+                {
+                    var text = new char[Length];
+                    for (int i = 0; i < text.Length; i++)
+                    {
+                        text[i] = _document.GetText(i, 1) is [char c] ? c : '\uFFFC';
+                    }
+
+                    _caretText = new string(text);
+                }
+            }
+
+            return _caretText;
+        }
+    }
+
     internal int Length => _document?.TextLength ?? 0;
 
     internal int SelectionStart => _document?.SelectionStart ?? 0;
@@ -614,7 +642,7 @@ internal sealed class MarkupText
                 var areas = new List<CodeArea>();
                 if (Format == MarkupTextFormat.Markdown && _document is not null)
                 {
-                    string text = Text;
+                    string text = CaretText;
                     int from = 0;
                     foreach ((string name, string code) in MarkdownFences.Read(_source))
                     {
