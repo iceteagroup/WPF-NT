@@ -193,8 +193,8 @@ back buffer per window, and presents it to the platform surface (`IPlatformSurfa
 - **Shaped text** (`TextAnalyzer.ShapedCache`): the glyphs, clusters and positions in font units of the texts a thread
   shaped last, by font, features and text. A line is formatted to measure it and again to draw it, and a line cut at a
   break is shaped again. Bounded (two halves of 64 K characters, about 4 MB when full). Texts under 32 characters are
-  not kept: thousands of small results that live for a few frames cost the garbage collector more (110 ms pauses in a
-  grid of 600 changing cells) than shaping them again.
+  not kept: thousands of small results that live for a few frames made a grid of 600 changing cells slower than shaping
+  them again does, with stalls of 110 ms at garbage collections on a machine where .NET lets 250 MB gather first.
 - **Simple primitives** (`Rendering/RenderSurface.cs`, `WPFNT_RENDER_FAST_PATHS=0` turns them off for comparisons):
   what the general paths would draw, with less work. A polygon that is one axis-aligned rectangle with its sides on
   whole pixels (a snapped background, border side, grid line, selection) is filled as runs (SDM's
