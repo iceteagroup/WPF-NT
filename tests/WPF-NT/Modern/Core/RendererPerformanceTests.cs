@@ -566,4 +566,66 @@ public sealed class RendererPerformanceTests : ModernTest
         True(top.R < 40, "a black row at the top");
         True(next.R > 200, "a white row below it");
     }
+
+    /// <summary>The pause before the next frame is what is left of a 60th of a second, at most WPF's 10 ms and never nothing.</summary>
+    [Test]
+    public void Pacing_LateFramesDoNotWaitAsLong()
+    {
+        var delay = typeof(Visual).Assembly.GetType("System.Windows.Media.MediaContext", throwOnError: true)!
+            .GetMethod("NextFrameDelay", BindingFlags.Static | BindingFlags.NonPublic)!.CreateDelegate<Func<TimeSpan, TimeSpan>>();
+        double Delay(double milliseconds) => delay(TimeSpan.FromMilliseconds(milliseconds)).TotalMilliseconds;
+
+        Equal(10.0, Delay(0), "a short frame waits as before");
+        Equal(10.0, Delay(6), "a short frame waits as before");
+        True(Math.Abs(Delay(12) - 4.667) < 0.01, $"{Delay(12)} ms after a frame of 12 ms");
+        Equal(1.0, Delay(16.5), "a late frame");
+        Equal(1.0, Delay(500), "a very late frame");
+    }
+
+    /// <summary>Input, background and idle work get their turn between frames that are all late.</summary>
+    [Test]
+    public void Pacing_LateFramesLeaveOtherWorkItsTurn()
+    {
+        HeadlessWindow window = Host(new Border { Background = Brushes.White }, 60, 50);
+        var dispatcher = System.Windows.Threading.Dispatcher.CurrentDispatcher;
+        System.Windows.Threading.DispatcherPriority[] priorities =
+        [
+            System.Windows.Threading.DispatcherPriority.Input,
+            System.Windows.Threading.DispatcherPriority.Background,
+            System.Windows.Threading.DispatcherPriority.ContextIdle,
+        ];
+        int frames = 0, rounds = 0, seen = 0, starved = 0;
+        var loop = new System.Windows.Threading.DispatcherFrame();
+
+        // One operation after the other, each posted by the one before.
+        void Work(int index)
+        {
+            if (loop.Continue)
+            {
+                rounds += index / priorities.Length;
+                dispatcher.BeginInvoke(priorities[index % priorities.Length], () => Work((index % priorities.Length) + 1));
+            }
+        }
+
+        EventHandler slow = (_, _) =>
+        {
+            starved += rounds == seen ? 1 : 0;
+            seen = rounds;
+            Thread.Sleep(25);
+            loop.Continue = ++frames < 30;
+        };
+        CompositionTarget.Rendering += slow;
+        try
+        {
+            Work(0);
+            System.Windows.Threading.Dispatcher.PushFrame(loop);
+        }
+        finally
+        {
+            CompositionTarget.Rendering -= slow;
+        }
+
+        // Every second frame follows at once (the one prepared while the last is drawn); the others leave a pause.
+        True(starved <= 20, $"no time for a round of input, background and idle work before {starved} of {frames} late frames");
+    }
 }

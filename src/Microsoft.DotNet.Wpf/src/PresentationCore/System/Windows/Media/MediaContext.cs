@@ -758,7 +758,8 @@ namespace System.Windows.Media
                             // If we don't support VSync then wait a small delay so that we don't
                             // just overrun the UCE
                             //
-                            presentationDelay = _timeDelay;
+                            // WPF NT: a frame that took its time already does not wait that long as well.
+                            presentationDelay = NextFrameDelay(TimeSpan.FromTicks(CurrentTicks - _lastRenderStart));
                         }
                         break;
 
@@ -1777,6 +1778,7 @@ namespace System.Windows.Media
                 (resizedCompositionTarget is ICompositionTarget));
 
             _isRendering = true;
+            _lastRenderStart = CurrentTicks;
 
             // We don't need our promotion timers anymore.
             _promoteRenderOpToInput.Stop();
@@ -2732,7 +2734,23 @@ namespace System.Windows.Media
         private FrugalObjectList<LoadedOrUnloadedOperation> _loadedOrUnloadedPendingOperations;
 
         // Time to wait for unthrottled renders
-        private TimeSpan _timeDelay = TimeSpan.FromMilliseconds(10);
+        private static readonly TimeSpan _timeDelay = TimeSpan.FromMilliseconds(10);
+
+        // WPF NT: when the last render pass started, in ticks (NextFrameDelay).
+        private long _lastRenderStart;
+
+        /// <summary>
+        /// WPF NT: how long to wait after a presented frame before the next one, when the time of the display's refresh
+        /// is not known: what is left of a 60th of a second since the last frame started, at most the delay WPF waits
+        /// after every frame. At least a millisecond, never zero: the next frame then comes at input priority instead of
+        /// render priority, so input and background work get their turn between frames that are all late.
+        /// </summary>
+        internal static TimeSpan NextFrameDelay(TimeSpan sinceLastStart)
+        {
+            TimeSpan left = TimeSpan.FromTicks(TimeSpan.TicksPerSecond / 60) - sinceLastStart;
+            TimeSpan least = TimeSpan.FromMilliseconds(1);
+            return left > _timeDelay ? _timeDelay : left < least ? least : left;
+        }
 
         // A flag to determine if RenderComplete event is raised. We only
         // raise the event if Render + Commit happens.
