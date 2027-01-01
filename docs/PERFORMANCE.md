@@ -250,7 +250,11 @@ back buffer per window, and presents it to the platform surface (`IPlatformSurfa
 - **Pacing** (interlocked presentation, milcore's `SetVBlankSyncMode`): the UI thread commits a frame and waits for
   its `Presented` notification before it renders the next, so it never queues frames faster than the composition
   thread draws them. Input is processed as it arrives (on Windows, the system coalesces `WM_MOUSEMOVE`); each frame
-  shows the latest state. A sweep of 60 pointer moves at 250 Hz over the Northwind sidebar produces about 20 frames.
+  shows the latest state. The engine does not know when the display refreshes, and WPF then waits 10 ms after every
+  presented frame before the next one. WPF NT waits what is left of a 60th of a second since the last frame started, at
+  least 1 ms and at most those 10 ms (`MediaContext.NextFrameDelay`): short frames keep their pace, a frame that is late
+  already is not made later, and input and background work still get their turn between late frames. A sweep
+  of 60 pointer moves at 250 Hz over the Northwind sidebar produces about 20 frames.
 - **One frame per input**: after layout WPF re-evaluates what is under the pointer at input priority, after the frame
   is rendered, so a wheel step under a still pointer took two frames (the scrolled list, then the hover highlight of
   the row now under the pointer). WPF NT runs that re-evaluation once in the render pass, after layout and before the
