@@ -496,6 +496,10 @@ public sealed class HeadlessWindow : IPlatformWindow, IPlatformSurface
     public void Wheel(double x, double y, double notches) =>
         _client.OnPointer(new PointerEvent(PointerEventKind.Wheel, x, y, PointerButton.None, 0, 0, notches, _modifiers, Environment.TickCount));
 
+    /// <summary>Turns the wheel sideways by <paramref name="notches"/> (positive: to the right) at a client point.</summary>
+    public void WheelSideways(double x, double y, double notches) =>
+        _client.OnPointer(new PointerEvent(PointerEventKind.Wheel, x, y, PointerButton.None, 0, notches, 0, _modifiers, Environment.TickCount));
+
     /// <summary>The pointer leaves the window.</summary>
     public void MouseLeave() => _client.OnPointer(new PointerEvent(PointerEventKind.Leave, 0, 0, PointerButton.None, 0, 0, 0, _modifiers, Environment.TickCount));
 
