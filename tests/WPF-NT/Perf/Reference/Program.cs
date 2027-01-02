@@ -9,6 +9,7 @@ namespace WpfNt.Perf;
 /// The benchmark scenes on Microsoft's WPF (Windows only), for the comparison with WPF NT (docs/PERFORMANCE.md):
 ///
 ///   WpfNt.Perf.Reference [--out dir] [--size WxH] [--frames N] [--repetitions N] [filter...]
+///   WpfNt.Perf.Reference --bindings [--counts 1000,10000,100000] [--repetitions N] [--label name] [--out dir] [filter...]
 ///   WpfNt.Perf.Reference --startup [--runs N] [--out dir] [--append]
 /// </summary>
 public static class Program
@@ -25,6 +26,11 @@ public static class Program
         if (Array.IndexOf(args, "--startup-hello") >= 0)
         {
             return PerfProgram.StartupHello(PerfProgram.Option(args, "--startup-output") ?? Environment.GetEnvironmentVariable("WPFNT_STARTUP_OUTPUT"));
+        }
+
+        if (Array.IndexOf(args, "--bindings") >= 0)
+        {
+            return BindingBenchmark.Main(args, "wpf");
         }
 
         var results = new PerfResults { Implementation = "WPF", Platform = "Windows", Runtime = "JIT" };
