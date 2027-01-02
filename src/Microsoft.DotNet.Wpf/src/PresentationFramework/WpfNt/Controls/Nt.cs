@@ -7,6 +7,7 @@ using System.Windows.Documents;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Threading;
+using MS.Internal.WpfNt.Composition;
 using WpfNt.Platform;
 
 namespace System.Windows.Controls
@@ -23,7 +24,7 @@ namespace System.Windows.Controls
     /// <para>
     /// With high contrast, the system's reduced transparency, and where <see cref="PreferSolid"/> asks for it, glass and
     /// acrylic are solid: the element draws its background and border as always, or the window color when it has none.
-    /// Metal is only with high contrast.
+    /// The other materials are only with high contrast.
     /// </para>
     /// <para>
     /// Text on a material inherits black or white from the element, unless it or the element has a foreground of its own
@@ -79,8 +80,8 @@ namespace System.Windows.Controls
         extension(FrameworkElement element)
         {
             /// <summary>
-            /// Gets or sets what the element is made of: <see cref="GlassMaterial"/>, <see cref="FrostedGlassMaterial"/>,
-            /// <see cref="AcrylicMaterial"/>, <see cref="MetalMaterial"/>, or null for its own background.
+            /// Gets or sets what the element is made of: <see cref="GlassMaterial"/>, <see cref="MetalMaterial"/>,
+            /// <see cref="WoodMaterial"/> or another <see cref="SurfaceMaterial"/>, or null for its own background.
             /// </summary>
             public SurfaceMaterial Material
             {
@@ -143,11 +144,6 @@ namespace System.Windows.Controls
                 Surface.UpdateAll();
             }
         }
-
-        /// <summary>The brightness (0 to 1) a bar turns dark below, and light above; between the two it stays as it is, so it does not flicker.</summary>
-        internal const float DarkBelow = 0.36f, LightAbove = 0.5f;
-
-        internal static bool IsDarkOver(float brightness, bool isDark) => isDark ? brightness < LightAbove : brightness < DarkBelow;
 
         /// <summary>
         /// A <see cref="Border"/> or <see cref="Panel"/> renders: gives one with a material that material, and returns whether
@@ -320,8 +316,7 @@ namespace System.Windows.Controls
             private int _asked;
             private bool _ownsForeground;
             private Control _control;
-            private Color? _tint;
-            private double _tintOpacity;
+            private Color _tint;
 
             internal Surface(FrameworkElement element) => _border = element;
 
@@ -448,11 +443,11 @@ namespace System.Windows.Controls
                 IsActive = active;
                 bool followed = _follows;
                 _follows = active && backdrop is { FollowsPicture: true };
-                (_tint, _tintOpacity) = (backdrop?.Tint, backdrop?.TintOpacity ?? double.NaN);
+                _tint = backdrop?.OwnTint ?? default;
                 bool dark = (bool)_border.GetValue(s_themeIsDarkProperty);
-                if (active && material is MetalMaterial metal)
+                if (active && material is OpaqueMaterial opaque)
                 {
-                    dark = metal.IsDark;
+                    dark = opaque.IsDark(Background());
                 }
                 else if (active && backdrop is { Appearance: not MaterialAppearance.Automatic })
                 {
@@ -500,25 +495,43 @@ namespace System.Windows.Controls
 
             private Brush SolidText() => _border.TryFindResource(SystemColors.WindowTextBrushKey) as Brush ?? SystemColors.WindowTextBrush;
 
+            /// <summary>The color of what the element lies on, which a soft material has.</summary>
+            private Color Background()
+            {
+                if (GetMaterial(_border) is not SoftMaterial)
+                {
+                    return default;
+                }
+
+                for (DependencyObject at = VisualTreeHelper.GetParent(_border); at is not null; at = VisualTreeHelper.GetParent(at))
+                {
+                    if (at.GetValue(Panel.BackgroundProperty) is SolidColorBrush { Color.A: 255 } brush && at is Panel or Border or Control)
+                    {
+                        return brush.Color;
+                    }
+                }
+
+                return SystemColors.WindowColor;
+            }
+
             /// <summary>Gives the border's visual the glass as it looks now.</summary>
             internal void Show()
             {
                 Size size = _border.RenderSize;
                 _border.VisualGlass = IsActive && size.Width > 0 && size.Height > 0
-                    ? GetMaterial(_border)?.CreateState(new Rect(size), CornerRadius, (double)_border.GetValue(s_darknessProperty), _follows ? Measured : null)
+                    ? GetMaterial(_border)?.CreateState(new Rect(size), CornerRadius, (double)_border.GetValue(s_darknessProperty), Background(), _follows ? Measured : null)
                     : null;
             }
 
             // What is behind the glass was drawn (composition thread).
             private void Measured(float brightness)
             {
-                brightness = BackdropMaterial.Over(brightness, _tint, _tintOpacity);
-                if (_follows && IsDarkOver(brightness, _isDark) != _isDark && Interlocked.Exchange(ref _asked, 1) == 0)
+                if (_follows && GlassState.IsDarkOver(brightness, _isDark, _tint) != _isDark && Interlocked.Exchange(ref _asked, 1) == 0)
                 {
                     _border.Dispatcher.BeginInvoke(DispatcherPriority.Render, () =>
                     {
                         _asked = 0;
-                        if (_follows && IsDarkOver(brightness, _isDark) != _isDark)
+                        if (_follows && GlassState.IsDarkOver(brightness, _isDark, _tint) != _isDark)
                         {
                             _isDark = !_isDark;
                             Apply();

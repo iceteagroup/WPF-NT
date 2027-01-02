@@ -482,9 +482,10 @@ public static class ThemeGenerator
 
                 return text.Trim();
             case "SurfaceMaterial":
-                if (value.Text is not ("None" or "Glass" or "FrostedGlass" or "Acrylic" or "Metal"))
+                if (value.Text is not ("None" or "Glass" or "FrostedGlass" or "Acrylic" or "Metal"
+                    or "Wood" or "CarbonFiber" or "Leather" or "Paper" or "Stone" or "Plastic" or "Soft" or "Holographic"))
                 {
-                    Fail($"metrics: {metric} is one of None, Glass, FrostedGlass, Acrylic, Metal: '{value}'");
+                    Fail($"metrics: {metric} is one of None, Glass, FrostedGlass, Acrylic, Metal, Wood, CarbonFiber, Leather, Paper, Stone, Plastic, Soft, Holographic: '{value}'");
                 }
 
                 return value.Text;
