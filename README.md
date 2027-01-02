@@ -8,6 +8,8 @@
 
 **Website, samples and docs: [wpf-nt.org](https://wpf-nt.org)**
 
+**Release date: January 12, 2027**
+
 WPF "New Technology": the Windows Presentation Foundation running on Linux, macOS, Windows, iOS, Android and in the
 browser, built from the MIT sources of [dotnet/wpf](https://github.com/dotnet/wpf) with its native Windows dependencies (milcore/D3D9,
 DirectWrite, WIC, LineServices/PTS, Win32) replaced by managed code and a thin platform layer.
