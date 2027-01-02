@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 //
 // Description: Defines ClrBindingWorker object, workhorse for CLR bindings
@@ -819,7 +821,7 @@ namespace MS.Internal.Data
         private PropertyPathWorker _pathWorker;
     }
 
-    internal class WeakDependencySource
+    internal readonly struct WeakDependencySource
     {
         internal WeakDependencySource(DependencyObject item, DependencyProperty dp)
         {
@@ -836,7 +838,7 @@ namespace MS.Internal.Data
         internal DependencyObject DependencyObject { get { return (DependencyObject)BindingExpressionBase.GetReference(_item); } }
         internal DependencyProperty DependencyProperty { get { return _dp; } }
 
-        private object _item;
-        private DependencyProperty _dp;
+        private readonly object _item;
+        private readonly DependencyProperty _dp;
     }
 }

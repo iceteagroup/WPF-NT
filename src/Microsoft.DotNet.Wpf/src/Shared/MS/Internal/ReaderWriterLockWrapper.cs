@@ -41,26 +41,10 @@ namespace MS.Internal
             // RequerySuggested), and it could also happen in user code.
             _rwLock = new ReaderWriterLockSlim(LockRecursionPolicy.SupportsRecursion);
             _defaultSynchronizationContext = new NonPumpingSynchronizationContext();
-            Initialize(!MS.Internal.BaseAppContextSwitches.EnableWeakEventMemoryImprovements);
-        }
-
-        private void Initialize(bool useLegacyMemoryBehavior)
-        {
-            if (useLegacyMemoryBehavior)
-            {
-                _awr = new AutoWriterRelease(this);
-                _arr = new AutoReaderRelease(this);
-            }
-            else
-            {
-                _awrc = new AutoWriterReleaseClass(this);
-                _arrc = new AutoReaderReleaseClass(this);
-
-                _enterReadAction = _rwLock.EnterReadLock;
-                _exitReadAction = _rwLock.ExitReadLock;
-                _enterWriteAction = _rwLock.EnterWriteLock;
-                _exitWriteAction = _rwLock.ExitWriteLock;
-            }
+            _awr = new AutoWriterRelease(this);
+            _arr = new AutoReaderRelease(this);
+            _enterReadAction = _rwLock.EnterReadLock;
+            _enterWriteAction = _rwLock.EnterWriteLock;
         }
 
         #endregion Constructors
@@ -73,20 +57,18 @@ namespace MS.Internal
 
         #region Internal Properties
 
+        // WPF NT: the lock is almost always free (one table per thread, and its thread uses it). Then entering it does not
+        // wait, and needs no synchronization context that waits without pumping; neither does leaving it.
         internal IDisposable WriteLock
         {
             get
             {
-                if (!MS.Internal.BaseAppContextSwitches.EnableWeakEventMemoryImprovements)
-                {
-                    CallWithNonPumpingWait(()=>{_rwLock.EnterWriteLock();});
-                    return _awr;
-                }
-                else
+                if (!_rwLock.TryEnterWriteLock(0))
                 {
                     CallWithNonPumpingWait(_enterWriteAction);
-                    return _awrc;
                 }
+
+                return _awr;
             }
         }
 
@@ -94,16 +76,12 @@ namespace MS.Internal
         {
             get
             {
-                if (!MS.Internal.BaseAppContextSwitches.EnableWeakEventMemoryImprovements)
-                {
-                    CallWithNonPumpingWait(()=>{_rwLock.EnterReadLock();});
-                    return _arr;
-                }
-                else
+                if (!_rwLock.TryEnterReadLock(0))
                 {
                     CallWithNonPumpingWait(_enterReadAction);
-                    return _arrc;
                 }
+
+                return _arr;
             }
         }
 
@@ -120,25 +98,13 @@ namespace MS.Internal
         // called when AutoWriterRelease is disposed
         private void ReleaseWriterLock()
         {
-            CallWithNonPumpingWait(()=>{_rwLock.ExitWriteLock();});
+            _rwLock.ExitWriteLock();
         }
 
         // called when AutoReaderRelease is disposed
         private void ReleaseReaderLock()
         {
-            CallWithNonPumpingWait(()=>{_rwLock.ExitReadLock();});
-        }
-
-        // called when AutoWriterRelease is disposed
-        private void ReleaseWriterLock2()
-        {
-            CallWithNonPumpingWait(_exitWriteAction);
-        }
-
-        // called when AutoReaderRelease is disposed
-        private void ReleaseReaderLock2()
-        {
-            CallWithNonPumpingWait(_exitReadAction);
+            _rwLock.ExitReadLock();
         }
 
         private void CallWithNonPumpingWait(Action callback)
@@ -189,12 +155,8 @@ namespace MS.Internal
         private ReaderWriterLockSlim _rwLock;
         private AutoReaderRelease _arr;
         private AutoWriterRelease _awr;
-        private AutoReaderReleaseClass _arrc;
-        private AutoWriterReleaseClass _awrc;
         private Action _enterReadAction;
-        private Action _exitReadAction;
         private Action _enterWriteAction;
-        private Action _exitWriteAction;
         private NonPumpingSynchronizationContext _defaultSynchronizationContext;
 
         #endregion Private Fields
@@ -207,7 +169,7 @@ namespace MS.Internal
 
         #region Private Classes & Structs
 
-        private struct AutoWriterRelease : IDisposable
+        private sealed class AutoWriterRelease : IDisposable
         {
             public AutoWriterRelease(ReaderWriterLockWrapper wrapper)
             {
@@ -222,7 +184,7 @@ namespace MS.Internal
             private ReaderWriterLockWrapper _wrapper;
         }
 
-        private struct AutoReaderRelease : IDisposable
+        private sealed class AutoReaderRelease : IDisposable
         {
             public AutoReaderRelease(ReaderWriterLockWrapper wrapper)
             {
@@ -232,36 +194,6 @@ namespace MS.Internal
             public void Dispose()
             {
                 _wrapper.ReleaseReaderLock();
-            }
-
-            private ReaderWriterLockWrapper _wrapper;
-        }
-
-        private class AutoWriterReleaseClass : IDisposable
-        {
-            public AutoWriterReleaseClass(ReaderWriterLockWrapper wrapper)
-            {
-                _wrapper = wrapper;
-            }
-
-            public void Dispose()
-            {
-                _wrapper.ReleaseWriterLock2();
-            }
-
-            private ReaderWriterLockWrapper _wrapper;
-        }
-
-        private class AutoReaderReleaseClass : IDisposable
-        {
-            public AutoReaderReleaseClass(ReaderWriterLockWrapper wrapper)
-            {
-                _wrapper = wrapper;
-            }
-
-            public void Dispose()
-            {
-                _wrapper.ReleaseReaderLock2();
             }
 
             private ReaderWriterLockWrapper _wrapper;

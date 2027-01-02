@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 //
 // Description: Defines BindingExpression object, the run-time instance of data binding.
@@ -811,7 +813,7 @@ namespace System.Windows.Data
             // if we get this far, all the ingredients for a successful binding
             // are present.  Remember what we've found and activate the binding.
             if (contextElement != null)
-                _ctxElement = new WeakReference(contextElement);
+                _ctxElement = GetTargetReference(contextElement);   // (usually the target itself)
 
             // attach to context element
             ChangeWorkerSources(null, 0);
@@ -1187,6 +1189,10 @@ namespace System.Windows.Data
 
             _worker = new ClrBindingWorker(this, Engine);
         }
+
+        // The reference to the source item, for the worker to share.
+        internal object GetSourceReference(object item) =>
+            (_dataItem is WeakReference wr && wr.Target == item) ? wr : CreateReference(item);
 
         // worker calls here if it changes its dependency sources
         // n is the number of real entries in newWorkerSources (which may be longer)

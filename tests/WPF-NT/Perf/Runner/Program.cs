@@ -13,6 +13,7 @@ namespace WpfNt.Perf;
 ///   WpfNt.Perf [--platform Headless|X11|Sdl|Windows] [--out dir] [--size WxH] [--frames N] [--repetitions N] [--append] [filter...]
 ///   WpfNt.Perf --startup [--runs N] [--out dir] [--append] [--app name path [args...] --end]...
 ///   WpfNt.Perf --northwind path/to/NorthwindDashboard(.dll) [--size WxH] [--scale S] [--out dir] [--append]
+///   WpfNt.Perf --bindings [--counts 1000,10000,100000] [--repetitions N] [--label name] [--out dir] [filter...]
 ///   WpfNt.Perf --report results.json [more.json...] [--out dir]
 ///   WpfNt.Perf --check results.json --baseline tests/WPF-NT/Perf/baseline.json [--tolerance 0.5]
 ///
@@ -34,6 +35,12 @@ public static class Program
         {
             UsePlatform(args);
             return PerfProgram.StartupHello(PerfProgram.Option(args, "--startup-output") ?? Environment.GetEnvironmentVariable("WPFNT_STARTUP_OUTPUT"));
+        }
+
+        if (Array.IndexOf(args, "--bindings") >= 0)
+        {
+            UsePlatform(args);
+            return BindingBenchmark.Main(args, "wpf-nt");
         }
 
         string output = PerfProgram.Option(args, "--out", defaultOutput);

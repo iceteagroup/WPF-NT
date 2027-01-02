@@ -443,6 +443,11 @@ namespace System.Windows.Data
             }
         }
 
+        internal override WeakReference SelfReference => _selfReference ??= new WeakReference(this);
+
+        internal override WeakReference GetTargetReference(DependencyObject target) =>
+            (_targetElement?.Target == target) ? _targetElement : new WeakReference(target);
+
         /// <summary>
         ///     List of sources of the Expression
         /// </summary>
@@ -2468,6 +2473,7 @@ namespace System.Windows.Data
                 for (int j = 0; j < m; ++j)
                 {
                     WeakDependencySource candidate = sources[j];
+                    bool isDuplicate = false;
 
                     // don't add duplicate source
                     for (int k = 0; k < tempList.Count; ++k)
@@ -2476,12 +2482,12 @@ namespace System.Windows.Data
                         if (candidate.DependencyObject == prior.DependencyObject &&
                             candidate.DependencyProperty == prior.DependencyProperty)
                         {
-                            candidate = null;
+                            isDuplicate = true;
                             break;
                         }
                     }
 
-                    if (candidate != null)
+                    if (!isDuplicate)
                         tempList.Add(candidate);
                 }
             }
@@ -2926,6 +2932,7 @@ namespace System.Windows.Data
 
         private BindingBase         _binding;
         private WeakReference       _targetElement;
+        private WeakReference       _selfReference;
         private DependencyProperty  _targetProperty;
         private DataBindEngine      _engine;
         private PrivateFlags        _flags;

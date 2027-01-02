@@ -72,6 +72,13 @@ namespace System.Windows.Threading
         /// </remarks>
         public static Dispatcher FromThread(Thread thread)
         {
+            // WPF NT: every DependencyObject asks for its thread's dispatcher. The last one given out needs no lock: a
+            // dispatcher's thread never changes.
+            if (thread != null && Volatile.Read(ref _possibleDispatcher).Target is Dispatcher possible && possible.Thread == thread)
+            {
+                return possible;
+            }
+
             lock(_globalLock)
             {
                 Dispatcher dispatcher = null;

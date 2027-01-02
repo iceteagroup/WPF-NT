@@ -211,7 +211,7 @@ namespace MS.Internal.Data
 
         internal void AttachToRootItem(object rootItem)
         {
-            _rootItem = BindingExpression.CreateReference(rootItem);
+            _rootItem = (_host != null) ? _host.ParentBindingExpression.GetSourceReference(rootItem) : BindingExpression.CreateReference(rootItem);
             UpdateSourceValueState(-1, null);
         }
 
@@ -703,7 +703,7 @@ namespace MS.Internal.Data
                 }
                 else if ((oldPC = oldO as INotifyPropertyChanged) != null)
                 {
-                    PropertyChangedEventManager.RemoveHandler(oldPC, OnPropertyChanged, SVI[k].propertyName);
+                    PropertyChangedEventManager.RemoveListener(oldPC, this, SVI[k].propertyName);
                 }
                 else if (oldPD != null && oldO != null)
                 {
@@ -733,7 +733,7 @@ namespace MS.Internal.Data
                 parent == BindingExpression.NullDataItem ||
                 parent == BindingExpressionBase.DisconnectedItem)
             {
-                _arySVS[k].item = BindingExpression.ReplaceReference(_arySVS[k].item, newO);
+                _arySVS[k].item = ReplaceItemReference(k, _arySVS[k].item, newO);
 
                 if (parent == DependencyProperty.UnsetValue ||
                     parent == BindingExpression.NullDataItem ||
@@ -780,11 +780,7 @@ namespace MS.Internal.Data
                 // if that fails, look for information on the view itself
                 if (svs.info == null)
                 {
-                    view = CollectionViewSource.GetDefaultCollectionView(parent, TreeContext,
-                        (x) =>
-                        {
-                            return BindingExpression.GetReference((k == 0) ? _rootItem : _arySVS[k - 1].item);
-                        });
+                    view = GetDefaultCollectionView(k, parent);
 
                     if (view != null && drillIn != DrillIn.Always)
                     {
@@ -815,7 +811,7 @@ namespace MS.Internal.Data
                         {
                             // otherwise it's not an error - currency is simply
                             // off the collection
-                            svs.item = BindingExpression.ReplaceReference(svs.item, BindingExpression.NullDataItem);
+                            svs.item = ReplaceItemReference(k, svs.item, BindingExpression.NullDataItem);
                             if (svs.info == null)
                                 svs.info = DependencyProperty.UnsetValue;
                         }
@@ -826,7 +822,7 @@ namespace MS.Internal.Data
             // update info about new item
             if (svs.info == null)
             {
-                svs.item = BindingExpression.ReplaceReference(svs.item, BindingExpression.NullDataItem);
+                svs.item = ReplaceItemReference(k, svs.item, BindingExpression.NullDataItem);
                 _arySVS[k] = svs;
                 _status = PropertyPathStatus.PathError;
                 ReportNoInfoError(k, parent);
@@ -874,7 +870,7 @@ namespace MS.Internal.Data
                 }
                 else if ((newPC = newO as INotifyPropertyChanged) != null)
                 {
-                    PropertyChangedEventManager.AddHandler(newPC, OnPropertyChanged, SVI[k].propertyName);
+                    PropertyChangedEventManager.AddListener(newPC, SelfReference, SVI[k].propertyName);
                 }
                 else if (newPD != null && newO != null)
                 {
@@ -909,6 +905,26 @@ namespace MS.Internal.Data
                     }
                 }
             }
+        }
+
+        // (a method of its own, because calling it allocates a closure that few paths need)
+        private ICollectionView GetDefaultCollectionView(int k, object parent)
+        {
+            return CollectionViewSource.GetDefaultCollectionView(parent, TreeContext,
+                (x) => BindingExpression.GetReference((k == 0) ? _rootItem : _arySVS[k - 1].item));
+        }
+
+        // The reference to the item at level k: the one the path already has when it can be reused.
+        private object ReplaceItemReference(int k, object oldReference, object item)
+        {
+            if (k > 0)
+            {
+                return BindingExpression.ReplaceReference(oldReference, item);
+            }
+
+            // The item at level 0 is nearly always the root item, whose reference the binding shares with its worker. A
+            // shared reference can't be given another target, so any other item gets a new one.
+            return (_rootItem is WeakReference root && root.Target == item) ? root : BindingExpression.CreateReference(item);
         }
 
         private void ReportNoInfoError(int k, object parent)
@@ -1030,7 +1046,7 @@ namespace MS.Internal.Data
                 !(_arySVS[k].info is PropertyDescriptor))
             {
                 svs = _arySVS[k];
-                svs.item = BindingExpression.ReplaceReference(svs.item, item);
+                svs.item = ReplaceItemReference(k, svs.item, item);
 
                 if (isExtendedTraceEnabled)
                 {
@@ -1050,7 +1066,7 @@ namespace MS.Internal.Data
                 svs.info = null;
                 svs.args = null;
                 svs.type = null;
-                svs.item = BindingExpression.ReplaceReference(svs.item, item);
+                svs.item = ReplaceItemReference(k, svs.item, item);
 
                 if (isExtendedTraceEnabled)
                 {
@@ -1078,7 +1094,7 @@ namespace MS.Internal.Data
                     if (PropertyPath.IsStaticProperty(svs.info))
                         item = BindingExpression.StaticSource;
 
-                    svs.item = BindingExpression.ReplaceReference(svs.item, item);
+                    svs.item = ReplaceItemReference(k, svs.item, item);
 
                     if (IsDynamic && SVI[k].type == SourceValueType.Property && svs.info is DependencyProperty)
                     {
@@ -1293,7 +1309,7 @@ namespace MS.Internal.Data
             svs.info = info;
             svs.args = args;
             svs.type = sourceType;
-            svs.item = BindingExpression.ReplaceReference(svs.item, item);
+            svs.item = ReplaceItemReference(k, svs.item, item);
 
             // cache the answer, to avoid doing all that reflection again
             // (but not if the answer is a PropertyDescriptor,
@@ -1679,8 +1695,18 @@ namespace MS.Internal.Data
         /// </summary>
         bool IWeakEventListener.ReceiveWeakEvent(Type managerType, object sender, EventArgs e)
         {
-            return false;   // this method is no longer used (but must remain, for compat)
+            // WPF NT: property changes come here, not to a handler, whose delegate and weak references each binding
+            // would have to allocate.
+            if (managerType == typeof(PropertyChangedEventManager))
+            {
+                OnPropertyChanged(sender, (PropertyChangedEventArgs)e);
+                return true;
+            }
+
+            return false;
         }
+
+        private WeakReference SelfReference => _selfReference ??= new WeakReference(this);
 
         private void OnPropertyChanged(object sender, PropertyChangedEventArgs e)
         {
@@ -1836,6 +1862,7 @@ namespace MS.Internal.Data
 
         private PropertyPath _parent;
         private PropertyPathStatus _status;
+        private WeakReference _selfReference;
         private object _treeContext;
         private object _rootItem;
         private SourceValueState[] _arySVS;

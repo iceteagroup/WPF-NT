@@ -433,6 +433,63 @@ WPF NT's assemblies would remove it (Results, below). A warm-up of the rasterize
 first frame does not help either: the JIT replaces first code by optimized code only after a quiet period without new
 methods to compile, which does not come during startup.
 
+## Data binding
+
+WPF NT's binding engine was Microsoft's until this change, with its costs: on one Windows runner (run 53221887452)
+both allocated the same bytes per binding and took the same time within the noise of most scenarios. The slow cases of
+Microsoft's [article](https://learn.microsoft.com/dotnet/desktop/wpf/advanced/optimizing-performance-data-binding)
+are not slow any more: 1,000 TextBlocks bound to one object of 1,000 properties took 7 ms (950 ms in the article), to
+1,000 objects 16 ms (115 ms), before the change. Profiles of the engine (Linux `perf`, Release) showed where the time
+went instead, and what it did not go to:
+
+- **Removing a listener searched and shifted an array.** Elements that share a source (a data context inherited by a
+  window's content) left it in time that grew with the square of their number. Listeners and dependents are now in a
+  `WeakSlotList`, which finds them by hash once there are more than 32.
+- **Every notification looked up its source in one table per thread**: two or three reads from main memory once there are
+  thousands of sources, 40% of an update. Each source's handler now knows its listeners.
+- **About a dozen weak references, a closure, a delegate and several boxed keys per binding.** A binding shares its weak
+  references with its worker and the lists it is in, listens as an `IWeakEventListener`, and the tables have struct keys.
+- **Each lock of the listener table, free or not, replaced the synchronization context** and allocated. A free lock is now
+  just taken.
+- **Every new listener asked for a pass over the whole table** when the dispatcher was idle next. The pass now waits for
+  a garbage collection, before which it can find nothing.
+- Not worth changing: **reflection** (.NET's `PropertyInfo.GetValue` is under 3% of an update, so compiled accessors would
+  gain nothing measurable, and would need a second path for ahead-of-time compilation); **parsing paths** (under 3% of
+  creating a binding; the bindings a template makes share the parsed path already); **batching** (an application can read
+  the target right after it sets the source, so an update can't be put off without being noticed; a `MultiBinding` is
+  deferred, as in WPF); **layout** (updates invalidate it, and it runs once, after all of them).
+
+Nothing here depends on the platform or generates code, so it holds for ahead-of-time compilation and WebAssembly (not
+measured there).
+
+Microseconds and allocated bytes per binding, before and after (x64 Linux container, 4 cores at 2.1 GHz, .NET 10.0.14;
+the better of two rounds of 15 repetitions):
+
+| 10,000 bindings | before | after | | before | after |
+|---|---|---|---|---|---|
+| create, to a notifying object | 2.50 | 1.72 | | 2,112 B | 1,496 B |
+| create, path of three levels | 5.21 | 3.57 | | 4,200 B | 2,400 B |
+| detach | 0.95 | 0.58 | | 464 B | 80 B |
+| update a property | 0.68 | 0.39 | | 136 B | 72 B |
+| update, with conversion | 0.82 | 0.44 | | 192 B | 128 B |
+| update the last of three levels | 0.90 | 0.54 | | 136 B | 72 B |
+| update the first of three levels | 5.76 | 2.89 | | 2,376 B | 664 B |
+| update one object that all bind to | 0.34 | 0.29 | | 48 B | 48 B |
+| write back to the source | 0.86 | 0.50 | | 136 B | 72 B |
+| replace a shared data context | 29.3 | 1.43 | | 685 B | 197 B |
+
+With 100,000 bindings (`--bindings`, other sources and elements, not comparable with the table above): an update 0.88 to
+0.52, creating a nested binding 20.5 to 7.5, and replacing the data context more than 1,300 (stopped after 130 s; 485 on
+the Windows runner) to 2.4. Creating bindings to converted and to dependency properties did not get faster there
+(4.7 and 4.5 to 5.7 and 5.6, two repetitions).
+
+Measure with `WpfNt.Perf --bindings [--counts 1000,10000,100000] [--repetitions n] [--out folder] [--label name]
+[scenario...]` (tests/WPF-NT/Perf/Runner; `Reference` is the same for Microsoft's WPF, on Windows). It reports time,
+processor time, allocated and kept bytes and collections; only the `window-update` scenarios include layout, which
+they report apart. Their layout time varies with where a garbage collection falls: with `DOTNET_GCgen0size=40000000`
+the layout of 10,000 TextBlocks takes the same 133 ms before and after. `BindingEngineTests` holds the engine to what an
+application can observe: the calls it makes, their order, and what it keeps alive, as recorded from the engine before.
+
 ## Measuring
 
 - `NorthwindDashboard --perf <file>` (any platform; `WPFNT_PLATFORM=Headless` for the headless one) writes
