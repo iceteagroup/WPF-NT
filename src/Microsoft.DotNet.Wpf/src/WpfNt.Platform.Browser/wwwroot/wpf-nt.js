@@ -643,6 +643,7 @@ export async function init(runtime) {
   document.addEventListener('visibilitychange', () => push(EV.VISIBILITY, document.visibilityState === 'visible' ? 1 : 0));
   window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => push(EV.COLORSCHEME));
   window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', () => push(EV.COLORSCHEME));
+  window.matchMedia('(prefers-reduced-transparency: reduce)').addEventListener('change', () => push(EV.COLORSCHEME));
   window.addEventListener('beforeunload', onBeforeUnload);
   watchScale();
   focusInput();
@@ -719,8 +720,8 @@ function watchScale() {
 }
 
 /**
- * [width, height, devicePixelRatio, prefers dark, prefers reduced motion, touch-first device] of the page. The height
- * is the visible part of the page (the visual viewport, which the soft keyboard shrinks) when it is not zoomed.
+ * [width, height, devicePixelRatio, prefers dark, prefers reduced motion, touch-first device, prefers reduced
+ * transparency] of the page. The height is the visible part of the page (the visual viewport, which the soft keyboard shrinks) when it is not zoomed.
  */
 export function screenInfo() {
   return [
@@ -728,6 +729,7 @@ export function screenInfo() {
     window.matchMedia('(prefers-color-scheme: dark)').matches ? 1 : 0,
     window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 0,
     touchUiDetected() ? 1 : 0,
+    window.matchMedia('(prefers-reduced-transparency: reduce)').matches ? 1 : 0,
   ];
 }
 

@@ -1712,6 +1712,14 @@ namespace System.Windows.Media
                     VisualProxyFlags.IsTextRenderingModeDirty |
                     VisualProxyFlags.IsTextHintingModeDirty
                     );
+
+                // WPF NT: the glass behind the content travels with the render options.
+                MS.Internal.WpfNt.Composition.GlassState glass = GlassField.GetValue(this);
+                if (glass is not null || (isOnChannel && GlassSentField.GetValue(this)))
+                {
+                    MS.Internal.WpfNt.Composition.GlassState.Send(channel, handle, glass);
+                    GlassSentField.SetValue(this, true);
+                }
             }
         }
 
@@ -5339,6 +5347,27 @@ namespace System.Windows.Media
         private static readonly UncommonField<double> OpacityField = new UncommonField<double>(1.0);
         private static readonly UncommonField<Brush> OpacityMaskField = new UncommonField<Brush>();
         private static readonly UncommonField<EdgeMode> EdgeModeField = new UncommonField<EdgeMode>();
+
+        // WPF NT: the glass behind the content (WpfNt.Windows.Controls.Glass), and whether a channel has had one.
+        private static readonly UncommonField<MS.Internal.WpfNt.Composition.GlassState> GlassField = new UncommonField<MS.Internal.WpfNt.Composition.GlassState>();
+        private static readonly UncommonField<bool> GlassSentField = new UncommonField<bool>();
+
+        /// <summary>WPF NT: gets or sets the glass drawn behind this visual's content and children, or null.</summary>
+        internal MS.Internal.WpfNt.Composition.GlassState VisualGlass
+        {
+            get => GlassField.GetValue(this);
+            set
+            {
+                if (GlassField.GetValue(this) == value)
+                {
+                    return;
+                }
+
+                GlassField.SetValue(this, value);
+                SetFlagsOnAllChannels(true, VisualProxyFlags.IsEdgeModeDirty);
+                PropagateFlags(this, VisualFlags.None, VisualProxyFlags.IsSubtreeDirtyForRender);
+            }
+        }
         private static readonly UncommonField<BitmapScalingMode> BitmapScalingModeField = new UncommonField<BitmapScalingMode>();
         private static readonly UncommonField<ClearTypeHint> ClearTypeHintField = new UncommonField<ClearTypeHint>();
 

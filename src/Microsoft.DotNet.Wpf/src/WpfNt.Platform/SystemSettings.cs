@@ -62,6 +62,9 @@ public class SystemSettings : ISystemSettings
     public virtual bool ReduceMotion => !AnimationsEnabled;
 
     /// <inheritdoc/>
+    public virtual bool ReduceTransparency => false;
+
+    /// <inheritdoc/>
     public virtual bool KeyboardCues => false;
 
     /// <inheritdoc/>

@@ -776,6 +776,9 @@ internal sealed class BrowserSettings : SystemSettings
 {
     private bool _dark;
     private bool _reduceMotion;
+    private bool _reduceTransparency;
+
+    public override bool ReduceTransparency => _reduceTransparency;
 
     public override bool PrefersDarkTheme => _dark;
 
@@ -792,11 +795,12 @@ internal sealed class BrowserSettings : SystemSettings
     internal void Update()
     {
         double[] info = BrowserInterop.ScreenInfo();
-        bool dark = info.Length > 3 && info[3] != 0, reduce = info.Length > 4 && info[4] != 0;
-        if (dark != _dark || reduce != _reduceMotion)
+        bool dark = info.Length > 3 && info[3] != 0, reduce = info.Length > 4 && info[4] != 0, solid = info.Length > 6 && info[6] != 0;
+        if (dark != _dark || reduce != _reduceMotion || solid != _reduceTransparency)
         {
             _dark = dark;
             _reduceMotion = reduce;
+            _reduceTransparency = solid;
             OnChanged();
         }
     }

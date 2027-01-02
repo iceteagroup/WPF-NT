@@ -138,6 +138,11 @@ namespace MS.Internal.WpfNt.Composition
                 bounds.Union(Rect.Transform(visual.Viewport, transform));
             }
 
+            if (visual.Glass is { } glass)
+            {
+                bounds.Union(Rect.Transform(glass.Reach, transform));
+            }
+
             foreach (VisualResource child in visual.Children)
             {
                 Matrix childTransform = child.LocalTransform * transform;

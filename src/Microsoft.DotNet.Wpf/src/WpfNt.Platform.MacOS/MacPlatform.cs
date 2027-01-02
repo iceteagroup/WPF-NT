@@ -183,6 +183,9 @@ public sealed unsafe class MacPlatform : IPlatform, IWindowingPlatform, IPlatfor
             ObjC.Send(distributed, "addObserver:selector:name:object:", _appDelegate, ObjC.Sel("settingsChanged:"), ObjC.NSString("AppleColorPreferencesChangedNotification"), 0);
             nint center = ObjC.Send(ObjC.Class("NSNotificationCenter"), "defaultCenter");
             ObjC.Send(center, "addObserver:selector:name:object:", _appDelegate, ObjC.Sel("settingsChanged:"), ObjC.NSString("NSSystemColorsDidChangeNotification"), 0);
+            // Reduce motion, Reduce transparency, Increase contrast.
+            nint workspace = ObjC.Send(ObjC.Send(ObjC.Class("NSWorkspace"), "sharedWorkspace"), "notificationCenter");
+            ObjC.Send(workspace, "addObserver:selector:name:object:", _appDelegate, ObjC.Sel("settingsChanged:"), ObjC.NSString("NSWorkspaceAccessibilityDisplayOptionsDidChangeNotification"), 0);
             ObjC.Send(_application, "finishLaunching");
             Log("NSApplication started");
         }

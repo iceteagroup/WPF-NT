@@ -210,8 +210,10 @@ namespace MS.Internal.WpfNt.Composition
 
         private void RenderVisualCore(VisualResource visual, Matrix parentTransform, double parentOpacity, bool applyOwnTransform)
         {
-            if (_stopped)
+            if (_stopped || visual == _stopAt)
             {
+                // What is behind a pane of glass ends at the glass.
+                _stopped = true;
                 return;
             }
 
@@ -436,6 +438,11 @@ namespace MS.Internal.WpfNt.Composition
                     bounds.Union(visual.Viewport);
                 }
 
+                if (visual.Glass is { } glass && bounds != BoundsCalculator.Unbounded)
+                {
+                    bounds.Union(glass.Reach);
+                }
+
                 if (bounds != BoundsCalculator.Unbounded)
                 {
                     foreach (VisualResource child in visual.Children)
@@ -506,6 +513,11 @@ namespace MS.Internal.WpfNt.Composition
                 {
                     return;
                 }
+            }
+
+            if (visual.Glass is { } glass)
+            {
+                DrawGlass(visual, glass, transform, opacity);
             }
 
             if (visual.Content is RenderDataResource renderData)
@@ -672,6 +684,8 @@ namespace MS.Internal.WpfNt.Composition
 
             var frame = new LayerFrame(Layer.Rent(x0, y0, x1 - x0, y1 - y0, _surface.OnGpu), _surface, mask, maskBounds, maskTransform, effect, scale, opacity);
             _surface = frame.Layer.Surface;
+            _originX += x0;
+            _originY += y0;
             return frame;
         }
 
@@ -689,6 +703,8 @@ namespace MS.Internal.WpfNt.Composition
         private bool FinishLayer(LayerFrame frame)
         {
             Layer layer = frame.Layer;
+            _originX -= layer.X;
+            _originY -= layer.Y;
             if (frame.Mask is not null)
             {
                 if (frame.MaskBounds.IsEmpty)

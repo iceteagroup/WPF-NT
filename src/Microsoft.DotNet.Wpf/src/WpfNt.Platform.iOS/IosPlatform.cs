@@ -824,6 +824,11 @@ internal sealed class IosSystemSettings : SystemSettings
 
     public override bool AnimationsEnabled => !ReduceMotion;
 
+    // Settings > Accessibility > Display & Text Size > Reduce Transparency.
+    public override bool ReduceTransparency => UIKit.UIAccessibility.IsReduceTransparencyEnabled;
+
+    public override bool HighContrast => UIKit.UIAccessibility.DarkerSystemColorsEnabled;
+
     // SF Pro, the iOS UI font, is not available by name ("System Font", hidden families): Helvetica Neue is.
     protected override string UserInterfaceFontFamily => "Helvetica Neue";
 }
