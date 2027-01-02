@@ -840,8 +840,9 @@ Notes:
   (run 44482226959). What Narrator speaks has not been checked.
 - Linux: WPF NT's own managed D-Bus client registers the application with the AT-SPI2 registry, on the SDL3, the
   X11 and the Wayland backend (the bridge is started the same way; on Wayland not yet run with at-spi2-core). Tested in-process over D-Bus and end to end with at-spi2-core and pyatspi (the library Orca uses) under
-  Xvfb. Orca itself has not been
-  tried. Not yet: text attributes (fonts, colours), the Hypertext, Document and Collection interfaces.
+  Xvfb. Orca 46 was run on a small form (X11, Xvfb; its log read, without sound): it reads the label, role and value or
+  state of a text box, combo box, check box, slider and button as Tab reaches them. It does not say the new item when the
+  arrow keys change a combo box. Not yet: text attributes (fonts, colours), the Hypertext, Document and Collection interfaces.
 - Android: verified with `uiautomator dump` and `uiautomator events` (including a live region), and with TalkBack on
   the Android 14 and 16 emulators: a touch puts TalkBack's focus on a WPF button without clicking it, a double tap
   activates it. Automation ids are the nodes' view ids (`resource-id`). Setting text is supported; text navigation is

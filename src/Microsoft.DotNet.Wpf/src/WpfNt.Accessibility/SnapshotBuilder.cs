@@ -481,10 +481,20 @@ internal sealed class SnapshotBuilder
                 break;
         }
 
-        if (type == AutomationControlType.ComboBox && name.Length == 0)
+        if (type == AutomationControlType.ComboBox)
         {
-            // As GTK's combo boxes: unnamed, the combo box is named by its selection.
-            name = node.Value is { Length: > 0 } ? node.Value : (element as ComboBox)?.Text ?? string.Empty;
+            string selected = node.Value is { Length: > 0 } ? node.Value : (element as ComboBox)?.Text ?? string.Empty;
+            if (name.Length == 0)
+            {
+                // As GTK's combo boxes: unnamed, the combo box is named by its selection.
+                name = selected;
+            }
+            else if (element is ComboBox { IsEditable: false })
+            {
+                // Closed, its items are not in the tree, so the selection is its text (Orca reads it after the name).
+                // No NodeFeatures.Text: it is not text to select or edit.
+                node.Text = selected;
+            }
         }
 
         node.Name = name;

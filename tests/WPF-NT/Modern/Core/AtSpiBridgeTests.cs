@@ -300,6 +300,10 @@ public sealed class AtSpiBridgeTests : ModernTest
         var charExtents = f.Registry.Call(user, "org.a11y.atspi.Text", "GetCharacterExtents", "iu", 0, 0u);
         True((int)charExtents[2] > 0 && (int)charExtents[3] > 0, "character extents");
 
+        // A closed combo box: its selection is its text.
+        Equal("Red", (string)f.Registry.Call(color, "org.a11y.atspi.Text", "GetText", "ii", 0, -1)[0]);
+        True(!f.States(color).Contains(State(AtSpiState.Editable)), "a combo box's selection is not editable");
+
         // Cache.
         var items = (List<object>)f.Registry.Call(AtSpiBridge.CachePath, "org.a11y.atspi.Cache", "GetItems")[0];
         True(items.Count > 20, $"cache items: {items.Count}");
@@ -368,6 +372,11 @@ public sealed class AtSpiBridgeTests : ModernTest
         f.Find(open, "list item:Green");
         combo.IsDropDownOpen = false;
         Wait(50);
+
+        // Another item: the text changes.
+        combo.SelectedIndex = 1;
+        f.WaitForEvent("TextChanged:insert:0:" + color);
+        Equal("Green", (string)f.Registry.Call(color, "org.a11y.atspi.Text", "GetText", "ii", 0, -1)[0]);
 
         // Selection.
         string numbers = f.Find(dump, "list box:Numbers");
