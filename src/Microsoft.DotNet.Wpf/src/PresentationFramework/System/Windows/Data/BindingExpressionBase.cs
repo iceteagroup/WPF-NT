@@ -1536,7 +1536,7 @@ namespace System.Windows.Data
                         // recompute expression
                         if (!isASubPropertyChange)
                         {
-                            target.InvalidateProperty(TargetProperty);
+                            target.InvalidateExpressionValue(TargetProperty, this);
                         }
                         else
                         {

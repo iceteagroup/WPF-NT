@@ -1763,7 +1763,7 @@ namespace MS.Internal.Data
 
         private bool IsExtendedTraceEnabled(TraceDataLevel level)
         {
-            if (_host != null)
+            if (TraceData.IsEnabled && _host != null)
             {
                 return TraceData.IsExtendedTraceEnabled(_host.ParentBindingExpression, level);
             }

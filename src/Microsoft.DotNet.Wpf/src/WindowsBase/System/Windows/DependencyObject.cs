@@ -1197,6 +1197,94 @@ namespace System.Windows
                     OperationType.Unknown);
         }
 
+        /// <summary>
+        ///     Invalidates a property because its expression has a new value.
+        /// </summary>
+        /// <remarks>
+        ///     The same as InvalidateProperty, which asks every possible origin of a value again. When the expression is the
+        ///     local value and nothing is applied on top of it, the outcome is known beforehand, and only the expression's
+        ///     value has to be replaced.
+        /// </remarks>
+        internal void InvalidateExpressionValue(DependencyProperty dp, Expression expression)
+        {
+            this.VerifyAccess();
+
+            if (!TryUpdateExpressionValue(dp, expression))
+            {
+                InvalidateProperty(dp);
+            }
+        }
+
+        private bool TryUpdateExpressionValue(DependencyProperty dp, Expression expression)
+        {
+            const FullValueSource LocalExpression = (FullValueSource)BaseValueSourceInternal.Local | FullValueSource.IsExpression;
+
+            // Other types can hold a Freezable, whose clone a storyboard may have put in place of the value.
+            if (!(dp.IsValueType || dp.IsStringType) || dp.ReadOnly || dp.DesignerCoerceValueCallback != null)
+            {
+                return false;
+            }
+
+            // The comparison leaves out a value that is animated, coerced, set with SetCurrentValue or deferred.
+            EntryIndex entryIndex = LookupEntry(dp.GlobalIndex);
+            if (!entryIndex.Found || _effectiveValues[entryIndex.Index].FullValueSource != LocalExpression)
+            {
+                return false;
+            }
+
+            EffectiveValueEntry oldEntry = _effectiveValues[entryIndex.Index];
+            ModifiedValue oldModifiedValue = oldEntry.ModifiedValue;
+            object oldValue = oldModifiedValue.ExpressionValue;
+            if (oldModifiedValue.BaseValue != expression || oldValue == Expression.NoValue)
+            {
+                return false;
+            }
+
+            PropertyMetadata metadata = dp.GetMetadata(DependencyObjectType);
+            if (metadata.CoerceValueCallback != null || (metadata.IsInherited && !IsSelfInheritanceParent))
+            {
+                return false;
+            }
+
+            // CALLBACK
+            object value = expression.GetValue(this, dp);
+            if (value == DependencyProperty.UnsetValue || value == Expression.NoValue || value is DeferredReference || !dp.IsValidValue(value))
+            {
+                return false;
+            }
+
+            // Make sure that the call out did not change the entry
+            entryIndex = CheckEntryIndex(entryIndex, dp.GlobalIndex);
+            if (!entryIndex.Found ||
+                _effectiveValues[entryIndex.Index].FullValueSource != LocalExpression ||
+                _effectiveValues[entryIndex.Index].ModifiedValue != oldModifiedValue)
+            {
+                return false;
+            }
+
+            // The old entry goes to the change notification, so the new one cannot share its storage.
+            EffectiveValueEntry newEntry = new EffectiveValueEntry(dp, BaseValueSourceInternal.Local)
+            {
+                Value = expression
+            };
+            newEntry.SetExpressionValue(value, expression);
+            _effectiveValues[entryIndex.Index] = newEntry;
+
+            if (!Equals(dp, oldValue, value))
+            {
+                NotifyPropertyChange(
+                        new DependencyPropertyChangedEventArgs(
+                                dp,
+                                metadata,
+                                isAValueChange: true,
+                                oldEntry,
+                                newEntry,
+                                OperationType.Unknown));
+            }
+
+            return true;
+        }
+
         //
         //  This method
         //  1. Re-evaluates the effective value for the given property and fires the property changed notification

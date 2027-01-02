@@ -9,6 +9,7 @@ using System.Text;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
+using System.Windows.Media.Animation;
 
 namespace WpfNt.Modern.Tests;
 
@@ -357,6 +358,118 @@ public sealed class BindingEngineTests : ModernTest
         Equal(ExpectedTrace, log.ToString().TrimEnd());
     }
 
+    [Test]
+    public void Change_LeavesWhatLiesOnTopOfTheBinding()
+    {
+        // A new value of a binding that nothing covers is stored directly. Anything on top of it must still have its say.
+        var source = new Number { Value = 1 };
+        var target = new Target();
+        Host(target, 100, 100);
+
+        foreach (DependencyProperty property in new[] { Target.PlainProperty, Target.CoercedProperty, Target.InheritedProperty })
+        {
+            target.Changes.Clear();
+            source.Value = 1;
+            BindingOperations.SetBinding(target, property, new Binding(nameof(Number.Value)) { Source = source });
+            source.Value = 2;
+            source.Value = 2;       // the same value again: no change
+            Equal("0>1 1>2", string.Join(' ', target.Changes.Select(x => $"{x.OldValue}>{x.NewValue}")));
+            target.Changes.Clear();
+
+            source.Value = 200;
+            double expected = property == Target.CoercedProperty ? 100 : 200;
+            Equal(expected, (double)target.GetValue(property));
+            Equal(expected == 100, DependencyPropertyHelper.GetValueSource(target, property).IsCoerced);
+            source.Value = 3;
+            True(!DependencyPropertyHelper.GetValueSource(target, property).IsCoerced);
+
+            // The arguments of an earlier change keep their values.
+            Equal($"2>{expected} {expected}>3", string.Join(' ', target.Changes.Select(x => $"{x.OldValue}>{x.NewValue}")));
+
+            target.SetCurrentValue(property, 50.0);
+            True(DependencyPropertyHelper.GetValueSource(target, property).IsCurrent);
+            source.Value = 4;
+            Equal(4.0, (double)target.GetValue(property));
+            True(!DependencyPropertyHelper.GetValueSource(target, property).IsCurrent);
+
+            target.BeginAnimation(property, new DoubleAnimation(70, 70, TimeSpan.FromMilliseconds(1)));
+            for (int i = 0; i < 100 && (double)target.GetValue(property) != 70; i++)
+            {
+                DoEvents(20);
+            }
+
+            source.Value = 5;
+            Equal(70.0, (double)target.GetValue(property));
+            target.BeginAnimation(property, null);
+            Equal(5.0, (double)target.GetValue(property));
+
+            source.Value = 6;
+            Equal(6.0, (double)target.GetValue(property));
+            True(BindingOperations.GetBindingExpression(target, property) != null);
+            BindingOperations.ClearBinding(target, property);
+            source.Value = 7;
+            Equal(0.0, (double)target.GetValue(property));
+        }
+    }
+
+    [Test]
+    public void Change_ReachesInheritingElements()
+    {
+        var source = new Number { Value = 1 };
+        var child = new Target();
+        var parent = new Target { Child = child };
+        BindingOperations.SetBinding(parent, Target.InheritedProperty, new Binding(nameof(Number.Value)) { Source = source });
+        source.Value = 2;
+        source.Value = 3;
+        Equal(3.0, (double)child.GetValue(Target.InheritedProperty));
+        Equal("0>1 1>2 2>3", string.Join(' ', child.Changes.Select(x => $"{x.OldValue}>{x.NewValue}")));
+        Equal(BaseValueSource.Inherited, DependencyPropertyHelper.GetValueSource(child, Target.InheritedProperty).BaseValueSource);
+    }
+
+    [Test]
+    public void Change_MayReplaceTheBindingItCameFrom()
+    {
+        var source = new Number { Value = 1 };
+        var target = new Target();
+        BindingOperations.SetBinding(target, Target.PlainProperty, new Binding(nameof(Number.Value)) { Source = source });
+        target.Then = () => target.SetValue(Target.PlainProperty, 9.0);
+        source.Value = 2;
+        Equal(9.0, (double)target.GetValue(Target.PlainProperty));
+        True(BindingOperations.GetBindingExpression(target, Target.PlainProperty) == null);
+        source.Value = 3;
+        Equal(9.0, (double)target.GetValue(Target.PlainProperty));
+    }
+
+    [Test]
+    public void DataErrors_AreFoundWhenTheSourceOrTheValueHasThem()
+    {
+        // Sources without INotifyDataErrorInfo skip the look for errors, until there is one.
+        var plain = new Node { A = "a" };
+        var faulty = new FaultyNode { A = "f" };
+        var block = new TextBlock { DataContext = plain };
+        block.SetBinding(TextBlock.TextProperty, new Binding("A"));
+        plain.A = "b";
+        True(!Validation.GetHasError(block));
+        block.DataContext = faulty;
+        True(Validation.GetHasError(block));
+        faulty.A = "g";
+        Equal("g", block.Text);
+        Equal("wrong A", Validation.GetErrors(block)[0].ErrorContent);
+        block.DataContext = plain;
+        True(!Validation.GetHasError(block));
+        plain.A = "c";
+        Equal("c", block.Text);
+
+        // the value itself
+        var outer = new Holder { Value = "x" };
+        block.SetBinding(FrameworkElement.TagProperty, new Binding(nameof(Holder.Value)) { Source = outer });
+        True(!Validation.GetHasError(block));
+        outer.Value = faulty;
+        True(Validation.GetHasError(block));
+        outer.Value = "y";
+        True(!Validation.GetHasError(block));
+    }
+
     // As WPF's engine has it: recorded with WPFNT_BINDING_TRACE before WPF NT changed the engine.
     private const string ExpectedTrace = """
 # attach
@@ -435,6 +548,58 @@ text=
 set second.A=unheard
 handlers=0 0 0
 """;
+
+    public sealed class Number : INotifyPropertyChanged
+    {
+        private double _value;
+
+        public double Value { get => _value; set { _value = value; PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Value))); } }
+
+        public event PropertyChangedEventHandler PropertyChanged;
+    }
+
+    public sealed class Holder : INotifyPropertyChanged
+    {
+        private object _value;
+
+        public object Value { get => _value; set { _value = value; PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Value))); } }
+
+        public event PropertyChangedEventHandler PropertyChanged;
+    }
+
+    public sealed class FaultyNode : INotifyPropertyChanged, INotifyDataErrorInfo
+    {
+        private string _a;
+
+        public string A { get => _a; set { _a = value; PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(A))); } }
+
+        public bool HasErrors => true;
+
+        public System.Collections.IEnumerable GetErrors(string propertyName) => new[] { "wrong " + propertyName };
+
+        public event PropertyChangedEventHandler PropertyChanged;
+
+        public event EventHandler<DataErrorsChangedEventArgs> ErrorsChanged { add { } remove { } }
+    }
+
+    private sealed class Target : Border
+    {
+        public static readonly DependencyProperty PlainProperty = DependencyProperty.Register("Plain", typeof(double), typeof(Target), new PropertyMetadata(0.0, OnChanged));
+        public static readonly DependencyProperty CoercedProperty = DependencyProperty.Register("Coerced", typeof(double), typeof(Target), new PropertyMetadata(0.0, OnChanged, (_, value) => Math.Min((double)value, 100.0)));
+        public static readonly DependencyProperty InheritedProperty = DependencyProperty.Register("Inherited", typeof(double), typeof(Target), new FrameworkPropertyMetadata(0.0, FrameworkPropertyMetadataOptions.Inherits, OnChanged));
+
+        public readonly List<DependencyPropertyChangedEventArgs> Changes = [];
+        public Action Then;
+
+        private static void OnChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        {
+            var target = (Target)d;
+            target.Changes.Add(e);
+            Action then = target.Then;
+            target.Then = null;
+            then?.Invoke();
+        }
+    }
 
     public sealed class Node : INotifyPropertyChanged
     {

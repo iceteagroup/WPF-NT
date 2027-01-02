@@ -1529,6 +1529,10 @@ namespace System.Windows.Data
 
             bool needDataErrorRule = ParentBinding.ValidatesOnDataErrors;
 
+            // nothing to check, and no error to remove
+            if (validationRules == null && !needDataErrorRule && !HasValue(Feature.ValidationError))
+                return;
+
             if (validationRules != null)
             {
                 // these may be needed by several rules, but only compute them once
@@ -2323,7 +2327,17 @@ namespace System.Windows.Data
             if (!ValidatesOnNotifyDataErrors)
                 return;
 
-            UpdateNotifyDataErrors(SourceItem as INotifyDataErrorInfo, SourcePropertyName, value);
+            // nothing that could report errors, now or before
+            INotifyDataErrorInfo indei = SourceItem as INotifyDataErrorInfo;
+            if (indei == null && value is not INotifyDataErrorInfo &&
+                !HasValue(Feature.DataErrorValue) && !HasValue(Feature.NotifyDataErrors))
+            {
+                if (!IsDetached)
+                    IsDataErrorsChangedPending = false;
+                return;
+            }
+
+            UpdateNotifyDataErrors(indei, SourcePropertyName, value);
         }
 
         // fetch errors for the given property
