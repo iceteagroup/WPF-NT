@@ -370,13 +370,21 @@ public sealed class AtSpiBridgeTests : ModernTest
         f.WaitForChildAdded(color);
         var open = f.Dump(color);
         f.Find(open, "list item:Green");
+
+        // The popup's own containers are not in the tree a second time: the focused item is the combo box's.
+        Equal(1, f.Dump(AtSpiBridge.RootPath).Count(n => n.Line.Trim() == "list item:Green"));
         combo.IsDropDownOpen = false;
         Wait(50);
 
-        // Another item: the text changes.
+        // Another item: the text changes as a whole, and is selected as a whole (Orca speaks an inserted text that is selected).
+        const string textInterface = "org.a11y.atspi.Text";
         combo.SelectedIndex = 1;
         f.WaitForEvent("TextChanged:insert:0:" + color);
-        Equal("Green", (string)f.Registry.Call(color, "org.a11y.atspi.Text", "GetText", "ii", 0, -1)[0]);
+        f.WaitForEvent("TextChanged:delete:5:" + color);
+        Equal("Green", (string)f.Registry.Call(color, textInterface, "GetText", "ii", 0, -1)[0]);
+        Equal(1, (int)f.Registry.Call(color, textInterface, "GetNSelections")[0]);
+        var selected = f.Registry.Call(color, textInterface, "GetSelection", "i", 0);
+        Equal((0, 5), ((int)selected[0], (int)selected[1]));
 
         // Selection.
         string numbers = f.Find(dump, "list box:Numbers");

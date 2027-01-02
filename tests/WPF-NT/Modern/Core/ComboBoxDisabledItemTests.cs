@@ -10,7 +10,7 @@ using WpfNt.Platform.Headless;
 
 namespace WpfNt.Modern.Tests;
 
-/// <summary>The keys of a closed <see cref="ComboBox"/> with items that its ItemContainerStyle disables.</summary>
+/// <summary>The keys of a <see cref="ComboBox"/>: closed with items that its ItemContainerStyle disables, and open.</summary>
 public sealed class ComboBoxDisabledItemTests : ModernTest
 {
     public sealed record Entry(string Name, bool Enabled);
@@ -69,6 +69,33 @@ public sealed class ComboBoxDisabledItemTests : ModernTest
         Equal(0, Press(window, combo, Key.Down));
         items[1].Enabled = true;
         Equal(1, Press(window, combo, Key.Down));
+    }
+
+    [Test]
+    public void OpenList_TheKeysMoveTheFocusAndEnterSelects()
+    {
+        // As on Windows: the list opens with the focus on the selected item, the arrow keys move it without selecting, Enter
+        // selects and Escape does not.
+        var combo = new ComboBox { ItemsSource = new[] { "Red", "Green", "Blue" }, SelectedIndex = 1 };
+        HeadlessWindow window = Host(combo, 200, 60);
+        combo.Focus();
+        combo.IsDropDownOpen = true;
+        DoEvents();
+        Equal(1, Focused());
+        Equal(1, Press(window, combo, Key.Down));
+        Equal(2, Focused());
+        Equal(2, Press(window, combo, Key.Enter));
+        True(!combo.IsDropDownOpen, "closed");
+        True(combo.IsKeyboardFocused, "the closed combo box has the focus");
+
+        combo.IsDropDownOpen = true;
+        DoEvents();
+        Equal(2, Press(window, combo, Key.Home));
+        Equal(0, Focused());
+        Equal(2, Press(window, combo, Key.Escape));
+        True(!combo.IsDropDownOpen, "closed");
+
+        int Focused() => Keyboard.FocusedElement is ComboBoxItem item ? combo.ItemContainerGenerator.IndexFromContainer(item) : -1;
     }
 
     public sealed class CheckBoxLike
