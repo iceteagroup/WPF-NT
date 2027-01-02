@@ -335,14 +335,18 @@
    ]
   },
   {
-   "title": "Glass for what floats over the content (Glass.xaml): 1 or 0 (solid surfaces), and its corners.",
+   "title": "What a bar and a panel that float over the content are made of (Floating.xaml; nothing: solid), and their corners.",
    "entries": [
     {
-     "name": "Glass",
-     "type": "sys:Double"
+     "name": "BarMaterial",
+     "type": "SurfaceMaterial"
     },
     {
-     "name": "GlassCornerRadius",
+     "name": "PanelMaterial",
+     "type": "SurfaceMaterial"
+    },
+    {
+     "name": "MaterialCornerRadius",
      "type": "CornerRadius"
     }
    ]

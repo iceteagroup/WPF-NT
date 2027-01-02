@@ -11,29 +11,65 @@ using Color = System.Drawing.Color;
 namespace MS.Internal.WpfNt.Composition
 {
     /// <summary>
-    /// The glass behind a visual's content (<c>Glass.Material</c>, docs/MODERN.md): immutable, made on the UI thread,
+    /// The material behind a visual's content (<c>Nt.Material</c>, docs/MATERIALS.md): immutable, made on the UI thread,
     /// sent to the visual's resource with <see cref="Send"/> and drawn by <see cref="RenderWalker"/>.
     /// </summary>
     internal sealed class GlassState
     {
-        /// <param name="bounds">The pane, in the visual's space.</param>
-        /// <param name="cornerRadius">The radius of its corners.</param>
-        /// <param name="sheet">Whether it is the thicker, more blurred glass of sheets and dialogs.</param>
-        /// <param name="darkness">0 for light glass (dark content) to 1 for dark glass (white content).</param>
-        /// <param name="measured">Gets how bright what is behind the pane is (0 to 1), on the composition thread, whenever that is drawn again; or null.</param>
-        internal GlassState(Rect bounds, double cornerRadius, bool sheet, double darkness, Action<float> measured)
+        private GlassState(Rect bounds, double cornerRadius, GlassStyle style)
         {
             Bounds = bounds;
             CornerRadius = cornerRadius;
-            Measured = measured;
-            Style = StyleOf(sheet, (float)darkness);
+            Style = style;
         }
+
+        /// <summary>A pane that shows what is behind it. Its lengths are in the visual's units.</summary>
+        /// <param name="bounds">The pane, in the visual's space.</param>
+        /// <param name="cornerRadius">The radius of its corners.</param>
+        /// <param name="blur">The blur of what is behind it.</param>
+        /// <param name="refraction">How far its edge bends that.</param>
+        /// <param name="edgeWidth">The width of that edge.</param>
+        /// <param name="highlight">The strength of the light on the rim.</param>
+        /// <param name="saturation">The saturation of what is behind it.</param>
+        /// <param name="tint">The color over it.</param>
+        /// <param name="measured">Gets how bright what is behind the pane is (0 to 1), on the composition thread, whenever that is drawn again; or null.</param>
+        internal static GlassState Glass(Rect bounds, double cornerRadius, double blur, double refraction, double edgeWidth, double highlight, double saturation, System.Windows.Media.Color tint, Action<float> measured) =>
+            new(bounds, cornerRadius, new GlassStyle
+            {
+                BlurRadius = (float)blur,
+                Refraction = (float)refraction,
+                EdgeWidth = (float)edgeWidth,
+                Highlight = (float)highlight,
+                Saturation = (float)saturation,
+                Tint = Color.FromArgb(tint.A, tint.R, tint.G, tint.B),
+            })
+            {
+                Measured = measured,
+            };
+
+        /// <summary>A plate of metal.</summary>
+        internal static GlassState Metal(Rect bounds, double cornerRadius, System.Windows.Media.Color color, bool polished, double highlight) =>
+            new(bounds, cornerRadius, new GlassStyle { Tint = Color.FromArgb(255, color.R, color.G, color.B), BlurRadius = 0, ShadowRadius = MetalPainter.Margin / 3 })
+            {
+                IsMetal = true,
+                IsPolished = polished,
+                MetalHighlight = (float)highlight,
+            };
+
+        internal static bool IsDarkMetal(System.Windows.Media.Color color) => MetalPainter.IsDark(Color.FromArgb(255, color.R, color.G, color.B));
+
+        /// <summary>Gets whether it is metal, of the color of <see cref="Style"/>'s tint, and not glass.</summary>
+        internal bool IsMetal { get; private init; }
+
+        internal bool IsPolished { get; private init; }
+
+        internal float MetalHighlight { get; private init; }
 
         internal Rect Bounds { get; }
 
         internal double CornerRadius { get; }
 
-        internal Action<float> Measured { get; }
+        internal Action<float> Measured { get; private init; }
 
         /// <summary>How SDM draws the glass, in the visual's units.</summary>
         internal GlassStyle Style { get; }
@@ -54,23 +90,6 @@ namespace MS.Internal.WpfNt.Composition
             ShadowOffset = new(Style.ShadowOffset.X * scale, Style.ShadowOffset.Y * scale),
             ShadowColor = shadow ? Style.ShadowColor : Color.Empty,
         };
-
-        // The looks of MAUI-NT's glass (MauiNt.Sdm/SdmPlatform.cs), so that both toolkits show the same.
-        private static GlassStyle StyleOf(bool sheet, float darkness)
-        {
-            GlassStyle style = GlassStyle.Light;
-            if (sheet)
-            {
-                style.BlurRadius = 12;
-            }
-
-            Color light = sheet ? Color.FromArgb(188, 250, 251, 255) : style.Tint;
-            Color dark = sheet ? Color.FromArgb(178, 36, 38, 46) : GlassStyle.Dark.Tint;
-            float t = Math.Clamp(darkness, 0, 1);
-            int Mix(int a, int b) => (int)MathF.Round(a + ((b - a) * t));
-            style.Tint = Color.FromArgb(Mix(light.A, dark.A), Mix(light.R, dark.R), Mix(light.G, dark.G), Mix(light.B, dark.B));
-            return style;
-        }
 
         /// <summary>The command that gives a visual's resource its glass (not one of milcore's).</summary>
         internal const MILCMD Command = (MILCMD)0x4e540001;

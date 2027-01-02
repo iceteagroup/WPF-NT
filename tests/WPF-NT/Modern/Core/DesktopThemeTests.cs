@@ -136,7 +136,7 @@ public sealed class DesktopThemeTests : ModernTest
         ("SwitchStyle", typeof(CheckBox)), ("DisplayTextBlockStyle", typeof(TextBlock)), ("TitleLargeTextBlockStyle", typeof(TextBlock)),
         ("TitleTextBlockStyle", typeof(TextBlock)), ("SubtitleTextBlockStyle", typeof(TextBlock)), ("BodyTextBlockStyle", typeof(TextBlock)),
         ("BodyStrongTextBlockStyle", typeof(TextBlock)), ("CaptionTextBlockStyle", typeof(TextBlock)),
-        ("GlassBarStyle", typeof(Border)), ("GlassSheetStyle", typeof(Border)), ("GlassButtonStyle", typeof(Button)),
+        ("FloatingBarStyle", typeof(Border)), ("FloatingPanelStyle", typeof(Border)), ("FloatingButtonStyle", typeof(Button)),
     };
 
     /// <summary>

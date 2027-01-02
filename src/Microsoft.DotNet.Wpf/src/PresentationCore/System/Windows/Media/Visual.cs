@@ -5348,7 +5348,7 @@ namespace System.Windows.Media
         private static readonly UncommonField<Brush> OpacityMaskField = new UncommonField<Brush>();
         private static readonly UncommonField<EdgeMode> EdgeModeField = new UncommonField<EdgeMode>();
 
-        // WPF NT: the glass behind the content (WpfNt.Windows.Controls.Glass), and whether a channel has had one.
+        // WPF NT: the material behind the content (System.Windows.Controls.Nt), and whether a channel has had one.
         private static readonly UncommonField<MS.Internal.WpfNt.Composition.GlassState> GlassField = new UncommonField<MS.Internal.WpfNt.Composition.GlassState>();
         private static readonly UncommonField<bool> GlassSentField = new UncommonField<bool>();
 

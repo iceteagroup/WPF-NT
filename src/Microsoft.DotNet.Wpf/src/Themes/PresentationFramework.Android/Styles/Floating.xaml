@@ -1,42 +1,40 @@
 <!-- Copyright (c) Ice Tea Group LLC. Licensed under the MIT license. -->
 <!--
-  Glass for what floats over the content (docs/themes/README.md, "Glass"): the common styles GlassBarStyle and
-  GlassSheetStyle (Border) and GlassButtonStyle. Material 3 has no glass: solid surfaces.
+  What floats over the content (docs/MATERIALS.md): the common styles FloatingBarStyle and
+  FloatingPanelStyle (Border) and FloatingButtonStyle. Solid surfaces, until an
+  application adds Nt.BarMaterial and Nt.PanelMaterial.
 -->
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                    xmlns:sys="clr-namespace:System;assembly=System.Runtime"
-                    xmlns:nt="clr-namespace:WpfNt.Windows.Controls;assembly=PresentationFramework">
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
 
-  <!-- 1: glass; 0: the same controls are solid surfaces. -->
-  <sys:Double x:Key="Nt.Glass">0</sys:Double>
-  <CornerRadius x:Key="Nt.GlassCornerRadius">16</CornerRadius>
+  <CornerRadius x:Key="Nt.MaterialCornerRadius">16</CornerRadius>
 
   <!-- A toolbar of buttons, a panel with text. -->
-  <Style x:Key="GlassBarStyle" TargetType="{x:Type Border}">
-    <Setter Property="nt:Glass.Material" Value="Bar" />
-    <Setter Property="nt:Glass.SolidForeground" Value="{DynamicResource Material.OnSurfaceBrush}" />
-    <Setter Property="TextElement.Foreground" Value="{DynamicResource Nt.GlassForeground}" />
+  <Style x:Key="FloatingBarStyle" TargetType="{x:Type Border}">
+    <Setter Property="Nt.Material" Value="{DynamicResource Nt.BarMaterial}" />
+    <Setter Property="Nt.SolidForeground" Value="{DynamicResource Material.OnSurfaceBrush}" />
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource Nt.MaterialForeground}" />
     <Setter Property="Background" Value="{DynamicResource Material.SurfaceContainerHighBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource Material.OutlineVariantBrush}" />
     <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="CornerRadius" Value="{DynamicResource Nt.GlassCornerRadius}" />
+    <Setter Property="CornerRadius" Value="{DynamicResource Nt.MaterialCornerRadius}" />
     <Setter Property="Padding" Value="3" />
   </Style>
 
-  <Style x:Key="GlassSheetStyle" TargetType="{x:Type Border}" BasedOn="{StaticResource GlassBarStyle}">
-    <Setter Property="nt:Glass.Material" Value="Sheet" />
+  <Style x:Key="FloatingPanelStyle" TargetType="{x:Type Border}" BasedOn="{StaticResource FloatingBarStyle}">
+    <Setter Property="Nt.Material" Value="{DynamicResource Nt.PanelMaterial}" />
     <Setter Property="Padding" Value="16" />
   </Style>
 
-  <!-- A button that floats on its own. On a glass bar, use SubtleButtonStyle with the foreground Nt.GlassForeground. -->
-  <Style x:Key="GlassButtonStyle" TargetType="{x:Type ButtonBase}">
-    <Setter Property="nt:Glass.Material" Value="Bar" />
-    <Setter Property="nt:Glass.SolidForeground" Value="{DynamicResource Material.OnSurfaceBrush}" />
+  <!-- A button that floats on its own. On a bar, use SubtleButtonStyle with the foreground Nt.MaterialForeground. -->
+  <Style x:Key="FloatingButtonStyle" TargetType="{x:Type ButtonBase}">
+    <Setter Property="Nt.Material" Value="{DynamicResource Nt.BarMaterial}" />
+    <Setter Property="Nt.SolidForeground" Value="{DynamicResource Material.OnSurfaceBrush}" />
     <Setter Property="Background" Value="{DynamicResource Material.SurfaceContainerHighBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource Material.OutlineVariantBrush}" />
     <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="Border.CornerRadius" Value="{DynamicResource Nt.GlassCornerRadius}" />
+    <Setter Property="Border.CornerRadius" Value="{DynamicResource Nt.MaterialCornerRadius}" />
     <Setter Property="Padding" Value="12,8,12,8" />
     <Setter Property="MinHeight" Value="48" />
     <Setter Property="MinWidth" Value="48" />
@@ -47,9 +45,9 @@
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="{x:Type ButtonBase}">
-          <Border x:Name="Pane" nt:Glass.Material="{TemplateBinding nt:Glass.Material}" nt:Glass.Appearance="{TemplateBinding nt:Glass.Appearance}" nt:Glass.SolidForeground="{TemplateBinding nt:Glass.SolidForeground}" TextElement.Foreground="{DynamicResource Nt.GlassForeground}" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding Border.CornerRadius}">
+          <Border x:Name="Pane" Nt.Material="{TemplateBinding Nt.Material}" Nt.SolidForeground="{TemplateBinding Nt.SolidForeground}" TextElement.Foreground="{DynamicResource Nt.MaterialForeground}" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding Border.CornerRadius}">
             <Grid>
-              <Border x:Name="State" Background="{DynamicResource Nt.GlassForeground}" CornerRadius="{TemplateBinding Border.CornerRadius}" Opacity="0" />
+              <Border x:Name="State" Background="{DynamicResource Nt.MaterialForeground}" CornerRadius="{TemplateBinding Border.CornerRadius}" Opacity="0" />
               <ContentPresenter x:Name="Content" Margin="{TemplateBinding Padding}" RecognizesAccessKey="True" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
             </Grid>
           </Border>

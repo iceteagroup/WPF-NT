@@ -11,12 +11,11 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using WpfNt.Platform.Headless;
 using WpfNt.Platform.Windowing;
-using WpfNt.Windows.Controls;
 
 namespace WpfNt.Modern.Tests;
 
-/// <summary>Glass (<see cref="Glass"/>): what it shows, when it is light, dark or solid, and that partial frames equal whole ones.</summary>
-public sealed class GlassTests : ModernTest
+/// <summary>Materials (<see cref="Nt"/>): what they show, when they are light, dark or solid, and that partial frames equal whole ones.</summary>
+public sealed class MaterialTests : ModernTest
 {
     private static readonly Type WindowTarget = typeof(Visual).Assembly.GetType("MS.Internal.WpfNt.Composition.Resources.WindowRenderTargetResource", throwOnError: true)!;
 
@@ -49,7 +48,7 @@ public sealed class GlassTests : ModernTest
         return element;
     }
 
-    private static Border Bar(UIElement child, string style = "GlassBarStyle")
+    private static Border Bar(UIElement child, string style = "FloatingBarStyle")
     {
         Border bar = Styled(new Border { Child = child, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(0, 0, 0, 24) }, style);
         return bar;
@@ -58,7 +57,7 @@ public sealed class GlassTests : ModernTest
     private static Button IconButton(string text)
     {
         Button button = Styled(new Button { Content = text, FontFamily = TestFonts.DejaVuSans }, "SubtleButtonStyle");
-        button.SetResourceReference(Control.ForegroundProperty, Glass.ForegroundResource);
+        button.SetResourceReference(Control.ForegroundProperty, Nt.MaterialForegroundResource);
         return button;
     }
 
@@ -82,7 +81,7 @@ public sealed class GlassTests : ModernTest
         {
             Border bar = Bar(new Border { Width = 200, Height = 50 });
             HeadlessWindow window = Show(new Grid { Background = Stripes(Colors.Black, Colors.White), Children = { bar } });
-            True(Glass.GetIsActive(bar));
+            True(Nt.GetIsMaterialActive(bar));
             Point center = PointIn(bar, new Point(bar.ActualWidth / 2, bar.ActualHeight / 2));
             int x = (int)center.X, y = (int)center.Y;
             Equal(255.0, Spread(window, 4, 60, 40));
@@ -96,7 +95,7 @@ public sealed class GlassTests : ModernTest
             bar.Background = Brushes.Red;
             DoEvents(30);
             Equal(Colors.Red, PixelAt(window, x, y));
-            True(!Glass.GetIsActive(bar) && !bar.Resources.Contains(Glass.ForegroundResource));
+            True(!Nt.GetIsMaterialActive(bar) && !bar.Resources.Contains(Nt.MaterialForegroundResource));
         }
         finally
         {
@@ -111,20 +110,20 @@ public sealed class GlassTests : ModernTest
         try
         {
             var text = new TextBlock { Text = "Edit", Margin = new Thickness(16, 8, 16, 8) };
-            Border bar = Bar(text), sheet = Bar(new TextBlock { Text = "Info" }, "GlassSheetStyle");
+            Border bar = Bar(text), sheet = Bar(new TextBlock { Text = "Info" }, "FloatingPanelStyle");
             sheet.VerticalAlignment = VerticalAlignment.Top;
             var page = new Grid { Background = Brushes.White, Children = { bar, sheet } };
             Show(page);
-            True(!Glass.GetIsDark(bar) && !Glass.GetIsDark(sheet));
+            True(!Nt.GetIsMaterialDark(bar) && !Nt.GetIsMaterialDark(sheet));
             Equal(Brushes.Black, text.Foreground);
 
             void Behind(byte gray, bool dark)
             {
                 page.Background = new SolidColorBrush(Color.FromRgb(gray, gray, gray));
                 DoEvents(260);
-                Equal(dark, Glass.GetIsDark(bar));
+                Equal(dark, Nt.GetIsMaterialDark(bar));
                 Equal(dark ? Brushes.White : Brushes.Black, text.Foreground);
-                True(!Glass.GetIsDark(sheet), "a sheet follows the theme");
+                True(!Nt.GetIsMaterialDark(sheet), "a sheet follows the theme");
             }
 
             Behind(20, true);
@@ -132,13 +131,13 @@ public sealed class GlassTests : ModernTest
             Behind(200, false);
             Behind(110, false);
 
-            Glass.SetAppearance(bar, GlassAppearance.Dark);
-            True(Glass.GetIsDark(bar));
-            Glass.SetAppearance(bar, GlassAppearance.Automatic);
+            bar.Material = new GlassMaterial { Appearance = MaterialAppearance.Dark };
+            True(Nt.GetIsMaterialDark(bar));
+            bar.ClearValue(Nt.MaterialProperty);
 
             _window.ThemeMode = (ThemeMode)new ThemeModeConverter().ConvertFromInvariantString("iOS.Dark");
             DoEvents(60);
-            True(Glass.GetIsDark(sheet), "the sheet in the dark theme");
+            True(Nt.GetIsMaterialDark(sheet), "the sheet in the dark theme");
         }
         finally
         {
@@ -146,7 +145,7 @@ public sealed class GlassTests : ModernTest
         }
     }
 
-    /// <summary>Reduced transparency, <see cref="Glass.PreferSolid"/> and a theme without glass give the same views as solid surfaces.</summary>
+    /// <summary>Reduced transparency, <see cref="Nt.PreferSolid"/> and a theme without a material give the same views as solid surfaces.</summary>
     [Test]
     public void GlassIsSolidWhereItShouldBe()
     {
@@ -160,30 +159,30 @@ public sealed class GlassTests : ModernTest
             void Solid(string why)
             {
                 DoEvents(40);
-                True(!Glass.GetIsActive(bar), why);
+                True(!Nt.GetIsMaterialActive(bar), why);
                 Equal(((SolidColorBrush)bar.Background).Color, Surface());
-                True(ReferenceEquals(text.Foreground, Glass.GetSolidForeground(bar)), why);
+                True(ReferenceEquals(text.Foreground, Nt.GetSolidForeground(bar)), why);
             }
 
-            True(Glass.GetIsActive(bar));
+            True(Nt.GetIsMaterialActive(bar));
             Settings.SetReduceTransparency(true);
             Solid("reduced transparency");
             Settings.SetReduceTransparency(false);
             DoEvents(40);
-            True(Glass.GetIsActive(bar));
-            Glass.PreferSolid = true;
+            True(Nt.GetIsMaterialActive(bar));
+            Nt.PreferSolid = true;
             Solid("PreferSolid");
-            Glass.PreferSolid = false;
+            Nt.PreferSolid = false;
             _window.ThemeMode = (ThemeMode)new ThemeModeConverter().ConvertFromInvariantString("Bootstrap.Dark");
             Solid("a theme without glass");
             _window.ThemeMode = (ThemeMode)new ThemeModeConverter().ConvertFromInvariantString("iOS.Dark");
             DoEvents(40);
-            True(Glass.GetIsActive(bar));
+            True(Nt.GetIsMaterialActive(bar));
         }
         finally
         {
             Settings.SetReduceTransparency(false);
-            Glass.PreferSolid = false;
+            Nt.PreferSolid = false;
             Close();
         }
     }
@@ -215,7 +214,7 @@ public sealed class GlassTests : ModernTest
                 {
                     var row = new Border { Height = 24, Background = new SolidColorBrush(Color.FromRgb((byte)(i * 37), (byte)(i * 11), (byte)(255 - (i * 5)))), Child = new TextBlock { Text = $"Row {i}", FontFamily = TestFonts.DejaVuSans } };
                     rows.Children.Add(glassEvery > 0 && i % glassEvery == 1
-                        ? new Grid { Children = { row, Styled(new Border { Width = 90, Height = 18, HorizontalAlignment = HorizontalAlignment.Right }, "GlassBarStyle") } }
+                        ? new Grid { Children = { row, Styled(new Border { Width = 90, Height = 18, HorizontalAlignment = HorizontalAlignment.Right }, "FloatingBarStyle") } }
                         : row);
                 }
 
@@ -224,10 +223,10 @@ public sealed class GlassTests : ModernTest
 
             StackPanel rows = Rows(60), inSheet = Rows(40), withGlass = Rows(40, 5);
             var list = new ScrollViewer { Content = rows, VerticalScrollBarVisibility = ScrollBarVisibility.Hidden };
-            Button first = IconButton("One"), second = Styled(new Button { Content = "Two", FontFamily = TestFonts.DejaVuSans }, "GlassButtonStyle");
+            Button first = IconButton("One"), second = Styled(new Button { Content = "Two", FontFamily = TestFonts.DejaVuSans }, "FloatingButtonStyle");
             Border bar = Bar(new StackPanel { Orientation = Orientation.Horizontal, Children = { first, second } });
             var sheetList = new ScrollViewer { Height = 110, Width = 120, Content = inSheet, VerticalScrollBarVisibility = ScrollBarVisibility.Hidden };
-            Border sheet = Bar(sheetList, "GlassSheetStyle");
+            Border sheet = Bar(sheetList, "FloatingPanelStyle");
             sheet.VerticalAlignment = VerticalAlignment.Top;
             sheet.HorizontalAlignment = HorizontalAlignment.Left;
             sheet.Margin = new Thickness(20);
@@ -280,6 +279,62 @@ public sealed class GlassTests : ModernTest
         }
     }
 
+    /// <summary>A material set on a border, a panel and a control, in every theme and from XAML without a prefix.</summary>
+    [Test]
+    public void MaterialIsForEveryElement()
+    {
+        try
+        {
+            var page = (Grid)System.Windows.Markup.XamlReader.Parse("""
+                <Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" Background="SteelBlue">
+                  <Border Nt.Material="Glass" Width="120" Height="40" HorizontalAlignment="Left" VerticalAlignment="Top"><TextBlock Text="A" /></Border>
+                  <StackPanel Width="120" Height="40" HorizontalAlignment="Right" VerticalAlignment="Top" Nt.CornerRadius="12">
+                    <Nt.Material><AcrylicMaterial Blur="12" Tint="#8000FF00" /></Nt.Material>
+                  </StackPanel>
+                  <Button Nt.Material="Metal" Content="B" Width="120" Height="40" HorizontalAlignment="Left" VerticalAlignment="Bottom" />
+                  <ContentControl Nt.Material="FrostedGlass" Width="120" Height="40" HorizontalAlignment="Right" VerticalAlignment="Bottom" />
+                </Grid>
+                """);
+            HeadlessWindow window = Show(page, "Light");
+            var border = (Border)page.Children[0];
+            var panel = (StackPanel)page.Children[1];
+            var button = (Button)page.Children[2];
+            var content = (ContentControl)page.Children[3];
+            True(border.Material is GlassMaterial && panel.Material is AcrylicMaterial { Blur: 12 } && button.Material is MetalMaterial && content.Material is FrostedGlassMaterial { Blur: 8 });
+            True(Nt.GetIsMaterialActive(border) && Nt.GetIsMaterialActive(panel) && Nt.GetIsMaterialActive(content));
+            Color At(FrameworkElement element)
+            {
+                DoEvents(40);
+                Point point = PointIn(element, new Point(20, 20));
+                return PixelAt(window, (int)point.X, (int)point.Y);
+            }
+
+            True(At(panel).G > At(panel).B, $"green acrylic {At(panel)}");
+            Color metal = At(button);
+            True(Math.Abs(metal.R - metal.B) < 30 && metal.R > 150, $"steel {metal}");
+            Color frosted = At(content);
+            True(frosted.R > Colors.SteelBlue.R + 40, $"frosted {frosted}");
+
+            // A changed property shows, and the text on it changes with its color.
+            ((MetalMaterial)button.Material).Color = Colors.DarkSlateGray;
+            True(At(button).R < 120, $"dark metal {At(button)}");
+            Equal(Brushes.White, button.Foreground);
+            button.Material = null;
+            True(button.Foreground != Brushes.White);
+            True(At(button).R > 180, $"its own background {At(button)}");
+            page.Background = Brushes.Black;
+            DoEvents(260);
+            Equal(Brushes.White, ((TextBlock)border.Child).Foreground);
+            border.Material = null;
+            True(((TextBlock)border.Child).Foreground != Brushes.White && !Nt.GetIsMaterialActive(border));
+            Snapshot(window, "Materials", "Light");
+        }
+        finally
+        {
+            Close();
+        }
+    }
+
     /// <summary>A RenderTargetBitmap shows the glass too, over what is behind it in the picture.</summary>
     [Test]
     public void RenderTargetBitmapHasGlass()
@@ -319,13 +374,13 @@ public sealed class GlassTests : ModernTest
                         lines.Children.Add(new TextBlock { Text = "Liquid glass over text", FontSize = 22, FontWeight = FontWeights.Bold, FontFamily = TestFonts.DejaVuSans, Foreground = column == 0 ? Brushes.DarkSlateBlue : Brushes.Gold, Margin = new Thickness(8, 4, 0, 4) });
                     }
 
-                    Border sheet = Bar(new StackPanel { Children = { new TextBlock { Text = "Panel", FontSize = 18, FontFamily = TestFonts.DejaVuSans }, new TextBlock { Text = "Thicker glass for text", FontFamily = TestFonts.DejaVuSans } } }, "GlassSheetStyle");
+                    Border sheet = Bar(new StackPanel { Children = { new TextBlock { Text = "Panel", FontSize = 18, FontFamily = TestFonts.DejaVuSans }, new TextBlock { Text = "Thicker glass for text", FontFamily = TestFonts.DejaVuSans } } }, "FloatingPanelStyle");
                     sheet.VerticalAlignment = VerticalAlignment.Top;
                     sheet.Margin = new Thickness(0, 24, 0, 0);
                     Border bar = Bar(new StackPanel { Orientation = Orientation.Horizontal, Children = { IconButton("Cut"), IconButton("Copy"), IconButton("Paste") } });
                     bar.HorizontalAlignment = HorizontalAlignment.Left;
                     bar.Margin = new Thickness(16, 0, 0, 24);
-                    Button button = Styled(new Button { Content = "Share", FontFamily = TestFonts.DejaVuSans, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(0, 0, 16, 24) }, "GlassButtonStyle");
+                    Button button = Styled(new Button { Content = "Share", FontFamily = TestFonts.DejaVuSans, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(0, 0, 16, 24) }, "FloatingButtonStyle");
                     var half = new Grid { Background = behind, Children = { lines, sheet, bar, button } };
                     Grid.SetColumn(half, column);
                     return half;

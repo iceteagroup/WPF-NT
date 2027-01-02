@@ -122,7 +122,7 @@ namespace MS.Internal.WpfNt.Composition.Resources
         /// <summary>Gets the opacity mask (<c>UIElement.OpacityMask</c>), or null.</summary>
         internal BrushResource AlphaMask { get; private set; }
 
-        /// <summary>Gets the glass behind the content (<c>Glass.Material</c>), or null.</summary>
+        /// <summary>Gets the material behind the content (<c>Nt.Material</c>), or null.</summary>
         internal GlassState Glass { get; private set; }
 
         /// <summary>The glass as the last window frame drew it, while what is behind it does not change (<see cref="DirtyRegions"/>).</summary>
