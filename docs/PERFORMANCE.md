@@ -483,6 +483,32 @@ With 100,000 bindings (`--bindings`, other sources and elements, not comparable 
 the Windows runner) to 2.4. Creating bindings to converted and to dependency properties did not get faster there
 (4.7 and 4.5 to 5.7 and 5.6, two repetitions).
 
+### The short way for simple bindings
+
+After these changes a third of an update went into `InvalidateProperty`, which asks every possible origin of a value
+again, and an eighth into the look for data errors, though most bindings have neither a competing value nor errors.
+
+- `DependencyObject.InvalidateExpressionValue` stores the binding's value directly when the binding is the local value
+  and nothing is on top of it: no animation, coercion, `SetCurrentValue` or deferred value, and a property that holds a
+  string or a value type (others can hold a `Freezable`, which a storyboard may have replaced by a clone). Validation
+  callbacks and change notifications happen as before, in the same order. Everything else takes the old way.
+- A source and a value without `INotifyDataErrorInfo`, and a binding without validation rules, skip the look for errors
+  unless there is one to remove.
+
+Microseconds per binding (same machine; the better of two rounds), with Avalonia's compiled bindings beside it:
+
+| | 1,000 before | after | Avalonia | 10,000 before | after | Avalonia |
+|---|---|---|---|---|---|---|
+| update a string | 0.37 | 0.25 | 0.20 | 0.38 | 0.33 | 0.40 |
+| update a number | 0.41 | 0.27 | 0.25 | 0.41 | 0.33 | 0.42 |
+| update, with conversion | 0.42 | 0.31 | 0.25 | 0.44 | 0.36 | 0.42 |
+| update the last of three levels | 0.48 | 0.32 | 0.33 | 0.56 | 0.46 | 0.51 |
+| update one object that all bind to | 0.30 | 0.21 | 0.15 | 0.27 | 0.24 | 0.31 |
+
+Allocations, creating and detaching did not change. The engine before and after made the same calls with the same values
+in 3,692 random scenarios (bindings of all kinds and modes with converters, validation, styles, triggers, coercion and
+changes from within callbacks).
+
 Measure with `WpfNt.Perf --bindings [--counts 1000,10000,100000] [--repetitions n] [--out folder] [--label name]
 [scenario...]` (tests/WPF-NT/Perf/Runner; `Reference` is the same for Microsoft's WPF, on Windows). It reports time,
 processor time, allocated and kept bytes and collections; only the `window-update` scenarios include layout, which
