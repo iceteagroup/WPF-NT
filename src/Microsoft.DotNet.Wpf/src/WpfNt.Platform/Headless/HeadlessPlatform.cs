@@ -177,6 +177,21 @@ public sealed class HeadlessSystemSettings : SystemSettings
     /// <inheritdoc/>
     public override bool AnimationsEnabled => !_reduceMotion;
 
+    private bool _reduceTransparency;
+
+    /// <summary>Gets whether the user asked for solid surfaces (false).</summary>
+    public override bool ReduceTransparency => _reduceTransparency;
+
+    /// <summary>Sets <see cref="ReduceTransparency"/>.</summary>
+    public void SetReduceTransparency(bool value)
+    {
+        if (_reduceTransparency != value)
+        {
+            _reduceTransparency = value;
+            OnChanged();
+        }
+    }
+
     /// <summary>Sets <see cref="ReduceMotion"/>.</summary>
     public void SetReduceMotion(bool value)
     {

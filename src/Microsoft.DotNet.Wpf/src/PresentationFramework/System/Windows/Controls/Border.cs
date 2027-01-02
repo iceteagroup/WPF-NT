@@ -380,6 +380,12 @@ namespace System.Windows.Controls
         /// </summary>
         protected override void OnRender(DrawingContext dc)
         {           
+            // WPF NT: glass in place of the background and border (WpfNt.Windows.Controls.Glass).
+            if (WpfNt.Windows.Controls.Glass.Render(this, dc))
+            {
+                return;
+            }
+
             bool useLayoutRounding = this.UseLayoutRounding;
             DpiScale dpi = GetDpi();
 

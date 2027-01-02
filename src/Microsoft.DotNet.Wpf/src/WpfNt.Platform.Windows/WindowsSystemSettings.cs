@@ -58,6 +58,9 @@ internal sealed unsafe class WindowsSystemSettings : SystemSettings
         }
     }
 
+    // Settings > Personalization > Colors > Transparency effects.
+    public override bool ReduceTransparency => Win32.ReadUserDword(PersonalizeKey, "EnableTransparency") == 0;
+
     public override bool PrefersDarkTheme => Win32.ReadUserDword(PersonalizeKey, "AppsUseLightTheme") == 0;
 
     public override Rgb? AccentColor => Win32.ReadUserDword(DwmKey, "AccentColor") is uint abgr ? FromAbgr(abgr) : null;

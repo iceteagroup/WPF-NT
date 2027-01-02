@@ -36,7 +36,8 @@ foreach($themeColor in $themeColors)
             xmlns:theme="clr-namespace:Microsoft.Windows.Themes"
             xmlns:ms="clr-namespace:MS.Internal;assembly=PresentationFramework"
             xmlns:standard="clr-namespace:Standard;assembly=PresentationFramework"
-            xmlns:base="clr-namespace:System.Windows;assembly=WindowsBase">
+            xmlns:base="clr-namespace:System.Windows;assembly=WindowsBase"
+            xmlns:nt="clr-namespace:WpfNt.Windows.Controls;assembly=PresentationFramework">
         </ResourceDictionary>'
                         
     foreach ($file in Get-ChildItem $resouceFilesDir -Filter "*.xaml") {

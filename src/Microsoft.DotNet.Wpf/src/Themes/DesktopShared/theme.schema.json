@@ -2256,6 +2256,21 @@
               "pattern": "^\\s*-?(\\d+(\\.\\d*)?|\\.\\d+)(\\s*,\\s*-?(\\d+(\\.\\d*)?|\\.\\d+)){0,3}\\s*$"
             }
           ]
+        },
+        "Glass": {
+          "type": "number",
+          "minimum": 0
+        },
+        "GlassCornerRadius": {
+          "oneOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string",
+              "pattern": "^\\s*-?(\\d+(\\.\\d*)?|\\.\\d+)(\\s*,\\s*-?(\\d+(\\.\\d*)?|\\.\\d+)){0,3}\\s*$"
+            }
+          ]
         }
       },
       "description": "Fonts, the type scale (pixels), corner radii, the focus ring, sizes and paddings."

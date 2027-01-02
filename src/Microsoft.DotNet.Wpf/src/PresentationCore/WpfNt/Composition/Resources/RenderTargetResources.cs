@@ -89,7 +89,7 @@ namespace MS.Internal.WpfNt.Composition.Resources
             }
 
             RenderSurface surface = _target.Surface;
-            var walker = new RenderWalker(surface);
+            var walker = new RenderWalker(surface) { Glass = new GlassScene(Root, surface.Width, surface.Height, 0) };
             walker.RenderVisual(Root, Matrix.Identity, 1.0);
         }
 
@@ -350,7 +350,7 @@ namespace MS.Internal.WpfNt.Composition.Resources
             _lastClear = ClearColor;
             uint clear = ColorConversion.ToPremultipliedBgra(ClearColor, 1.0);
             _renderSurface.Clip = null;
-            var walker = new RenderWalker(_renderSurface) { Multisample3D = true, TrackUses = true, IgnoreAlphaOf = WindowVisual, Caches = _regions.Caches };
+            var walker = new RenderWalker(_renderSurface) { Multisample3D = true, TrackUses = true, IgnoreAlphaOf = WindowVisual, Caches = _regions.Caches, Glass = new GlassScene(Root, _width, _height, clear) { IsWindow = true } };
             System.Collections.Generic.List<System.Drawing.Rectangle> damage = null;
             bool scrolls = false;
             if (Root is not null)
@@ -481,7 +481,7 @@ namespace MS.Internal.WpfNt.Composition.Resources
                         System.Threading.Tasks.Parallel.For(0, count, new System.Threading.Tasks.ParallelOptions { MaxDegreeOfParallelism = count }, i =>
                         {
                             int top = dirty.Top + (int)((long)dirty.Height * i / count), bottom = dirty.Top + (int)((long)dirty.Height * (i + 1) / count);
-                            var bandWalker = new RenderWalker(surfaces[i], walker) { Multisample3D = true, TrackUses = true, IgnoreAlphaOf = windowVisual, Caches = caches, Shared = shared };
+                            var bandWalker = new RenderWalker(surfaces[i], walker) { Multisample3D = true, TrackUses = true, IgnoreAlphaOf = windowVisual, Caches = caches, Shared = shared, Glass = walker.Glass };
                             bands[i] = DrawRectangle(surfaces[i], bandWalker, root, System.Drawing.Rectangle.FromLTRB(dirty.Left, top, dirty.Right, bottom), clear);
                         });
 
@@ -731,6 +731,7 @@ namespace MS.Internal.WpfNt.Composition.Resources
                     TrackUses = true,
                     IgnoreAlphaOf = WindowVisual,
                     Caches = _regions.Caches,
+                    Glass = new GlassScene(Root, _width, _height, clear),
                     ShiftParent = layer.Parent,
                     ShiftBy = new Matrix(1, 0, 0, 1, shift.X, shift.Y),
                     ShiftStatic = layer.Static,
@@ -852,7 +853,7 @@ namespace MS.Internal.WpfNt.Composition.Resources
                 RenderSurface surface = surfaces[i];
                 surface.Clip = null;
                 surface.Clip = surface.IntersectClip(DirtyRegions.Polygon(new System.Drawing.Rectangle(0, top, width, bottom - top)));
-                new RenderWalker(surface, walker) { Multisample3D = true, TrackUses = true, IgnoreAlphaOf = windowVisual, Caches = caches, Shared = shared }.RenderVisual(root, Matrix.Identity, 1.0);
+                new RenderWalker(surface, walker) { Multisample3D = true, TrackUses = true, IgnoreAlphaOf = windowVisual, Caches = caches, Shared = shared, Glass = walker.Glass }.RenderVisual(root, Matrix.Identity, 1.0);
                 surface.Clip = null;
             });
 
@@ -959,7 +960,7 @@ namespace MS.Internal.WpfNt.Composition.Resources
             byte[] reference = GC.AllocateArray<byte>(Frame.Length, pinned: true);
             System.Runtime.InteropServices.MemoryMarshal.Cast<byte, uint>(reference.AsSpan()).Fill(clear);
             // The whole redraw composites the same bitmap caches (WPF renders cached content as a bitmap, too).
-            new RenderWalker(new RenderSurface(reference, _width, _height, _width * 4)) { Multisample3D = true, IgnoreAlphaOf = WindowVisual, Caches = _regions.Caches }.RenderVisual(Root, Matrix.Identity, 1.0);
+            new RenderWalker(new RenderSurface(reference, _width, _height, _width * 4)) { Multisample3D = true, IgnoreAlphaOf = WindowVisual, Caches = _regions.Caches, Glass = new GlassScene(Root, _width, _height, clear) }.RenderVisual(Root, Matrix.Identity, 1.0);
             int differing = 0, first = -1, maxDifference = 0;
             for (int i = 0; i < reference.Length; i++)
             {

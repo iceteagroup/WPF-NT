@@ -167,6 +167,21 @@ namespace MS.Internal.WpfNt.Composition
                 }
             }
 
+            if (visual.Glass is { } glass && !hidden && !inCache && !cached)
+            {
+                // What changes behind the glass changes the glass: DirtyRegions.SettleGlass.
+                Rect reach = GlassReach(glass, transform);
+                Rect drawn = Rect.Intersect(reach, clip);
+                if (!drawn.IsEmpty)
+                {
+                    regions.AddGlass(visual, reach, drawn, Spread(drawn, effects), layerContent);
+                }
+                else
+                {
+                    visual.GlassPicture = null;
+                }
+            }
+
             if (regions.LayerParent is not null)
             {
                 // Scroll layer: content that changed (unless its new render data draws the same) is painted again there;
@@ -331,6 +346,20 @@ namespace MS.Internal.WpfNt.Composition
             {
                 // Drawn over the scrolled content: the strips copied from the scroll layer do not show it.
                 regions.AddOverCopies(whole ? visual.LastDeviceBounds : ContentDeviceBounds(visual));
+            }
+
+            if (visual.Glass is not null && !whole && regions.TryGetGlass(visual, out Rect glass))
+            {
+                // Its pixels are those of what is behind it, which the shift does not know.
+                glass = Spread(glass, effects);
+                if (scrolled)
+                {
+                    regions.AddMoved(glass);
+                }
+                else if (glass.IntersectsWith(viewport))
+                {
+                    regions.AddUnchanged(glass);
+                }
             }
 
             if (scrolled)
