@@ -15,6 +15,7 @@ using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using Microsoft.Web.WebView2.Core;
+using MS.Internal.WpfNt.Hosting;
 using WpfNt.Platform.Web;
 using WpfNt.Platform.Windowing;
 
@@ -27,7 +28,7 @@ namespace Microsoft.Web.WebView2.Wpf;
 /// transforms, opacity); with native-view engines (WKWebView, Android's WebView) the engine's view is placed over
 /// the control.
 /// </summary>
-public class WebView2 : HwndHost, IWebView2
+public class WebView2 : HwndHost, IWebView2, ISidewaysWheelTarget
 {
     /// <summary>Identifies <see cref="CreationProperties"/>.</summary>
     public static readonly DependencyProperty CreationPropertiesProperty = DependencyProperty.Register(
@@ -616,6 +617,15 @@ public class WebView2 : HwndHost, IWebView2
         }
 
         e.Handled = true;
+    }
+
+    void ISidewaysWheelTarget.OnSidewaysWheel(double notches)
+    {
+        if (ForwardsInput)
+        {
+            Point p = Mouse.GetPosition(this);
+            _controller!.View.SendPointer(new PlatformWebPointerEvent(PlatformWebPointerKind.Wheel, p.X, p.Y, 0, 0, notches, 0, Modifiers()));
+        }
     }
 
     /// <inheritdoc/>

@@ -428,6 +428,9 @@ public sealed class WebView2Tests : ModernTest
         window.Wheel(50, 40, -1);
         DoEvents();
         True(view.Input.Exists(s => s.StartsWith("Wheel 50,40", StringComparison.Ordinal) && s.Contains("wheel=0,-1", StringComparison.Ordinal)), string.Join(" | ", view.Input));
+        window.WheelSideways(50, 40, 1);
+        DoEvents();
+        True(view.Input.Exists(s => s.StartsWith("Wheel 50,40", StringComparison.Ordinal) && s.Contains("wheel=1,0", StringComparison.Ordinal)), string.Join(" | ", view.Input));
         view.Input.Clear();
         window.Type("Hi");
         window.Key(0x0D);

@@ -227,6 +227,11 @@ namespace MS.Internal.WpfNt.Hosting
                     _leftDown &= e.Button != PointerButton.Left;
                     break;
                 case PointerEventKind.Wheel:
+                    if (e.WheelDeltaX != 0 && Mouse.DirectlyOver is ISidewaysWheelTarget sideways)
+                    {
+                        sideways.OnSidewaysWheel(e.WheelDeltaX);
+                    }
+
                     // A touchpad or a smooth-scrolling mouse gives fractions of a notch, some smaller than one unit of
                     // the delta (1/120 of a notch): what rounding leaves out is kept for the next step, so a slow
                     // movement adds up instead of being lost (or read as a step up). A step of less than one unit is
