@@ -4,6 +4,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Windows.Automation.Peers;
 using WpfNt.Platform.DBus;
 
 namespace WpfNt.Accessibility.AtSpi;
@@ -112,7 +113,7 @@ internal sealed partial class AtSpiBridge
 
             if (node.Text is not null && old.Text is not null && node.Text != old.Text)
             {
-                EmitTextChange(path, old.Text, node.Text);
+                EmitTextChange(path, old.Text, node.Text, whole: node.ControlType == AutomationControlType.ComboBox || SelectionOf(node) == (0, node.Text.Length));
             }
 
             if (node.Text is not null && node.Caret != old.Caret && node.Caret >= 0)
@@ -172,9 +173,29 @@ internal sealed partial class AtSpiBridge
         return _emitted - start;
     }
 
-    /// <summary>A text change as a deletion and an insertion between the common prefix and suffix.</summary>
-    private void EmitTextChange(string path, string before, string after)
+    /// <summary>
+    /// A text change as a deletion and an insertion between the common prefix and suffix, or of the
+    /// <paramref name="whole"/> text: another item of a combo box (its text, or that of its edit field, which is
+    /// selected as a whole), which Orca is to read whole. That one is inserted before the old item is deleted, as Orca
+    /// would say "Selection deleted" first the other way around.
+    /// </summary>
+    private void EmitTextChange(string path, string before, string after, bool whole)
     {
+        if (whole)
+        {
+            if (after.Length > 0)
+            {
+                EmitObject(path, "TextChanged", "insert", 0, after.Length, new Variant("s", after));
+            }
+
+            if (before.Length > 0)
+            {
+                EmitObject(path, "TextChanged", "delete", after.Length, before.Length, new Variant("s", before));
+            }
+
+            return;
+        }
+
         int prefix = 0;
         int max = Math.Min(before.Length, after.Length);
         while (prefix < max && before[prefix] == after[prefix])

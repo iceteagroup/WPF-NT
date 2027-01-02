@@ -333,6 +333,15 @@ internal sealed class SnapshotBuilder
             windowOrigin = info.Origin;
         }
 
+        if (element is ComboBoxItem && peer is UIElementAutomationPeer
+            && ItemsControl.ItemsControlFromItemContainer(element) is { } comboBox && context.Nodes.ContainsKey(IdOf(comboBox)))
+        {
+            // The containers in an open combo box's popup: the combo box has their items. Twice in the tree, the focus went to
+            // the one in the popup, whose window is not the active one, and Orca ignored it.
+            hidden = true;
+            return null;
+        }
+
         var node = new AccessibleNode(IdOf(peer is UIElementAutomationPeer ? element : peer), parentId, peer, element)
         {
             Bounds = screen,
@@ -489,7 +498,8 @@ internal sealed class SnapshotBuilder
                 // As GTK's combo boxes: unnamed, the combo box is named by its selection.
                 name = selected;
             }
-            else if (element is ComboBox { IsEditable: false })
+
+            if (element is ComboBox { IsEditable: false })
             {
                 // Closed, its items are not in the tree, so the selection is its text (Orca reads it after the name).
                 // No NodeFeatures.Text: it is not text to select or edit.

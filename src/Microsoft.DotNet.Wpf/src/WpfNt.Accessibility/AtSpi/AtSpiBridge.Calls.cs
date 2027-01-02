@@ -610,6 +610,16 @@ internal sealed partial class AtSpiBridge
 
     // Text.
 
+    /// <summary>
+    /// The selected text. The text of a combo box is its selection, selected as a whole: Orca speaks an inserted text that
+    /// is selected, which is how it says the new item when the arrow keys change a combo box. Not that of an open one, whose
+    /// focused item it reads.
+    /// </summary>
+    private static (int Start, int End)? SelectionOf(AccessibleNode node)
+        => node.TextSelection ?? (node.ControlType == AutomationControlType.ComboBox && node.Expansion != ExpandCollapseState.Expanded && node.Text is { Length: > 0 } text
+            ? (0, text.Length)
+            : null);
+
     private DBusMessage HandleText(DBusMessage call, AccessibilitySnapshot snapshot, AccessibleNode node)
     {
         string text = node.Text!;
@@ -646,10 +656,10 @@ internal sealed partial class AtSpiBridge
             }
 
             case "GetNSelections":
-                return DBusMessage.Return(call, "i", node.TextSelection is null ? 0 : 1);
+                return DBusMessage.Return(call, "i", SelectionOf(node) is null ? 0 : 1);
             case "GetSelection":
             {
-                (int start, int end) = node.TextSelection ?? (0, 0);
+                (int start, int end) = SelectionOf(node) ?? (0, 0);
                 return DBusMessage.Return(call, "ii", start, end);
             }
 

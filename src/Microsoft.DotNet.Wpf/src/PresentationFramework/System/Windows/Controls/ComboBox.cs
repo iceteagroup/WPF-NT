@@ -1957,7 +1957,8 @@ namespace System.Windows.Controls
                 Panel itemsHost = ItemsHost;
                 if (itemsHost != null)
                 {
-                    HwndSource source = System.Windows.Interop.HwndSource.Win32Only(PresentationSource.CriticalFromVisual(itemsHost)); // WPF NT: Win32 HwndSources only
+                    // WPF NT: any source, as the popup of a platform window has no Win32 HwndSource.
+                    PresentationSource source = PresentationSource.CriticalFromVisual(itemsHost);
 
                     if (source != null && !source.IsDisposed && source.RootVisual != null)
                     {
