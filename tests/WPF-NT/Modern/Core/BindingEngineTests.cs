@@ -136,6 +136,11 @@ public sealed class BindingEngineTests : ModernTest
     [Test]
     public void Bindings_TakeChangesFromOtherThreads()
     {
+        if (OperatingSystem.IsBrowser())
+        {
+            throw new TestSkippedException("One thread in the browser");
+        }
+
         var source = new Node { A = "1" };
         var block = new TextBlock();
         block.SetBinding(TextBlock.TextProperty, new Binding("A") { Source = source });
