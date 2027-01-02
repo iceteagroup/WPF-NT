@@ -17,8 +17,12 @@
     <RootNamespace>WpfNt.Perf</RootNamespace>
     <AssemblyName>WpfNt.Perf.Reference</AssemblyName>
     <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <RunAnalyzersDuringBuild>false</RunAnalyzersDuringBuild>
+    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
   </PropertyGroup>
   <ItemGroup>
+    <!-- The Windows desktop SDK takes System.IO out of the implicit usings. -->
+    <Using Include="System.IO" />
     <Compile Include="../Shared/*.cs" />
   </ItemGroup>
 </Project>
