@@ -69,6 +69,8 @@ control once and gets each theme's version of it:
 | `BodyTextBlockStyle` | `TextBlock` | Body | Body medium | Body | body | body | body |
 | `BodyStrongTextBlockStyle` | `TextBlock` | Body strong | Label large | Headline | semibold body | semibold body | semibold body |
 | `CaptionTextBlockStyle` | `TextBlock` | Caption | Body small | Caption 1 | `small` | small | small |
+| `GlassBarStyle`, `GlassSheetStyle` | `Border` | solid | solid | glass | solid | solid | solid |
+| `GlassButtonStyle` | `ButtonBase` | solid | solid | glass | solid | solid | solid |
 
 ```xml
 <Button Content="Delete" Style="{DynamicResource DangerButtonStyle}" />
@@ -79,6 +81,43 @@ The themes' own names (`Material.FilledButton`, `FilledButton`, `Bootstrap.Defau
 the common keys are built on. Without a theme mode (Aero2, and the classic themes) no dictionary is merged and WPF does
 not look string keys up in theme dictionaries: controls given these styles keep their default look there.
 `DesktopThemeTests.EveryThemeHasTheCommonStyles` checks every theme mode.
+
+## Glass
+
+Toolbars, buttons and panels that float over the content can be glass: it blurs what is behind it, bends it at the edge,
+and has a lit rim and a shadow. The iOS theme has it; in the other themes the same styles are solid surfaces, so a window
+needs no second layout.
+
+```xml
+<Border Style="{DynamicResource GlassBarStyle}" HorizontalAlignment="Center" VerticalAlignment="Bottom">
+  <StackPanel Orientation="Horizontal">
+    <Button Content="Edit" Style="{DynamicResource SubtleButtonStyle}" Foreground="{DynamicResource Nt.GlassForeground}" />
+  </StackPanel>
+</Border>
+<Button Content="Share" Style="{DynamicResource GlassButtonStyle}" />
+<Border m:Glass.Material="Sheet" CornerRadius="20" Background="White">...</Border>   <!-- xmlns:m="urn:wpf-nt:modern" -->
+```
+
+![Glass over bright and dark content, iOS light](../images/themes/glass-ios-light.png)
+
+- `GlassBarStyle` and `GlassButtonStyle` adapt: the glass turns dark over something dark and light over something bright,
+  with a short fade (at once with reduced motion). `GlassSheetStyle` is thicker, for panels with text, and light or dark
+  with the theme. `Glass.Appearance` fixes light or dark; `Glass.IsDark` and `Glass.IsActive` tell what shows.
+- Text inherits its color: black or white with the glass. Controls with a foreground of their own take the brush
+  `Nt.GlassForeground`, which each glass border has in its resources.
+- The border is solid, with its `Background`, `BorderBrush` and `Glass.SolidForeground`, in a theme without glass, with the
+  system's reduced transparency (Windows: transparency effects off; macOS, iOS: Reduce transparency; browsers:
+  `prefers-reduced-transparency`) or high contrast, and by default over a remote connection, where a picture that moves
+  behind glass costs about twice the data. `Glass.PreferSolid` changes the latter.
+- A theme turns glass on with the resource `Nt.Glass` (1) and its corners `Nt.GlassCornerRadius`: the metrics `Glass` and
+  `GlassCornerRadius` of a [custom theme](CUSTOM.md). An application can set both in its own resources.
+- `Glass.Material` is for a `Border` (a control's style passes it to the border of its template). The corners are those of
+  `CornerRadius` (the top left one).
+- What is behind the glass is drawn a second time for it, in the area of the pane, whenever something there changes; a
+  change on the glass does not. Inside a visual brush, a `BitmapCache` and under a rotation, glass is a plain translucent
+  pane.
+
+`GlassTests` checks it, with every partial frame compared with a whole one.
 
 ## Generated dictionaries
 

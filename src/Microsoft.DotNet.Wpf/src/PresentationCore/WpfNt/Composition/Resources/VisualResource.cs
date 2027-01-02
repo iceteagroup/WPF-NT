@@ -122,6 +122,12 @@ namespace MS.Internal.WpfNt.Composition.Resources
         /// <summary>Gets the opacity mask (<c>UIElement.OpacityMask</c>), or null.</summary>
         internal BrushResource AlphaMask { get; private set; }
 
+        /// <summary>Gets the glass behind the content (<c>Glass.Material</c>), or null.</summary>
+        internal GlassState Glass { get; private set; }
+
+        /// <summary>The glass as the last window frame drew it, while what is behind it does not change (<see cref="DirtyRegions"/>).</summary>
+        internal GlassPicture GlassPicture { get; set; }
+
         /// <summary>Gets the bitmap scaling mode set on this visual (<c>RenderOptions.BitmapScalingMode</c>), or null to inherit.</summary>
         internal BitmapScalingMode? BitmapScalingMode { get; private set; }
 
@@ -181,7 +187,11 @@ namespace MS.Internal.WpfNt.Composition.Resources
         }
 
         /// <summary>Releases the content the visual held (<see cref="Content"/>, still readable).</summary>
-        protected override void OnDeleted() => Content?.ReleaseReference();
+        protected override void OnDeleted()
+        {
+            Content?.ReleaseReference();
+            GlassPicture = null;
+        }
 
         internal override unsafe void Process(Partition partition, MILCMD command, byte* data, int size)
         {
@@ -338,6 +348,11 @@ namespace MS.Internal.WpfNt.Composition.Resources
                     CacheMode = h.IsNull ? null : Resolve<ServerResource>(h) as BitmapCacheResource;
                     break;
                 }
+
+                case GlassState.Command:
+                    Glass = GlassState.Receive(data);
+                    GlassPicture = null;
+                    break;
 
                 // Not rendered yet: scrollable clip.
                 default:

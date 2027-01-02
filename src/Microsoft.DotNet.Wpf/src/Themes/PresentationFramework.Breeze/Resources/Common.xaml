@@ -43,4 +43,8 @@
   <sys:Double x:Key="Theme.CheckSize">18</sys:Double>
   <sys:Double x:Key="Theme.ScrollBarSize">9</sys:Double>
   <Thickness x:Key="Theme.TabPadding">12,6</Thickness>
+
+  <!-- Glass for what floats over the content (Glass.xaml): 1 or 0 (solid surfaces), and its corners. -->
+  <sys:Double x:Key="Nt.Glass">0</sys:Double>
+  <CornerRadius x:Key="Nt.GlassCornerRadius">5</CornerRadius>
 </ResourceDictionary>

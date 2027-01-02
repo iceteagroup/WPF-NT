@@ -276,6 +276,11 @@ namespace MS.Internal.WpfNt.Composition
                 bounds.Union(visual.Viewport);
             }
 
+            if (visual.Glass is { } glass)
+            {
+                bounds.Union(glass.Reach);
+            }
+
             foreach (VisualResource child in visual.Children)
             {
                 if (IsHidden(child))
@@ -335,6 +340,11 @@ namespace MS.Internal.WpfNt.Composition
             if (visual.IsViewport3D && !visual.Viewport.IsEmpty)
             {
                 bounds.Union(Rect.Transform(visual.Viewport, transform));
+            }
+
+            if (visual.Glass is { } glass)
+            {
+                bounds.Union(Rect.Transform(glass.Reach, transform));
             }
 
             foreach (VisualResource child in visual.Children)

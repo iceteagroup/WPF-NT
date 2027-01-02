@@ -28,6 +28,8 @@ internal sealed class MacSystemSettings : SystemSettings
 
     public override bool AnimationsEnabled => !Current.ReduceMotion;
 
+    public override bool ReduceTransparency => Current.ReduceTransparency;
+
     public override bool HighContrast => Current.IncreaseContrast;
 
     public override bool PrefersDarkTheme => Current.Dark;
@@ -115,6 +117,7 @@ internal sealed class MacSystemSettings : SystemSettings
 
             nint workspace = ObjC.Send(ObjC.Class("NSWorkspace"), "sharedWorkspace");
             values.ReduceMotion = ObjC.SendBool(workspace, "accessibilityDisplayShouldReduceMotion");
+            values.ReduceTransparency = ObjC.SendBool(workspace, "accessibilityDisplayShouldReduceTransparency");
             values.IncreaseContrast = ObjC.SendBool(workspace, "accessibilityDisplayShouldIncreaseContrast");
 
             values.Dark = IsDark();
@@ -194,6 +197,8 @@ internal sealed class MacSystemSettings : SystemSettings
         public int KeyboardSpeed { get; set; } = 31;
 
         public bool ReduceMotion { get; set; }
+
+        public bool ReduceTransparency { get; set; }
 
         public bool IncreaseContrast { get; set; }
 

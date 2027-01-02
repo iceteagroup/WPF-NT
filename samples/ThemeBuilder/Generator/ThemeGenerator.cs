@@ -279,9 +279,22 @@ public static class ThemeGenerator
             StylesFolder = styles is not null && Directory.Exists(styles) ? styles : null,
             Palette = Over(baseTheme?.Palette, doc.Palette),
             Tokens = Over(baseTheme?.Tokens, doc.Tokens),
-            Metrics = Over(baseTheme?.Metrics, doc.Metrics),
+            Metrics = WithGlass(Over(baseTheme?.Metrics, doc.Metrics)),
             Glyphs = Over(baseTheme?.Glyphs, doc.Glyphs),
         };
+    }
+
+    // A complete definition may leave these out: no glass, and the corners of LargeCornerRadius. Their keys are the same
+    // in every theme ("Nt.Glass").
+    private static OrderedDictionary<string, MetricValue> WithGlass(OrderedDictionary<string, MetricValue> metrics)
+    {
+        metrics.TryAdd("Glass", MetricValue.Of(0));
+        if (metrics.TryGetValue("LargeCornerRadius", out MetricValue radius))
+        {
+            metrics.TryAdd("GlassCornerRadius", radius);
+        }
+
+        return metrics;
     }
 
     private static void Validate(ResolvedTheme theme, bool builtin)
@@ -561,7 +574,7 @@ public static class ThemeGenerator
             sb.Append($"\n  <!-- {title} -->\n");
             foreach ((string metric, string type) in entries)
             {
-                sb.Append($"  <{type} x:Key=\"Theme.{metric}\">{MetricText(theme.DefinitionName, metric, theme.Metrics[metric])}</{type}>\n");
+                sb.Append($"  <{type} x:Key=\"{(metric is "Glass" or "GlassCornerRadius" ? "Nt." : "Theme.")}{metric}\">{MetricText(theme.DefinitionName, metric, theme.Metrics[metric])}</{type}>\n");
             }
         }
 

@@ -130,7 +130,12 @@ namespace MS.Internal.WpfNt.Composition
             Scrolls = false;
             var window = new Rect(0, 0, width, height);
             _window = window;
-            walker.CollectDamage(root, this, changed is not null && Dirty.Count + _removedCount > 0, window);
+            _glass.Clear();
+            _glassDrawn.Clear();
+            _glassDamage.Clear();
+            bool tracked = changed is not null && Dirty.Count + _removedCount > 0;
+            walker.CollectDamage(root, this, tracked, window);
+            SettleGlass(whole: changed is null, tracked);
             Caches.InvalidateUnreached(Pass);
             if (_layerBlocked)
             {
@@ -147,6 +152,11 @@ namespace MS.Internal.WpfNt.Composition
                 _seenScrolled = false;
                 AddExposed();
                 walker.CollectScrollDamage(root, this);
+                foreach (Rect pane in _glassDamage)
+                {
+                    AddChanged(pane, pane);
+                }
+
                 ToRectangles(_scrollDamage, window, _scrollRectangles);
                 if (s_traceScroll)
                 {
@@ -315,6 +325,67 @@ namespace MS.Internal.WpfNt.Composition
 
         /// <summary>Gets or sets whether the window has no scroll layer: its frame is on the GPU.</summary>
         internal bool NoLayer { get; set; }
+
+        /// <summary>
+        /// A visual with glass (<see cref="GlassState"/>) that the damage pass reached: what it reads, what it draws inside its
+        /// clip, and the damage before it. Visuals are visited in the order they are drawn, so only that damage is behind it.
+        /// </summary>
+        private readonly record struct Pane(VisualResource Visual, Rect Reads, Rect Drawn, Rect Damage, int Before, bool Behind);
+
+        private readonly List<Pane> _glass = new();
+
+        /// <summary>Where the glass is drawn whose background did not change.</summary>
+        private readonly Dictionary<VisualResource, Rect> _glassDrawn = new();
+
+        /// <summary>Where glass is drawn again.</summary>
+        private readonly List<Rect> _glassDamage = new();
+
+        /// <summary>The damage pass reached a visual with glass, after its own damage was recorded.</summary>
+        internal void AddGlass(VisualResource visual, Rect reads, Rect drawn, Rect damage, bool layerContent)
+        {
+            _glass.Add(new Pane(visual, reads, drawn, damage, Damage.Count, _layerPhase != 2));
+            if (layerContent)
+            {
+                // What is behind it depends on where it is scrolled to: the layer cannot hold it.
+                BlockLayer();
+            }
+        }
+
+        /// <summary>Gets where a visual's glass is drawn in this frame (inside its clip), if what is behind it did not change.</summary>
+        internal bool TryGetGlass(VisualResource visual, out Rect drawn) => _glassDrawn.TryGetValue(visual, out drawn);
+
+        // After the damage pass: glass over something that changed is drawn again, and so is glass over that glass.
+        private void SettleGlass(bool whole, bool tracked)
+        {
+            int original = Damage.Count;
+            foreach (Pane pane in _glass)
+            {
+                bool changed = whole;
+                if (tracked)
+                {
+                    for (int i = 0; i < Damage.Count && !changed; i++)
+                    {
+                        changed = (i < pane.Before || i >= original) && Damage[i].IntersectsWith(pane.Reads);
+                    }
+                }
+
+                if (changed)
+                {
+                    pane.Visual.GlassPicture = null;
+                    Damage.Add(pane.Damage);
+                    _glassDamage.Add(pane.Damage);
+                    if (pane.Behind && Layer is { } layer)
+                    {
+                        Rectangle v = layer.Viewport;
+                        _layerBehindChanged |= pane.Drawn.IntersectsWith(new Rect(v.X, v.Y, v.Width, v.Height));
+                    }
+                }
+                else
+                {
+                    _glassDrawn[pane.Visual] = pane.Drawn;
+                }
+            }
+        }
 
         /// <summary>A visual's bitmap cache changed (damage pass): the scroll layer forgets where it is, as for a change of it.</summary>
         internal void LayerCacheChanged(VisualResource visual, bool content, Rect unclipped)
@@ -841,7 +912,7 @@ namespace MS.Internal.WpfNt.Composition
         /// </summary>
         internal void LayerVisit(VisualResource visual, bool content, bool dirty, Rect unclipped)
         {
-            if (!content && _layerPhase != 0 && visual != Layer.Parent && (visual.Content is not null || visual.Effect is not null || visual.IsViewport3D) &&
+            if (!content && _layerPhase != 0 && visual != Layer.Parent && (visual.Content is not null || visual.Glass is not null || visual.Effect is not null || visual.IsViewport3D) &&
                 !visual.LastDeviceBounds.IsEmpty)
             {
                 // Drawn over the content (or a child of the parent that does not scroll): not taken from frames.
@@ -1035,6 +1106,18 @@ namespace MS.Internal.WpfNt.Composition
                 if (child.LastDamagePass == Pass && !IsScrolled(child) && !Dirty.Contains(child) && !child.LastDeviceBounds.IsEmpty)
                 {
                     layer.Static.Add(child);
+                }
+            }
+
+            foreach (Pane pane in _glass)
+            {
+                for (VisualResource child = pane.Visual; child?.DamageParent is { } above; child = above)
+                {
+                    if (above == parent && !layer.Static.Contains(child))
+                    {
+                        // Glass among the scrolled content (AddGlass).
+                        return;
+                    }
                 }
             }
 

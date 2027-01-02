@@ -136,6 +136,7 @@ public sealed class DesktopThemeTests : ModernTest
         ("SwitchStyle", typeof(CheckBox)), ("DisplayTextBlockStyle", typeof(TextBlock)), ("TitleLargeTextBlockStyle", typeof(TextBlock)),
         ("TitleTextBlockStyle", typeof(TextBlock)), ("SubtitleTextBlockStyle", typeof(TextBlock)), ("BodyTextBlockStyle", typeof(TextBlock)),
         ("BodyStrongTextBlockStyle", typeof(TextBlock)), ("CaptionTextBlockStyle", typeof(TextBlock)),
+        ("GlassBarStyle", typeof(Border)), ("GlassSheetStyle", typeof(Border)), ("GlassButtonStyle", typeof(Button)),
     };
 
     /// <summary>
@@ -159,6 +160,10 @@ public sealed class DesktopThemeTests : ModernTest
                     if (element is ContentControl content)
                     {
                         content.Content = key;
+                    }
+                    else if (element is Border border)
+                    {
+                        border.Child = new TextBlock { Text = key };
                     }
                     else
                     {

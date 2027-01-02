@@ -134,8 +134,14 @@ METRICS = [
         ("ItemPadding", "Thickness"), ("MenuItemPadding", "Thickness"), ("CheckSize", "sys:Double"),
         ("ScrollBarSize", "sys:Double"), ("TabPadding", "Thickness"),
     ]),
+    ("Glass for what floats over the content (Glass.xaml): 1 or 0 (solid surfaces), and its corners.", [
+        ("Glass", "sys:Double"), ("GlassCornerRadius", "CornerRadius"),
+    ]),
 ]
 METRIC_TYPES = {name: typ for _, entries in METRICS for name, typ in entries}
+# A complete definition may leave these out: no glass, and the corners of LargeCornerRadius. Their keys are the same
+# in every theme ("Nt.Glass").
+OPTIONAL_METRICS = ["Glass", "GlassCornerRadius"]
 FONT_WEIGHTS = ["Thin", "ExtraLight", "Light", "Normal", "Medium", "SemiBold", "Bold", "ExtraBold", "Black"]
 
 # The Material role of a modern palette name (generate-android-theme.py) as a token.
@@ -239,6 +245,10 @@ def read_definition(path, chain=()):
     for field in ("palette", "tokens", "metrics", "glyphs"):
         merged[field] = dict(base[field]) if base else {}
         merged[field].update(data.get(field, {}))
+    metrics = merged["metrics"]
+    metrics.setdefault("Glass", 0)
+    if "LargeCornerRadius" in metrics:
+        metrics.setdefault("GlassCornerRadius", metrics["LargeCornerRadius"])
     styles = os.path.join(os.path.dirname(path), "Styles")
     return merged, (styles if os.path.isdir(styles) else None)
 
@@ -469,7 +479,7 @@ def common_xaml(theme):
     for title, entries in METRICS:
         out.append("\n  <!-- %s -->\n" % title)
         for metric, typ in entries:
-            out.append('  <%s x:Key="Theme.%s">%s</%s>\n' % (typ, metric, metric_text(theme["source"], metric, theme["metrics"][metric]), typ))
+            out.append('  <%s x:Key="%s">%s</%s>\n' % (typ, ("Nt." if metric in OPTIONAL_METRICS else "Theme.") + metric, metric_text(theme["source"], metric, theme["metrics"][metric]), typ))
     out.append("</ResourceDictionary>\n")
     return "".join(out)
 
@@ -607,7 +617,7 @@ def schema_json():
         },
         "allOf": [{"if": {"not": {"required": ["extends"]}},
                    "then": {"required": ["palette", "tokens", "metrics"],
-                            "properties": {"tokens": {"required": TOKENS}, "metrics": {"required": list(METRIC_TYPES)}}}}],
+                            "properties": {"tokens": {"required": TOKENS}, "metrics": {"required": [m for m in METRIC_TYPES if m not in OPTIONAL_METRICS]}}}}],
     }
     return json.dumps(schema, indent=2, ensure_ascii=False) + "\n"
 

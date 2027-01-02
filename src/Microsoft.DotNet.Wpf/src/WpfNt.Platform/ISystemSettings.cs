@@ -54,6 +54,12 @@ public interface ISystemSettings
     /// </summary>
     bool ReduceMotion => !AnimationsEnabled;
 
+    /// <summary>
+    /// Whether the user asked for solid surfaces (Windows: transparency effects off; macOS and iOS: Reduce transparency;
+    /// a browser's <c>prefers-reduced-transparency</c>).
+    /// </summary>
+    bool ReduceTransparency => false;
+
     /// <summary>Whether keyboard accelerators are always underlined.</summary>
     bool KeyboardCues { get; }
 

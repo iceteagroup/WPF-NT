@@ -93,6 +93,8 @@ controls (`ChipLabel`, `KpiPanel`, `ChartView`, ...: docs/MODERN.md, "Colors"), 
 | `FocusRingThickness`, `FocusRingMargin` (negative: outside the control) | thickness | 4, -4 | 1, 0 |
 | `ControlHeight`, `CheckSize`, `ScrollBarSize` | pixels | 38, 16, 12 | 30, 18, 9 |
 | `ButtonPadding`, `InputPadding`, `ItemPadding`, `MenuItemPadding`, `TabPadding` | thickness | `12,6`, `12,6`, `16,8`, `16,4`, `16,8` | `8,4`, `6,4`, `8,5`, `8,4`, `12,6` |
+| `Glass` (1: [glass](README.md#glass) for what floats over the content; 0, the default: solid) | number | 0 | 0 |
+| `GlassCornerRadius` (default: `LargeCornerRadius`) | corner radius | 8 | 5 |
 
 A corner radius or thickness is a number, or one, two or four numbers as text (`"8,4"`, `"12,12,0,0"`).
 
