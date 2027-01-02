@@ -335,6 +335,52 @@ public sealed class MaterialTests : ModernTest
         }
     }
 
+    /// <summary>Every material nothing shows through, by its name, in its own color and in others.</summary>
+    [Test]
+    public void OpaqueMaterialsShowTheirColor()
+    {
+        try
+        {
+            var border = new Border { Width = 200, Height = 100, CornerRadius = new CornerRadius(16), Child = new TextBlock { Text = "A" } };
+            var page = new Grid { Background = new SolidColorBrush(Color.FromRgb(200, 30, 30)), Children = { border } };
+            HeadlessWindow window = Show(page);
+            var converter = new SurfaceMaterialConverter();
+            foreach (string name in converter.GetStandardValues(null).Cast<string>())
+            {
+                if (converter.ConvertFromInvariantString(name) is not OpaqueMaterial material)
+                {
+                    continue;
+                }
+
+                border.Material = material;
+                Snapshot(window, "Material" + name, "Own");
+                foreach (Color color in new[] { Color.FromRgb(40, 60, 90), Color.FromRgb(220, 210, 190) })
+                {
+                    material.Color = color;
+                    DoEvents(40);
+                    Point point = PointIn(border, new Point(150, 62));
+                    Color at = PixelAt(window, (int)point.X, (int)point.Y);
+                    int expected = (color.R + color.G + color.B) / 3, shown = (at.R + at.G + at.B) / 3;
+                    True(Math.Abs(shown - expected) < 75, $"{name}: {at} for {color}");
+                    Equal(color.R < 100 ? Brushes.White : Brushes.Black, ((TextBlock)border.Child).Foreground);
+                }
+            }
+
+            // A soft one without a color has that of what it lies on.
+            page.Background = new SolidColorBrush(Color.FromRgb(40, 50, 60));
+            border.Material = new SoftMaterial();
+            DoEvents(40);
+            Point middle = PointIn(border, new Point(150, 62));
+            Color soft = PixelAt(window, (int)middle.X, (int)middle.Y);
+            True(Math.Abs(soft.R - 40) < 20 && Math.Abs(soft.B - 60) < 20, $"soft {soft}");
+            Equal(Brushes.White, ((TextBlock)border.Child).Foreground);
+        }
+        finally
+        {
+            Close();
+        }
+    }
+
     /// <summary>A RenderTargetBitmap shows the glass too, over what is behind it in the picture.</summary>
     [Test]
     public void RenderTargetBitmapHasGlass()

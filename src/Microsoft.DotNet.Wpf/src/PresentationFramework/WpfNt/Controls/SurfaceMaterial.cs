@@ -10,9 +10,9 @@ using MS.Internal.WpfNt.Composition;
 namespace System.Windows.Controls
 {
     /// <summary>
-    /// WPF NT: what an element has instead of its background (<see cref="Nt.MaterialProperty"/>): <see cref="GlassMaterial"/>,
-    /// <see cref="FrostedGlassMaterial"/>, <see cref="AcrylicMaterial"/> or <see cref="MetalMaterial"/>. XAML also takes
-    /// the names Glass, FrostedGlass, Acrylic, Metal and None. See docs/MATERIALS.md.
+    /// WPF NT: what an element has instead of its background (<see cref="Nt.MaterialProperty"/>): glass or acrylic
+    /// (<see cref="BackdropMaterial"/>), or metal, wood, leather and others (<see cref="OpaqueMaterial"/>). XAML also takes
+    /// their names, such as Glass and Wood, and None. See docs/MATERIALS.md.
     /// </summary>
     /// <remarks>It is a <see cref="Freezable"/>: a resource can be shared, and its properties can be bound and animated.</remarks>
     [TypeConverter(typeof(SurfaceMaterialConverter))]
@@ -23,7 +23,7 @@ namespace System.Windows.Controls
         }
 
         /// <summary>What is drawn for an element now.</summary>
-        internal abstract GlassState CreateState(Rect bounds, double cornerRadius, double darkness, Action<float> measured);
+        internal abstract GlassState CreateState(Rect bounds, double cornerRadius, double darkness, Color background, Action<float> measured);
 
         private protected static bool IsLength(object value) => (double)value is >= 0 and < double.PositiveInfinity;
 
@@ -102,15 +102,16 @@ namespace System.Windows.Controls
 
         private protected abstract bool IsClear { get; }
 
-        private protected abstract (Color Light, Color Dark) Tints { get; }
+        private protected abstract GlassLook Look { get; }
+
+        /// <summary>A tint of its own, with its strength; transparent for none.</summary>
+        internal Color OwnTint => Tint is null ? default : CurrentTint(0);
 
         private protected Color CurrentTint(double darkness)
         {
             if (Tint is not { } tint)
             {
-                (Color light, Color dark) = Tints;
-                byte Mix(byte a, byte b) => (byte)Math.Round(a + ((b - a) * Math.Clamp(darkness, 0, 1)));
-                tint = Color.FromArgb(Mix(light.A, dark.A), Mix(light.R, dark.R), Mix(light.G, dark.G), Mix(light.B, dark.B));
+                tint = GlassState.GetTint(Look, darkness);
             }
 
             if (!double.IsNaN(TintOpacity))
@@ -119,19 +120,6 @@ namespace System.Windows.Controls
             }
 
             return tint;
-        }
-
-        /// <summary>How bright the element looks over something of the <paramref name="brightness"/>: a tint of its own counts.</summary>
-        internal static float Over(float brightness, Color? tint, double tintOpacity)
-        {
-            if (tint is not { } color)
-            {
-                return brightness;
-            }
-
-            double opacity = double.IsNaN(tintOpacity) ? color.A / 255.0 : tintOpacity;
-            double own = ((0.299 * color.R) + (0.587 * color.G) + (0.114 * color.B)) / 255;
-            return (float)((brightness * (1 - opacity)) + (own * opacity));
         }
     }
 
@@ -196,9 +184,9 @@ namespace System.Windows.Controls
 
         private protected override bool IsClear => true;
 
-        private protected override (Color Light, Color Dark) Tints => (Color.FromArgb(118, 251, 252, 255), Color.FromArgb(84, 42, 48, 64));
+        private protected override GlassLook Look => GlassLook.Clear;
 
-        internal override GlassState CreateState(Rect bounds, double cornerRadius, double darkness, Action<float> measured) =>
+        internal override GlassState CreateState(Rect bounds, double cornerRadius, double darkness, Color background, Action<float> measured) =>
             GlassState.Glass(bounds, cornerRadius, Blur, Refraction * FullRefraction, Thickness, Highlight, Saturation, CurrentTint(darkness), measured);
 
         /// <inheritdoc/>
@@ -212,8 +200,7 @@ namespace System.Windows.Controls
 
         private protected override bool IsClear => false;
 
-        // Black text on the light one and white text on the dark one can be read over anything.
-        private protected override (Color Light, Color Dark) Tints => (Color.FromArgb(132, 250, 251, 255), Color.FromArgb(150, 36, 38, 46));
+        private protected override GlassLook Look => GlassLook.Frosted;
 
         /// <inheritdoc/>
         protected override Freezable CreateInstanceCore() => new FrostedGlassMaterial();
@@ -237,77 +224,22 @@ namespace System.Windows.Controls
 
         private protected override bool IsClear => false;
 
-        private protected override (Color Light, Color Dark) Tints => (Color.FromArgb(150, 249, 249, 249), Color.FromArgb(160, 40, 40, 40));
+        private protected override GlassLook Look => GlassLook.Acrylic;
 
-        internal override GlassState CreateState(Rect bounds, double cornerRadius, double darkness, Action<float> measured) =>
+        internal override GlassState CreateState(Rect bounds, double cornerRadius, double darkness, Color background, Action<float> measured) =>
             GlassState.Glass(bounds, cornerRadius, Blur, 0, 0, 0, 1.25, CurrentTint(darkness), measured);
 
         /// <inheritdoc/>
         protected override Freezable CreateInstanceCore() => new AcrylicMaterial();
     }
 
-    /// <summary>The surface of a <see cref="MetalMaterial"/>.</summary>
-    public enum MetalFinish
-    {
-        /// <summary>Fine horizontal scratches and a soft light.</summary>
-        Brushed,
-
-        /// <summary>Smooth, with the reflection of a horizon.</summary>
-        Polished,
-    }
-
-    /// <summary>
-    /// WPF NT: a plate of metal, with a lit rim and a shadow. Nothing shows through; text on it is black or white, as its
-    /// color is.
-    /// </summary>
-    public class MetalMaterial : SurfaceMaterial
-    {
-        /// <summary>The color of the metal.</summary>
-        public static readonly DependencyProperty ColorProperty = DependencyProperty.Register(
-            nameof(Color), typeof(Color), typeof(MetalMaterial), new PropertyMetadata(Color.FromRgb(196, 200, 206)));
-
-        /// <summary>Brushed or polished.</summary>
-        public static readonly DependencyProperty FinishProperty = DependencyProperty.Register(
-            nameof(Finish), typeof(MetalFinish), typeof(MetalMaterial), new PropertyMetadata(MetalFinish.Brushed),
-            static v => (MetalFinish)v is MetalFinish.Brushed or MetalFinish.Polished);
-
-        /// <summary>The strength of the light on it.</summary>
-        public static readonly DependencyProperty HighlightProperty = Register(nameof(Highlight), typeof(MetalMaterial), 0.85, IsPart);
-
-        /// <summary>Gets or sets the color of the metal; steel by default. Its alpha is not used.</summary>
-        public Color Color
-        {
-            get => (Color)GetValue(ColorProperty);
-            set => SetValue(ColorProperty, value);
-        }
-
-        /// <summary>Gets or sets whether it is brushed or polished.</summary>
-        public MetalFinish Finish
-        {
-            get => (MetalFinish)GetValue(FinishProperty);
-            set => SetValue(FinishProperty, value);
-        }
-
-        /// <summary>Gets or sets the strength of the light on it, from 0 to 1.</summary>
-        public double Highlight
-        {
-            get => (double)GetValue(HighlightProperty);
-            set => SetValue(HighlightProperty, value);
-        }
-
-        internal bool IsDark => GlassState.IsDarkMetal(Color);
-
-        internal override GlassState CreateState(Rect bounds, double cornerRadius, double darkness, Action<float> measured) =>
-            GlassState.Metal(bounds, cornerRadius, Color, Finish == MetalFinish.Polished, Highlight);
-
-        /// <inheritdoc/>
-        protected override Freezable CreateInstanceCore() => new MetalMaterial();
-    }
-
-    /// <summary>WPF NT: makes a <see cref="SurfaceMaterial"/> from its name: Glass, FrostedGlass, Acrylic, Metal or None.</summary>
+    /// <summary>WPF NT: makes a <see cref="SurfaceMaterial"/> from its name: None, Glass, Metal, Wood and so on.</summary>
     public sealed class SurfaceMaterialConverter : TypeConverter
     {
-        private static readonly string[] s_names = { "None", "Glass", "FrostedGlass", "Acrylic", "Metal" };
+        private static readonly string[] s_names = 
+        {
+            "None", "Glass", "FrostedGlass", "Acrylic", "Metal", "Wood", "CarbonFiber", "Leather", "Paper", "Stone", "Plastic", "Soft", "Holographic",
+        };
 
         /// <inheritdoc/>
         public override bool CanConvertFrom(ITypeDescriptorContext context, Type sourceType) =>
@@ -322,6 +254,14 @@ namespace System.Windows.Controls
                 "FROSTEDGLASS" => new FrostedGlassMaterial(),
                 "ACRYLIC" => new AcrylicMaterial(),
                 "METAL" => new MetalMaterial(),
+                "WOOD" => new WoodMaterial(),
+                "CARBONFIBER" => new CarbonFiberMaterial(),
+                "LEATHER" => new LeatherMaterial(),
+                "PAPER" => new PaperMaterial(),
+                "STONE" => new StoneMaterial(),
+                "PLASTIC" => new PlasticMaterial(),
+                "SOFT" => new SoftMaterial(),
+                "HOLOGRAPHIC" => new HolographicMaterial(),
                 _ => throw new FormatException($"{text} is not a material. Use {string.Join(", ", s_names)}."),
             };
 

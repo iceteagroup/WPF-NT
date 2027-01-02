@@ -2263,7 +2263,15 @@
             "Glass",
             "FrostedGlass",
             "Acrylic",
-            "Metal"
+            "Metal",
+            "Wood",
+            "CarbonFiber",
+            "Leather",
+            "Paper",
+            "Stone",
+            "Plastic",
+            "Soft",
+            "Holographic"
           ]
         },
         "PanelMaterial": {
@@ -2272,7 +2280,15 @@
             "Glass",
             "FrostedGlass",
             "Acrylic",
-            "Metal"
+            "Metal",
+            "Wood",
+            "CarbonFiber",
+            "Leather",
+            "Paper",
+            "Stone",
+            "Plastic",
+            "Soft",
+            "Holographic"
           ]
         },
         "MaterialCornerRadius": {

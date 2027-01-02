@@ -10,6 +10,34 @@ using Color = System.Drawing.Color;
 
 namespace MS.Internal.WpfNt.Composition
 {
+    /// <summary>The glass and acrylic of System.Drawing-NT.</summary>
+    internal enum GlassLook
+    {
+        Clear,
+        Frosted,
+        Acrylic,
+    }
+
+    /// <summary>The plates of System.Drawing-NT nothing shows through.</summary>
+    internal enum SurfaceKind
+    {
+        Metal,
+        PolishedMetal,
+        Wood,
+        CarbonFiber,
+        Leather,
+        StitchedLeather,
+        Paper,
+        Marble,
+        Slate,
+        Concrete,
+        Plastic,
+        MattePlastic,
+        Soft,
+        PressedSoft,
+        Holographic,
+    }
+
     /// <summary>
     /// The material behind a visual's content (<c>Nt.Material</c>, docs/MATERIALS.md): immutable, made on the UI thread,
     /// sent to the visual's resource with <see cref="Send"/> and drawn by <see cref="RenderWalker"/>.
@@ -47,23 +75,69 @@ namespace MS.Internal.WpfNt.Composition
                 Measured = measured,
             };
 
-        /// <summary>A plate of metal.</summary>
-        internal static GlassState Metal(Rect bounds, double cornerRadius, System.Windows.Media.Color color, bool polished, double highlight) =>
-            new(bounds, cornerRadius, new GlassStyle { Tint = Color.FromArgb(255, color.R, color.G, color.B), BlurRadius = 0, ShadowRadius = MetalPainter.Margin / 3 })
+        /// <summary>A plate nothing shows through, such as metal or wood.</summary>
+        /// <param name="bounds">The plate, in the visual's space.</param>
+        /// <param name="cornerRadius">The radius of its corners.</param>
+        /// <param name="kind">What it is.</param>
+        /// <param name="color">Its color; a transparent one for that of the material.</param>
+        /// <param name="highlight">The strength of the light on it.</param>
+        internal static GlassState Plate(Rect bounds, double cornerRadius, SurfaceKind kind, System.Windows.Media.Color color, double highlight)
+        {
+            SurfaceStyle surface = CreateSurface(kind, color);
+            surface.Highlight = (float)highlight;
+            return new(bounds, cornerRadius, new GlassStyle { Tint = surface.Color }) { Surface = surface };
+        }
+
+        /// <summary>Whether white text is easier to read on the plate than black text.</summary>
+        internal static bool IsDarkPlate(SurfaceKind kind, System.Windows.Media.Color color) => CreateSurface(kind, color).IsDark;
+
+        /// <summary>The tint of glass or acrylic between light (0) and dark (1).</summary>
+        internal static System.Windows.Media.Color GetTint(GlassLook look, double darkness)
+        {
+            (GlassStyle light, GlassStyle dark) = look switch
             {
-                IsMetal = true,
-                IsPolished = polished,
-                MetalHighlight = (float)highlight,
+                GlassLook.Frosted => (GlassStyle.FrostedLight, GlassStyle.FrostedDark),
+                GlassLook.Acrylic => (GlassStyle.AcrylicLight, GlassStyle.AcrylicDark),
+                _ => (GlassStyle.Light, GlassStyle.Dark),
             };
+            Color tint = GlassStyle.MixTint(light.Tint, dark.Tint, (float)darkness);
+            return System.Windows.Media.Color.FromArgb(tint.A, tint.R, tint.G, tint.B);
+        }
 
-        internal static bool IsDarkMetal(System.Windows.Media.Color color) => MetalPainter.IsDark(Color.FromArgb(255, color.R, color.G, color.B));
+        /// <summary>Whether glass is dark over a picture of the brightness; a tint of its own (or a transparent one) counts.</summary>
+        internal static bool IsDarkOver(float brightness, bool isDark, System.Windows.Media.Color tint) =>
+            GlassStyle.IsDarkOver(brightness, isDark, Color.FromArgb(tint.A, tint.R, tint.G, tint.B));
 
-        /// <summary>Gets whether it is metal, of the color of <see cref="Style"/>'s tint, and not glass.</summary>
-        internal bool IsMetal { get; private init; }
+        private static SurfaceStyle CreateSurface(SurfaceKind kind, System.Windows.Media.Color color)
+        {
+            SurfaceStyle style = kind switch
+            {
+                SurfaceKind.Metal => new MetalStyle(),
+                SurfaceKind.PolishedMetal => new MetalStyle { Polished = true },
+                SurfaceKind.Wood => new WoodStyle(),
+                SurfaceKind.CarbonFiber => new CarbonFiberStyle(),
+                SurfaceKind.Leather => new LeatherStyle(),
+                SurfaceKind.StitchedLeather => new LeatherStyle { Stitched = true },
+                SurfaceKind.Paper => new PaperStyle(),
+                SurfaceKind.Marble => new StoneStyle(),
+                SurfaceKind.Slate => new StoneStyle { Pattern = StonePattern.Slate },
+                SurfaceKind.Concrete => new StoneStyle { Pattern = StonePattern.Concrete },
+                SurfaceKind.Plastic => new PlasticStyle(),
+                SurfaceKind.MattePlastic => new PlasticStyle { Matte = true },
+                SurfaceKind.Soft => new SoftStyle(),
+                SurfaceKind.PressedSoft => new SoftStyle { Pressed = true },
+                _ => new HolographicStyle(),
+            };
+            if (color.A != 0)
+            {
+                style.Color = Color.FromArgb(255, color.R, color.G, color.B);
+            }
 
-        internal bool IsPolished { get; private init; }
+            return style;
+        }
 
-        internal float MetalHighlight { get; private init; }
+        /// <summary>Gets how SDM draws a plate; null for glass.</summary>
+        internal SurfaceStyle Surface { get; private init; }
 
         internal Rect Bounds { get; }
 
@@ -75,7 +149,9 @@ namespace MS.Internal.WpfNt.Composition
         internal GlassStyle Style { get; }
 
         /// <summary>Gets what the glass draws and reads: the pane and what its shadow and blur reach around it.</summary>
-        internal Rect Reach => Rect.Inflate(Bounds, Style.Margin, Style.Margin);
+        internal Rect Reach => Rect.Inflate(Bounds, Margin, Margin);
+
+        internal double Margin => Surface?.Margin ?? Style.Margin;
 
         /// <summary>Gets the style with its lengths in device pixels.</summary>
         internal GlassStyle Scaled(float scale, bool shadow) => new()

@@ -142,7 +142,8 @@ METRIC_TYPES = {name: typ for _, entries in METRICS for name, typ in entries}
 # A complete definition may leave these out: no material (no key), and the corners of LargeCornerRadius. Their keys are
 # the same in every theme ("Nt.BarMaterial").
 OPTIONAL_METRICS = ["BarMaterial", "PanelMaterial", "MaterialCornerRadius"]
-MATERIALS = ["None", "Glass", "FrostedGlass", "Acrylic", "Metal"]
+MATERIALS = ["None", "Glass", "FrostedGlass", "Acrylic", "Metal", "Wood", "CarbonFiber",
+             "Leather", "Paper", "Stone", "Plastic", "Soft", "Holographic"]
 FONT_WEIGHTS = ["Thin", "ExtraLight", "Light", "Normal", "Medium", "SemiBold", "Bold", "ExtraBold", "Black"]
 
 # The Material role of a modern palette name (generate-android-theme.py) as a token.

@@ -105,16 +105,16 @@ namespace MS.Internal.WpfNt.Composition
                 return kept;
             }
 
-            int margin = (int)Math.Ceiling(glass.Style.Margin * scale) + 1;
+            int margin = (int)Math.Ceiling(glass.Margin * scale) + 1;
             Rectangle area = Rectangle.Intersect(Rectangle.Inflate(pane, margin, margin), new Rectangle(0, 0, Glass.Width, Glass.Height));
             if (area.Width <= 0 || area.Height <= 0 || (long)area.Width * area.Height > 64L * 1024 * 1024)
             {
                 return null;
             }
 
-            if (glass.IsMetal)
+            if (glass.Surface is not null)
             {
-                return Keep(visual, glass, pane, DrawMetal(glass, pane, area, scale));
+                return Keep(visual, glass, pane, DrawPlate(glass, pane, area, scale));
             }
 
             Layer behind = Layer.Rent(area.X, area.Y, area.Width, area.Height);
@@ -186,8 +186,8 @@ namespace MS.Internal.WpfNt.Composition
             return Keep(visual, glass, pane, result);
         }
 
-        /// <summary>A plate of metal with its shadow: nothing behind it is needed.</summary>
-        private static Layer DrawMetal(GlassState metal, Rectangle pane, Rectangle area, float scale)
+        /// <summary>A plate of metal, wood, ... with its shadow: nothing behind it is needed.</summary>
+        private static Layer DrawPlate(GlassState plate, Rectangle pane, Rectangle area, float scale)
         {
             var result = new Layer(area.X, area.Y, area.Width, area.Height);
             using Bitmap target = Over(result);
@@ -196,7 +196,7 @@ namespace MS.Internal.WpfNt.Composition
             output.TranslateTransform(pane.X - area.X, pane.Y - area.Y);
             output.ScaleTransform(scale, scale);
             var bounds = new System.Drawing.RectangleF(0, 0, pane.Width / scale, pane.Height / scale);
-            MetalPainter.Draw(output, bounds, (float)metal.CornerRadius, metal.Style.Tint, metal.IsPolished, metal.MetalHighlight);
+            ImageEffects.DrawSurface(output, bounds, (float)plate.CornerRadius, plate.Surface);
             output.Flush();
             return result;
         }
