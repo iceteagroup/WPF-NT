@@ -1,5 +1,7 @@
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 //
 //
@@ -59,6 +61,7 @@
 \***************************************************************************/
 
 using System.Reflection;            // MethodInfo
+using System.Runtime.CompilerServices; // ConditionalWeakTable
 using System.Threading;             // Interlocked
 using System.Windows.Threading;     // DispatcherObject
 using MS.Utility;                   // FrugalList
@@ -496,14 +499,11 @@ namespace System.Windows
 
         #region ListenerList
 
-        internal struct Listener
+        internal readonly struct Listener : IWeakSlot<Listener>
         {
             public Listener(object target)
             {
-                if (target == null)
-                    target = StaticSource;
-                _target = new WeakReference(target);
-                _handler = null;
+                _target = new WeakReference(target ?? StaticSource);
             }
 
             public Listener(object target, Delegate handler)
@@ -512,18 +512,39 @@ namespace System.Windows
                 _handler = new WeakReference(handler);
             }
 
+            // a listener that has a weak reference to itself already
+            internal Listener(WeakReference target)
+            {
+                _target = target;
+            }
+
+            private Listener(object target, object handler)
+            {
+                _target = target;
+                _handler = handler;
+            }
+
+            // A listener to search a list for, without the cost of weak references; not to be stored.
+            internal static Listener ForSearch(object target, Delegate handler) => new Listener(target ?? StaticSource, (object)handler);
+
             public bool Matches(object target, Delegate handler)
             {
                 return Object.ReferenceEquals(target, Target) &&
                         Object.Equals(handler, Handler);
             }
 
-            public object Target { get { return _target.Target; } }
-            public Delegate Handler { get { return (_handler != null) ? (Delegate)_handler.Target : null; } }
+            public bool Matches(in Listener other) => Matches(other.Target, other.Handler);
+
+            public object Target { get { return (_target is WeakReference wr) ? wr.Target : _target; } }
+            public Delegate Handler { get { return (Delegate)((_handler is WeakReference wr) ? wr.Target : _handler); } }
             public bool HasHandler { get { return _handler != null; } }
 
-            private WeakReference _target;
-            private WeakReference _handler;
+            public bool IsVacant => _target is null;
+            public bool IsAlive => Target is not null;
+            public int IdentityHashCode => RuntimeHelpers.GetHashCode(Target);
+
+            private readonly object _target;    // a WeakReference, except in ForSearch
+            private readonly object _handler;
         }
 
         /// <summary>
@@ -538,7 +559,6 @@ namespace System.Windows
             /// </summary>
             public ListenerList()
             {
-                _list = new FrugalObjectList<Listener>();
             }
 
             /// <summary>
@@ -546,7 +566,7 @@ namespace System.Windows
             /// </summary>
             public ListenerList(int capacity)
             {
-                _list = new FrugalObjectList<Listener>(capacity);
+                _list = new WeakSlotList<Listener>(capacity);
             }
 
             /// <summary>
@@ -575,7 +595,7 @@ namespace System.Windows
             /// </summary>
             public bool IsEmpty
             {
-                get { return _list.Count == 0; }
+                get { return _list.IsEmpty; }
             }
 
             /// <summary>
@@ -601,14 +621,16 @@ namespace System.Windows
             public void Remove(IWeakEventListener listener)
             {
                 Invariant.Assert(_users == 0, "Cannot modify a ListenerList that is in use");
-                for (int i=_list.Count-1; i>=0; --i)
-                {
-                    if (_list[i].Target == listener)
-                    {
-                        _list.RemoveAt(i);
-                        break;
-                    }
-                }
+                _list.Remove(Listener.ForSearch(listener, null));
+            }
+
+            /// <summary>
+            /// Add a listener through the weak reference to itself it already has.
+            /// </summary>
+            internal void Add(WeakReference listener)
+            {
+                Invariant.Assert(_users == 0, "Cannot modify a ListenerList that is in use");
+                _list.Add(new Listener(listener));
             }
 
             public void AddHandler(Delegate handler)
@@ -630,6 +652,7 @@ namespace System.Windows
                 // add the handler to the CWT - this keeps the handler alive throughout
                 // the lifetime of the target, without prolonging the lifetime of
                 // the target
+                _cwt ??= new ConditionalWeakTable<object, object>();
                 object value;
                 if (!_cwt.TryGetValue(target, out value))
                 {
@@ -667,17 +690,10 @@ namespace System.Windows
                     target = StaticSource;
 
                 // remove the record from the main list
-                for (int i=_list.Count-1; i>=0; --i)
-                {
-                    if (_list[i].Matches(target, handler))
-                    {
-                        _list.RemoveAt(i);
-                        break;
-                    }
-                }
+                _list.Remove(Listener.ForSearch(target, handler));
 
                 // remove the handler from the CWT
-                if (_cwt.TryGetValue(target, out value))
+                if (_cwt != null && _cwt.TryGetValue(target, out value))
                 {
                     if (value is not List<Delegate> list)
                     {
@@ -750,16 +766,19 @@ namespace System.Windows
             {
                 bool foundStaleEntries = false;
 
-                for (int k=0, n=Count; k<n; ++k)
+                // the list does not change while it is in use (BeginUse)
+                foreach (ref readonly Listener listener in _list.Read())
                 {
-                    Listener listener = GetListener(k);
-                    foundStaleEntries |= DeliverEvent(ref listener, sender, args, managerType);
+                    if (!listener.IsVacant)
+                    {
+                        foundStaleEntries |= DeliverEvent(in listener, sender, args, managerType);
+                    }
                 }
 
                 return foundStaleEntries;
             }
 
-            internal bool DeliverEvent(ref Listener listener, object sender, EventArgs args, Type managerType)
+            internal static bool DeliverEvent(in Listener listener, object sender, EventArgs args, Type managerType)
             {
                 object target = listener.Target;
                 bool entryIsStale = (target == null);
@@ -804,19 +823,13 @@ namespace System.Windows
             public bool Purge()
             {
                 Invariant.Assert(_users == 0, "Cannot modify a ListenerList that is in use");
-                bool foundDirt = false;
-
-                for (int j=_list.Count-1; j>=0; --j)
-                {
-                    if (_list[j].Target == null)
-                    {
-                        _list.RemoveAt(j);
-                        foundDirt = true;
-                    }
-                }
-
-                return foundDirt;
+                return _list.RemoveDead();
             }
+
+            /// <summary>True if there are stale entries.</summary>
+            internal bool HasStaleEntries => _list.HasDead();
+
+            internal ReadOnlySpan<Listener> Listeners => _list.Read();
 
             /// <summary>
             /// Return a copy of the list.
@@ -830,10 +843,9 @@ namespace System.Windows
 
             protected void CopyTo(ListenerList newList)
             {
-                for (int k = 0, n = Count; k < n; ++k)
+                foreach (ref readonly Listener listener in _list.Read())
                 {
-                    Listener listener = GetListener(k);
-                    if (listener.Target != null)
+                    if (!listener.IsVacant && listener.Target != null)
                     {
                         if (listener.HasHandler)
                         {
@@ -843,9 +855,9 @@ namespace System.Windows
                                 newList.AddHandler(handler);
                             }
                         }
-                        else if (listener.Target is IWeakEventListener iwel)
+                        else
                         {
-                            newList.Add(iwel);
+                            newList._list.Add(listener);
                         }
                     }
                 }
@@ -871,10 +883,9 @@ namespace System.Windows
                 Interlocked.Decrement(ref _users);
             }
 
-            private FrugalObjectList<Listener> _list;  // list of listeners
+            private WeakSlotList<Listener> _list;  // list of listeners
             private int _users;     // number of active users
-            private System.Runtime.CompilerServices.ConditionalWeakTable<object, object>
-                _cwt = new System.Runtime.CompilerServices.ConditionalWeakTable<object, object>();
+            private ConditionalWeakTable<object, object> _cwt;  // null until a handler is added (listeners need none)
 
             private static ListenerList s_empty = new ListenerList();
         }
@@ -890,21 +901,21 @@ namespace System.Windows
                 TEventArgs args = (TEventArgs)e;
                 bool foundStaleEntries = false;
 
-                for (int k=0, n=Count; k<n; ++k)
+                foreach (ref readonly Listener listener in Listeners)
                 {
-                    Listener listener = GetListener(k);
-                    if (listener.Target != null)
+                    if (listener.IsVacant)
+                    {
+                        continue;
+                    }
+
+                    if (!listener.HasHandler)
+                    {
+                        foundStaleEntries |= DeliverEvent(in listener, sender, e, managerType);
+                    }
+                    else if (listener.Target != null)
                     {
                         EventHandler<TEventArgs> handler = (EventHandler<TEventArgs>)listener.Handler;
-                        if (handler != null)
-                        {
-                            handler(sender, args);
-                        }
-                        else
-                        {
-                            // legacy (4.0)
-                            foundStaleEntries |= base.DeliverEvent(ref listener, sender, e, managerType);
-                        }
+                        handler?.Invoke(sender, args);
                     }
                     else
                     {

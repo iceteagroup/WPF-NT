@@ -1,6 +1,9 @@
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
+using System.Buffers;
 using System.Collections;
 using System.Runtime.CompilerServices;
 using System.Threading;
@@ -95,7 +98,7 @@ namespace MS.Internal
         /// </summary>
         internal WeakEventManager this[Type managerType]
         {
-            get { return (WeakEventManager)_managerTable[managerType]; }
+            get { return _managerTable.GetValueOrDefault(managerType); }
             set { _managerTable[managerType] = value; }
         }
 
@@ -107,7 +110,7 @@ namespace MS.Internal
             get
             {
                 EventNameKey key = new EventNameKey(eventSourceType, eventName);
-                return (WeakEventManager)_eventNameTable[key];
+                return _eventNameTable.GetValueOrDefault(key);
             }
 
             set
@@ -125,13 +128,13 @@ namespace MS.Internal
             get
             {
                 EventKey key = new EventKey(manager, source);
-                object result = _dataTable[key];
-                return result;
+                return _dataTable.GetValueOrDefault(key);
             }
 
             set
             {
                 EventKey key = new EventKey(manager, source, true);
+                _changes++;
                 _dataTable[key] = value;
             }
         }
@@ -164,14 +167,8 @@ namespace MS.Internal
         internal void Remove(WeakEventManager manager, object source)
         {
             EventKey key = new EventKey(manager, source);
-            if (!_inPurge)
-            {
-                _dataTable.Remove(key);
-            }
-            else
-            {
-                _toRemove.Add(key);
-            }
+            _changes++;
+            _dataTable.Remove(key);
         }
 
         /// <summary>
@@ -261,8 +258,12 @@ namespace MS.Internal
             // allow new requests, even if cleanup is disabled
             Interlocked.Exchange(ref _cleanupRequests, 0);
 
-            if (IsCleanupEnabled)
+            // WPF NT: every new listener asks for a pass over the whole table, but a listener or source is only gone after
+            // a garbage collection. Until the next one there is nothing to find.
+            int collections = GC.CollectionCount(0);
+            if (IsCleanupEnabled && collections != _collectionsAtCleanup)
             {
+                _collectionsAtCleanup = collections;
                 Purge(false);
             }
 
@@ -280,79 +281,36 @@ namespace MS.Internal
                 WeakEventLogger.LogSnapshot(this, "+Purge");
 #endif
 
-                if (!BaseAppContextSwitches.EnableWeakEventMemoryImprovements)
+                // From a copy: a manager removes entries here, and a source's event accessors are foreign code.
+                int count = _dataTable.Count;
+                KeyValuePair<EventKey, object>[] entries = ArrayPool<KeyValuePair<EventKey, object>>.Shared.Rent(count);
+                ((ICollection<KeyValuePair<EventKey, object>>)_dataTable).CopyTo(entries, 0);
+                _changes = 0;
+                for (int i = 0; i < count; i++)
                 {
-                    // copy the keys into a separate array, so that later on
-                    // we can change the table while iterating over the keys
-                    ICollection ic = _dataTable.Keys;
-                    EventKey[] keys = new EventKey[ic.Count];
-                    ic.CopyTo(keys, 0);
-
-                    for (int i=keys.Length-1; i>=0; --i)
+                    EventKey key = entries[i].Key;
+                    object data = entries[i].Value;
+                    if (_changes != 0 && !_dataTable.TryGetValue(key, out data))
                     {
-                        object data = _dataTable[keys[i]];
-                        // a purge earlier in the loop may have removed keys[i],
-                        // in which case there's nothing more to do
-                        if (data != null)
-                        {
-                            object source = keys[i].Source;
-                            foundDirt |= keys[i].Manager.PurgeInternal(source, data, purgeAll);
-
-                            // if source has been GC'd, remove its data
-                            if (!purgeAll && source == null)
-                            {
-                                _dataTable.Remove(keys[i]);
-                            }
-                        }
-                    }
-#if WeakEventTelemetry
-                    LogAllocation(ic.GetType(), 1, 12);                     // _dataTable.Keys - Hashtable+KeyCollection
-                    LogAllocation(typeof(EventKey[]), 1, 12+ic.Count*12);   // keys
-                    LogAllocation(typeof(EventKey), ic.Count, 8+12);        // box(key)
-                    LogAllocation(typeof(ReaderWriterLockWrapper), 1, 12);  // actually the RWLW+AutoWriterRelease from WriteLock
-                    LogAllocation(typeof(Action), 2, 32);                   // anonymous delegates in RWLW
-#endif
-                }
-                else
-                {
-                    Debug.Assert(_toRemove.Count == 0, "to-remove list should be empty");
-                    _inPurge = true;
-
-                    // enumerate the dictionary using IDE explicitly rather than
-                    // foreach, to avoid allocating temporary DictionaryEntry objects
-                    IDictionaryEnumerator ide = _dataTable.GetEnumerator() as IDictionaryEnumerator;
-                    while (ide.MoveNext())
-                    {
-                        EventKey key = (EventKey)ide.Key;
-                        object source = key.Source;
-                        foundDirt |= key.Manager.PurgeInternal(source, ide.Value, purgeAll);
-
-                        // if source has been GC'd, remove its data
-                        if (!purgeAll && source == null)
-                        {
-                            _toRemove.Add(key);
-                        }
+                        continue;   // removed earlier in this loop
                     }
 
-#if WeakEventTelemetry
-                    LogAllocation(ide.GetType(), 1, 36);                    // Hashtable+HashtableEnumerator
-#endif
-                    _inPurge = false;
+                    object source = key.Source;
+                    foundDirt |= key.Manager.PurgeInternal(source, data, purgeAll);
+
+                    // if source has been GC'd, remove its data
+                    if (!purgeAll && source == null)
+                    {
+                        _dataTable.Remove(key);
+                    }
                 }
+
+                ArrayPool<KeyValuePair<EventKey, object>>.Shared.Return(entries, clearArray: true);
 
                 if (purgeAll)
                 {
                     _managerTable.Clear();
                     _dataTable.Clear();
-                }
-                else if (_toRemove.Count > 0)
-                {
-                    foreach (EventKey key in _toRemove)
-                    {
-                        _dataTable.Remove(key);
-                    }
-                    _toRemove.Clear();
-                    _toRemove.TrimExcess();
                 }
 
 #if WeakEventTelemetry
@@ -436,16 +394,16 @@ namespace MS.Internal
         //  Private Fields
         //
 
-        private Hashtable _managerTable = new Hashtable();  // maps manager type -> instance
-        private Hashtable _dataTable = new Hashtable();     // maps EventKey -> data
-        private Hashtable _eventNameTable = new Hashtable(); // maps <Type,name> -> manager
+        private readonly Dictionary<Type, WeakEventManager> _managerTable = new Dictionary<Type, WeakEventManager>();  // maps manager type -> instance
+        private readonly Dictionary<EventKey, object> _dataTable = new Dictionary<EventKey, object>();     // maps EventKey -> data
+        private readonly Dictionary<EventNameKey, WeakEventManager> _eventNameTable = new Dictionary<EventNameKey, WeakEventManager>(); // maps <Type,name> -> manager
 
         private ReaderWriterLockWrapper     _lock = new ReaderWriterLockWrapper();
         private int                 _cleanupRequests;
+        private int                 _collectionsAtCleanup = -1; // garbage collections at the last cleanup pass
         private bool                _cleanupEnabled = true;
         private CleanupHelper       _cleanupHelper;
-        private bool                _inPurge;
-        private List<EventKey>      _toRemove = new List<EventKey>();
+        private int                 _changes;       // entries set or removed since a cleanup pass began
 
 #if WeakEventTelemetry
         const int LOH_Threshold = 85000;    // per LOH docs
@@ -486,7 +444,7 @@ namespace MS.Internal
         #region Table Keys
 
         // the key for the data table:  <manager, ((source)), hashcode>
-        private struct EventKey
+        private readonly struct EventKey : IEquatable<EventKey>
         {
             internal EventKey(WeakEventManager manager, object source, bool useWeakRef)
             {
@@ -526,30 +484,20 @@ namespace MS.Internal
                 return _hashcode;
             }
 
-            public override bool Equals(object o)
+            public override bool Equals(object o) => o is EventKey key && Equals(key);
+
+            public bool Equals(EventKey ek)
             {
-                if (o is EventKey)
-                {
-                    WeakReference wr;
-                    EventKey ek = (EventKey)o;
-
-                    if (_manager != ek._manager || _hashcode != ek._hashcode)
-                        return false;
-
-                    wr = this._source as WeakReference;
-                    object s1 = (wr != null) ? wr.Target : this._source;
-                    wr = ek._source as WeakReference;
-                    object s2 = (wr != null) ? wr.Target : ek._source;
-
-                    if (s1!=null && s2!=null)
-                        return (s1 == s2);
-                    else
-                        return (_source == ek._source);
-                }
-                else
-                {
+                if (_manager != ek._manager || _hashcode != ek._hashcode)
                     return false;
-                }
+
+                object s1 = (_source is WeakReference wr1) ? wr1.Target : _source;
+                object s2 = (ek._source is WeakReference wr2) ? wr2.Target : ek._source;
+
+                if (s1!=null && s2!=null)
+                    return (s1 == s2);
+                else
+                    return (_source == ek._source);
             }
 
             public static bool operator==(EventKey key1, EventKey key2)
@@ -562,13 +510,13 @@ namespace MS.Internal
                 return !key1.Equals(key2);
             }
 
-            private WeakEventManager _manager;
-            private object _source;             // lookup: direct ref;  In table: WeakRef
-            private int _hashcode;              // cached, in case source is GC'd
+            private readonly WeakEventManager _manager;
+            private readonly object _source;             // lookup: direct ref;  In table: WeakRef
+            private readonly int _hashcode;              // cached, in case source is GC'd
         }
 
         // the key for the event name table:  <ownerType, eventName>
-        private struct EventNameKey
+        private readonly struct EventNameKey : IEquatable<EventNameKey>
         {
             public EventNameKey(Type eventSourceType, string eventName)
             {
@@ -581,15 +529,10 @@ namespace MS.Internal
                 return unchecked(_eventSourceType.GetHashCode() + _eventName.GetHashCode());
             }
 
-            public override bool Equals(object o)
-            {
-                if (o is EventNameKey that)
-                {
-                    return (this._eventSourceType == that._eventSourceType && this._eventName == that._eventName);
-                }
-                else
-                    return false;
-            }
+            public override bool Equals(object o) => o is EventNameKey that && Equals(that);
+
+            public bool Equals(EventNameKey that) =>
+                _eventSourceType == that._eventSourceType && _eventName == that._eventName;
 
             public static bool operator==(EventNameKey key1, EventNameKey key2)
             {
@@ -601,8 +544,8 @@ namespace MS.Internal
                 return !key1.Equals(key2);
             }
 
-            private Type _eventSourceType;
-            private string _eventName;
+            private readonly Type _eventSourceType;
+            private readonly string _eventName;
         }
 
         #endregion Table Keys

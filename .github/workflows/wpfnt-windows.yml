@@ -37,14 +37,6 @@ on:
         description: Only performance (docs/PERFORMANCE.md) - NorthwindDashboard --perf on the native Windows backend and headless, Release and Debug, dirty regions on and off
         type: boolean
         default: false
-      bindings_only:
-        description: Only data binding (docs/PERFORMANCE.md, Data binding) - Microsoft's WPF, WPF NT at bindings_base and this branch, one after the other on the runner
-        type: boolean
-        default: false
-      bindings_base:
-        description: With bindings_only, the commit or branch to compare with (empty - this branch alone)
-        type: string
-        default: ''
 
 permissions:
   contents: read
@@ -53,9 +45,9 @@ permissions:
 
 concurrency:
   # The native Windows backend's runs (windows_backend_only), the IDE-only runs (ide_only), the media runs (media_only),
-  # the drag-and-drop runs (dnd_only), the window-feature runs (native_only) and the performance runs (perf_only, bindings_only) do not
+  # the drag-and-drop runs (dnd_only), the window-feature runs (native_only) and the performance runs (perf_only) do not
   # cancel the other runs, nor are they canceled by them.
-  group: wpfnt-windows-${{ github.ref }}${{ inputs.windows_backend_only && '-backend' || '' }}${{ inputs.ide_only && '-ide' || '' }}${{ inputs.media_only && '-media' || '' }}${{ inputs.dnd_only && '-dnd' || '' }}${{ inputs.native_only && '-native' || '' }}${{ inputs.perf_only && '-perf' || '' }}${{ inputs.bindings_only && '-bindings' || '' }}
+  group: wpfnt-windows-${{ github.ref }}${{ inputs.windows_backend_only && '-backend' || '' }}${{ inputs.ide_only && '-ide' || '' }}${{ inputs.media_only && '-media' || '' }}${{ inputs.dnd_only && '-dnd' || '' }}${{ inputs.native_only && '-native' || '' }}${{ inputs.perf_only && '-perf' || '' }}
   cancel-in-progress: true
 
 env:
@@ -66,7 +58,7 @@ env:
 jobs:
   windows:
     name: Windows x64 (dotnet build and Visual Studio MSBuild)
-    if: ${{ !inputs.dnd_only && !inputs.native_only && !inputs.perf_only && !inputs.bindings_only }}
+    if: ${{ !inputs.dnd_only && !inputs.native_only && !inputs.perf_only }}
     runs-on: windows-latest
     timeout-minutes: 120
     steps:
@@ -641,80 +633,4 @@ jobs:
         with:
           name: windows-perf
           path: artifacts/perf/windows
-          if-no-files-found: ignore
-
-  # Data binding (docs/PERFORMANCE.md, "Data binding"): tests/WPF-NT/Perf/Shared/BindingBenchmark.cs on Microsoft's WPF,
-  # on WPF NT at bindings_base and on this branch, in turns on one machine (two rounds, so that a slow phase of the
-  # shared runner shows as a difference between the rounds of one implementation).
-  bindings:
-    name: Windows x64 (data binding)
-    if: ${{ inputs.bindings_only }}
-    runs-on: windows-latest
-    timeout-minutes: 90
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/checkout@v4
-        if: ${{ inputs.bindings_base != '' }}
-        with:
-          ref: ${{ inputs.bindings_base }}
-          path: artifacts/base
-
-      - uses: actions/setup-dotnet@v4
-        with:
-          global-json-file: global.json
-
-      - name: Build the benchmark (Microsoft's WPF, the base, this branch)
-        shell: pwsh
-        run: |
-          dotnet build tests/WPF-NT/Perf/Reference -c Release -o artifacts/wpf -nologo -v:m
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          $roots = @('.')
-          if (Test-Path artifacts/base) {
-            # Outside this checkout, whose Directory.Build files it would import; with this branch's benchmark.
-            Move-Item artifacts/base ../wpfnt-base
-            Remove-Item -Recurse -Force ../wpfnt-base/tests/WPF-NT/Perf
-            Copy-Item -Recurse tests/WPF-NT/Perf ../wpfnt-base/tests/WPF-NT/Perf
-            $roots += '../wpfnt-base'
-          }
-          foreach ($root in $roots) {
-            Push-Location $root
-            dotnet restore src/Microsoft.DotNet.Wpf/src/PresentationBuildTasks/PresentationBuildTasks.csproj -p:Platform=x64 -nologo -v:m
-            dotnet build tests/WPF-NT/Perf/Runner -c Release -p:Platform=x64 -m -nologo -v:m
-            $code = $LASTEXITCODE
-            Pop-Location
-            if ($code -ne 0) { exit $code }
-          }
-
-      - name: Measure
-        shell: pwsh
-        run: |
-          New-Item -ItemType Directory -Force artifacts/perf/bindings | Out-Null
-          $out = (Resolve-Path artifacts/perf/bindings).Path
-          $env:WPFNT_PLATFORM = 'Headless'
-          $env:DOTNET_ROLL_FORWARD = 'LatestPatch'
-          $sets = [ordered]@{ 'wpf' = 'artifacts/wpf/WpfNt.Perf.Reference.exe' }
-          if (Test-Path ../wpfnt-base) { $sets['base'] = '../wpfnt-base/artifacts/bin/WpfNt.Perf/x64/Release/net10.0/WpfNt.Perf.exe' }
-          $sets['branch'] = 'artifacts/bin/WpfNt.Perf/x64/Release/net10.0/WpfNt.Perf.exe'
-          foreach ($round in 1, 2) {
-            foreach ($name in $sets.Keys) {
-              # The quadratic cases of Microsoft's WPF take minutes at 100,000: they run up to 10,000 in the first
-              # call, and once at 100,000 in the second, which has a time limit.
-              foreach ($counts in '1000,10000', '100000') {
-                $p = Start-Process -FilePath $sets[$name] -PassThru -NoNewWindow -ArgumentList @('--bindings', '--counts', $counts, '--repetitions', $(if ($counts -eq '100000') { '1' } else { '3' }), '--out', "`"$out`"", '--label', "$name-$counts-$round".Replace(',', '_')) -RedirectStandardOutput "$out/$name-$counts-$round.txt" -RedirectStandardError "$out/$name-$counts-$round.err"
-                $null = $p.Handle
-                if (-not $p.WaitForExit(600000)) { Stop-Process -Id $p.Id -Force; Write-Host "$name $counts round ${round}: stopped after 10 minutes" }
-                else { Write-Host "$name $counts round ${round}: exit $($p.ExitCode)" }
-                Get-Content "$out/$name-$counts-$round.txt"
-                Get-Content "$out/$name-$counts-$round.err" | Select-Object -First 20
-              }
-            }
-          }
-
-      - name: Upload
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: windows-bindings
-          path: artifacts/perf/bindings
           if-no-files-found: ignore

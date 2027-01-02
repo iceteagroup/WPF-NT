@@ -1,5 +1,7 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 //
 // Description: Data binding engine.
@@ -120,7 +122,7 @@ namespace MS.Internal.Data
             // initialize the task list
             _head = new Task(null, TaskOps.TransferValue, null);
             _tail = _head;
-            _mostRecentTask = new HybridDictionary();
+            _mostRecentTask = new Dictionary<IDataBindEngineClient, Task>(ReferenceEqualityComparer.Instance);
 
             _cleanupHelper = new CleanupHelper(DoCleanup);
         }
@@ -198,7 +200,7 @@ namespace MS.Internal.Data
             }
 
             // link a new task into the list
-            Task recentTask = (Task)_mostRecentTask[c];
+            Task recentTask = _mostRecentTask.GetValueOrDefault(c);
             Task newTask = new Task(c, op, recentTask);
             _tail.Next = newTask;
             _tail = newTask;
@@ -222,7 +224,7 @@ namespace MS.Internal.Data
             if (_mostRecentTask == null)
                 return;
 
-            for (Task task = (Task)_mostRecentTask[c]; task != null; task = task.PreviousForClient)
+            for (Task task = _mostRecentTask.GetValueOrDefault(c); task != null; task = task.PreviousForClient)
             {
                 if (task.op == op && task.status == Task.Status.Pending)
                 {
@@ -239,7 +241,7 @@ namespace MS.Internal.Data
                 return;
 
             // cancel pending tasks for the given client
-            for (Task task = (Task)_mostRecentTask[c]; task != null; task = task.PreviousForClient)
+            for (Task task = _mostRecentTask.GetValueOrDefault(c); task != null; task = task.PreviousForClient)
             {
                 Invariant.Assert(task.client == c, "task list is corrupt");
                 if (task.status == Task.Status.Pending)
@@ -687,7 +689,7 @@ namespace MS.Internal.Data
         //
         //------------------------------------------------------
 
-        private HybridDictionary _mostRecentTask;           // client --> Task
+        private Dictionary<IDataBindEngineClient, Task> _mostRecentTask;
         private Task _head;
         private Task _tail;
         private UIElement _layoutElement;

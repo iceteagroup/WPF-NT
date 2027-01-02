@@ -1,5 +1,7 @@
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 namespace System.Windows
 {
@@ -11,7 +13,7 @@ namespace System.Windows
     ///     dependents when a property changes. The property that changes is
     ///     known as the "source".
     /// </remarks>
-    internal sealed class DependencySource
+    internal readonly struct DependencySource
     {
         /// <summary>
         ///     Dependency source construction
@@ -40,7 +42,7 @@ namespace System.Windows
             get { return _dp; }
         }
 
-        private DependencyObject _d;
-        private DependencyProperty _dp;
+        private readonly DependencyObject _d;
+        private readonly DependencyProperty _dp;
     }
 }

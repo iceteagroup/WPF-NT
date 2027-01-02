@@ -1723,34 +1723,31 @@ namespace System.Windows
                 // to Expression dependencies
 
                 DependencyProperty dp = args.Property;
-                object objectDependentsListMap = DependentListMapField.GetValue(this);
-                if (objectDependentsListMap != null)
+                DependentListMap dependentListMap = DependentListMapField.GetValue(this);
+                if (dependentListMap != null)
                 {
-                    FrugalMap dependentListMap = (FrugalMap)objectDependentsListMap;
-                    object dependentList = dependentListMap[dp.GlobalIndex];
-                    Debug.Assert(dependentList != null, "dependentList should either be unset or non-null");
+                    DependentList dependentList = dependentListMap[dp.GlobalIndex];
 
-                    if (dependentList != DependencyProperty.UnsetValue)
+                    if (dependentList != null)
                     {
                         // The list can "go empty" if the items it references "went away"
-                        if (((DependentList)dependentList).IsEmpty)
-                            dependentListMap[dp.GlobalIndex] = DependencyProperty.UnsetValue;
+                        if (dependentList.IsEmpty)
+                            dependentListMap.Remove(dp.GlobalIndex);
                         else
-                            ((DependentList)dependentList).InvalidateDependents(this, args);
+                            dependentList.InvalidateDependents(this, args);
                     }
 
                     // also notify "direct" dependents
                     dp = DirectDependencyProperty;
                     dependentList = dependentListMap[dp.GlobalIndex];
-                    Debug.Assert(dependentList != null, "dependentList should either be unset or non-null");
 
-                    if (dependentList != DependencyProperty.UnsetValue)
+                    if (dependentList != null)
                     {
                         // The list can "go empty" if the items it references "went away"
-                        if (((DependentList)dependentList).IsEmpty)
-                            dependentListMap[dp.GlobalIndex] = DependencyProperty.UnsetValue;
+                        if (dependentList.IsEmpty)
+                            dependentListMap.Remove(dp.GlobalIndex);
                         else
-                            ((DependentList)dependentList).InvalidateDependents(this, new DependencyPropertyChangedEventArgs(dp, (PropertyMetadata)null, null));
+                            dependentList.InvalidateDependents(this, new DependencyPropertyChangedEventArgs(dp, (PropertyMetadata)null, null));
                     }
                 }
             }
@@ -2368,61 +2365,41 @@ namespace System.Windows
                     // so don't bother updating it (or attempt to add one).
 
                     Debug.Assert((!source.DependencyObject.IsSealed) ||
-                            (DependentListMapField.GetValue(source.DependencyObject) == default(object)));
+                            (DependentListMapField.GetValue(source.DependencyObject) == null));
 
                     if (!source.DependencyObject.IsSealed)
                     {
                         // Retrieve the DependentListMap for this source
-                        // The list of dependents to invalidate is stored using a special negative key
-
-                        FrugalMap dependentListMap;
-                        object value = DependentListMapField.GetValue(source.DependencyObject);
-                        if (value != null)
-                        {
-                            dependentListMap = (FrugalMap)value;
-                        }
-                        else
-                        {
-                            dependentListMap = new FrugalMap();
-                        }
-
-                        // Get list of DependentList off of ID map of Source
-                        object dependentListObj = dependentListMap[source.DependencyProperty.GlobalIndex];
-                        Debug.Assert(dependentListObj != null, "dependentList should either be unset or non-null");
+                        DependentListMap dependentListMap = DependentListMapField.GetValue(source.DependencyObject);
+                        DependentList dependentList = dependentListMap?[source.DependencyProperty.GlobalIndex];
 
                         // Add/Remove new Dependent (this) to Source's list
                         if (add)
                         {
-                            DependentList dependentList;
-                            if (dependentListObj == DependencyProperty.UnsetValue)
+                            if (dependentList == null)
                             {
-                                dependentListMap[source.DependencyProperty.GlobalIndex] = dependentList = new DependentList();
-                            }
-                            else
-                            {
-                                dependentList = (DependentList)dependentListObj;
+                                if (dependentListMap == null)
+                                {
+                                    dependentListMap = new DependentListMap();
+                                    DependentListMapField.SetValue(source.DependencyObject, dependentListMap);
+                                }
+
+                                dependentList = new DependentList();
+                                dependentListMap.Add(source.DependencyProperty.GlobalIndex, dependentList);
                             }
 
                             dependentList.Add(d, dp, expr);
                         }
-                        else
+                        else if (dependentList != null)
                         {
-                            if (dependentListObj != DependencyProperty.UnsetValue)
+                            dependentList.Remove(d, dp, expr);
+
+                            if (dependentList.IsEmpty)
                             {
-                                DependentList dependentList = (DependentList)dependentListObj;
-
-                                dependentList.Remove(d, dp, expr);
-
-                                if (dependentList.IsEmpty)
-                                {
-                                    // No more dependencies for this property; reclaim the space if we can.
-                                    dependentListMap[source.DependencyProperty.GlobalIndex] = DependencyProperty.UnsetValue;
-                                }
+                                // No more dependencies for this property; reclaim the space if we can.
+                                dependentListMap.Remove(source.DependencyProperty.GlobalIndex);
                             }
                         }
-
-                        // Set the updated struct back into the source's _localStore.
-                        DependentListMapField.SetValue(source.DependencyObject, dependentListMap);
                     }
                 }
             }
@@ -3456,10 +3433,7 @@ namespace System.Windows
 #endif
 
         // This field stores the list of dependents in a FrugalMap.
-        // The field is of type object for two reasons:
-        // 1) FrugalMap is a struct, and generics over value types have perf issues
-        // 2) so that we can have the default value of "null" mean Unset.
-        internal static readonly UncommonField<object> DependentListMapField = new UncommonField<object>();
+        internal static readonly UncommonField<DependentListMap> DependentListMapField = new UncommonField<DependentListMap>();
 
         // Optimization, to avoid calling FromSystemType too often
         internal static DependencyObjectType DType = DependencyObjectType.FromSystemTypeInternal(typeof(DependencyObject));

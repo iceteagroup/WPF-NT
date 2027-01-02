@@ -154,6 +154,7 @@
     <Compile Include="MS\Internal\Verify.cs" />
     <Compile Include="MS\Internal\WeakEventTable.cs" />
     <Compile Include="MS\Internal\WeakReferenceKey.cs" />
+    <Compile Include="MS\Internal\WeakSlotList.cs" />
     <Compile Include="OtherAssemblyAttrs.cs" />
     <Compile Include="System\Collections\ObjectModel\WeakReadOnlyCollection.cs" />
     <Compile Include="System\ComponentModel\CurrentChangedEventManager.cs" />

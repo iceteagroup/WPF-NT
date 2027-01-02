@@ -1,5 +1,11 @@
 ﻿// Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
+
+using System.Buffers;
+using System.Runtime.CompilerServices;
+using MS.Internal;
 
 namespace System.Windows
 {
@@ -10,237 +16,195 @@ namespace System.Windows
     // the Invalidation callbacks call Add / Remove.   But multi-threaded
     // access is not expected and so locks are not used.
     //
-    internal class DependentList: MS.Utility.FrugalObjectList<Dependent>
+    // WPF NT: in a WeakSlotList, so that an element many bindings read (the window they find by ancestor type) can lose
+    // them all without searching the list for each.
+    //
+    internal sealed class DependentList
     {
+        private WeakSlotList<Dependent> _list;
+
         public void Add(DependencyObject d, DependencyProperty dp, Expression expr)
         {
-            // don't clean up every time.  This would make Add() cost O(N),
-            // which would cause building a list to cost O(N^2).  yuck!
-            // Clean the list less often the longer it gets.
-            if(Count == Capacity)
-                CleanUpDeadWeakReferences();
-
-            Dependent dep = new Dependent(d, dp, expr);
-            base.Add(dep);
+            // the list cleans itself up when it is full
+            _list.Add(new Dependent(d, dp, expr));
         }
 
         public void Remove(DependencyObject d, DependencyProperty dp, Expression expr)
         {
-            Dependent dep = new Dependent(d, dp, expr);
-            base.Remove(dep);
+            _list.Remove(Dependent.ForSearch(d, dp, expr), first: true);
         }
 
         public bool IsEmpty
         {
             get
             {
-                for(int i = Count-1; i >= 0; i--)
+                // there are no valid entries.   All callers immediately discard the
+                // empty DependentList in this case, so there's no need to clean out
+                // the list.  We can just GC collect the WeakReferences.
+                ReadOnlySpan<Dependent> dependents = _list.Read();
+                for (int i = dependents.Length - 1; i >= 0; i--)
                 {
-                    if(this[i].IsValid())
+                    if (!dependents[i].IsVacant && dependents[i].IsAlive)
                     {
                         return false;
                     }
                 }
 
-                // there are no valid entries.   All callers immediately discard the
-                // empty DependentList in this case, so there's no need to clean out
-                // the list.  We can just GC collect the WeakReferences.
                 return true;
             }
         }
 
         public void InvalidateDependents(DependencyObject source, DependencyPropertyChangedEventArgs sourceArgs)
         {
-            // Take a snapshot of the list to protect against re-entrancy via Add / Remove.
-            Dependent[] snapList = base.ToArray();
-
-            for(int i=0; i<snapList.Length; i++)
+            ReadOnlySpan<Dependent> dependents = _list.Read();
+            if (dependents.Length == 1)
             {
-                Expression expression = snapList[i].Expr;
-                if(null != expression)
+                Invalidate(dependents[0], source, sourceArgs);
+                return;
+            }
+
+            // Take a snapshot of the list to protect against re-entrancy via Add / Remove.
+            int count = dependents.Length;
+            Dependent[] snapList = ArrayPool<Dependent>.Shared.Rent(count);
+            dependents.CopyTo(snapList);
+            try
+            {
+                for (int i = 0; i < count; i++)
                 {
-                    expression.OnPropertyInvalidation(source, sourceArgs);
-
-                    // Invalidate dependent, unless expression did it already
-                    if (!expression.ForwardsInvalidations)
+                    if (!snapList[i].IsVacant)
                     {
-                        DependencyObject dependencyObject = snapList[i].DO;
-                        DependencyProperty dependencyProperty = snapList[i].DP;
-
-                        if(null != dependencyObject && null != dependencyProperty)
-                        {
-                            // recompute expression
-                            dependencyObject.InvalidateProperty(dependencyProperty);
-                        }
+                        Invalidate(snapList[i], source, sourceArgs);
                     }
                 }
+            }
+            finally
+            {
+                Array.Clear(snapList, 0, count);
+                ArrayPool<Dependent>.Shared.Return(snapList);
             }
         }
 
-        private void CleanUpDeadWeakReferences()
+        // (by value: the list may change while the expression runs)
+        private static void Invalidate(Dependent dependent, DependencyObject source, DependencyPropertyChangedEventArgs sourceArgs)
         {
-            int newCount = 0;
-
-            // determine how many entries are valid
-            for (int i=Count-1; i>=0; --i)
+            Expression expression = dependent.Expr;
+            if (null != expression)
             {
-                if (this[i].IsValid())
+                expression.OnPropertyInvalidation(source, sourceArgs);
+
+                // Invalidate dependent, unless expression did it already
+                if (!expression.ForwardsInvalidations)
                 {
-                    ++ newCount;
-                }
-            }
+                    DependencyObject dependencyObject = dependent.DO;
+                    DependencyProperty dependencyProperty = dependent.DP;
 
-            // if all the entries are valid, there's nothing to do
-            if (newCount == Count)
-                return;
-
-            // compact the valid entries
-            Compacter compacter = new Compacter(this, newCount);
-            int runStart = 0;           // starting index of current run
-            bool runIsValid = false;    // whether run contains valid or invalid entries
-
-            for (int i=0, n=Count; i<n; ++i)
-            {
-                if (runIsValid != this[i].IsValid())    // run has ended
-                {
-                    if (runIsValid)
+                    if (null != dependencyObject && null != dependencyProperty)
                     {
-                        // emit a run of valid entries to the compacter
-                        compacter.Include(runStart, i);
+                        // recompute expression
+                        dependencyObject.InvalidateProperty(dependencyProperty);
                     }
-
-                    // start a new run
-                    runStart = i;
-                    runIsValid = !runIsValid;
                 }
             }
-
-            // emit the last run of valid entries
-            if (runIsValid)
-            {
-                compacter.Include(runStart, Count);
-            }
-
-            // finish the job
-            compacter.Finish();
         }
     }
 
-    internal struct Dependent
+    /// <summary>The DependentLists of a source, by the GlobalIndex of its properties.</summary>
+    internal sealed class DependentListMap
     {
-        private DependencyProperty _DP;
-        private WeakReference _wrDO;
-        private WeakReference _wrEX;
+        // Few properties of an element are bound to: they are searched.
+        private KeyValuePair<int, DependentList>[] _lists = new KeyValuePair<int, DependentList>[1];
+        private int _count;
 
-        public bool IsValid()
+        public DependentList this[int globalIndex]
         {
-            // Expression is never null (could Assert that but throw is fine)
-            if(!_wrEX.IsAlive)
-                return false;
+            get
+            {
+                for (int i = 0; i < _count; i++)
+                {
+                    if (_lists[i].Key == globalIndex)
+                    {
+                        return _lists[i].Value;
+                    }
+                }
 
-            // It is OK to be null but if it isn't, then the target mustn't be dead.
-            if(null != _wrDO && !_wrDO.IsAlive)
-                return false;
-
-            return true;
+                return null;
+            }
         }
+
+        public void Add(int globalIndex, DependentList list)
+        {
+            if (_count == _lists.Length)
+            {
+                Array.Resize(ref _lists, _count * 2);
+            }
+
+            _lists[_count++] = new(globalIndex, list);
+        }
+
+        public void Remove(int globalIndex)
+        {
+            for (int i = 0; i < _count; i++)
+            {
+                if (_lists[i].Key == globalIndex)
+                {
+                    _lists[i] = _lists[--_count];
+                    _lists[_count] = default;
+                    return;
+                }
+            }
+        }
+    }
+
+    internal readonly struct Dependent : IWeakSlot<Dependent>
+    {
+        private readonly DependencyProperty _DP;
+        private readonly object _wrDO;  // WeakReferences, except in ForSearch
+        private readonly object _wrEX;
 
         public Dependent(DependencyObject o, DependencyProperty p, Expression e)
         {
-            _wrEX = (null == e) ? null : new WeakReference(e);
+            _wrEX = e.SelfReference;
             _DP = p;
-            _wrDO = (null == o) ? null : new WeakReference(o);
+            _wrDO = (null == o) ? null : e.GetTargetReference(o);
         }
 
-        public DependencyObject DO
+        private Dependent(DependencyProperty p, object o, object e)
+        {
+            _wrEX = e;
+            _DP = p;
+            _wrDO = o;
+        }
+
+        // A dependent to search a list for, without the cost of weak references; not to be stored.
+        public static Dependent ForSearch(DependencyObject o, DependencyProperty p, Expression e) => new Dependent(p, o, (object)e);
+
+        public bool IsVacant => _wrEX is null;
+
+        public bool IsAlive
         {
             get
             {
-                if(null == _wrDO)
-                    return null;
-                else
-                    return (DependencyObject)_wrDO.Target;
-            }
-        }
-
-        public DependencyProperty DP
-        {
-            get { return _DP; }
-        }
-
-        public Expression Expr
-        {
-            get
-            {
-                if(null == _wrEX)
-                    return null;
-                else
-                    return (Expression)_wrEX.Target;
-            }
-        }
-
-        public override bool Equals(object o)
-        {
-            if(! (o is Dependent))
-                return false;
-
-            Dependent d = (Dependent)o;
-
-            // Not equal to Dead values.
-            // This is assuming that at least one of the compared items is live.
-            // This assumtion comes from knowing that Equal is used by FrugalList.Remove()
-            // and if you look at DependentList.Remove()'s arguments, it can only
-            // be passed strong references.
-            // Therefore: Items being removed (thus compared here) will not be dead.
-            if(!IsValid() || !d.IsValid())
-                return false;
-
-            if(_wrEX.Target != d._wrEX.Target)
-                return false;
-
-            if(_DP != d._DP)
-                return false;
-
-            // if they are both non-null then the Targets must match.
-            if(null != _wrDO && null != d._wrDO)
-            {
-                if(_wrDO.Target != d._wrDO.Target)
+                if (Expr is null)
                     return false;
+
+                // It is OK to be null but if it isn't, then the target mustn't be dead.
+                return _wrDO is null || DO is not null;
             }
-            // but only one is non-null then they are not equal
-            else if(null != _wrDO || null != d._wrDO)
-                return false;
-
-            return true;
         }
 
-        public static bool operator== (Dependent first, Dependent second)
-        {
-            return first.Equals(second);
-        }
+        public int IdentityHashCode => RuntimeHelpers.GetHashCode(Expr);
 
-        public static bool operator!= (Dependent first, Dependent second)
-        {
-            return !(first.Equals(second));
-        }
+        public DependencyObject DO => (DependencyObject)((_wrDO is WeakReference wr) ? wr.Target : _wrDO);
 
-        // We don't expect to need this function. [Required when overriding Equals()]
-        // Write a good HashCode anyway (if not a fast one)
-        public override int GetHashCode()
-        {
-            int hashCode;
-            Expression ex = (Expression)_wrEX.Target;
-            hashCode = (null == ex) ? 0 : ex.GetHashCode();
+        public DependencyProperty DP => _DP;
 
-            if(null != _wrDO)
-            {
-                DependencyObject DO = (DependencyObject)_wrDO.Target;
-                hashCode += (null == DO) ? 0 : DO.GetHashCode();
-            }
+        public Expression Expr => (Expression)((_wrEX is WeakReference wr) ? wr.Target : _wrEX);
 
-            hashCode += (null == _DP) ? 0 : _DP.GetHashCode();
-            return hashCode;
-        }
+        // Dead entries match nothing: the one searched for is alive.
+        public bool Matches(in Dependent other) =>
+            Expr == other.Expr
+            && _DP == other._DP
+            && DO == other.DO
+            && (_wrDO is null) == (other._wrDO is null);
     }
 }
-

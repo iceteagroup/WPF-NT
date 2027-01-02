@@ -1,5 +1,7 @@
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
+// Modifications Copyright (c) Ice Tea Group LLC.
+// Licensed under the MIT license.
 
 using System.ComponentModel;
 
@@ -121,6 +123,12 @@ namespace System.Windows
             return this;
         }
 
+
+        /// <summary>A weak reference to this expression, for the lists of dependents it joins.</summary>
+        internal virtual WeakReference SelfReference => new WeakReference(this);
+
+        /// <summary>A weak reference to the element this expression is the value of.</summary>
+        internal virtual WeakReference GetTargetReference(DependencyObject target) => new WeakReference(target);
 
         /// <summary>
         ///     List of sources of the Expression
