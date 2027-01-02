@@ -2257,11 +2257,25 @@
             }
           ]
         },
-        "Glass": {
-          "type": "number",
-          "minimum": 0
+        "BarMaterial": {
+          "enum": [
+            "None",
+            "Glass",
+            "FrostedGlass",
+            "Acrylic",
+            "Metal"
+          ]
         },
-        "GlassCornerRadius": {
+        "PanelMaterial": {
+          "enum": [
+            "None",
+            "Glass",
+            "FrostedGlass",
+            "Acrylic",
+            "Metal"
+          ]
+        },
+        "MaterialCornerRadius": {
           "oneOf": [
             {
               "type": "number"

@@ -370,6 +370,9 @@ namespace System.Windows
 
                         // Notify sub-classes when the template tree has been created
                         OnApplyTemplate();
+
+                        // WPF NT: its border gets the material of the control (Nt.Material).
+                        System.Windows.Controls.Nt.OnTemplateApplied(this);
                     }
 
                     if (template != TemplateInternal)

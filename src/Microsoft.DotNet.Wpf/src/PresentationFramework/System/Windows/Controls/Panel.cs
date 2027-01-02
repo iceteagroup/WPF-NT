@@ -57,6 +57,13 @@ namespace System.Windows.Controls
         protected override void OnRender(DrawingContext dc)
         {
             Brush background = Background;
+
+            // WPF NT: a material in place of the background (Nt.Material).
+            if (Nt.Render(this, dc, background))
+            {
+                return;
+            }
+
             if (background != null)
             {
                 // Using the Background brush, draw a rectangle that fills the

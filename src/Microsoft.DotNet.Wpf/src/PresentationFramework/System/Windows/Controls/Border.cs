@@ -380,8 +380,8 @@ namespace System.Windows.Controls
         /// </summary>
         protected override void OnRender(DrawingContext dc)
         {           
-            // WPF NT: glass in place of the background and border (WpfNt.Windows.Controls.Glass).
-            if (WpfNt.Windows.Controls.Glass.Render(this, dc))
+            // WPF NT: a material in place of the background and border (Nt.Material).
+            if (Nt.Render(this, dc, Background))
             {
                 return;
             }

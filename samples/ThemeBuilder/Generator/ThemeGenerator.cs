@@ -279,19 +279,20 @@ public static class ThemeGenerator
             StylesFolder = styles is not null && Directory.Exists(styles) ? styles : null,
             Palette = Over(baseTheme?.Palette, doc.Palette),
             Tokens = Over(baseTheme?.Tokens, doc.Tokens),
-            Metrics = WithGlass(Over(baseTheme?.Metrics, doc.Metrics)),
+            Metrics = WithMaterials(Over(baseTheme?.Metrics, doc.Metrics)),
             Glyphs = Over(baseTheme?.Glyphs, doc.Glyphs),
         };
     }
 
-    // A complete definition may leave these out: no glass, and the corners of LargeCornerRadius. Their keys are the same
-    // in every theme ("Nt.Glass").
-    private static OrderedDictionary<string, MetricValue> WithGlass(OrderedDictionary<string, MetricValue> metrics)
+    // A complete definition may leave these out: no material (no key), and the corners of LargeCornerRadius. Their keys
+    // are the same in every theme ("Nt.BarMaterial").
+    private static OrderedDictionary<string, MetricValue> WithMaterials(OrderedDictionary<string, MetricValue> metrics)
     {
-        metrics.TryAdd("Glass", MetricValue.Of(0));
+        metrics.TryAdd("BarMaterial", MetricValue.Of("None"));
+        metrics.TryAdd("PanelMaterial", MetricValue.Of("None"));
         if (metrics.TryGetValue("LargeCornerRadius", out MetricValue radius))
         {
-            metrics.TryAdd("GlassCornerRadius", radius);
+            metrics.TryAdd("MaterialCornerRadius", radius);
         }
 
         return metrics;
@@ -480,6 +481,13 @@ public static class ThemeGenerator
                 }
 
                 return text.Trim();
+            case "SurfaceMaterial":
+                if (value.Text is not ("None" or "Glass" or "FrostedGlass" or "Acrylic" or "Metal"))
+                {
+                    Fail($"metrics: {metric} is one of None, Glass, FrostedGlass, Acrylic, Metal: '{value}'");
+                }
+
+                return value.Text;
             case "FontWeight":
                 if (value.Text is null || Array.IndexOf(ThemeTables.FontWeights, value.Text) < 0)
                 {
@@ -574,7 +582,18 @@ public static class ThemeGenerator
             sb.Append($"\n  <!-- {title} -->\n");
             foreach ((string metric, string type) in entries)
             {
-                sb.Append($"  <{type} x:Key=\"{(metric is "Glass" or "GlassCornerRadius" ? "Nt." : "Theme.")}{metric}\">{MetricText(theme.DefinitionName, metric, theme.Metrics[metric])}</{type}>\n");
+                if (type == "SurfaceMaterial")
+                {
+                    string material = MetricText(theme.DefinitionName, metric, theme.Metrics[metric]);
+                    if (material != "None")
+                    {
+                        sb.Append($"  <{material}Material x:Key=\"Nt.{metric}\" />\n");
+                    }
+
+                    continue;
+                }
+
+                sb.Append($"  <{type} x:Key=\"{(metric == "MaterialCornerRadius" ? "Nt." : "Theme.")}{metric}\">{MetricText(theme.DefinitionName, metric, theme.Metrics[metric])}</{type}>\n");
             }
         }
 

@@ -112,6 +112,11 @@ namespace MS.Internal.WpfNt.Composition
                 return null;
             }
 
+            if (glass.IsMetal)
+            {
+                return Keep(visual, glass, pane, DrawMetal(glass, pane, area, scale));
+            }
+
             Layer behind = Layer.Rent(area.X, area.Y, area.Width, area.Height);
             var result = new Layer(area.X, area.Y, area.Width, area.Height);
             VisualResource user = Channel.SetUser(null);
@@ -178,7 +183,27 @@ namespace MS.Internal.WpfNt.Composition
                 behind.Release();
             }
 
-            var made = new GlassPicture(result, glass, pane);
+            return Keep(visual, glass, pane, result);
+        }
+
+        /// <summary>A plate of metal with its shadow: nothing behind it is needed.</summary>
+        private static Layer DrawMetal(GlassState metal, Rectangle pane, Rectangle area, float scale)
+        {
+            var result = new Layer(area.X, area.Y, area.Width, area.Height);
+            using Bitmap target = Over(result);
+            using Graphics output = Graphics.FromImage(target);
+            output.PixelOffsetMode = PixelOffsetMode.Half;
+            output.TranslateTransform(pane.X - area.X, pane.Y - area.Y);
+            output.ScaleTransform(scale, scale);
+            var bounds = new System.Drawing.RectangleF(0, 0, pane.Width / scale, pane.Height / scale);
+            MetalPainter.Draw(output, bounds, (float)metal.CornerRadius, metal.Style.Tint, metal.IsPolished, metal.MetalHighlight);
+            output.Flush();
+            return result;
+        }
+
+        private GlassPicture Keep(VisualResource visual, GlassState glass, Rectangle pane, Layer layer)
+        {
+            var made = new GlassPicture(layer, glass, pane);
             if (Glass.IsWindow)
             {
                 visual.GlassPicture = made;

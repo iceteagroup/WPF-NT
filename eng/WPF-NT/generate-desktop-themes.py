@@ -134,14 +134,15 @@ METRICS = [
         ("ItemPadding", "Thickness"), ("MenuItemPadding", "Thickness"), ("CheckSize", "sys:Double"),
         ("ScrollBarSize", "sys:Double"), ("TabPadding", "Thickness"),
     ]),
-    ("Glass for what floats over the content (Glass.xaml): 1 or 0 (solid surfaces), and its corners.", [
-        ("Glass", "sys:Double"), ("GlassCornerRadius", "CornerRadius"),
+    ("What a bar and a panel that float over the content are made of (Floating.xaml; nothing: solid), and their corners.", [
+        ("BarMaterial", "SurfaceMaterial"), ("PanelMaterial", "SurfaceMaterial"), ("MaterialCornerRadius", "CornerRadius"),
     ]),
 ]
 METRIC_TYPES = {name: typ for _, entries in METRICS for name, typ in entries}
-# A complete definition may leave these out: no glass, and the corners of LargeCornerRadius. Their keys are the same
-# in every theme ("Nt.Glass").
-OPTIONAL_METRICS = ["Glass", "GlassCornerRadius"]
+# A complete definition may leave these out: no material (no key), and the corners of LargeCornerRadius. Their keys are
+# the same in every theme ("Nt.BarMaterial").
+OPTIONAL_METRICS = ["BarMaterial", "PanelMaterial", "MaterialCornerRadius"]
+MATERIALS = ["None", "Glass", "FrostedGlass", "Acrylic", "Metal"]
 FONT_WEIGHTS = ["Thin", "ExtraLight", "Light", "Normal", "Medium", "SemiBold", "Bold", "ExtraBold", "Black"]
 
 # The Material role of a modern palette name (generate-android-theme.py) as a token.
@@ -246,9 +247,10 @@ def read_definition(path, chain=()):
         merged[field] = dict(base[field]) if base else {}
         merged[field].update(data.get(field, {}))
     metrics = merged["metrics"]
-    metrics.setdefault("Glass", 0)
+    metrics.setdefault("BarMaterial", "None")
+    metrics.setdefault("PanelMaterial", "None")
     if "LargeCornerRadius" in metrics:
-        metrics.setdefault("GlassCornerRadius", metrics["LargeCornerRadius"])
+        metrics.setdefault("MaterialCornerRadius", metrics["LargeCornerRadius"])
     styles = os.path.join(os.path.dirname(path), "Styles")
     return merged, (styles if os.path.isdir(styles) else None)
 
@@ -373,6 +375,10 @@ def metric_text(src, metric, value):
         if not isinstance(value, str) or not LENGTHS_RE.match(value) or value.count(",") == 2:
             fail(src, 'metrics: %s is a %s: one, two or four numbers ("8", "8,4", "8,4,8,4"): %r' % (metric, typ, value))
         return value.strip()
+    if typ == "SurfaceMaterial":
+        if value not in MATERIALS:
+            fail(src, "metrics: %s is one of %s: %r" % (metric, ", ".join(MATERIALS), value))
+        return value
     if typ == "FontWeight":
         if value not in FONT_WEIGHTS:
             fail(src, "metrics: %s is one of %s: %r" % (metric, ", ".join(FONT_WEIGHTS), value))
@@ -479,6 +485,11 @@ def common_xaml(theme):
     for title, entries in METRICS:
         out.append("\n  <!-- %s -->\n" % title)
         for metric, typ in entries:
+            if typ == "SurfaceMaterial":
+                material = metric_text(theme["source"], metric, theme["metrics"][metric])
+                if material != "None":
+                    out.append('  <%sMaterial x:Key="Nt.%s" />\n' % (material, metric))
+                continue
             out.append('  <%s x:Key="%s">%s</%s>\n' % (typ, ("Nt." if metric in OPTIONAL_METRICS else "Theme.") + metric, metric_text(theme["source"], metric, theme["metrics"][metric]), typ))
     out.append("</ResourceDictionary>\n")
     return "".join(out)
@@ -584,6 +595,8 @@ def schema_json():
             return {"oneOf": [{"type": "number"}, {"type": "string", "pattern": LENGTHS_RE.pattern}]}
         if typ == "FontWeight":
             return {"enum": FONT_WEIGHTS}
+        if typ == "SurfaceMaterial":
+            return {"enum": MATERIALS}
         return {"type": "string", "minLength": 1}
 
     schema = {

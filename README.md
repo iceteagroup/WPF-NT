@@ -41,6 +41,9 @@ What WPF NT supports on each platform: [docs/FEATURES.md](docs/FEATURES.md); the
 Applications choose a look with WPF's ThemeMode: besides Aero2 and Fluent, WPF NT has Android (Material 3), iOS,
 Bootstrap, KDE Breeze and Neumorphic (soft UI) themes, and ThemeMode="Native" picks the platform's own. See [docs/themes](docs/themes/README.md).
 
+Any element can be made of glass, frosted glass, acrylic or metal: Nt.Material="Glass" in XAML, border.Material = new GlassMaterial()
+in C#, on every platform and in every theme. See [docs/MATERIALS.md](docs/MATERIALS.md).
+
 WPF NT also runs in web browsers, as WebAssembly (samples/HelloWasm and the Northwind Dashboard in Chromium). Every blocking call has an asynchronous form that works on all platforms (await app.RunAsync(window),
 await dialog.ShowDialogAsync(), await MessageBox.ShowAsync(...)), so one code base also runs in browsers without
 JavaScript Promise Integration. See [docs/WASM.md](docs/WASM.md).
