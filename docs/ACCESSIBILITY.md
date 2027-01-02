@@ -66,7 +66,8 @@ Objects:
     (`GetAccessibleAtPoint`, `Contains`), layer, `GrabFocus` (the peer's `SetFocus`), `ScrollTo` (ScrollItem).
   - **Action** where the peer has Invoke (`click`), Toggle (`toggle`), SelectionItem (`select`) or ExpandCollapse
     (`expand`/`collapse`); the access key is the first action's key binding.
-  - **Text** for text boxes, password boxes (bullets), rich text boxes, documents and labels: character count, caret,
+  - **Text** for text boxes, password boxes (bullets), rich text boxes, documents, labels and combo boxes that have a name
+    (their selection, which Orca reads after the name; not editable ones, whose text box has it): character count, caret,
     text ranges, text at/before/after an offset and string at an offset (characters, words, sentences, lines),
     selection (get/set for text boxes), character and range extents and offset at a point (text boxes, through
     `GetRectFromCharacterIndex`/`GetCharacterIndexFromPoint`). Offsets are UTF-16 indices.

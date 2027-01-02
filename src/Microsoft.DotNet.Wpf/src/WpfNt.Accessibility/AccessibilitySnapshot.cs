@@ -138,7 +138,7 @@ internal sealed class AccessibleNode
 
     public bool MultipleSelection { get; set; }
 
-    /// <summary>Gets or sets the text (Text interface): an edit's value, a label's name, a document's text.</summary>
+    /// <summary>Gets or sets the text (Text interface): an edit's value, a label's name, a document's text, the selection of a named combo box.</summary>
     public string? Text { get; set; }
 
     /// <summary>Gets or sets the caret offset in <see cref="Text"/>, or -1.</summary>
